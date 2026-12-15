@@ -29,7 +29,7 @@ INSERT INTO location(tenant_id,id,site_id,code)
  SELECT tenant_id,md5(id::text||'MAIN')::uuid,id,'MAIN' FROM added ON CONFLICT DO NOTHING;
 INSERT INTO site_grant
  SELECT m.tenant_id,m.subject,a.id FROM membership m JOIN added a USING(tenant_id)
- WHERE m.subject IN ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003')
+ WHERE m.version=1 AND m.subject IN ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003')
  ON CONFLICT DO NOTHING;
 INSERT INTO partner(tenant_id,id,site_id,kind)
  SELECT tenant_id,md5(id::text||'partner')::uuid,id,CASE WHEN kind='SUPPLIER' THEN kind ELSE 'CUSTOMER' END
