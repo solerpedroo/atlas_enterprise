@@ -10,7 +10,9 @@ export async function login(page: Page, name = "admin.demo") {
   await page.locator("#kc-login").click();
   const req = await get;
   await expect(
-    page.getByRole("heading", { name: "Execuções do motor" }),
+    page.getByRole("heading", {
+      name: name === "cliente.demo" ? "Meus pedidos" : "Execuções do motor",
+    }),
   ).toBeVisible();
   expect(
     await page.evaluate(() =>
