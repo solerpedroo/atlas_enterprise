@@ -1,0 +1,14 @@
+# Decisões arquiteturais
+
+Os registros de 15/12/2026 são decisões de desenho. O estado de execução e os testes constam em STATUS e TRACEABILITY. Os itens prospectivos não representam entregas.
+
+| Registro | Decisão |
+|---|---|
+| [001](adr/001-core.md) | Fronteiras do monólito |
+| [002](adr/002-iam.md) | Identidade e contexto |
+| [003](adr/003-transactions.md) | Consistência |
+| [004](adr/004-jobs.md) | Publicação e confirmação |
+| [005](adr/005-units.md) | Unidades e tempo |
+| [006](adr/006-simulation.md) | Isolamento de cenário |
+| [007](adr/007-scenes.md) | Geografia e cena |
+| [008](adr/008-runtime.md) | Execução local |
