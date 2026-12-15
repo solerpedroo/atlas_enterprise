@@ -1,0 +1,5 @@
+# 008 · Perfis e reprodutibilidade
+
+O host Fedora dispõe de Podman rootless e não possui Docker. Manter o arquivo Compose interoperável e preferir Docker Compose quando instalado. Usar podman-compose 1.5.0 em venv isolado com suporte a SELinux. Rejeitada instalação privilegiada global. Validar em clone via scripts/ci. CI remota Docker ainda não exercitada. Build no host, runtime com imagens por digest. O provedor Podman pode manter imagem velha após build. O alvo migrate recria contêineres preservando volumes. O gateway resolve os endereços internos dinamicamente.
+
+Lite publica apenas loopback e mantém PostgreSQL e filas em volumes. Test usa projeto separado, senha nova, porta 18180 e volumes descartáveis. Testes operacionais não consultam serviços externos. O primeiro provisionamento requer rede. Perfis full e obs são futuros, sem Redis, S3, OSRM ou Grafana ativados nesta onda. Medir orçamento com fixture demo em G10. Rejeitado o uso do consumo de uma pilha vazia como medida de aceitação.
