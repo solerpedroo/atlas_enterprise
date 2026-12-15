@@ -1,0 +1,467 @@
+git clone --no-local . <clone>
+SHA 924316c9788ead4bf51eb7f6fd5b08fca93f4953
+COMPOSE_PROJECT_NAME=atlas_test_924316c scripts/ci
+Using CPython 3.12.15 interpreter at: <home>/.local/bin/python3.12
+Creating virtual environment at: .local/compose
+Activate with: source .local/compose/bin/activate
+Using Python 3.12.15 environment at: .local/compose
+Resolved 3 packages in 152ms
+Installed 3 packages in 2ms
+ + podman-compose==1.5.0
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.5
+scripts/doctor
+/usr/bin/git
+/usr/bin/make
+<home>/.nvm/versions/node/v24.21.0/bin/npm
+<home>/.nvm/versions/node/v24.21.0/bin/node
+/usr/bin/python3
+/usr/bin/uv
+/usr/bin/curl
+/usr/bin/unzip
+6.2.1 rootless=true
+podman version 6.2.1
+podman-compose version 1.5.0
+v24.21.0
+11.19.0
+uv 0.13.10 (x86_64-unknown-linux-gnu)
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: <home>/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f
+Java version: 21.0.12.1, vendor: Microsoft, runtime: <home>/.jdks/ms-21.0.12.1
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.3.8-300.fc45.x86_64", arch: "amd64", family: "unix"
+CPU 12 RAM GiB 15.3
+18180 livre
+scripts/bootstrap
+uv sync --project services/engine --frozen --python 3.12
+Using CPython 3.12.15 interpreter at: <home>/.local/bin/python3.12
+Creating virtual environment at: services/engine/.venv
+Installed 49 packages in 65ms
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + ast-serialize==0.13.1
+ + attrs==26.1.0
+ + click==8.5.1
+ + coverage==7.18.0
+ + fastapi==0.168.1
+ + h11==0.16.0
+ + hypothesis==6.175.0
+ + idna==3.22
+ + iniconfig==2.3.1
+ + jsonschema==4.26.0
+ + jsonschema-path==0.5.0
+ + jsonschema-specifications==2025.9.1
+ + lazy-object-proxy==1.13.1
+ + librt==0.17.0
+ + mypy==2.4.1
+ + mypy-extensions==1.2.0
+ + openapi-schema-validator==0.9.0
+ + openapi-spec-validator==0.9.0
+ + opentelemetry-api==1.46.1
+ + packaging==26.4
+ + pathable==0.6.0
+ + pathspec==1.1.1
+ + pika==1.5.2
+ + pluggy==1.7.0
+ + prometheus-client==0.26.0
+ + psycopg==3.3.10
+ + psycopg-binary==3.3.10
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-settings==2.16.4
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pytest-cov==7.1.0
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.5
+ + referencing==0.37.0
+ + rfc3339-validator==0.1.4
+ + rpds-py==2026.9.1
+ + ruff==0.17.7
+ + six==1.17.0
+ + sortedcontainers==2.4.0
+ + starlette==1.10.0
+ + types-pika==1.2.0b1
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + uvicorn==0.57.0
+cd apps/web && npm ci && ./node_modules/.bin/playwright install chromium
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 237 packages, and audited 244 packages in 2s
+
+70 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+make build
+make[1]: Entering directory '<repo>/.local/clean-924316c'
+scripts/maven package
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 5 source files with javac [debug parameters release 21] to target/classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into <repo>/.local/clean-924316c/services/core/./target/generated-spring-modulith/javadoc.json.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] skip non existing resourceDirectory <repo>/.local/clean-924316c/services/core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.ArchitectureTest
+16:40:02.106 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.180 s -- in com.atlas.ArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ core ---
+[INFO] Building jar: <repo>/.local/clean-924316c/services/core/target/atlas.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ core ---
+[INFO] Replacing main artifact <repo>/.local/clean-924316c/services/core/target/atlas.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/.local/clean-924316c/services/core/target/atlas.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.142 s
+[INFO] Finished at: 2026-12-15T16:40:03-03:00
+[INFO] ------------------------------------------------------------------------
+npm --prefix apps/web run build
+
+> atlas-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 2276 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.39 kB │ gzip:   0.28 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-CyUQMMiz.css                               9.52 kB │ gzip:   3.19 kB
+dist/assets/index-yXlNMUuA.js                              336.48 kB │ gzip: 100.70 kB
+
+✓ built in 340ms
+scripts/compose build
+[1/2] STEP 1/1: FROM ghcr.io/astral-sh/uv@sha256:3af4716e991d6956a41e573eab705d0ee08500cd829ed30293eb8472f372c65a AS uv
+STEP 1/4: FROM docker.io/library/eclipse-temurin@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+STEP 1/6: FROM docker.io/library/nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+STEP 2/4: COPY target/atlas.jar /app.jar
+STEP 2/6: COPY nginx.conf /etc/nginx/nginx.conf
+--> Using cache c60417c33956f4a0ee1156d423d3511e1ccdd67a5f25ca4f162f8721b58236a8
+--> c60417c33956
+STEP 3/6: COPY dist /srv
+--> Using cache d4f316ccde624138c7b4306f5ef19017edb7a94a8281623d4b874fce58cf5e2c
+--> d4f316ccde62
+STEP 4/6: COPY start.sh /start.sh
+--> Using cache ea00e5d042f436c30bc1261d6ec9b49467c4ea8d8a3af02ba1a7e4e5653c1e7c
+--> ea00e5d042f4
+STEP 5/6: USER nginx
+--> e85268f8cd02
+STEP 3/4: USER 10001
+--> Using cache acab1fd1097dc422fee23331d288f95895807c6dd575dcd8c1f181aa30be395d
+--> acab1fd1097d
+STEP 6/6: ENTRYPOINT ["sh","/start.sh"]
+--> b198cb26b5f0
+STEP 4/4: ENTRYPOINT ["java","-Xmx448m","-jar","/app.jar"]
+COMMIT localhost/atlas-core:0.1.0
+--> 3407da568ad6
+Successfully tagged localhost/atlas-core:0.1.0
+3407da568ad6eb8399337a83da85ad37780b85d28a750daa0e5d4c5bd935ade6
+--> Using cache 09b81aa70298b014a5e61f8ecbb7722ce27b56e4d461aa7e760fc2c3a9f90d20
+COMMIT localhost/atlas-web:0.1.0
+--> 09b81aa70298
+Successfully tagged localhost/atlas-web:0.1.0
+09b81aa70298b014a5e61f8ecbb7722ce27b56e4d461aa7e760fc2c3a9f90d20
+--> 8de7d3c8e6ce
+[2/2] STEP 1/8: FROM docker.io/library/python@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4
+[2/2] STEP 2/8: COPY --from=uv /uv /bin/uv
+--> Using cache ad2988594c4452a5005487ee7fd72769d17c13aff927c626bab9961bd7e2dec8
+--> ad2988594c44
+[2/2] STEP 3/8: WORKDIR /app
+--> Using cache 5fcf7fb06e45163caba0b381d8a78384387655c54a471d9a519b6bc6ab89f7c1
+--> 5fcf7fb06e45
+[2/2] STEP 4/8: COPY pyproject.toml uv.lock ./
+--> Using cache 3a361a6c472a727b56d2e4c3ec8dc25c0f6290b91c03817eb933409fc8d5cea7
+--> 3a361a6c472a
+[2/2] STEP 5/8: RUN uv sync --frozen --no-dev --no-cache
+--> Using cache feff849c70bfbfffbb5b579fcc8b03a36da814694d65401f2115428b2bb1b69a
+--> feff849c70bf
+[2/2] STEP 6/8: COPY atlas_engine atlas_engine
+--> Using cache ff9fe7255babcfac0609849b93dfa0465f622015484fb853c3560082ecd458a9
+--> ff9fe7255bab
+[2/2] STEP 7/8: USER 10001
+--> Using cache 5fac0bb46ec9f03609503f01dd398bb33b6a018d4e32c5c49826cdd2a1d4b1d4
+--> 5fac0bb46ec9
+[2/2] STEP 8/8: CMD [".venv/bin/uvicorn","atlas_engine.main:app","--host","0.0.0.0","--no-access-log","--log-level","warning"]
+--> Using cache ee832f1ee79d54e08e6cce9377be7803c536d090ab3fa44c31fa1f2218476282
+[2/2] COMMIT localhost/atlas-engine:0.1.0
+--> ee832f1ee79d
+Successfully tagged localhost/atlas-engine:0.1.0
+ee832f1ee79d54e08e6cce9377be7803c536d090ab3fa44c31fa1f2218476282
+make[1]: Leaving directory '<repo>/.local/clean-924316c'
+scripts/compose up -d
+9e3a8478db62a73d4de98b2af1261ff625d0efe63c32e20fb1f2b958e373cd64
+3ccaa0c6f274283abbeba8a19d68c6128fa235c9fad00c04ff04ac2c41eab2d4
+dfb96ffeca584b1ea8fa39bbbf86175ef976d192faaeec58de04fe6e024dbc30
+5aaa5c00f84597b4bcf57cca7209ea85edb2a060b94524e5c59537c04cc66970
+156c0ae2b2298c996ad18377208312a1ad49ac0a2b24752755159a0380e04b41
+44d02bcaf7b5ccc1448bd802d15778d1a5c3a2ffafed0ca9a09c4260ec029b93
+ad99b0c02e4ec3b9af46a6f7d8ba0b19598f6979e0ef51d128478c53db70788d
+atlas_test_924316c_db_1
+atlas_test_924316c_broker_1
+atlas_test_924316c_core_1
+atlas_test_924316c_auth_1
+atlas_test_924316c_engine_1
+atlas_test_924316c_web_1
+scripts/wait
+atlas_test_924316c_db_1 healthy
+atlas_test_924316c_broker_1 healthy
+atlas_test_924316c_core_1 healthy
+atlas_test_924316c_auth_1 healthy
+atlas_test_924316c_engine_1 healthy
+atlas_test_924316c_web_1 healthy
+scripts/seed
+BEGIN
+INSERT 0 2
+INSERT 0 3
+COMMIT
+scripts/seed
+BEGIN
+INSERT 0 0
+INSERT 0 0
+COMMIT
+scripts/maven spotless:check
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.46.1:check (default-cli) @ core ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 6 files clean - 0 needs changes to be clean, 6 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.925 s
+[INFO] Finished at: 2026-12-15T16:40:49-03:00
+[INFO] ------------------------------------------------------------------------
+cd services/engine && uv run --frozen ruff check && uv run --frozen ruff format --check && uv run --frozen mypy
+All checks passed!
+4 files already formatted
+Success: no issues found in 3 source files
+npm --prefix apps/web run lint
+
+> atlas-web@0.1.0 lint
+> eslint . && prettier --check src && tsc --noEmit
+
+Checking formatting...
+All matched files use Prettier code style!
+scripts/maven test
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] skip non existing resourceDirectory <repo>/.local/clean-924316c/services/core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.ArchitectureTest
+16:40:56.385 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.521 s -- in com.atlas.ArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.195 s
+[INFO] Finished at: 2026-12-15T16:40:57-03:00
+[INFO] ------------------------------------------------------------------------
+cd services/engine && uv run --frozen python -m pytest -q
+..........                                                               [100%]
+10 passed in 0.76s
+npm --prefix apps/web test
+
+> atlas-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/.local/clean-924316c/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  16:40:59
+   Duration  590ms (environment 65%, import 24%, transform 10%, tests 1%, worker 1%)
+
+scripts/integration
+atlas_test_924316c_db_1 healthy
+atlas_test_924316c_broker_1 healthy
+atlas_test_924316c_core_1 healthy
+atlas_test_924316c_auth_1 healthy
+atlas_test_924316c_engine_1 healthy
+atlas_test_924316c_web_1 healthy
+ version | success 
+---------+---------
+ 1       | t
+(1 row)
+
+            postgis_version            
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+scripts/contracts
+../../.local/core.json: OK
+✨ openapi-typescript 7.13.0
+🚀 ../../.local/core.json → ../../.local/schema.d.ts [26.3ms]
+scripts/browser --grep-invert 'restart'
+
+Running 2 tests using 1 worker
+
+(node:78470) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+job c7945fa3-05e0-4f80-9c32-246ba8875f40 SUCCEEDED 2300 g
+  ✓  1 e2e/foundation.spec.ts:30:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.1s)
+  ✓  2 e2e/foundation.spec.ts:66:1 › G0 | separação de empresas e auditor sem mutação (822ms)
+
+  2 passed (4.4s)
+scripts/restart-test
+
+Running 1 test using 1 worker
+
+(node:79042) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+job dc3ce18d-c394-4aec-b9c5-03df1704f9a9 SUCCEEDED 2300 g
+  ✓  1 e2e/foundation.spec.ts:30:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.1s)
+
+  1 passed (2.5s)
+atlas_test_924316c_web_1
+atlas_test_924316c_core_1
+atlas_test_924316c_auth_1
+atlas_test_924316c_db_1
+atlas_test_924316c_engine_1
+atlas_test_924316c_broker_1
+atlas_test_924316c_web_1
+atlas_test_924316c_engine_1
+atlas_test_924316c_auth_1
+atlas_test_924316c_core_1
+atlas_test_924316c_broker_1
+atlas_test_924316c_db_1
+9e3a8478db62a73d4de98b2af1261ff625d0efe63c32e20fb1f2b958e373cd64
+atlas_test_924316c_default
+7b9be1eff4d7092f25085e553ead99a5ef0d09957e7707bb18b97f69f5233b29
+ced55c0d7ea28006e48e3139308b78018ebf773a62b9f16a04fd8c9491fe6c5c
+dd842f6882c7166a315be71d3a949a69800f5c1fe0adb339005a8d5be03ca080
+167f994b29e973afca4a720c7324ee61e34dd7b1caf40aba4dfeb7dde37fcba6
+a65747bcaf7a9cea1b2966264122af0101ac083ae6f5632ea1906c63653aa7cb
+45e7901db4697aa35d57fb563cfb9d34df4eb62fd49e794097eef2c4d83e88f6
+f0d38c92c7ae27c0ef2cd2aacd2b0fe59b2150c13c9ae5c82273b7c819d87f95
+atlas_test_924316c_db_1
+atlas_test_924316c_broker_1
+atlas_test_924316c_core_1
+atlas_test_924316c_auth_1
+atlas_test_924316c_engine_1
+atlas_test_924316c_web_1
+atlas_test_924316c_db_1 healthy
+atlas_test_924316c_broker_1 healthy
+atlas_test_924316c_core_1 healthy
+atlas_test_924316c_auth_1 healthy
+atlas_test_924316c_engine_1 healthy
+atlas_test_924316c_web_1 healthy
+
+Running 1 test using 1 worker
+
+(node:83003) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+restored job dc3ce18d-c394-4aec-b9c5-03df1704f9a9
+  ✓  1 e2e/foundation.spec.ts:100:1 › restart | resultado permanece após reinício (1.4s)
+
+  1 passed (1.8s)
+atlas_test_924316c_broker_1
+atlas_test_924316c_engine_1
+atlas_test_924316c_web_1
+atlas_test_924316c_core_1
+atlas_test_924316c_auth_1
+atlas_test_924316c_db_1
+atlas_test_924316c_web_1
+atlas_test_924316c_engine_1
+atlas_test_924316c_auth_1
+atlas_test_924316c_core_1
+atlas_test_924316c_broker_1
+atlas_test_924316c_db_1
+atlas_test_924316c_database
+atlas_test_924316c_messages
+7b9be1eff4d7092f25085e553ead99a5ef0d09957e7707bb18b97f69f5233b29
+atlas_test_924316c_default
+
+exit 0
