@@ -1,0 +1,21 @@
+scripts/browser -g INV-04
+
+Running 1 test using 1 worker
+
+(node:165316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+expiry ms 70333 available 4 to 5
+  ✓  1 e2e/inventory.spec.ts:457:1 › INV-04 | expiração no relógio operacional libera a reserva uma vez (1.2m)
+
+  1 passed (1.2m)
+exit 0
+scripts/browser -g INV-03
+
+Running 1 test using 1 worker
+
+(node:181472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/inventory.spec.ts:503:1 › INV-03 | receber, inspecionar e transferir pelo navegador (2.4s)
+
+  1 passed (2.9s)
+exit 0
