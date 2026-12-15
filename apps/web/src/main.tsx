@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState, lazy, Suspense } from "react";
+import { useState, lazy, Suspense, type ReactNode } from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -21,6 +21,7 @@ import { Jobs, type Membership } from "./Jobs";
 import "@fontsource-variable/inter/index.css";
 import "./theme.css";
 
+const Permissions = lazy(() => import("./Permissions"));
 const Catalog = lazy(() => import("./Catalog"));
 const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 10000 } },
@@ -59,15 +60,26 @@ function Landing({ error = false }: { error?: boolean }) {
     </main>
   );
 }
+function Workspace({ children }: { children: ReactNode }) {
+  const [queries] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: 1, staleTime: 10000, gcTime: 0 } },
+      }),
+  );
+  return <QueryClientProvider client={queries}>{children}</QueryClientProvider>;
+}
 function Shell() {
   const [tenant, setTenant] = useState("");
   const [section, navigate] = useState("jobs");
   const members = useQuery({
     queryKey: ["memberships"],
     queryFn: () => api<Membership[]>("memberships"),
+    refetchInterval: 10000,
   });
-  const member =
-    members.data?.find((m) => m.tenantId === tenant) ?? members.data?.[0];
+  if (!tenant && members.data?.[0]) setTenant(members.data[0].tenantId);
+  const member = members.data?.find((m) => m.tenantId === tenant);
+  const scope = member?.tenantId + "-" + member?.version;
   return (
     <>
       <nav>
@@ -120,54 +132,76 @@ function Shell() {
         </div>
       </nav>
       <main>
-        {members.isPending ? (
-          <p>Verificando acesso…</p>
-        ) : members.isError ? (
-          <>
-            <p role="alert">{members.error.message}</p>
-            <button onClick={() => void members.refetch()}>
-              Tentar novamente
-            </button>
-          </>
-        ) : !member ? (
-          <p role="alert">Sem vínculo autorizado.</p>
-        ) : section === "catalog" ? (
-          <Suspense fallback={<p>Carregando cadastros…</p>}>
-            <Catalog key={member.tenantId} member={member} />
-          </Suspense>
-        ) : section === "inventory" ? (
-          <Inventory key={member.tenantId} member={member} />
-        ) : section === "profile" ? (
-          <section>
-            <header>
-              <h1>Organização</h1>
-            </header>
-            <div className="detail">
-              <label>
-                Empresa ativa
-                <select
-                  value={member.tenantId}
-                  onChange={(e) => setTenant(e.target.value)}
+        <Workspace key={scope}>
+          {members.isPending ? (
+            <p>Verificando acesso…</p>
+          ) : members.isError ? (
+            <>
+              <p role="alert">{members.error.message}</p>
+              <button onClick={() => void members.refetch()}>
+                Tentar novamente
+              </button>
+            </>
+          ) : !member ? (
+            <section>
+              <p role="alert">Sem vínculo autorizado na empresa selecionada.</p>
+              {members.data.map((m) => (
+                <button
+                  key={m.tenantId}
+                  onClick={() => {
+                    navigate("profile");
+                    setTenant(m.tenantId);
+                  }}
                 >
-                  {members.data.map((m) => (
-                    <option key={m.tenantId} value={m.tenantId}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p>
-                {member.role === "ADMIN"
-                  ? "Administrador"
-                  : member.role === "WAREHOUSE"
-                    ? "Operador de armazém"
-                    : "Auditor"}
-              </p>
-            </div>
-          </section>
-        ) : (
-          <Jobs key={member.tenantId} member={member} />
-        )}
+                  Acessar {m.name}
+                </button>
+              ))}
+            </section>
+          ) : section === "catalog" ? (
+            <Suspense fallback={<p>Carregando cadastros…</p>}>
+              <Catalog key={scope} member={member} />
+            </Suspense>
+          ) : section === "inventory" ? (
+            <Inventory key={scope} member={member} />
+          ) : section === "profile" ? (
+            <>
+              <section>
+                <header>
+                  <h1>Organização</h1>
+                </header>
+                <div className="detail">
+                  <label>
+                    Empresa ativa
+                    <select
+                      value={member.tenantId}
+                      onChange={(e) => setTenant(e.target.value)}
+                    >
+                      {members.data.map((m) => (
+                        <option key={m.tenantId} value={m.tenantId}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p>
+                    {member.role === "ADMIN"
+                      ? "Administrador"
+                      : member.role === "WAREHOUSE"
+                        ? "Operador de armazém"
+                        : "Auditor"}
+                  </p>
+                </div>
+              </section>
+              {member.role === "ADMIN" && (
+                <Suspense fallback={<p>Carregando acessos…</p>}>
+                  <Permissions key={scope} tenant={member.tenantId} />
+                </Suspense>
+              )}
+            </>
+          ) : (
+            <Jobs key={scope} member={member} />
+          )}
+        </Workspace>
       </main>
     </>
   );
