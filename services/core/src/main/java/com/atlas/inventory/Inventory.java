@@ -94,7 +94,7 @@ class Inventory {
       boolean block,
       @NotBlank @Size(max = 200) String reason) {}
 
-  record Allocation(UUID id, UUID productId, long quantity, Instant expiresAt) {}
+  record Allocation(UUID id, UUID productId, long quantity, Instant expiresAt, UUID orderLineId) {}
 
   private int offset(int page) {
     if (page < 0 || page > 100000) throw new ResponseStatusException(BAD_REQUEST);
@@ -163,7 +163,7 @@ class Inventory {
       @RequestParam(defaultValue = "0") int page) {
     access.require(jwt, tenant, siteId, false);
     return db.sql(
-            "select id,product_id,quantity,expires_at from reservation where tenant_id=? and site_id=? and released_at is null order by expires_at,id limit 50 offset ?")
+            "select id,product_id,quantity,expires_at,order_line_id from reservation where tenant_id=? and site_id=? and released_at is null order by expires_at,id limit 50 offset ?")
         .params(tenant, siteId, offset(page))
         .query(Allocation.class)
         .list();
@@ -201,7 +201,14 @@ class Inventory {
         "StockReleased",
         r.reason,
         List.of(id, r),
-        () -> ledger.release(tenant, r.siteId, id, r.reason));
+        () -> {
+          if (db.sql(
+                  "select exists(select from reservation where tenant_id=? and site_id=? and id=? and order_line_id is not null)")
+              .params(tenant, r.siteId, id)
+              .query(Boolean.class)
+              .single()) throw new ResponseStatusException(CONFLICT);
+          return ledger.release(tenant, r.siteId, id, r.reason);
+        });
   }
 
   @PostMapping("/inventory/receipts")
