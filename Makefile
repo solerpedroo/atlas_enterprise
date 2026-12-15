@@ -17,7 +17,8 @@ up:
 	scripts/compose up -d
 	scripts/wait
 migrate:
-	scripts/compose up -d --force-recreate
+	scripts/compose down
+	scripts/compose up -d
 	scripts/wait
 seed:
 	scripts/seed
@@ -45,6 +46,7 @@ test-security:
 	scripts/browser -g 'separação'
 test-e2e:
 	scripts/browser --grep-invert 'restart'
+	scripts/integration
 test-resilience:
 	scripts/restart-test
 verify: lint test-unit test-integration test-contract test-e2e
