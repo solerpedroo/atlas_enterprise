@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if ! command -v docker >/dev/null; then
+  directory=$(mktemp -d)
+  export DOCKER_HOST=unix://$directory/podman.sock
+  export TESTCONTAINERS_RYUK_DISABLED=true TESTCONTAINERS_CHECKS_DISABLE=true
+  podman system service --time=0 "$DOCKER_HOST" &
+  process=$!
+  cleanup() {
+    kill "$process" 2>/dev/null || true
+    wait "$process" 2>/dev/null || true
+    rm -f "$directory/podman.sock"
+    rmdir "$directory"
+  }
+  trap cleanup EXIT
+  for _ in {1..50}; do
+    [[ -S $directory/podman.sock ]] && break
+    sleep 0.1
+  done
+  test -S "$directory/podman.sock"
+fi
+rm -f services/core/target/jacoco.exec
+scripts/maven -Pintegration verify
