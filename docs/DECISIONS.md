@@ -12,3 +12,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [006](adr/006-simulation.md) | Isolamento de cenário |
 | [007](adr/007-scenes.md) | Geografia e cena |
 | [008](adr/008-runtime.md) | Execução local |
+| [009](adr/009-stock.md) | Ledger, reservas, contagem e cursor |
