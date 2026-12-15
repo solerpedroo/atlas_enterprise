@@ -36,6 +36,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/counts/{id}/observe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/counts/{id}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/inspections": {
         parameters: {
             query?: never;
@@ -290,6 +338,11 @@ export interface components {
             /** Format: int64 */
             quantity?: number;
         };
+        Approval: {
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
         Arrival: {
             /** Format: int64 */
             quantity?: number;
@@ -428,6 +481,13 @@ export interface components {
             name: string;
             zone: string;
         };
+        Observation: {
+            /** Format: int64 */
+            counted: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
         Product: {
             /** Format: int64 */
             costCents?: number;
@@ -498,6 +558,24 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        Session: {
+            /** Format: int64 */
+            counted?: number;
+            /** Format: int64 */
+            expected?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            openedAt?: string;
+            /** Format: uuid */
+            openedBy?: string;
+            reason?: string;
+            state?: string;
+            /** Format: uuid */
+            stockId?: string;
+            /** Format: int64 */
+            stockVersion?: number;
+        };
         Site: {
             active?: boolean;
             code?: string;
@@ -517,6 +595,12 @@ export interface components {
         };
         Smoke: {
             massesG: number[];
+        };
+        Start: {
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            stockId: string;
         };
         Transfer: {
             /** Format: uuid */
@@ -588,6 +672,117 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Balance"][];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query: {
+                siteId: string;
+                stockId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Session"][];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Start"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    count: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Observation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    approve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Approval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
