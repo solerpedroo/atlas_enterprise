@@ -16,3 +16,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [010](adr/010-network.md) | Rede operacional e revisões |
 | [011](adr/011-stock-risk.md) | Consumo interno e indicadores |
 | [012](adr/012-delegation.md) | Autoridade e revogação de vínculos |
+| [013](adr/013-export-storage.md) | Arquivos CSV e armazenamento local |
