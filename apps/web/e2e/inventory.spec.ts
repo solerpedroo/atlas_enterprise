@@ -33,11 +33,11 @@ test("G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento"
     maxStackG: 300,
     perishable: true,
   });
-  const sites = await (await get("sites")).json();
+  const sites = await client(request, headers).sites();
   const { mainLocation: locationId } = sites.find(
     (s: { id: string }) => s.id === siteId,
-  );
-  const dest = sites.find((s: { code: string }) => s.code === "CD-01");
+  )!;
+  const dest = sites.find((s) => s.code === "CD-01")!;
   const input = {
     siteId,
     locationId,
@@ -178,7 +178,7 @@ test("G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento"
   expect((await other.get(balanceUrl)).status()).toBe(404);
   expect((await other.post("reservations", reserve)).status()).toBe(404);
   await otherPage.close();
-  const audit = await (await get("audit")).json();
+  const audit = await (await get("audit?action=StockReserved")).json();
   expect(
     audit.filter(
       (entry: { action: string }) => entry.action === "StockReserved",
@@ -351,8 +351,8 @@ test("IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor", asy
     login(lab, "admin.lab"),
   ]);
   const admin = client(request, writer);
-  const sites = await (await admin.get("sites")).json();
-  const site = sites.find((s: { code: string }) => s.code === "FAB-01");
+  const sites = await admin.sites();
+  const site = sites.find((s) => s.code === "FAB-01")!;
   const stock = await (
     await admin.get("inventory/balances?siteId=" + site.id)
   ).json();
