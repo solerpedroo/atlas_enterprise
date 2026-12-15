@@ -5,6 +5,7 @@ import static org.springframework.http.HttpStatus.*;
 import com.atlas.audit.Journal;
 import com.atlas.identity.Access;
 import com.atlas.network.Catalog.NewProduct;
+import com.atlas.storage.Exports;
 import jakarta.validation.*;
 import jakarta.validation.constraints.*;
 import java.io.*;
@@ -29,7 +30,16 @@ class ProductCsv {
   private final JdbcClient db;
   private final Journal journal;
 
-  ProductCsv(Access access, Catalog catalog, Validator validator, JdbcClient db, Journal journal) {
+  private final Exports exports;
+
+  ProductCsv(
+      Exports exports,
+      Access access,
+      Catalog catalog,
+      Validator validator,
+      JdbcClient db,
+      Journal journal) {
+    this.exports = exports;
     this.access = access;
     this.catalog = catalog;
     this.validator = validator;
@@ -82,6 +92,36 @@ class ProductCsv {
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
         .header("Content-Disposition", "attachment; filename=products.csv")
         .body(buffer.toString());
+  }
+
+  record ExportPage(@NotNull @Min(0) @Max(10000) Integer page) {}
+
+  @PostMapping("/exports")
+  Journal.Receipt archive(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @Valid @RequestBody ExportPage page) {
+    access.require(jwt, tenant, true);
+    var actor = UUID.fromString(jwt.getSubject());
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "CatalogArchived",
+        "Arquivo CSV do catálogo",
+        page,
+        () -> {
+          try {
+            var csv =
+                Objects.requireNonNull(export(jwt, tenant, page.page).getBody())
+                    .getBytes(StandardCharsets.UTF_8);
+            var file = exports.store(tenant, actor, page.page, csv);
+            return new Journal.Change(file.id(), null, file);
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
   }
 
   static int number(CSVRecord row, int n) {
