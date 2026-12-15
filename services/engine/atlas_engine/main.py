@@ -1,0 +1,147 @@
+import json
+import os
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any
+
+import pika
+import psycopg
+from fastapi import FastAPI, HTTPException, Response
+from pika.exceptions import AMQPError
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
+from psycopg.types.json import Jsonb
+from pydantic import ValidationError
+
+from .jobs import Request, compute
+
+ready = threading.Event()
+completed = Counter("atlas_engine_published", "Confirmed results")
+
+
+def persist(db: psycopg.Connection[Any], request: Request) -> bytes:
+    with db.transaction():
+        result = compute(request)
+        db.execute(
+            "insert into engine_inbox(event_id,tenant_id,job_id,response) values(%s,%s,%s,%s) on conflict do nothing",
+            (
+                request.eventId,
+                request.tenantId,
+                request.aggregateId,
+                Jsonb(result.model_dump(mode="json")),
+            ),
+        )
+        row = db.execute(
+            "select response::text from engine_inbox where event_id=%s and tenant_id=%s and job_id=%s",
+            (request.eventId, request.tenantId, request.aggregateId),
+        ).fetchone()
+        if not row:
+            raise ValueError("invalid replay")
+        return str(row[0]).encode()
+
+
+def consume(stop: threading.Event) -> None:
+    while not stop.is_set():
+        try:
+            params = pika.ConnectionParameters(
+                host="broker",
+                credentials=pika.PlainCredentials(
+                    "atlas", os.environ["BROKER_PASSWORD"]
+                ),
+                heartbeat=30,
+                blocked_connection_timeout=8,
+            )
+            with (
+                psycopg.connect(
+                    host="db",
+                    dbname="results",
+                    user="engine",
+                    password=os.environ["ENGINE_PASSWORD"],
+                    connect_timeout=4,
+                    autocommit=True,
+                ) as db,
+                pika.BlockingConnection(params) as conn,
+            ):
+                channel = conn.channel()
+                channel.confirm_delivery()
+                channel.queue_declare(queue="atlas.request", passive=True)
+                while not stop.is_set():
+                    method, _, body = channel.basic_get("atlas.request", auto_ack=False)
+                    if method is None:
+                        ready.set()
+                        conn.sleep(0.25)
+                        continue
+                    if method.delivery_tag is None:
+                        raise RuntimeError("missing delivery tag")
+                    try:
+                        if body is None or len(body) > 16384:
+                            raise ValueError("oversize")
+                        request = Request.model_validate_json(body)
+                        response = persist(db, request)
+                    except (ValidationError, ValueError):
+                        channel.basic_reject(method.delivery_tag, requeue=False)
+                        print(json.dumps({"event": "rejected"}), flush=True)
+                        continue
+                    channel.basic_publish(
+                        exchange="",
+                        routing_key="atlas.result",
+                        body=response,
+                        mandatory=True,
+                        properties=pika.BasicProperties(
+                            content_type="application/json", delivery_mode=2
+                        ),
+                    )
+                    channel.basic_ack(method.delivery_tag)
+                    completed.inc()
+                    print(
+                        json.dumps(
+                            {
+                                "job": str(request.aggregateId),
+                                "correlationId": str(request.correlationId),
+                                "event": "published",
+                            }
+                        ),
+                        flush=True,
+                    )
+        except (
+            AMQPError,
+            psycopg.Error,
+            OSError,
+            RuntimeError,
+        ) as error:
+            ready.clear()
+            print(
+                json.dumps({"event": "reconnect", "reason": type(error).__name__}),
+                flush=True,
+            )
+            stop.wait(3)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    stop = threading.Event()
+    worker = threading.Thread(target=consume, args=(stop,), daemon=True)
+    worker.start()
+    yield
+    stop.set()
+    worker.join(5)
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
+
+
+@app.get("/health/live")
+def live() -> dict[str, str]:
+    return {"status": "UP"}
+
+
+@app.get("/health/ready")
+def readiness() -> dict[str, str]:
+    if not ready.is_set():
+        raise HTTPException(status_code=503)
+    return live()
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
