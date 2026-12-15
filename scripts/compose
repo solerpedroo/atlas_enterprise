@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project=${COMPOSE_PROJECT_NAME:-atlas_lite}
+export ATLAS_IMAGE_SCOPE="$project"
 if command -v docker >/dev/null; then
   exec docker compose -p "$project" "$@"
 fi
