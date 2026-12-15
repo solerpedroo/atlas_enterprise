@@ -28,6 +28,11 @@ const kinds: Record<string, string> = {
   RESERVE: "Reserva",
   RELEASE: "Liberação",
   ADJUST: "Ajuste",
+  CONSUME: "Consumo",
+  SCRAP: "Descarte",
+  RETURN: "Devolução",
+  SHIP: "Expedição",
+  PRODUCE: "Produção",
 };
 const stamp = (s: string) =>
   new Date(s).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -110,6 +115,12 @@ function Positions({
 }) {
   const tenant = member.tenantId;
   const [page, setPage] = useState(0);
+  const [filters, filter] = useState({
+    sku: "",
+    lot: "",
+    fromDate: "",
+    toDate: "",
+  });
   const [id, select] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [tab, setTab] = useState("moves");
@@ -118,19 +129,37 @@ function Positions({
   const prefix = ["stock", tenant, site.id];
   const streamStatus = useStockStream(tenant, site.id);
   const params = "?siteId=" + site.id;
+  const stockSearch = new URLSearchParams({
+    sku: filters.sku,
+    lot: filters.lot,
+  }).toString();
+  const dates = new URLSearchParams();
+  if (filters.fromDate) dates.set("fromDate", filters.fromDate);
+  if (filters.toDate) dates.set("toDate", filters.toDate);
   const balances = useQuery({
-    queryKey: [...prefix, "balances", page],
+    queryKey: [...prefix, "balances", page, stockSearch],
     queryFn: () =>
-      api<Balance[]>("inventory/balances" + params + "&page=" + page, tenant),
+      api<Balance[]>(
+        "inventory/balances" + params + "&" + stockSearch + "&page=" + page,
+        tenant,
+      ),
   });
   const selected =
     balances.data?.find((b) => b.id === id) ?? balances.data?.[0];
   const history = useQuery({
-    queryKey: [...prefix, "history", selected?.id, detailPage],
+    queryKey: [
+      ...prefix,
+      "history",
+      selected?.id,
+      detailPage,
+      dates.toString(),
+    ],
     queryFn: () =>
       api<Movement[]>(
         "inventory/movements" +
           params +
+          "&" +
+          dates.toString() +
           "&stockId=" +
           selected?.id +
           "&page=" +
@@ -199,7 +228,82 @@ function Positions({
         sites={sites}
         stock={selected}
         canWrite={canWrite}
+        inspectSku={(sku) => {
+          filter({ sku, lot: "", fromDate: "", toDate: "" });
+          setPage(0);
+          pick("");
+        }}
       />
+      <form
+        key={JSON.stringify(filters)}
+        className="stock-filters"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const f = new FormData(event.currentTarget);
+          const fromDate = String(f.get("fromDate")),
+            toDate = String(f.get("toDate"));
+          const end = event.currentTarget.elements.namedItem(
+            "toDate",
+          ) as HTMLInputElement;
+          end.setCustomValidity(
+            fromDate && toDate && fromDate > toDate
+              ? "Escolha uma data posterior ou igual ao início."
+              : "",
+          );
+          if (!event.currentTarget.reportValidity()) return;
+          filter({
+            sku: String(f.get("sku")).trim(),
+            lot: String(f.get("lot")).trim(),
+            fromDate,
+            toDate,
+          });
+          setPage(0);
+          pick("");
+        }}
+      >
+        <label>
+          Prefixo do SKU
+          <input name="sku" maxLength={40} defaultValue={filters.sku} />
+        </label>
+        <label>
+          Prefixo do lote
+          <input name="lot" maxLength={64} defaultValue={filters.lot} />
+        </label>
+        <label>
+          Movimentos desde
+          <input
+            type="date"
+            name="fromDate"
+            defaultValue={filters.fromDate}
+            onChange={(e) => {
+              const end = e.currentTarget.form?.elements.namedItem(
+                "toDate",
+              ) as HTMLInputElement;
+              end.setCustomValidity("");
+            }}
+          />
+        </label>
+        <label>
+          Até a data
+          <input
+            type="date"
+            name="toDate"
+            defaultValue={filters.toDate}
+            onChange={(e) => e.currentTarget.setCustomValidity("")}
+          />
+        </label>
+        <button type="submit">Filtrar</button>
+        <button
+          type="reset"
+          onClick={() => {
+            filter({ sku: "", lot: "", fromDate: "", toDate: "" });
+            setPage(0);
+            pick("");
+          }}
+        >
+          Limpar filtros
+        </button>
+      </form>
       <div className="stock">
         <section>
           <header>
@@ -360,7 +464,9 @@ function Positions({
                   Reservas da unidade
                 </button>
               </div>
-              <small>Horário de Brasília</small>
+              <small>
+                {tab === "moves" ? site.zone : "Horário de Brasília"}
+              </small>
             </header>
             {records.isPending ? (
               <p>Consultando registros…</p>
@@ -389,9 +495,33 @@ function Positions({
                     <tbody>
                       {history.data?.map((m) => (
                         <tr key={m.id}>
-                          <td>{stamp(m.occurredAt)}</td>
+                          <td>
+                            {new Date(m.occurredAt).toLocaleString("pt-BR", {
+                              timeZone: site.zone,
+                            })}
+                          </td>
                           <td>{kinds[m.kind] ?? m.kind}</td>
-                          <td>{m.reason}</td>
+                          <td>
+                            <details>
+                              <summary className="cursor-pointer">
+                                {m.reason}
+                              </summary>
+                              <small>
+                                Movimento · {m.id}
+                                <br />
+                                Referência · {m.reference}
+                              </small>
+                              {canWrite && m.kind === "CONSUME" && (
+                                <ReturnForm
+                                  key={m.id}
+                                  movement={m}
+                                  stock={selected}
+                                  tenant={tenant}
+                                  siteId={site.id}
+                                />
+                              )}
+                            </details>
+                          </td>
                           <td>{m.physicalDelta}</td>
                           <td>{m.reservedDelta}</td>
                           <td>{m.blockedDelta}</td>
@@ -454,6 +584,80 @@ function Positions({
             />
           </section>
         </>
+      )}
+    </>
+  );
+}
+
+function ReturnForm({
+  movement,
+  stock,
+  tenant,
+  siteId,
+}: {
+  movement: Movement;
+  stock: Balance;
+  tenant: string;
+  siteId: string;
+}) {
+  const client = useQueryClient();
+  const key = useRef({ signature: "", id: "" });
+  const mutation = useMutation({
+    mutationFn: async (data: object) => {
+      const signature = JSON.stringify(data);
+      if (key.current.signature !== signature)
+        key.current = { signature, id: crypto.randomUUID() };
+      return api<{ id: string }>(
+        "inventory/issues/" + movement.id + "/returns",
+        tenant,
+        data,
+        key.current.id,
+      );
+    },
+    onSuccess: () => {
+      key.current.signature = "";
+    },
+    onSettled: () =>
+      client.invalidateQueries({ queryKey: ["stock", tenant, siteId] }),
+  });
+  return (
+    <>
+      <form
+        className="flex flex-wrap items-end"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          if (confirm("Devolver o material consumido para quarentena?"))
+            mutation.mutate({
+              stockId: stock.id,
+              version: stock.version,
+              siteId,
+              quantity: Number(f.get("quantity")),
+              reason: String(f.get("reason")).trim(),
+            });
+        }}
+      >
+        <label>
+          Quantidade devolvida
+          <input
+            required
+            type="number"
+            name="quantity"
+            min={1}
+            max={-movement.physicalDelta}
+          />
+        </label>
+        <label>
+          Motivo da devolução
+          <input name="reason" maxLength={200} required pattern=".*\S.*" />
+        </label>
+        <button disabled={mutation.isPending}>Devolver à quarentena</button>
+      </form>
+      {mutation.error && <p role="alert">{mutation.error.message}</p>}
+      {mutation.data && (
+        <p role="status">
+          Devolução registrada · {mutation.data.id.slice(0, 8)}
+        </p>
       )}
     </>
   );
