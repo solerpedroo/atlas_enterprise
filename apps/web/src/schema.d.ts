@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/incoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["incoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/inspections": {
         parameters: {
             query?: never;
@@ -126,6 +142,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["risks"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -408,6 +440,19 @@ export interface components {
             /** Format: uuid */
             resource?: string;
         };
+        Incoming: {
+            /** Format: int64 */
+            arrived?: number;
+            /** Format: uuid */
+            id?: string;
+            lot?: string;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: int64 */
+            remaining?: number;
+            sku?: string;
+            uom?: string;
+        };
         Inspection: {
             block?: boolean;
             /** Format: int64 */
@@ -573,6 +618,22 @@ export interface components {
             quantity?: number;
             /** Format: uuid */
             siteId: string;
+        };
+        Risk: {
+            /** Format: int64 */
+            available?: number;
+            /** Format: int64 */
+            expired?: number;
+            /** Format: int64 */
+            expiring?: number;
+            /** Format: int32 */
+            oldestDays?: number;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int64 */
+            safety?: number;
+            sku?: string;
+            uom?: string;
         };
         Session: {
             /** Format: int64 */
@@ -807,6 +868,31 @@ export interface operations {
             };
         };
     };
+    incoming: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Incoming"][];
+                };
+            };
+        };
+    };
     inspect: {
         parameters: {
             query?: never;
@@ -883,6 +969,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    risks: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Risk"][];
                 };
             };
         };
