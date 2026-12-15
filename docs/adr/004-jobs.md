@@ -1,0 +1,5 @@
+# 004 · Entrega pelo menos uma vez
+
+Commit local do job e outbox antecede publicação. Um publicador seleciona uma linha pendente com SKIP LOCKED a cada 500 ms. Exige roteamento e publisher confirm antes de marcar publicada. Após oito tentativas com espera exponencial, mantém o registro e termina o diagnóstico com PUBLISH_LIMIT. A trava pode durar até o timeout do confirm. Medir vazão antes de escalar.
+
+O worker valida esquema e hash e salva o evento de resultado na inbox própria antes da publicação persistente. Redelivery recupera a resposta original pelo eventId, empresa e job. Confirmar no RabbitMQ antes do ack da entrada. O core valida tenant, origem, hash, algoritmo e soma recalculada. Inbox e transição condicional compartilham transação. Em falha, a mensagem pode repetir. O consumidor Java tenta quatro vezes antes de atlas.dead. Rejeitada a suposição de entrega única pela rede. Ver [confirmações RabbitMQ](https://www.rabbitmq.com/docs/confirms). A fila morta não é reprocessada automaticamente. O mecanismo completo de lease, cancelamento, progresso e reprocessamento auditado pertence a G7.
