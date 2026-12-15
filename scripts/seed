@@ -13,7 +13,7 @@ while (($#)); do
 done
 [[ "$seed" =~ ^(0|[1-9][0-9]{0,8})$ && "$fixture" =~ ^(demo|micro)$ ]] || exit 2
 echo "fixture=$fixture seed=$seed"
-files=(identity stock network)
+files=(identity stock network customer)
 if [[ $fixture == demo ]]; then files+=(demo); fi
 for file in "${files[@]}"; do
   scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -v seed="$seed" -U postgres -d atlas < "data/seed/$file.sql"
