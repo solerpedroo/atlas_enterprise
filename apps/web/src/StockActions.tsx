@@ -45,7 +45,7 @@ export function StockActions({
       const list: Product[] = [];
       for (let i = 0; ; i++) {
         const items = await api<Product[]>("products?page=" + i, tenant);
-        list.push(...items);
+        list.push(...items.filter((item) => item.active));
         if (items.length < 50) return list;
       }
     },
