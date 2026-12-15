@@ -65,6 +65,12 @@ class Ledger {
   }
 
   Change reserve(UUID tenant, UUID site, UUID product, long quantity, int minutes) {
+    if (!db.sql("select active from product where tenant_id=? and id=? for share")
+        .params(tenant, product)
+        .query(Boolean.class)
+        .optional()
+        .orElseThrow(() -> new ResponseStatusException(NOT_FOUND)))
+      throw new ResponseStatusException(CONFLICT);
     var candidates =
         db.sql(
                 """
