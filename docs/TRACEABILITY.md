@@ -28,9 +28,9 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | INV-04 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | INV-05 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | INV-06 | 1 | StockQueries, StockActions.tsx | issues.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
-| ORD-01 | 2 | — | — | — | NOT_STARTED | — | — | — |
-| ORD-02 | 2 | — | — | — | NOT_STARTED | — | — | — |
-| ORD-03 | 2 | — | — | — | NOT_STARTED | — | — | — |
+| ORD-01 | 2 | orders, inventory, integration, apps/web | orders.spec.ts | scripts/browser -g ORD-01 | IN_PROGRESS | [pedidos](evidence/wave-02/orders-c4aff06.txt) | c4aff06 | Até o cancelamento antes do despacho |
+| ORD-02 | 2 | orders, inventory, integration, apps/web | orders.spec.ts | scripts/browser -g ORD-01 | IN_PROGRESS | [pedidos](evidence/wave-02/orders-c4aff06.txt) | c4aff06 | Horizonte físico, faltam entradas planejadas |
+| ORD-03 | 2 | orders, inventory, integration, apps/web | orders.spec.ts | scripts/browser -g ORD-01 | IN_PROGRESS | [pedidos](evidence/wave-02/orders-c4aff06.txt) | c4aff06 | Portal e eventos comerciais, sem etapas posteriores |
 | ORD-04 | 2 | — | — | — | NOT_STARTED | — | — | — |
 | PUR-01 | 2 | — | — | — | NOT_STARTED | — | — | — |
 | PUR-02 | 2 | — | — | — | NOT_STARTED | — | — | — |
