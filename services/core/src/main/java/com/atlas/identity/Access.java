@@ -29,8 +29,15 @@ public class Access {
   }
 
   public Membership require(Jwt jwt, UUID tenant, boolean admin) {
+    var membership = context(jwt, tenant);
+    if (membership.role().equals("CUSTOMER") || admin && !membership.role().equals("ADMIN"))
+      throw new ResponseStatusException(FORBIDDEN);
+    return membership;
+  }
+
+  public Membership context(Jwt jwt, UUID tenant) {
     return memberships(jwt).stream()
-        .filter(m -> m.tenantId().equals(tenant) && (!admin || m.role().equals("ADMIN")))
+        .filter(m -> m.tenantId().equals(tenant))
         .findFirst()
         .orElseThrow(() -> new ResponseStatusException(FORBIDDEN));
   }
