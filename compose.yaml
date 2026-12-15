@@ -1,6 +1,6 @@
 services:
   web:
-    image: localhost/atlas-web:0.1.0
+    image: localhost/atlas-web:0.1.0-${ATLAS_IMAGE_SCOPE:-lite}
     build: ./apps/web
     depends_on:
       auth: {condition: service_healthy}
@@ -13,7 +13,7 @@ services:
       timeout: 3s
       retries: 30
   core:
-    image: localhost/atlas-core:0.1.0
+    image: localhost/atlas-core:0.1.0-${ATLAS_IMAGE_SCOPE:-lite}
     build: ./services/core
     depends_on:
       db: {condition: service_healthy}
@@ -28,7 +28,7 @@ services:
       timeout: 4s
       retries: 24
   engine:
-    image: localhost/atlas-engine:0.1.0
+    image: localhost/atlas-engine:0.1.0-${ATLAS_IMAGE_SCOPE:-lite}
     build: ./services/engine
     depends_on:
       db: {condition: service_healthy}
