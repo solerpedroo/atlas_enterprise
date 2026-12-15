@@ -12,6 +12,7 @@ import {
   Building2,
   SunMoon,
   Workflow,
+  ClipboardList,
   Boxes,
   FolderTree,
 } from "lucide-react";
@@ -22,6 +23,7 @@ import "@fontsource-variable/inter/index.css";
 import "./theme.css";
 
 const Permissions = lazy(() => import("./Permissions"));
+const Orders = lazy(() => import("./Orders"));
 const Catalog = lazy(() => import("./Catalog"));
 const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 10000 } },
@@ -79,32 +81,47 @@ function Shell() {
   });
   if (!tenant && members.data?.[0]) setTenant(members.data[0].tenantId);
   const member = members.data?.find((m) => m.tenantId === tenant);
+  const portal = member?.role === "CUSTOMER";
   const scope = member?.tenantId + "-" + member?.version;
   return (
     <>
       <nav>
         <Logo />
         <div className="flex gap-2 flex-wrap">
+          {!portal && (
+            <>
+              {" "}
+              <button
+                aria-pressed={section === "jobs"}
+                onClick={() => navigate("jobs")}
+              >
+                <Workflow />
+                Execuções
+              </button>
+              <button
+                aria-pressed={section === "catalog"}
+                onClick={() => navigate("catalog")}
+              >
+                <FolderTree />
+                Cadastros
+              </button>
+              <button
+                aria-pressed={section === "inventory"}
+                onClick={() => navigate("inventory")}
+              >
+                <Boxes />
+                Estoque
+              </button>
+            </>
+          )}
           <button
-            aria-pressed={section === "jobs"}
-            onClick={() => navigate("jobs")}
+            aria-pressed={
+              section === "orders" || (portal && section !== "profile")
+            }
+            onClick={() => navigate("orders")}
           >
-            <Workflow />
-            Execuções
-          </button>
-          <button
-            aria-pressed={section === "catalog"}
-            onClick={() => navigate("catalog")}
-          >
-            <FolderTree />
-            Cadastros
-          </button>
-          <button
-            aria-pressed={section === "inventory"}
-            onClick={() => navigate("inventory")}
-          >
-            <Boxes />
-            Estoque
+            <ClipboardList />
+            Pedidos
           </button>
           <button
             aria-pressed={section === "profile"}
@@ -157,6 +174,10 @@ function Shell() {
                 </button>
               ))}
             </section>
+          ) : section === "orders" || (portal && section !== "profile") ? (
+            <Suspense fallback={<p>Carregando pedidos…</p>}>
+              <Orders member={member} />
+            </Suspense>
           ) : section === "catalog" ? (
             <Suspense fallback={<p>Carregando cadastros…</p>}>
               <Catalog key={scope} member={member} />
@@ -188,7 +209,9 @@ function Shell() {
                       ? "Administrador"
                       : member.role === "WAREHOUSE"
                         ? "Operador de armazém"
-                        : "Auditor"}
+                        : portal
+                          ? "Cliente"
+                          : "Auditor"}
                   </p>
                 </div>
               </section>
