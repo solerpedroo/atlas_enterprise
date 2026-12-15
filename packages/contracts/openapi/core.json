@@ -1254,6 +1254,23 @@
                     },
                     {
                         "in": "query",
+                        "name": "action",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "correlationId",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
                         "name": "page",
                         "required": false,
                         "schema": {
