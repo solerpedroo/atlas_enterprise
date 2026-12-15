@@ -1,3 +1,4 @@
+import { Counts } from "./Counts";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -180,7 +181,7 @@ function Positions({ member, site }: { member: Membership; site: Site }) {
     },
     onError: () => refresh(),
   });
-  const canWrite = member.role === "ADMIN" && site.active;
+  const canWrite = ["ADMIN", "WAREHOUSE"].includes(member.role) && site.active;
   const records = tab === "moves" ? history : active;
   function pick(stockId: string) {
     select(stockId);
@@ -319,122 +320,130 @@ function Positions({ member, site }: { member: Membership; site: Site }) {
         )}
       </div>
       {selected && (
-        <section className="recent">
-          <header>
-            <div className="flex gap-2 flex-wrap">
-              <button
-                aria-pressed={tab === "moves"}
-                onClick={() => {
-                  setTab("moves");
-                  detail(0);
-                }}
-              >
-                <History />
-                Movimentos do lote
-              </button>
-              <button
-                aria-pressed={tab === "active"}
-                onClick={() => {
-                  setTab("active");
-                  detail(0);
-                }}
-              >
-                Reservas da unidade
-              </button>
-            </div>
-            <small>Horário de Brasília</small>
-          </header>
-          {records.isPending ? (
-            <p>Consultando registros…</p>
-          ) : records.isError ? (
-            <p role="alert">{records.error.message}</p>
-          ) : !records.data.length ? (
-            <p className="empty">Nenhum registro nesta página.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              {tab === "moves" ? (
-                <table>
-                  <thead>
-                    <tr>
-                      {[
-                        "Data",
-                        "Movimento",
-                        "Motivo",
-                        "Δ físico",
-                        "Δ reservado",
-                        "Δ bloqueado",
-                      ].map((h) => (
-                        <th key={h}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {history.data?.map((m) => (
-                      <tr key={m.id}>
-                        <td>{stamp(m.occurredAt)}</td>
-                        <td>{kinds[m.kind] ?? m.kind}</td>
-                        <td>{m.reason}</td>
-                        <td>{m.physicalDelta}</td>
-                        <td>{m.reservedDelta}</td>
-                        <td>{m.blockedDelta}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Reserva</th>
-                      <th>Produto</th>
-                      <th>Quantidade</th>
-                      <th>Expira em</th>
-                      <th>Ação</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {active.data?.map((r) => (
-                      <tr key={r.id}>
-                        <td>{r.id.slice(0, 8)}</td>
-                        <td>
-                          {balances.data?.find(
-                            (b) => b.productId === r.productId,
-                          )?.sku ?? r.productId}
-                        </td>
-                        <td>{r.quantity}</td>
-                        <td>{stamp(r.expiresAt)}</td>
-                        <td>
-                          {canWrite ? (
-                            <button
-                              disabled={command.isPending}
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    "Liberar a reserva e devolver a quantidade ao saldo disponível?",
-                                  )
-                                )
-                                  command.mutate(r.id);
-                              }}
-                            >
-                              Liberar
-                            </button>
-                          ) : (
-                            "Somente leitura"
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          )}
-          <Pager
-            page={detailPage}
-            setPage={detail}
-            count={records.data?.length ?? 0}
+        <>
+          <Counts
+            key={selected.id}
+            member={member}
+            siteId={site.id}
+            balance={selected}
           />
-        </section>
+          <section className="recent">
+            <header>
+              <div className="flex gap-2 flex-wrap">
+                <button
+                  aria-pressed={tab === "moves"}
+                  onClick={() => {
+                    setTab("moves");
+                    detail(0);
+                  }}
+                >
+                  <History />
+                  Movimentos do lote
+                </button>
+                <button
+                  aria-pressed={tab === "active"}
+                  onClick={() => {
+                    setTab("active");
+                    detail(0);
+                  }}
+                >
+                  Reservas da unidade
+                </button>
+              </div>
+              <small>Horário de Brasília</small>
+            </header>
+            {records.isPending ? (
+              <p>Consultando registros…</p>
+            ) : records.isError ? (
+              <p role="alert">{records.error.message}</p>
+            ) : !records.data.length ? (
+              <p className="empty">Nenhum registro nesta página.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                {tab === "moves" ? (
+                  <table>
+                    <thead>
+                      <tr>
+                        {[
+                          "Data",
+                          "Movimento",
+                          "Motivo",
+                          "Δ físico",
+                          "Δ reservado",
+                          "Δ bloqueado",
+                        ].map((h) => (
+                          <th key={h}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.data?.map((m) => (
+                        <tr key={m.id}>
+                          <td>{stamp(m.occurredAt)}</td>
+                          <td>{kinds[m.kind] ?? m.kind}</td>
+                          <td>{m.reason}</td>
+                          <td>{m.physicalDelta}</td>
+                          <td>{m.reservedDelta}</td>
+                          <td>{m.blockedDelta}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Reserva</th>
+                        <th>Produto</th>
+                        <th>Quantidade</th>
+                        <th>Expira em</th>
+                        <th>Ação</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {active.data?.map((r) => (
+                        <tr key={r.id}>
+                          <td>{r.id.slice(0, 8)}</td>
+                          <td>
+                            {balances.data?.find(
+                              (b) => b.productId === r.productId,
+                            )?.sku ?? r.productId}
+                          </td>
+                          <td>{r.quantity}</td>
+                          <td>{stamp(r.expiresAt)}</td>
+                          <td>
+                            {canWrite ? (
+                              <button
+                                disabled={command.isPending}
+                                onClick={() => {
+                                  if (
+                                    confirm(
+                                      "Liberar a reserva e devolver a quantidade ao saldo disponível?",
+                                    )
+                                  )
+                                    command.mutate(r.id);
+                                }}
+                              >
+                                Liberar
+                              </button>
+                            ) : (
+                              "Somente leitura"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+            <Pager
+              page={detailPage}
+              setPage={detail}
+              count={records.data?.length ?? 0}
+            />
+          </section>
+        </>
       )}
     </>
   );
