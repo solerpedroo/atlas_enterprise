@@ -26,3 +26,5 @@ BEGIN
  THEN RAISE EXCEPTION 'ledger or authorization failure'; END IF;
 END $$;
 SQL
+
+scripts/check-events
