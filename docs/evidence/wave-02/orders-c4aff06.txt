@@ -1,0 +1,72 @@
+Árvore registrada até c4aff06, ambiente lite existente
+scripts/wait
+scripts/browser -g 'ORD-01|G1|IAM-02|restart.*arquivo'
+scripts/integration
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+
+Running 5 tests using 1 worker
+
+(node:348888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+restored export d081e98f-6409-4275-bb86-6d7e6d05298b 325dbe267e5265e3dd2d95e11b160af04e75f7877ad43d2e5169de583d3a866b
+  ✓  1 e2e/files.spec.ts:73:1 › restart | arquivo preserva conteúdo e checksum (1.6s)
+T833F257E accepted 10 conflicts 40
+partial 4 + 2 + 4 in transit; final 4 + 6; expired excluded; FEFO 2 + 1; tenant B 404
+  ✓  2 e2e/inventory.spec.ts:11:1 › G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento (2.4s)
+  ✓  3 e2e/inventory.spec.ts:199:1 › G1 | estoque no navegador confere com saldo persistido e liberação (1.4s)
+  ✓  4 e2e/inventory.spec.ts:347:1 › IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor (2.8s)
+ATP 6 de 10; falta 4; reposição 4; cancelamento liberou 10; integral 11 sem alocação parcial
+  ✓  5 e2e/orders.spec.ts:6:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (3.4s)
+
+  5 passed (12.0s)
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+(10 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+        43 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ GoodsReceived            |      6 |         6 |        6
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderCancelled           |      2 |         2 |        2
+ OrderConfirmed           |      6 |         6 |        6
+ OrderCreated             |      6 |         6 |        6
+ StockMoved               |      4 |         4 |        4
+ StockReleased            |     14 |        14 |       14
+ StockReserved            |     16 |        16 |       16
+(8 rows)
+
+DO
+exit 0
