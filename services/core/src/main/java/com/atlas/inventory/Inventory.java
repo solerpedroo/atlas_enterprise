@@ -209,7 +209,8 @@ class Inventory {
         r,
         () -> {
           boolean perishable =
-              db.sql("select perishable from product where tenant_id=? and id=?")
+              db.sql(
+                      "select perishable from product where tenant_id=? and id=? and active for share")
                   .params(tenant, r.productId)
                   .query(Boolean.class)
                   .optional()
