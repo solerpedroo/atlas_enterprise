@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p .local
+scripts/compose exec -T core wget -qO- http://127.0.0.1:8080/v3/api-docs | python3 -m json.tool --sort-keys > .local/core.json
+(cd services/engine && uv run --frozen openapi-spec-validator ../../.local/core.json && uv run --frozen python - <<'PY'
+import json
+from pathlib import Path
+from jsonschema import Draft202012Validator
+from atlas_engine.jobs import Request,Result
+for model in Request,Result:
+    schema=model.model_json_schema()
+    Draft202012Validator.check_schema(schema)
+    Path('../../.local/'+model.__name__+'.json').write_text(json.dumps(schema,indent=2,sort_keys=True)+'\n')
+PY
+)
+(cd apps/web && ./node_modules/.bin/openapi-typescript ../../.local/core.json -o ../../.local/schema.d.ts)
+sync_file(){
+ if [[ ${1} == generate ]]; then cp ".local/$2" "$3"; else diff -u "$3" ".local/$2"; fi
+}
+sync_file "${1:-check}" core.json packages/contracts/openapi/core.json
+sync_file "${1:-check}" schema.d.ts apps/web/src/schema.d.ts
+for name in Request Result; do sync_file "${1:-check}" "$name.json" "packages/contracts/events/$name.json"; done
