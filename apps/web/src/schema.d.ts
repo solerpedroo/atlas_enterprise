@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ingest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservations": {
         parameters: {
             query?: never;
@@ -288,6 +320,9 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        Batch: {
+            csv: string;
+        };
         Entry: {
             action?: string;
             /** Format: uuid */
@@ -315,6 +350,11 @@ export interface components {
             stockId: string;
             /** Format: int64 */
             version?: number;
+        };
+        Issue: {
+            detail?: string;
+            /** Format: int64 */
+            line?: number;
         };
         Job: {
             algorithm?: string;
@@ -439,6 +479,14 @@ export interface components {
             reason: string;
             /** Format: uuid */
             siteId: string;
+        };
+        Report: {
+            applied?: boolean;
+            /** Format: uuid */
+            batchId?: string;
+            issues?: components["schemas"]["Issue"][];
+            /** Format: int32 */
+            rows?: number;
         };
         Reserve: {
             /** Format: int32 */
@@ -822,6 +870,59 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ingest: {
+        parameters: {
+            query?: {
+                dryRun?: boolean;
+            };
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Batch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Report"];
                 };
             };
         };
