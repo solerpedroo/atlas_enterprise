@@ -1,0 +1,58 @@
+services:
+  db:
+    image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+    environment:
+      POSTGRES_DB: atlas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      RUNTIME_PASSWORD: ${RUNTIME_PASSWORD:?}
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?}
+      ENGINE_PASSWORD: ${ENGINE_PASSWORD:?}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:?}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./infra/db/init.sh:/docker-entrypoint-initdb.d/20-atlas.sh:ro,Z
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "atlas"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  auth:
+    image: quay.io/keycloak/keycloak@sha256:95de2c5998d1992acdaea863aa4c71054cce7ee2e07db80936c8785564308c4e
+    command: ["start-dev", "--import-realm"]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/identity
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${AUTH_PASSWORD:?}
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: http://localhost:${ATLAS_PORT}/auth
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_MANAGEMENT_RELATIVE_PATH: /
+      ATLAS_ORIGIN: http://localhost:${ATLAS_PORT}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?}
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx512m
+    volumes:
+      - ./infra/keycloak/atlas-realm.json:/opt/keycloak/data/import/atlas-realm.json:ro,Z
+    healthcheck:
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  broker:
+    image: docker.io/library/rabbitmq@sha256:260a1a45e055e8481ca5665bc4468e94b094200f6a58f11e3be0839adf702011
+    hostname: broker
+    environment:
+      RABBITMQ_DEFAULT_USER: atlas
+      RABBITMQ_DEFAULT_PASS: ${BROKER_PASSWORD:?}
+    volumes:
+      - messages:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      interval: 10s
+      timeout: 6s
+      retries: 15
+volumes:
+  database:
+  messages:
