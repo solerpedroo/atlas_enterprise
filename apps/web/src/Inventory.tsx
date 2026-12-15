@@ -1,3 +1,4 @@
+import { useLocations } from "./Network";
 import { StockActions } from "./StockActions";
 import { useStockStream } from "./useStockStream";
 import { Counts } from "./Counts";
@@ -62,17 +63,7 @@ function Pager({
 export function Inventory({ member }: { member: Membership }) {
   const [choice, choose] = useState("");
   const tenant = member.tenantId;
-  const sites = useQuery({
-    queryKey: ["sites", tenant],
-    queryFn: async () => {
-      const all: Site[] = [];
-      for (let page = 0; ; page++) {
-        const next = await api<Site[]>("sites?page=" + page, tenant);
-        all.push(...next);
-        if (next.length < 50) return all;
-      }
-    },
-  });
+  const sites = useLocations(tenant);
   const site =
     sites.data?.find((s) => s.id === choice) ??
     sites.data?.find((s) => s.code === "FAB-01") ??
