@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source .env
+export ATLAS_PORT DEMO_PASSWORD
+cd apps/web
+exec ./node_modules/.bin/playwright test "$@"
