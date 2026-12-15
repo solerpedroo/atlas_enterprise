@@ -552,7 +552,9 @@ function Positions({
                           <td>{r.quantity}</td>
                           <td>{stamp(r.expiresAt)}</td>
                           <td>
-                            {canWrite ? (
+                            {r.orderLineId ? (
+                              "Vinculada a pedido"
+                            ) : canWrite ? (
                               <button
                                 disabled={command.isPending}
                                 onClick={() => {
