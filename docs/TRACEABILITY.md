@@ -4,7 +4,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 
 | ID | Onda | Componente | Teste | Comando | Resultado | Evidência | SHA | Notas |
 |---|---|---|---|---|---|---|---|---|
-| G0 | 0 | — | — | — | IN_PROGRESS | — | — | — |
+| G0 | 0 | compose.yaml, apps/web, services | foundation.spec.ts | scripts/ci | PASS | [clone](evidence/wave-00/ci.txt), [UI](evidence/wave-00/jobs.png) | 924316c | Podman rootless |
 | G1 | 1 | — | — | — | NOT_RUN | — | — | — |
 | G2 | 2 | — | — | — | NOT_RUN | — | — | — |
 | G3 | 3 | — | — | — | NOT_RUN | — | — | — |
