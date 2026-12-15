@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source .env
+[[ "$ATLAS_ENV" == test && ${COMPOSE_PROJECT_NAME:-} == atlas_test_* ]] || { echo 'Exige clone e projeto de teste isolados'; exit 1; }
+scripts/browser -g 'G0.*autenticação'
+scripts/compose down
+scripts/compose up -d
+scripts/wait
+scripts/browser -g 'restart'
