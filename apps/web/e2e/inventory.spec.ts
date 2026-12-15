@@ -206,3 +206,47 @@ test("G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento"
     "partial 4 + 2 + 4 in transit; final 4 + 6; expired excluded; FEFO 2 + 1; tenant B 404",
   );
 });
+
+test("G1 | estoque no navegador confere com saldo persistido e liberação", async ({
+  page,
+  request,
+}) => {
+  const { get } = client(request, await login(page));
+  await page.getByRole("button", { name: "Estoque", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "COMP-A", exact: true }),
+  ).toBeVisible();
+  const site = await page.getByLabel("Unidade de estoque").inputValue();
+  const current = async () =>
+    (await (await get("inventory/balances?siteId=" + site)).json()).find(
+      (b: { sku: string }) => b.sku === "COMP-A",
+    );
+  const before = await current();
+  expect(before.available).toBeGreaterThan(0);
+  const response = page.waitForResponse(
+    (r) => r.url().endsWith("/reservations") && r.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Reservar COMP-A" }).click();
+  const reservation = await (await response).json();
+  await expect(page.getByText(/Reserva confirmada/)).toBeVisible();
+  expect((await current()).available).toBe(before.available - 1);
+  await page.reload();
+  await page.getByRole("button", { name: "Estoque", exact: true }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: before.available - 1 + " UN",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("Reserva de material").first()).toBeVisible();
+  await page.screenshot({ path: "../../.local/inventory.png", fullPage: true });
+  await page.getByRole("button", { name: "Reservas da unidade" }).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("row")
+    .filter({ hasText: reservation.id.slice(0, 8) })
+    .getByRole("button", { name: "Liberar" })
+    .click();
+  await expect(page.getByText(/Reserva liberada/)).toBeVisible();
+  expect((await current()).available).toBe(before.available);
+});
