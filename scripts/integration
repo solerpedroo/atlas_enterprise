@@ -14,3 +14,15 @@ BEGIN
  THEN RAISE EXCEPTION 'isolation or migration failure'; END IF;
 END $$;
 SQL
+scripts/compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SELECT count(*) AS positions, sum(abs(physical_gap)) AS physical, sum(abs(reserved_gap)) AS reserved,
+ sum(abs(blocked_gap)) AS blocked FROM operations.reconciliation;
+DO $$
+BEGIN
+ IF EXISTS (SELECT FROM operations.reconciliation WHERE physical_gap<>0 OR reserved_gap<>0 OR blocked_gap<>0)
+ OR has_column_privilege('atlas_app','operations.stock','physical','UPDATE')
+ OR has_table_privilege('atlas_app','operations.stock_movement','UPDATE')
+ OR has_table_privilege('atlas_app','operations.audit_entry','DELETE')
+ THEN RAISE EXCEPTION 'ledger or authorization failure'; END IF;
+END $$;
+SQL
