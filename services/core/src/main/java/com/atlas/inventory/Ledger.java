@@ -34,7 +34,20 @@ class Ledger {
         .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
   }
 
-  void move(
+  boolean fresh(UUID tenant, UUID stock) {
+    return db.sql(
+            """
+      select l.expires_on is null or l.expires_on>=(now() at time zone w.zone)::date
+      from stock s join inventory_lot l on l.id=s.lot_id and l.tenant_id=s.tenant_id
+      join site w on w.id=s.site_id and w.tenant_id=s.tenant_id
+      where s.tenant_id=? and s.id=? for share of w
+      """)
+        .params(tenant, stock)
+        .query(Boolean.class)
+        .single();
+  }
+
+  UUID move(
       UUID tenant,
       UUID stock,
       UUID ref,
@@ -43,13 +56,14 @@ class Ledger {
       long reserved,
       long blocked,
       String reason) {
-    db.sql(
+    return db.sql(
             """
  insert into stock_movement(tenant_id,stock_id,reference,kind,physical_delta,reserved_delta,blocked_delta,reason)
- values(?,?,?,?,?,?,?,?)
+ values(?,?,?,?,?,?,?,?) returning id
  """)
         .params(tenant, stock, ref, type, physical, reserved, blocked, reason)
-        .update();
+        .query(UUID.class)
+        .single();
   }
 
   UUID position(UUID tenant, UUID site, UUID location, UUID lot) {
@@ -142,7 +156,8 @@ class Ledger {
       long version,
       String reason) {
     var p = lock(tenant, site, source);
-    if (p.version != version || p.available() < amount) throw new ResponseStatusException(CONFLICT);
+    if (p.version != version || p.available() < amount || !fresh(tenant, source))
+      throw new ResponseStatusException(CONFLICT);
     if (db.sql("select location_id=? from stock where tenant_id=? and id=?")
         .params(destination, tenant, source)
         .query(Boolean.class)
