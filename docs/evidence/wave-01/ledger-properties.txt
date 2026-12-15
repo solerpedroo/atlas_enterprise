@@ -1,0 +1,22 @@
+scripts/test-ledger · 7aa7d67 · JaCoCo com dados limpos
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.452 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+17:28:24.683 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 7 migrations to schema "operations", now at version v7 (execution time 00:00.170s)
+timestamp = 2026-12-15T17:28:25.218385490, LedgerIT:rejectsExcessiveQuarantine =
+checks = 20                   | # of not rejected calls
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+seed = 42                     | random seed to reproduce generated values
+timestamp = 2026-12-15T17:28:25.326790061, LedgerIT:rollsBackShortage =
+checks = 20                   | # of not rejected calls
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+seed = 42                     | random seed to reproduce generated values
+timestamp = 2026-12-15T17:28:26.071499800, LedgerIT:conservesUnits =
+checks = 75                   | # of not rejected calls
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+seed = 42                     | random seed to reproduce generated values
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.122 s -- in com.atlas.inventory.LedgerIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+core,com.atlas.inventory,Ledger,21,595,3,21,1,88,6,18,3,9
