@@ -20,7 +20,7 @@ class Expiry {
     this.journal = journal;
   }
 
-  record Expired(UUID tenantId, UUID siteId, UUID id, UUID actor) {}
+  record Expired(UUID tenantId, UUID siteId, UUID id) {}
 
   @Scheduled(fixedDelay = 10000)
   @Transactional
@@ -28,8 +28,7 @@ class Expiry {
     var due =
         db.sql(
                 """
- select r.tenant_id,r.site_id,r.id,a.actor from reservation r
- join audit_entry a on a.tenant_id=r.tenant_id and a.resource=r.id and a.action='StockReserved'
+ select r.tenant_id,r.site_id,r.id from reservation r
  where released_at is null and expires_at<=now()
  order by expires_at,r.id limit 20 for update of r skip locked
  """)
@@ -38,7 +37,7 @@ class Expiry {
     for (var r : due) {
       journal.run(
           r.tenantId,
-          r.actor,
+          UUID.fromString("00000000-0000-4000-8000-000000000001"),
           r.id,
           "ReservationExpired",
           "Expiração automática",
