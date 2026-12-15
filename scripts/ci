@@ -6,5 +6,7 @@ sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=18180/' .
 make doctor bootstrap
 if [[ ${GITHUB_ACTIONS:-} == true ]]; then (cd apps/web && ./node_modules/.bin/playwright install-deps chromium); fi
 trap 'scripts/compose down -v' EXIT
-make up seed
-make seed verify test-resilience
+make up
+scripts/check-fixture micro
+scripts/check-fixture demo
+make verify test-resilience
