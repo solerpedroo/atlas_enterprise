@@ -3,3 +3,4 @@ set -euo pipefail
 source .env
 [[ "$ATLAS_ENV" == dev || "$ATLAS_ENV" == test ]]
 scripts/compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d atlas < data/seed/identity.sql
+scripts/compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d atlas < data/seed/stock.sql
