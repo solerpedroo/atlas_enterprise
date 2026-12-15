@@ -1,4 +1,35 @@
 services:
+  core:
+    image: localhost/atlas-core:0.1.0
+    build: ./services/core
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      RUNTIME_PASSWORD: ${RUNTIME_PASSWORD:?}
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?}
+      BROKER_PASSWORD: ${BROKER_PASSWORD:?}
+      ATLAS_ORIGIN: http://localhost:${ATLAS_PORT}
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  engine:
+    image: localhost/atlas-engine:0.1.0
+    build: ./services/engine
+    depends_on:
+      db: {condition: service_healthy}
+      broker: {condition: service_healthy}
+    environment:
+      ENGINE_PASSWORD: ${ENGINE_PASSWORD:?}
+      BROKER_PASSWORD: ${BROKER_PASSWORD:?}
+    mem_limit: 2g
+    cpus: 1
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
   db:
     image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
     environment:
@@ -49,7 +80,7 @@ services:
     volumes:
       - messages:/var/lib/rabbitmq
     healthcheck:
-      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      test: ["CMD","su-exec","rabbitmq","rabbitmq-diagnostics","-q","ping"]
       interval: 10s
       timeout: 6s
       retries: 15
