@@ -79,6 +79,17 @@ class Ledger {
   }
 
   Change reserve(UUID tenant, UUID site, UUID product, long quantity, int minutes) {
+    return reserve(tenant, site, product, quantity, minutes, null, null);
+  }
+
+  Change reserve(
+      UUID tenant,
+      UUID site,
+      UUID product,
+      long quantity,
+      int minutes,
+      UUID line,
+      LocalDate through) {
     if (!db.sql("select active from product where tenant_id=? and id=? for share")
         .params(tenant, product)
         .query(Boolean.class)
@@ -92,11 +103,11 @@ class Ledger {
  join inventory_lot l on l.id=s.lot_id and l.tenant_id=s.tenant_id
  join site w on w.id=s.site_id and w.tenant_id=s.tenant_id
  where s.tenant_id=? and s.site_id=? and l.product_id=?
- and (l.expires_on is null or l.expires_on >= (now() at time zone w.zone)::date)
+ and (l.expires_on is null or l.expires_on >= greatest((now() at time zone w.zone)::date,?::date))
  and s.physical>s.reserved+s.blocked
  order by l.expires_on nulls last,l.created_at,l.id,s.id for update of s
  """)
-            .params(tenant, site, product)
+            .params(tenant, site, product, through)
             .query(Position.class)
             .list();
     var id = UUID.randomUUID();
@@ -113,10 +124,10 @@ class Ledger {
     if (left != 0) throw new ResponseStatusException(CONFLICT, "Saldo disponível insuficiente");
     db.sql(
             """
- insert into reservation(tenant_id,id,site_id,product_id,quantity,expires_at)
- values(?,?,?,?,?,now()+?*interval '1 minute')
+ insert into reservation(tenant_id,id,site_id,product_id,quantity,expires_at,order_line_id)
+ values(?,?,?,?,?,now()+?*interval '1 minute',?)
  """)
-        .params(tenant, id, site, product, quantity, minutes)
+        .params(tenant, id, site, product, quantity, minutes, line)
         .update();
     return new Change(id, null, allocated);
   }
