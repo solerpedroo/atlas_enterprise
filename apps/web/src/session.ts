@@ -51,7 +51,9 @@ async function send(
       (
         {
           403: "Acesso negado.",
-          409: "Conflito com um registro existente.",
+          400: "Confira os campos e os dias de operação.",
+          422: "Dados incompatíveis. Confira horários, unidades e restrições do cadastro.",
+          409: "Conflito de cadastro ou saldo. Consulte a versão atual e tente novamente.",
           429: "Fila cheia. Tente novamente mais tarde.",
           401: "Sessão inválida. Entre novamente.",
         } as Record<number, string>
