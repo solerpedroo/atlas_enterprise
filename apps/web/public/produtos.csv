@@ -1,0 +1,2 @@
+sku,name,uom,massG,widthMm,heightMm,depthMm,costCents,safety,leadDays,packaging,maxStackG,temperature,perishable
+EXEMPLO-A,Componente de exemplo,UN,250,120,100,80,500,5,2,Caixa,2000,AMBIENT,false
