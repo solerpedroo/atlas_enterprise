@@ -37,6 +37,7 @@ test-unit:
 	cd services/engine && uv run --frozen python -m pytest -q
 	npm --prefix apps/web test
 test-integration:
+	scripts/test-ledger
 	scripts/integration
 contracts:
 	scripts/contracts generate
