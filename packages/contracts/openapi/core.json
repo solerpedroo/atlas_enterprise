@@ -165,6 +165,36 @@
                 },
                 "type": "object"
             },
+            "Incoming": {
+                "properties": {
+                    "arrived": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lot": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "remaining": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "uom": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Inspection": {
                 "properties": {
                     "block": {
@@ -626,6 +656,41 @@
                     "productId",
                     "siteId"
                 ],
+                "type": "object"
+            },
+            "Risk": {
+                "properties": {
+                    "available": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "expired": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "expiring": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "oldestDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "safety": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "uom": {
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "Session": {
@@ -1147,6 +1212,59 @@
                 ]
             }
         },
+        "/api/v1/inventory/incoming": {
+            "get": {
+                "operationId": "incoming",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Incoming"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "stock-queries"
+                ]
+            }
+        },
         "/api/v1/inventory/inspections": {
             "post": {
                 "operationId": "inspect",
@@ -1306,6 +1424,59 @@
                 },
                 "tags": [
                     "inventory"
+                ]
+            }
+        },
+        "/api/v1/inventory/risks": {
+            "get": {
+                "operationId": "risks",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Risk"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "stock-queries"
                 ]
             }
         },
