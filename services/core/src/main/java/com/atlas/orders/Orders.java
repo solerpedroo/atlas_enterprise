@@ -73,7 +73,8 @@ class Orders {
       long quantity,
       long allocated,
       long backorder,
-      Long available) {}
+      Long available,
+      Long planned) {}
 
   record Event(String action, Instant occurredAt, long version) {}
 
@@ -115,10 +116,14 @@ class Orders {
  join inventory_lot b on b.tenant_id=s.tenant_id and b.id=s.lot_id
  join site w on w.tenant_id=s.tenant_id and w.id=s.site_id
  where s.tenant_id=l.tenant_id and s.site_id=l.site_id and b.product_id=l.product_id
- and (b.expires_on is null or b.expires_on>=greatest(?::date,(now() at time zone w.zone)::date))),0)::bigint end available
+ and (b.expires_on is null or b.expires_on>=greatest(?::date,(now() at time zone w.zone)::date))),0)::bigint end available,
+ case when ? then null else coalesce((select sum(x.quantity-x.received) from purchase_position x
+ join site w on w.tenant_id=x.tenant_id and w.id=x.site_id
+ where x.tenant_id=l.tenant_id and x.site_id=l.site_id and x.product_id=l.product_id
+ and x.status in ('ORDERED','PARTIAL_RECEIPT') and x.due_on between (now() at time zone w.zone)::date and ?::date),0)::bigint end planned
  from order_position l where l.tenant_id=? and l.order_id=? order by l.sku
  """)
-        .params(who.portal, order.promisedOn, who.tenant, order.id)
+        .params(who.portal, order.promisedOn, who.portal, order.promisedOn, who.tenant, order.id)
         .query(Line.class)
         .list();
   }
