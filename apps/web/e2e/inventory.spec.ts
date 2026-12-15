@@ -250,3 +250,107 @@ test("G1 | estoque no navegador confere com saldo persistido e liberação", asy
   await expect(page.getByText(/Reserva liberada/)).toBeVisible();
   expect((await current()).available).toBe(before.available);
 });
+
+test("INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro papel", async ({
+  page,
+  browser,
+  request,
+}) => {
+  const workerPage = await browser.newPage();
+  const [adminAuth, workerAuth] = await Promise.all([
+    login(page),
+    login(workerPage, "estoque.demo"),
+  ]);
+  const admin = client(request, adminAuth);
+  const worker = client(request, workerAuth);
+  const sites = await (await worker.get("sites")).json();
+  expect(sites).toHaveLength(1);
+  const { id: siteId, mainLocation: locationId } = sites[0];
+  const dc = (await (await admin.get("sites")).json()).find(
+    (s: { code: string }) => s.code === "CD-01",
+  );
+  expect(
+    (await worker.get("inventory/balances?siteId=" + dc.id)).status(),
+  ).toBe(404);
+  const sku = "Z" + crypto.randomUUID().slice(0, 8).toUpperCase();
+  const productId = await admin.create("products", {
+    sku,
+    name: "Contagem de teste",
+    uom: "UN",
+    massG: 10,
+    widthMm: 10,
+    heightMm: 10,
+    depthMm: 10,
+    costCents: 100,
+    packaging: "Caixa",
+    temperature: "AMBIENT",
+    perishable: false,
+    safety: 0,
+    maxStackG: 50,
+    leadDays: 1,
+  });
+  const stockId = await worker.create("inventory/receipts", {
+    productId,
+    siteId,
+    locationId,
+    lot: "CONTAGEM",
+    reason: "Abertura de teste",
+    quantity: 5,
+    quarantine: false,
+  });
+  const open = "inventory/counts";
+  const first = await worker.create(open, { siteId, stockId });
+  const path = open + "/" + first;
+  await worker.create(path + "/observe", {
+    siteId,
+    counted: 4,
+    reason: "Conferência",
+  });
+  const review = { siteId, reason: "Aprovação" };
+  expect((await worker.post(path + "/reconcile", review)).status()).toBe(403);
+  const reservation = await worker.create("reservations", {
+    siteId,
+    productId,
+    quantity: 1,
+    minutes: 2,
+  });
+  expect((await admin.post(path + "/reconcile", review)).status()).toBe(409);
+  const balance = async () =>
+    (
+      await (
+        await admin.get(
+          "inventory/balances?siteId=" + siteId + "&productId=" + productId,
+        )
+      ).json()
+    )[0];
+  expect(await balance()).toMatchObject({ physical: 5, reserved: 1 });
+  await worker.create("reservations/" + reservation + "/release", {
+    siteId,
+    reason: "Nova contagem",
+  });
+  for (const p of [workerPage, page]) {
+    await p.getByRole("button", { name: "Estoque", exact: true }).click();
+    await p.getByRole("button", { name: sku, exact: true }).click();
+    if (p === workerPage) {
+      await p.getByRole("button", { name: "Iniciar contagem" }).click();
+      await p.getByLabel("Quantidade contada").fill("4");
+      await p
+        .getByLabel("Motivo da contagem")
+        .fill("Recontagem identificou avaria");
+      await p.getByRole("button", { name: "Registrar contagem" }).click();
+      await expect(p.getByText("Aguardando aprovação")).toBeVisible();
+    } else {
+      await p.getByLabel("Motivo da contagem").fill("Conferência aprovada");
+      p.once("dialog", (d) => d.accept());
+      await p.getByRole("button", { name: "Aprovar reconciliação" }).click();
+      await expect(p.getByText("Reconciliada", { exact: true })).toBeVisible();
+      await expect(p.getByText("Ajuste", { exact: true })).toBeVisible();
+    }
+  }
+  expect(await balance()).toMatchObject({
+    physical: 4,
+    reserved: 0,
+    version: 4,
+  });
+  await workerPage.close();
+});
