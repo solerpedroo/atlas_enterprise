@@ -97,6 +97,19 @@
                 },
                 "type": "object"
             },
+            "Batch": {
+                "properties": {
+                    "csv": {
+                        "maxLength": 131072,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "csv"
+                ],
+                "type": "object"
+            },
             "Entry": {
                 "properties": {
                     "action": {
@@ -168,6 +181,18 @@
                     "siteId",
                     "stockId"
                 ],
+                "type": "object"
+            },
+            "Issue": {
+                "properties": {
+                    "detail": {
+                        "type": "string"
+                    },
+                    "line": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             },
             "Job": {
@@ -509,6 +534,28 @@
                     "reason",
                     "siteId"
                 ],
+                "type": "object"
+            },
+            "Report": {
+                "properties": {
+                    "applied": {
+                        "type": "boolean"
+                    },
+                    "batchId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "issues": {
+                        "items": {
+                            "$ref": "#/components/schemas/Issue"
+                        },
+                        "type": "array"
+                    },
+                    "rows": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             },
             "Reserve": {
@@ -1279,6 +1326,106 @@
                 },
                 "tags": [
                     "catalog"
+                ]
+            }
+        },
+        "/api/v1/products/export": {
+            "get": {
+                "operationId": "export",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "product-csv"
+                ]
+            }
+        },
+        "/api/v1/products/import": {
+            "post": {
+                "operationId": "ingest",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "dryRun",
+                        "required": false,
+                        "schema": {
+                            "default": true,
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Batch"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "product-csv"
                 ]
             }
         },
