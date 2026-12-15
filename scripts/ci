@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ ! -e .env && ${COMPOSE_PROJECT_NAME:-} == atlas_test_* ]] || { echo "Execute num clone limpo com COMPOSE_PROJECT_NAME=atlas_test_<id>"; exit 1; }
+scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=18180/' .env
+make doctor bootstrap
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then (cd apps/web && ./node_modules/.bin/playwright install-deps chromium); fi
+trap 'scripts/compose down -v' EXIT
+make up seed
+make seed verify test-resilience
