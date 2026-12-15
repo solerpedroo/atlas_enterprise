@@ -354,3 +354,102 @@ test("INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro 
   });
   await workerPage.close();
 });
+
+test("IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor", async ({
+  page,
+  request,
+  browser,
+  baseURL,
+}) => {
+  const adminPage = await browser.newPage();
+  const lab = await browser.newPage();
+  const [reader, writer, outsider] = await Promise.all([
+    login(page, "auditor.demo"),
+    login(adminPage),
+    login(lab, "admin.lab"),
+  ]);
+  const admin = client(request, writer);
+  const sites = await (await admin.get("sites")).json();
+  const site = sites.find((s: { code: string }) => s.code === "FAB-01");
+  const stock = await (
+    await admin.get("inventory/balances?siteId=" + site.id)
+  ).json();
+  const sku = stock.find((s: { sku: string }) => s.sku === "COMP-A");
+  const streamUrl = baseURL + "/api/v1/inventory/stream?siteId=" + site.id;
+  expect((await request.get(streamUrl)).status()).toBe(401);
+  expect((await request.get(streamUrl, { headers: outsider })).status()).toBe(
+    404,
+  );
+  expect(
+    (
+      await request.get(streamUrl, {
+        headers: { ...outsider, "X-Tenant-ID": reader["X-Tenant-ID"] },
+      })
+    ).status(),
+  ).toBe(403);
+  const connect = async (cursor?: string) => {
+    const res = await fetch(streamUrl, {
+      headers: { ...reader, ...(cursor ? { "Last-Event-ID": cursor } : {}) },
+      signal: AbortSignal.timeout(8000),
+    });
+    expect(res.status).toBe(200);
+    const events = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let text = "";
+    try {
+      while (!text.includes("\n\n")) {
+        const { done, value } = await events.read();
+        if (done) break;
+        text += value.replaceAll("\r", "");
+      }
+    } finally {
+      await events.cancel();
+    }
+    return {
+      id: text.match(/^id:(\d+)/m)?.[1],
+      event: text.match(/^event:(\w+)/m)?.[1],
+      data: JSON.parse(text.match(/^data:(.*)$/m)?.[1] ?? "{}"),
+    };
+  };
+  const start = await connect();
+  expect(start.event).toBe("snapshot");
+  expect(start.id).toBeDefined();
+  await page.getByRole("button", { name: "Estoque", exact: true }).click();
+  await expect(page.getByText("Ao vivo")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: sku.available + " UN", exact: true }),
+  ).toBeVisible();
+  const reservation = await admin.create("reservations", {
+    siteId: site.id,
+    productId: sku.productId,
+    quantity: 1,
+    minutes: 1,
+  });
+  try {
+    await expect(
+      page.getByRole("heading", {
+        name: sku.available - 1 + " UN",
+        exact: true,
+      }),
+    ).toBeVisible();
+    const event = await connect(start.id);
+    expect(event.event).toBe("movement");
+    expect(event.data).toMatchObject({
+      aggregateId: sku.id,
+      tenantId: reader["X-Tenant-ID"],
+      causationId: reservation,
+      type: "StockReserved",
+      payload: { reservedDelta: 1 },
+    });
+    expect(Number(event.id)).toBe(Number(start.id) + 1);
+  } finally {
+    await admin.create("reservations/" + reservation + "/release", {
+      siteId: site.id,
+      reason: "Fim do teste SSE",
+    });
+  }
+  await expect(
+    page.getByRole("heading", { name: sku.available + " UN", exact: true }),
+  ).toBeVisible();
+  await adminPage.close();
+  await lab.close();
+});
