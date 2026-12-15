@@ -2,6 +2,19 @@
 set -euo pipefail
 source .env
 [[ "$ATLAS_ENV" == dev || "$ATLAS_ENV" == test ]]
-scripts/compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d atlas < data/seed/identity.sql
-scripts/compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d atlas < data/seed/stock.sql
-scripts/compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d atlas < data/seed/network.sql
+fixture=${FIXTURE:-demo}
+seed=42
+while (($#)); do
+  case "$1" in
+    --seed) seed=${2:?}; shift 2 ;;
+    --fixture) fixture=${2:?}; shift 2 ;;
+    *) echo "Use scripts/seed [--fixture micro|demo] [--seed 0..999999999]" >&2; exit 2 ;;
+  esac
+done
+[[ "$seed" =~ ^(0|[1-9][0-9]{0,8})$ && "$fixture" =~ ^(demo|micro)$ ]] || exit 2
+echo "fixture=$fixture seed=$seed"
+files=(identity stock network)
+if [[ $fixture == demo ]]; then files+=(demo); fi
+for file in "${files[@]}"; do
+  scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -v seed="$seed" -U postgres -d atlas < "data/seed/$file.sql"
+done
