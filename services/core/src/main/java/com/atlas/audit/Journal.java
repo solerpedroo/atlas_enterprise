@@ -91,6 +91,12 @@ public class Journal {
       if (!existing.get().same) throw new ResponseStatusException(CONFLICT);
       return new Receipt(existing.get().resource);
     }
+    String correlation =
+        Optional.ofNullable(MDC.get("correlationId")).orElseGet(() -> UUID.randomUUID().toString());
+    db.sql("select set_config('atlas.correlation_id',?,true)")
+        .param(correlation)
+        .query(String.class)
+        .single();
     Change effect = work.get();
     db.sql(
             """
@@ -103,8 +109,7 @@ public class Journal {
             action,
             key,
             effect.id,
-            Optional.ofNullable(MDC.get("correlationId"))
-                .orElseGet(() -> UUID.randomUUID().toString()),
+            correlation,
             encode(effect.before),
             body,
             encode(effect.after),
