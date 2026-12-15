@@ -261,6 +261,7 @@ function Inspector({
               <th>Reservado</th>
               <th>Pendente de reserva</th>
               {!portal && <th>Saldo livre até a promessa</th>}
+              {!portal && <th>Compras previstas até a promessa</th>}
             </tr>
           </thead>
           <tbody>
@@ -275,6 +276,7 @@ function Inspector({
                   {l.backorder}
                 </td>
                 {!portal && <td>{l.available}</td>}
+                {!portal && <td>{l.planned}</td>}
               </tr>
             ))}
           </tbody>
