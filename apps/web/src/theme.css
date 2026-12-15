@@ -322,3 +322,17 @@ dd {
     grid-template-columns: 1fr;
   }
 }
+.edit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: end;
+}
+.edit input,
+.edit select {
+  width: 100%;
+}
+.edit input[type="checkbox"] {
+  width: 1.2rem;
+  min-height: 1rem;
+  margin: 0;
+}
