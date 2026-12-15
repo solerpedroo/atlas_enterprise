@@ -1,0 +1,439 @@
+package com.atlas.procurement;
+
+import static org.springframework.http.HttpStatus.*;
+
+import com.atlas.audit.Journal;
+import com.atlas.audit.Journal.*;
+import com.atlas.identity.Access;
+import com.atlas.identity.SiteAccess;
+import com.atlas.inventory.PurchaseStock;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.time.*;
+import java.util.*;
+import java.util.function.Consumer;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.annotation.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/v1/purchases")
+class Purchases {
+  private final JdbcClient db;
+  private final Access access;
+  private final SiteAccess sites;
+  private final Journal journal;
+  private final PurchaseStock stock;
+
+  Purchases(JdbcClient db, Access access, SiteAccess sites, Journal journal, PurchaseStock stock) {
+    this.db = db;
+    this.access = access;
+    this.sites = sites;
+    this.journal = journal;
+    this.stock = stock;
+  }
+
+  record Purchase(
+      UUID id,
+      UUID offerId,
+      UUID siteId,
+      UUID productId,
+      UUID supplierSiteId,
+      UUID requestedBy,
+      String destination,
+      String supplier,
+      String sku,
+      String uom,
+      long quantity,
+      long unitCents,
+      int revision,
+      long received,
+      long returned,
+      long totalCents,
+      LocalDate dueOn,
+      String status,
+      long version) {}
+
+  record Posting(
+      UUID id,
+      UUID movementId,
+      UUID stockId,
+      UUID reverses,
+      String document,
+      String lot,
+      LocalDate expiresOn,
+      long quantity,
+      long amountCents,
+      String reason,
+      Instant createdAt) {}
+
+  record PurchaseDetail(Purchase purchase, List<Posting> entries) {}
+
+  record Requisition(
+      @NotNull UUID offerId,
+      @NotNull UUID siteId,
+      @Positive @Max(1000000) long quantity,
+      @NotNull LocalDate dueOn,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  record Decision(@Positive long version, @NotBlank @Size(max = 200) String reason) {}
+
+  record DeliveryNote(
+      @Positive long version,
+      @NotBlank @Pattern(regexp = "[A-Z0-9_-]{1,64}") String document,
+      @NotNull UUID locationId,
+      @NotBlank @Pattern(regexp = "[A-Z0-9_-]{1,64}") String lot,
+      LocalDate expiresOn,
+      @Positive @Max(1000000) long quantity,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  record DebitNote(
+      @Positive long version,
+      @NotBlank @Pattern(regexp = "[A-Z0-9_-]{1,64}") String document,
+      @NotNull UUID entryId,
+      @Positive @Max(1000000) long quantity,
+      boolean quarantined,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  private UUID actor(Jwt jwt, UUID tenant, String... roles) {
+    if (!List.of(roles).contains(access.require(jwt, tenant, false).role()))
+      throw new ResponseStatusException(FORBIDDEN);
+    return UUID.fromString(jwt.getSubject());
+  }
+
+  private List<Purchase> visible(UUID tenant, UUID actor, UUID id, int page) {
+    if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
+    return db.sql(
+            """
+   select p.* from purchase_position p
+   join site_grant a on a.tenant_id=p.tenant_id and a.site_id=p.site_id and a.subject=?
+   join site_grant b on b.tenant_id=p.tenant_id and b.site_id=p.supplier_site_id and b.subject=a.subject
+   where p.tenant_id=? and p.id=coalesce(?::uuid,p.id) order by p.created_at desc,p.id limit 50 offset ?
+   """)
+        .params(actor, tenant, id, page * 50)
+        .query(Purchase.class)
+        .list();
+  }
+
+  private Purchase one(UUID tenant, UUID actor, UUID id) {
+    return visible(tenant, actor, id, 0).stream()
+        .findFirst()
+        .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+  }
+
+  @GetMapping
+  List<Purchase> list(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(required = false) UUID id) {
+    return visible(tenant, actor(jwt, tenant, "ADMIN", "BUYER", "AUDITOR"), id, page);
+  }
+
+  @GetMapping("/{id}")
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public PurchaseDetail detail(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @PathVariable UUID id) {
+    var p = one(tenant, actor(jwt, tenant, "ADMIN", "BUYER", "AUDITOR"), id);
+    var entries =
+        db.sql(
+                """
+   select e.*,m.stock_id,l.code lot,l.expires_on from purchase_entry e
+   join stock_movement m on m.tenant_id=e.tenant_id and m.id=e.movement_id
+   join stock s on s.tenant_id=m.tenant_id and s.id=m.stock_id
+   join inventory_lot l on l.tenant_id=s.tenant_id and l.id=s.lot_id
+   where e.tenant_id=? and e.purchase_id=? order by e.created_at,e.id
+   """)
+            .params(tenant, id)
+            .query(Posting.class)
+            .list();
+    return new PurchaseDetail(p, entries);
+  }
+
+  private void event(UUID tenant, UUID id, UUID key, String action) {
+    db.sql(
+            """
+   insert into domain_outbox(tenant_id,aggregate_id,aggregate_version,event_type,correlation_id,causation_id,payload)
+   select tenant_id,id,version,?,current_setting('atlas.correlation_id')::uuid,?,
+   jsonb_build_object('siteId',site_id,'productId',product_id,'status',status,'dueOn',due_on,
+   'received',received,'returned',returned,'totalCents',total_cents)
+   from purchase_position where tenant_id=? and id=?
+   """)
+        .params(action, key, tenant, id)
+        .update();
+  }
+
+  private void validate(UUID tenant, Purchase p) {
+    // Serialize capacity commitments for the two sites, then read the committed load.
+    if (db.sql(
+                "select id from site where tenant_id=? and id in (?,?) and active order by id for update")
+            .params(tenant, p.siteId, p.supplierSiteId)
+            .query(UUID.class)
+            .list()
+            .size()
+        != 2) throw new ResponseStatusException(CONFLICT);
+    boolean ok =
+        db.sql(
+                """
+   select ? between f.minimum and f.daily_limit and mod(?::bigint,f.multiple)=0
+   and ?::date >= (now() at time zone s.zone)::date+f.lead_days
+   and strpos(s.weekdays,extract(isodow from ?::date)::int::text)>0
+   and strpos(w.weekdays,extract(isodow from ?::date)::int::text)>0
+   and x.ordered+?<=f.daily_limit and x.outgoing+?*m.mass_g::bigint<=s.capacity_kg::bigint*1000
+   and x.incoming+?*m.mass_g::bigint<=w.capacity_kg::bigint*1000
+   from current_offer f join product m on m.tenant_id=f.tenant_id and m.id=f.product_id and m.active
+   join site s on s.tenant_id=f.tenant_id and s.id=? join site w on w.tenant_id=f.tenant_id and w.id=? and w.kind in ('FACTORY','DC')
+   cross join lateral (
+    select coalesce(sum(o.quantity) filter(where a.supplier_id=f.supplier_id and a.product_id=f.product_id),0) ordered,
+    coalesce(sum(o.quantity*b.mass_g) filter(where a.supplier_id=f.supplier_id),0) outgoing,
+    coalesce(sum(o.quantity*b.mass_g) filter(where o.site_id=w.id),0) incoming
+    from purchase_order o join supplier_offer a on o.tenant_id=a.tenant_id and o.offer_id=a.id
+    join product b on b.tenant_id=a.tenant_id and b.id=a.product_id
+    where o.tenant_id=f.tenant_id and o.stage='ORDERED' and o.due_on=?
+   ) x where f.tenant_id=? and f.id=?
+   """)
+            .params(
+                p.quantity,
+                p.quantity,
+                p.dueOn,
+                p.dueOn,
+                p.dueOn,
+                p.quantity,
+                p.quantity,
+                p.quantity,
+                p.supplierSiteId,
+                p.siteId,
+                p.dueOn,
+                tenant,
+                p.offerId)
+            .query(Boolean.class)
+            .optional()
+            .orElse(false);
+    if (!ok) throw new ResponseStatusException(CONFLICT);
+  }
+
+  @PostMapping
+  Receipt request(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @Valid @RequestBody Requisition r) {
+    var buyer = actor(jwt, tenant, "BUYER");
+    sites.require(jwt, tenant, r.siteId, false);
+    return journal.run(
+        tenant,
+        buyer,
+        key,
+        "PurchaseRequested",
+        r.reason,
+        r,
+        () -> {
+          var id =
+              db.sql(
+                      """
+    insert into purchase_order(tenant_id,offer_id,site_id,quantity,due_on,requested_by)
+    select tenant_id,id,?,?,?,? from current_offer where tenant_id=? and id=? returning id
+    """)
+                  .params(r.siteId, r.quantity, r.dueOn, buyer, tenant, r.offerId)
+                  .query(UUID.class)
+                  .optional()
+                  .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+          var p = one(tenant, buyer, id);
+          validate(tenant, p);
+          event(tenant, id, key, "PurchaseRequested");
+          return new Change(id, null, p);
+        });
+  }
+
+  private Receipt change(
+      UUID tenant,
+      UUID actor,
+      UUID key,
+      UUID id,
+      long version,
+      String action,
+      String reason,
+      Object request,
+      Consumer<Purchase> work) {
+    one(tenant, actor, id);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        action,
+        reason,
+        List.of(id, request),
+        () -> {
+          db.sql("select id from purchase_order where tenant_id=? and id=? for update")
+              .params(tenant, id)
+              .query(UUID.class)
+              .single();
+          var before = one(tenant, actor, id);
+          if (before.version != version) throw new ResponseStatusException(CONFLICT);
+          work.accept(before);
+          db.sql("update purchase_order set version=version+1 where tenant_id=? and id=?")
+              .params(tenant, id)
+              .update();
+          event(tenant, id, key, action);
+          return new Change(id, before, one(tenant, actor, id));
+        });
+  }
+
+  enum Step {
+    approve,
+    order,
+    cancel
+  }
+
+  @PostMapping("/{id}/{step:approve|order|cancel}")
+  Receipt transition(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @PathVariable Step step,
+      @Valid @RequestBody Decision r) {
+    var user =
+        step == Step.approve ? actor(jwt, tenant, "ADMIN") : actor(jwt, tenant, "BUYER", "ADMIN");
+    String action =
+        switch (step) {
+          case approve -> "PurchaseApproved";
+          case order -> "PurchaseOrdered";
+          case cancel -> "PurchaseCancelled";
+        };
+    return change(
+        tenant,
+        user,
+        key,
+        id,
+        r.version,
+        action,
+        r.reason,
+        r,
+        p -> {
+          switch (step) {
+            case approve -> {
+              if (!p.status.equals("DRAFT") || p.requestedBy.equals(user))
+                throw new ResponseStatusException(CONFLICT);
+              validate(tenant, p);
+              db.sql(
+                      "update purchase_order set stage='APPROVED',approved_by=? where tenant_id=? and id=?")
+                  .params(user, tenant, id)
+                  .update();
+            }
+            case order -> {
+              if (!p.status.equals("APPROVED")) throw new ResponseStatusException(CONFLICT);
+              validate(tenant, p);
+              db.sql(
+                      "update purchase_order set stage='ORDERED',ordered_at=now() where tenant_id=? and id=?")
+                  .params(tenant, id)
+                  .update();
+            }
+            case cancel -> {
+              if (!Set.of("DRAFT", "APPROVED", "ORDERED").contains(p.status))
+                throw new ResponseStatusException(CONFLICT);
+              db.sql("update purchase_order set stage='CANCELLED' where tenant_id=? and id=?")
+                  .params(tenant, id)
+                  .update();
+            }
+          }
+        });
+  }
+
+  private void post(
+      UUID tenant,
+      Purchase p,
+      UUID entry,
+      String document,
+      UUID movement,
+      UUID original,
+      long quantity,
+      String reason) {
+    db.sql(
+            """
+   insert into purchase_entry(tenant_id,id,purchase_id,document,movement_id,reverses,quantity,unit_cents,reason)
+   values(?,?,?,?,?,?,?,?,?)
+   """)
+        .params(tenant, entry, p.id, document, movement, original, quantity, p.unitCents, reason)
+        .update();
+  }
+
+  @PostMapping("/{id}/receipts")
+  Receipt receive(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody DeliveryNote r) {
+    return change(
+        tenant,
+        actor(jwt, tenant, "BUYER", "ADMIN"),
+        key,
+        id,
+        r.version,
+        "PurchaseReceived",
+        r.reason,
+        r,
+        p -> {
+          if (!Set.of("ORDERED", "PARTIAL_RECEIPT").contains(p.status)
+              || r.quantity > p.quantity - p.received) throw new ResponseStatusException(CONFLICT);
+          var entry = UUID.randomUUID();
+          var movement =
+              stock.receive(
+                  tenant,
+                  p.siteId,
+                  p.productId,
+                  r.locationId,
+                  r.lot,
+                  r.expiresOn,
+                  r.quantity,
+                  entry,
+                  r.reason);
+          post(tenant, p, entry, r.document, movement, null, r.quantity, r.reason);
+        });
+  }
+
+  record Original(UUID movementId, long remaining) {}
+
+  @PostMapping("/{id}/returns")
+  Receipt sendBack(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody DebitNote r) {
+    return change(
+        tenant,
+        actor(jwt, tenant, "BUYER", "ADMIN"),
+        key,
+        id,
+        r.version,
+        "PurchaseReturned",
+        r.reason,
+        r,
+        p -> {
+          var original =
+              db.sql(
+                      """
+    select e.movement_id,e.quantity+coalesce((select sum(b.quantity) from purchase_entry b
+     where b.tenant_id=e.tenant_id and b.reverses=e.id),0)::bigint remaining
+    from purchase_entry e where e.tenant_id=? and e.purchase_id=? and e.id=? and e.quantity>0
+    """)
+                  .params(tenant, id, r.entryId)
+                  .query(Original.class)
+                  .optional()
+                  .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+          if (r.quantity > original.remaining) throw new ResponseStatusException(CONFLICT);
+          var movement =
+              stock.sendBack(
+                  tenant, p.siteId, original.movementId, r.quantity, r.quarantined, r.reason);
+          post(
+              tenant, p, UUID.randomUUID(), r.document, movement, r.entryId, -r.quantity, r.reason);
+        });
+  }
+}
