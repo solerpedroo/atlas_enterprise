@@ -21,6 +21,7 @@ type Movement = Required<Model["Movement"]>;
 type Reservation = Required<Model["Allocation"]>;
 const kinds: Record<string, string> = {
   RECEIVE: "Entrada",
+  SUPPLIER_RETURN: "Devolução ao fornecedor",
   BLOCK: "Bloqueio",
   UNBLOCK: "Desbloqueio",
   TRANSFER_OUT: "Saída para transferência",
