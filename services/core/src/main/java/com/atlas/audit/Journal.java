@@ -43,12 +43,28 @@ public class Journal {
   List<Entry> recent(
       @AuthenticationPrincipal Jwt jwt,
       @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam(required = false) String action,
+      @RequestParam(required = false) UUID correlationId,
       @RequestParam(defaultValue = "0") int page) {
-    access.require(jwt, tenant, true);
+    var member = access.require(jwt, tenant, false);
+    if (!Set.of("ADMIN", "AUDITOR").contains(member.role()))
+      throw new ResponseStatusException(FORBIDDEN);
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
     return db.sql(
-            "select id,actor,action,resource,reason,occurred_at,correlation_id,before_data::text,after_data::text from audit_entry where tenant_id=? order by occurred_at desc,id limit 50 offset ?")
-        .params(tenant, page * 50)
+            """
+ select id,actor,action,resource,reason,occurred_at,correlation_id,before_data::text,after_data::text
+ from audit_entry where tenant_id=? and action=coalesce(?::text,action)
+ and correlation_id=coalesce(?::uuid,correlation_id)
+ and (? or actor=? or action in ('ProductsImported','ProductCreated','ProductRevised','JobQueued','JobSucceeded','JobFailed'))
+ order by occurred_at desc,id limit 50 offset ?
+ """)
+        .params(
+            tenant,
+            action,
+            correlationId,
+            member.role().equals("ADMIN"),
+            UUID.fromString(jwt.getSubject()),
+            page * 50)
         .query(Entry.class)
         .list();
   }
