@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source .env
+[[ $ATLAS_ENV == test && ${COMPOSE_PROJECT_NAME:-} == atlas_test_* ]]
+case ${1:-} in
+  micro) expected='4|8|0|1|3|2|15|0|0|0' ;;
+  demo) expected='39|80|3|30|38|2|15|0|0|1' ;;
+  *) exit 2 ;;
+esac
+snapshot() {
+  scripts/compose exec -T db psql -XAt -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+WITH org AS (SELECT id tenant_id FROM organization WHERE name='Atlas Demo Industries')
+SELECT (SELECT count(*) FROM site JOIN org USING(tenant_id)),
+ (SELECT count(*) FROM product JOIN org USING(tenant_id)),
+ (SELECT count(*) FROM partner JOIN org USING(tenant_id) WHERE kind='SUPPLIER'),
+ (SELECT count(*) FROM partner JOIN org USING(tenant_id) WHERE kind='CUSTOMER'),
+ (SELECT count(*) FROM lane JOIN org USING(tenant_id)),
+ (SELECT count(*) FROM stock_movement JOIN org USING(tenant_id)),
+ sum(physical),sum(reserved),sum(blocked),
+ (SELECT count(*) FROM lane JOIN org USING(tenant_id) WHERE mode='SEA')
+ FROM stock JOIN org USING(tenant_id);
+SQL
+}
+scripts/seed --fixture "$1" --seed 42
+for pass in 1 2; do
+  if [[ $pass == 2 ]]; then scripts/seed --fixture "$1" --seed 42; fi
+  actual=$(snapshot | tail -1)
+  echo "$1 pass=$pass sites|skus|suppliers|customers|lanes|movements|physical|reserved|blocked|sea $actual"
+  [[ $actual == "$expected" ]]
+done
