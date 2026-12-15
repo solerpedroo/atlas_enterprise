@@ -19,7 +19,9 @@ public class SiteAccess {
   }
 
   public UUID require(Jwt jwt, UUID tenant, UUID site, boolean write) {
-    access.require(jwt, tenant, write);
+    var membership = access.require(jwt, tenant, false);
+    if (write && !java.util.Set.of("ADMIN", "WAREHOUSE").contains(membership.role()))
+      throw new ResponseStatusException(FORBIDDEN);
     var actor = UUID.fromString(jwt.getSubject());
     boolean active =
         db.sql(
