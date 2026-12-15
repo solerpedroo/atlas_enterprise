@@ -1,3 +1,4 @@
+import type { components } from "../src/schema";
 import { expect, type APIRequestContext } from "@playwright/test";
 const endpoint = "/api/v1/";
 export function client(
@@ -19,5 +20,15 @@ export function client(
     expect(result.status(), path + " " + (await result.text())).toBe(200);
     return (await result.json()).id as string;
   }
-  return { get, post, create };
+  async function sites() {
+    const list: Required<components["schemas"]["Site"]>[] = [];
+    for (let page = 0; ; page++) {
+      const result = await get("sites?page=" + page);
+      expect(result.status()).toBe(200);
+      const rows = await result.json();
+      list.push(...rows);
+      if (rows.length < 50) return list;
+    }
+  }
+  return { get, post, create, sites };
 }
