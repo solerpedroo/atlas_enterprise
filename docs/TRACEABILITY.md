@@ -5,7 +5,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ID | Onda | Componente | Teste | Comando | Resultado | Evidência | SHA | Notas |
 |---|---|---|---|---|---|---|---|---|
 | G0 | 0 | compose.yaml, apps/web, services | foundation.spec.ts | scripts/ci | PASS | [clone](evidence/wave-00/ci.txt), [UI](evidence/wave-00/jobs.png) | 924316c | Podman rootless |
-| G1 | 1 | — | — | — | NOT_RUN | — | — | — |
+| G1 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
 | G2 | 2 | — | — | — | NOT_RUN | — | — | — |
 | G3 | 3 | — | — | — | NOT_RUN | — | — | — |
 | G4 | 4 | — | — | — | NOT_RUN | — | — | — |
@@ -15,19 +15,19 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | G8 | 8 | — | — | — | NOT_RUN | — | — | — |
 | G9 | 9 | — | — | — | NOT_RUN | — | — | — |
 | G10 | 10 | — | — | — | NOT_RUN | — | — | — |
-| IAM-01 | 1 | — | — | — | IN_PROGRESS | — | — | — |
-| IAM-02 | 1 | — | — | — | IN_PROGRESS | — | — | — |
-| IAM-03 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| IAM-04 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| NET-01 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| NET-02 | 1 | — | — | — | NOT_STARTED | — | — | — |
+| IAM-01 | 1 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
+| IAM-02 | 1 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
+| IAM-03 | 1 | identity, audit | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
+| IAM-04 | 1 | identity, audit | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
+| NET-01 | 1 | network/Catalog.java | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
+| NET-02 | 1 | network/Catalog.java | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
 | NET-03 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| INV-01 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| INV-02 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| INV-03 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| INV-04 | 1 | — | — | — | NOT_STARTED | — | — | — |
+| INV-01 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
+| INV-02 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
+| INV-03 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
+| INV-04 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
 | INV-05 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| INV-06 | 1 | — | — | — | NOT_STARTED | — | — | — |
+| INV-06 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
 | ORD-01 | 2 | — | — | — | NOT_STARTED | — | — | — |
 | ORD-02 | 2 | — | — | — | NOT_STARTED | — | — | — |
 | ORD-03 | 2 | — | — | — | NOT_STARTED | — | — | — |
@@ -94,16 +94,16 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | TWIN-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-05 | 6 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-06 | 8 | — | — | — | NOT_STARTED | — | — | — |
-| SEC-01 | 10 | — | — | — | IN_PROGRESS | — | — | — |
-| SEC-02 | 10 | — | — | — | IN_PROGRESS | — | — | — |
+| SEC-01 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
+| SEC-02 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | SEC-03 | 10 | — | — | — | NOT_STARTED | — | — | — |
 | SEC-04 | 10 | — | — | — | NOT_STARTED | — | — | — |
 | SEC-05 | 10 | — | — | — | NOT_STARTED | — | — | — |
 | SEC-06 | 10 | — | — | — | NOT_STARTED | — | — | — |
-| REL-01 | 10 | — | — | — | IN_PROGRESS | — | — | — |
+| REL-01 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | REL-02 | 10 | — | — | — | NOT_STARTED | — | — | — |
 | REL-03 | 10 | — | — | — | NOT_STARTED | — | — | — |
-| REL-04 | 10 | — | — | — | IN_PROGRESS | — | — | — |
+| REL-04 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | PERF-01 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-02 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-03 | 10 | — | — | — | NOT_RUN | — | — | — |
@@ -114,8 +114,8 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | PERF-08 | 10 | — | — | — | NOT_RUN | — | — | — |
 | UX-01 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | UX-02 | 9 | — | — | — | NOT_STARTED | — | — | — |
-| MAINT-01 | 10 | — | — | — | IN_PROGRESS | — | — | — |
-| MAINT-02 | 10 | — | — | — | IN_PROGRESS | — | — | — |
+| MAINT-01 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
+| MAINT-02 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | E2E-01 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-02 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-03 | 10 | — | — | — | NOT_RUN | — | — | — |
@@ -127,7 +127,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | E2E-09 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-10 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-11 | 10 | — | — | — | NOT_RUN | — | — | — |
-| E2E-12 | 10 | — | — | — | NOT_RUN | — | — | — |
+| E2E-12 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
 | E2E-13 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-14 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-15 | 10 | — | — | — | NOT_RUN | — | — | — |
