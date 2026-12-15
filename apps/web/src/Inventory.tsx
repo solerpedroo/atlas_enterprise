@@ -1,3 +1,4 @@
+import { StockActions } from "./StockActions";
 import { useStockStream } from "./useStockStream";
 import { Counts } from "./Counts";
 import { useRef, useState } from "react";
@@ -103,11 +104,19 @@ export function Inventory({ member }: { member: Membership }) {
           </select>
         </label>
       </div>
-      <Positions key={site.id} member={member} site={site} />
+      <Positions key={site.id} member={member} site={site} sites={sites.data} />
     </>
   );
 }
-function Positions({ member, site }: { member: Membership; site: Site }) {
+function Positions({
+  member,
+  site,
+  sites,
+}: {
+  member: Membership;
+  site: Site;
+  sites: Site[];
+}) {
   const tenant = member.tenantId;
   const [page, setPage] = useState(0);
   const [id, select] = useState("");
@@ -193,6 +202,13 @@ function Positions({ member, site }: { member: Membership; site: Site }) {
   }
   return (
     <>
+      <StockActions
+        tenant={tenant}
+        site={site}
+        sites={sites}
+        stock={selected}
+        canWrite={canWrite}
+      />
       <div className="stock">
         <section>
           <header>
