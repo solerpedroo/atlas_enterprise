@@ -5,7 +5,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ID | Onda | Componente | Teste | Comando | Resultado | Evidência | SHA | Notas |
 |---|---|---|---|---|---|---|---|---|
 | G0 | 0 | compose.yaml, apps/web, services | foundation.spec.ts | scripts/ci | PASS | [clone](evidence/wave-00/ci.txt), [UI](evidence/wave-00/jobs.png) | 924316c | Podman rootless |
-| G1 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
+| G1 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
 | G2 | 2 | — | — | — | NOT_RUN | — | — | — |
 | G3 | 3 | — | — | — | NOT_RUN | — | — | — |
 | G4 | 4 | — | — | — | NOT_RUN | — | — | — |
@@ -16,18 +16,18 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | G9 | 9 | — | — | — | NOT_RUN | — | — | — |
 | G10 | 10 | — | — | — | NOT_RUN | — | — | — |
 | IAM-01 | 1 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
-| IAM-02 | 1 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
-| IAM-03 | 1 | identity, audit | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| IAM-04 | 1 | identity, audit | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| NET-01 | 1 | network/Catalog.java | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| NET-02 | 1 | network/Catalog.java | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| NET-03 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| INV-01 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| INV-02 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| INV-03 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| INV-04 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| INV-05 | 1 | — | — | — | NOT_STARTED | — | — | — |
-| INV-06 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
+| IAM-02 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| IAM-03 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| IAM-04 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| NET-01 | 1 | network, Catalog.tsx | catalog.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| NET-02 | 1 | network, Catalog.tsx | catalog.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| NET-03 | 1 | network, Catalog.tsx | catalog.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| INV-01 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| INV-02 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| INV-03 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| INV-04 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| INV-05 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| INV-06 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
 | ORD-01 | 2 | — | — | — | NOT_STARTED | — | — | — |
 | ORD-02 | 2 | — | — | — | NOT_STARTED | — | — | — |
 | ORD-03 | 2 | — | — | — | NOT_STARTED | — | — | — |
@@ -116,8 +116,8 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | UX-02 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | MAINT-01 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | MAINT-02 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
-| E2E-01 | 10 | — | — | — | NOT_RUN | — | — | — |
-| E2E-02 | 10 | — | — | — | NOT_RUN | — | — | — |
+| E2E-01 | 1 | network, Catalog.tsx | catalog.spec.ts | scripts/ci | PASS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Cadastro, CSV e auditoria |
+| E2E-02 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
 | E2E-03 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-04 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-05 | 10 | — | — | — | NOT_RUN | — | — | — |
@@ -127,10 +127,10 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | E2E-09 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-10 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-11 | 10 | — | — | — | NOT_RUN | — | — | — |
-| E2E-12 | 1 | inventory, Inventory.tsx | inventory.spec.ts | make verify | IN_PROGRESS | [estoque](evidence/wave-01/inventory.txt) | 31dc85c | Escopo parcial em KNOWN_LIMITATIONS |
-| E2E-13 | 10 | — | — | — | NOT_RUN | — | — | — |
+| E2E-12 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
+| E2E-13 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
 | E2E-14 | 10 | — | — | — | NOT_RUN | — | — | — |
-| E2E-15 | 10 | — | — | — | NOT_RUN | — | — | — |
+| E2E-15 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-27b44c2.txt) | 27b44c2 | Parcial. Consultar KNOWN_LIMITATIONS |
 | E2E-16 | 10 | — | — | — | NOT_RUN | — | — | — |
 | S00 | 8 | — | — | — | NOT_RUN | — | — | — |
 | S01 | 8 | — | — | — | NOT_RUN | — | — | — |
