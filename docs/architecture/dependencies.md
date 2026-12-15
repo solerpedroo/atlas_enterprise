@@ -1,0 +1,15 @@
+# Dependências do laboratório
+
+Inventário direto de G0. As versões transitivas estão no package-lock.json, uv.lock e dependency management do parent de Spring Boot. Imagens por digest em compose.yaml e nos Dockerfiles. Esta relação não substitui o SBOM nem a revisão de licenças de distribuição da Onda 10.
+
+| Componente | Versão observada ou fixada | Licença principal |
+|---|---|---|
+| Java de build e runtime | Microsoft 21.0.12.1, Temurin 21.0.13.1 | GPLv2 com Classpath Exception |
+| Spring Boot, Modulith, Maven | 3.5.16, 1.4.14, 3.9.16 | Apache-2.0 |
+| PostgreSQL, PostGIS | 17.11, 3.6 | PostgreSQL, GPL-2.0-or-later |
+| Keycloak, RabbitMQ, Nginx | 26.8.3, 4.2.9, 1.30.9 | Apache-2.0, MPL-2.0, BSD-2-Clause |
+| Python | 3.12.15 no host e 3.12.16 no worker | PSF-2.0 |
+| React, Vite, Tailwind | 19.3.1, 8.4.4, 4.3.5 | MIT |
+| TypeScript, Playwright | 5.9.3, 1.66.0 | Apache-2.0 |
+| Inter via Fontsource | 5.3.2 | OFL-1.1 |
+| Podman e podman-compose | 6.2.1, 1.5.0 | Apache-2.0, GPL-2.0 |
