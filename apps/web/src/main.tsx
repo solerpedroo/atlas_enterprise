@@ -12,6 +12,7 @@ import {
   Building2,
   SunMoon,
   Workflow,
+  ShoppingCart,
   ClipboardList,
   Boxes,
   FolderTree,
@@ -23,6 +24,7 @@ import "@fontsource-variable/inter/index.css";
 import "./theme.css";
 
 const Permissions = lazy(() => import("./Permissions"));
+const Purchases = lazy(() => import("./Purchases"));
 const Orders = lazy(() => import("./Orders"));
 const Catalog = lazy(() => import("./Catalog"));
 const client = new QueryClient({
@@ -82,6 +84,8 @@ function Shell() {
   if (!tenant && members.data?.[0]) setTenant(members.data[0].tenantId);
   const member = members.data?.find((m) => m.tenantId === tenant);
   const portal = member?.role === "CUSTOMER";
+  const canBuy =
+    !!member && ["ADMIN", "BUYER", "AUDITOR"].includes(member.role);
   const scope = member?.tenantId + "-" + member?.version;
   return (
     <>
@@ -123,6 +127,15 @@ function Shell() {
             <ClipboardList />
             Pedidos
           </button>
+          {canBuy && (
+            <button
+              aria-pressed={section === "purchases"}
+              onClick={() => navigate("purchases")}
+            >
+              <ShoppingCart />
+              Compras
+            </button>
+          )}
           <button
             aria-pressed={section === "profile"}
             onClick={() => navigate("profile")}
@@ -177,6 +190,10 @@ function Shell() {
           ) : section === "orders" || (portal && section !== "profile") ? (
             <Suspense fallback={<p>Carregando pedidos…</p>}>
               <Orders member={member} />
+            </Suspense>
+          ) : section === "purchases" && canBuy ? (
+            <Suspense fallback={<p>Carregando compras…</p>}>
+              <Purchases member={member} />
             </Suspense>
           ) : section === "catalog" ? (
             <Suspense fallback={<p>Carregando cadastros…</p>}>
