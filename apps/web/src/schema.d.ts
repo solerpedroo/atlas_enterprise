@@ -75,7 +75,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post: operations["start"];
         delete?: never;
@@ -205,7 +205,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["receive"];
+        post: operations["receive_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -372,6 +372,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["offers"];
+        put?: never;
+        post: operations["publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders": {
         parameters: {
             query?: never;
@@ -379,7 +395,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post: operations["draft"];
         delete?: never;
@@ -395,7 +411,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["detail"];
+        get: operations["detail_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -459,7 +475,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -558,6 +574,86 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["revise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/{step}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["transition"];
         delete?: never;
         options?: never;
         head?: never;
@@ -708,11 +804,40 @@ export interface components {
         Batch: {
             csv: string;
         };
+        DebitNote: {
+            document: string;
+            /** Format: uuid */
+            entryId: string;
+            /** Format: int64 */
+            quantity?: number;
+            quarantined?: boolean;
+            reason: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        Decision: {
+            reason: string;
+            /** Format: int64 */
+            version?: number;
+        };
         Delegation: {
             enabled: boolean;
             reason: string;
             role: string;
             sites: string[];
+            /** Format: int64 */
+            version?: number;
+        };
+        DeliveryNote: {
+            document: string;
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: uuid */
+            locationId: string;
+            lot: string;
+            /** Format: int64 */
+            quantity?: number;
+            reason: string;
             /** Format: int64 */
             version?: number;
         };
@@ -840,6 +965,8 @@ export interface components {
             backorder?: number;
             /** Format: uuid */
             id?: string;
+            /** Format: int64 */
+            planned?: number;
             /** Format: uuid */
             productId?: string;
             /** Format: int64 */
@@ -927,6 +1054,38 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        Offer: {
+            /** Format: int64 */
+            dailyLimit?: number;
+            /** Format: int64 */
+            eligible?: number;
+            /** Format: int64 */
+            fulfilled?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            leadDays?: number;
+            /** Format: int64 */
+            minimum?: number;
+            /** Format: int64 */
+            multiple?: number;
+            name?: string;
+            /** Format: double */
+            otif?: number;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: double */
+            score?: number;
+            sku?: string;
+            supplier?: string;
+            /** Format: uuid */
+            supplierId?: string;
+            /** Format: int64 */
+            unitCents?: number;
+            weekdays?: string;
+        };
         Partner: {
             active?: boolean;
             code?: string;
@@ -935,6 +1094,27 @@ export interface components {
             name?: string;
             /** Format: uuid */
             siteId?: string;
+        };
+        Posting: {
+            /** Format: int64 */
+            amountCents?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            document?: string;
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: uuid */
+            id?: string;
+            lot?: string;
+            /** Format: uuid */
+            movementId?: string;
+            /** Format: int64 */
+            quantity?: number;
+            reason?: string;
+            /** Format: uuid */
+            reverses?: string;
+            /** Format: uuid */
+            stockId?: string;
         };
         Product: {
             active?: boolean;
@@ -964,6 +1144,64 @@ export interface components {
             version?: number;
             /** Format: int32 */
             widthMm?: number;
+        };
+        Purchase: {
+            destination?: string;
+            /** Format: date */
+            dueOn?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            offerId?: string;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: int64 */
+            received?: number;
+            /** Format: uuid */
+            requestedBy?: string;
+            /** Format: int64 */
+            returned?: number;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: uuid */
+            siteId?: string;
+            sku?: string;
+            status?: string;
+            supplier?: string;
+            /** Format: uuid */
+            supplierSiteId?: string;
+            /** Format: int64 */
+            totalCents?: number;
+            /** Format: int64 */
+            unitCents?: number;
+            uom?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        PurchaseDetail: {
+            entries?: components["schemas"]["Posting"][];
+            purchase?: components["schemas"]["Purchase"];
+        };
+        Quotation: {
+            /** Format: int64 */
+            dailyLimit?: number;
+            /** Format: int32 */
+            leadDays?: number;
+            /** Format: int64 */
+            minimum?: number;
+            /** Format: int64 */
+            multiple?: number;
+            /** Format: int32 */
+            previousRevision?: number;
+            /** Format: uuid */
+            productId: string;
+            reason: string;
+            /** Format: uuid */
+            supplierId: string;
+            /** Format: int64 */
+            unitCents?: number;
         };
         Receipt: {
             /** Format: uuid */
@@ -996,6 +1234,17 @@ export interface components {
             issues?: components["schemas"]["Issue"][];
             /** Format: int32 */
             rows?: number;
+        };
+        Requisition: {
+            /** Format: date */
+            dueOn: string;
+            /** Format: uuid */
+            offerId: string;
+            /** Format: int64 */
+            quantity?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
         };
         Reserve: {
             /** Format: int32 */
@@ -1302,7 +1551,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query: {
                 siteId: string;
@@ -1549,7 +1798,7 @@ export interface operations {
             };
         };
     };
-    receive: {
+    receive_1: {
         parameters: {
             query?: never;
             header: {
@@ -1857,7 +2106,62 @@ export interface operations {
             };
         };
     };
-    list: {
+    offers: {
+        parameters: {
+            query?: {
+                page?: number;
+                price?: number;
+                lead?: number;
+                quality?: number;
+                productId?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Offer"][];
+                };
+            };
+        };
+    };
+    publish: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Quotation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    list_1: {
         parameters: {
             query?: {
                 id?: string;
@@ -1909,7 +2213,7 @@ export interface operations {
             };
         };
     };
-    detail: {
+    detail_1: {
         parameters: {
             query?: never;
             header: {
@@ -2020,7 +2324,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 page?: number;
@@ -2219,6 +2523,170 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Revision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                page?: number;
+                id?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Purchase"][];
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Requisition"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PurchaseDetail"];
+                };
+            };
+        };
+    };
+    receive: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryNote"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    sendBack: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DebitNote"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    transition: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                step: "approve" | "order" | "cancel";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
             };
         };
         responses: {
