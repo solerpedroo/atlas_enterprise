@@ -1,5 +1,7 @@
 # 15/12/2026 · PARTIAL · Onda 1
 
-G0 PASS no SHA 924316c9788ead4bf51eb7f6fd5b08fca93f4953. Base cead8b6 em main. [Ambiente](evidence/wave-00/initial.txt), [versões](architecture/dependencies.md), [ensaio local](evidence/wave-00/ci.txt), [captura](evidence/wave-00/jobs.png). make doctor verify e scripts/ci (0). Credenciais aleatórias em .env local. Login, proteção, job, persistência e clone validados. Sem execução remota ou revisão independente.
+Base cead8b6, main. G0 PASS em 924316c, [ensaio local](evidence/wave-00/ci.txt), [ambiente](evidence/wave-00/initial.txt), [versões](architecture/dependencies.md). G1 IN_PROGRESS em 31dc85c. G2–G10 NOT_RUN. Nada publicado.
 
-G1–10 NOT_RUN. Retomar com git status, make doctor smoke e Onda 1, migração V2 para rede, catálogo, auditoria e ledger. Exercitar 50 reservas em 10 unidades, controle por unidade e tenant. Consulte KNOWN_LIMITATIONS e EXPERIMENT_LOG. Nada publicado.
+make verify (0), após migração V1→V2 e dupla aplicação do seed. [Log de estoque](evidence/wave-01/inventory.txt) e [navegador](evidence/wave-01/inventory.png). 10 reservas aceitas, 40 conflitos e reconciliação sem divergência. Nenhum bloqueio de credencial.
+
+Retomar com git status, make doctor smoke e make verify. Próximo incremento de G1 é cadastro web e CSV de produtos, com relatório por linha e importação atômica. Faltam contagem, permissões granulares, fluxos e telas de dados mestres, importação, exportações, eventos e testes de isolamento de arquivo/stream. Ver KNOWN_LIMITATIONS e TRACEABILITY. Não iniciar G2 antes do aceite integral.
