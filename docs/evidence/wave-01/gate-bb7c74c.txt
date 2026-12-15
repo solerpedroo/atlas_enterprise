@@ -1,0 +1,49 @@
+SHA bb7c74c48349a8f7397205354eab13d08a318603
+scripts/browser -g 'G1|IAM-02|E2E-01|E2E-02|G0.*separação' --output=test-results/g1
+
+Running 6 tests using 1 worker
+
+(node:306808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (4.8s)
+  ✓  2 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (3.3s)
+  ✓  3 e2e/foundation.spec.ts:41:1 › G0 | separação de empresas e auditor sem mutação (1.2s)
+TE47F1DEB accepted 10 conflicts 40
+partial 4 + 2 + 4 in transit; final 4 + 6; expired excluded; FEFO 2 + 1; tenant B 404
+  ✓  4 e2e/inventory.spec.ts:11:1 › G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento (1.9s)
+  ✓  5 e2e/inventory.spec.ts:199:1 › G1 | estoque no navegador confere com saldo persistido e liberação (1.7s)
+  ✓  6 e2e/inventory.spec.ts:347:1 › IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor (3.2s)
+
+  6 passed (18.1s)
+scripts/integration
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+(8 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+        33 |        0 |        0 |       0
+(1 row)
+
+DO
+exit 0
