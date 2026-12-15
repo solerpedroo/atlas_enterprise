@@ -31,3 +31,9 @@ Apenas o gateway fica acessível no host. O core usa 8080, o IdP 8080, o worker 
 ### Atualização de uma instalação anterior à V3
 
 Somente ao preservar uma instalação **dev** anterior à introdução de estoque.demo, execute `scripts/upgrade-realm` após o backup e `make build migrate seed`. O script interrompe temporariamente web e auth, cria um cliente administrativo temporário, importa usuários ausentes sem substituir os existentes, valida os IDs e exclui o cliente. Acompanhe até a confirmação da remoção. Se a operação for interrompida com o cliente ativo, preserve .local/temporary-client para que o script possa terminar a limpeza. Instalações novas já importam as quatro contas. Não use essa rotina em produção.
+
+### Dados fictícios e reinicialização
+
+Em volumes novos, use `scripts/seed --fixture micro --seed 42` para a rede de quatro unidades e oito produtos ou `make seed` para a rede demo de 39 unidades e 80 produtos. A segunda organização mantém a escala micro. Neste incremento somente a rede, catálogo e saldos iniciais estão presentes. Pedidos, recursos industriais, veículos e cenários pertencem às ondas seguintes. As coordenadas são sintéticas e as ligações são parâmetros de operação. Não use para navegação.
+
+A carga é aditiva. Fixe a semente na primeira carga. Outra semente não substitui registros já existentes. Repita testes com volumes novos para comparar contagens. `make reset-demo` recusa execução por padrão. **Destrutivo** — apenas em laboratório local descartável e com autorização, `CONFIRM=APAGAR_ATLAS_LITE make reset-demo` apaga os volumes da pilha dev, incluindo identidades, fila, estoque e resultados, e recria os dados de demonstração. Preserve backup antes de qualquer remoção.
