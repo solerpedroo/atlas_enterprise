@@ -40,6 +40,10 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "orderLineId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "productId": {
                         "format": "uuid",
                         "type": "string"
@@ -194,6 +198,77 @@
                 ],
                 "type": "object"
             },
+            "Detail": {
+                "properties": {
+                    "lines": {
+                        "items": {
+                            "$ref": "#/components/schemas/Line"
+                        },
+                        "type": "array"
+                    },
+                    "order": {
+                        "$ref": "#/components/schemas/Summary"
+                    },
+                    "timeline": {
+                        "items": {
+                            "$ref": "#/components/schemas/Event"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "Draft": {
+                "properties": {
+                    "customerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lines": {
+                        "items": {
+                            "$ref": "#/components/schemas/Item"
+                        },
+                        "maxItems": 100,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "mode": {
+                        "pattern": "DOMESTIC|EXPORT",
+                        "type": "string"
+                    },
+                    "partial": {
+                        "type": "boolean"
+                    },
+                    "priority": {
+                        "format": "int32",
+                        "maximum": 5,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "promisedOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "terms": {
+                        "maxLength": 400,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "customerId",
+                    "lines",
+                    "mode",
+                    "promisedOn",
+                    "siteId",
+                    "terms"
+                ],
+                "type": "object"
+            },
             "Entry": {
                 "properties": {
                     "action": {
@@ -227,6 +302,22 @@
                     "resource": {
                         "format": "uuid",
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Event": {
+                "properties": {
+                    "action": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int64",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -323,6 +414,24 @@
                 },
                 "type": "object"
             },
+            "Item": {
+                "properties": {
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "productId"
+                ],
+                "type": "object"
+            },
             "Job": {
                 "properties": {
                     "algorithm": {
@@ -394,6 +503,41 @@
                     "version": {
                         "format": "int64",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Line": {
+                "properties": {
+                    "allocated": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "available": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "backorder": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "uom": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -1187,6 +1331,64 @@
                 ],
                 "type": "object"
             },
+            "Summary": {
+                "properties": {
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "customer": {
+                        "type": "string"
+                    },
+                    "customerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "destination": {
+                        "type": "string"
+                    },
+                    "destinationId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "mode": {
+                        "type": "string"
+                    },
+                    "origin": {
+                        "type": "string"
+                    },
+                    "partial": {
+                        "type": "boolean"
+                    },
+                    "priority": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "promisedOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "terms": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Transfer": {
                 "properties": {
                     "destinationId": {
@@ -1227,6 +1429,24 @@
                     "reason",
                     "siteId",
                     "stockId"
+                ],
+                "type": "object"
+            },
+            "Transition": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason"
                 ],
                 "type": "object"
             },
@@ -1509,7 +1729,7 @@
         },
         "/api/v1/inventory/counts": {
             "get": {
-                "operationId": "list",
+                "operationId": "list_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -2596,9 +2816,327 @@
                 ]
             }
         },
+        "/api/v1/orders": {
+            "get": {
+                "operationId": "list",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "id",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Summary"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "orders"
+                ]
+            },
+            "post": {
+                "operationId": "draft",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Draft"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "orders"
+                ]
+            }
+        },
+        "/api/v1/orders/{id}": {
+            "get": {
+                "operationId": "detail",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Detail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "orders"
+                ]
+            }
+        },
+        "/api/v1/orders/{id}/allocate": {
+            "post": {
+                "operationId": "allocate",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Transition"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "orders"
+                ]
+            }
+        },
+        "/api/v1/orders/{id}/cancel": {
+            "post": {
+                "operationId": "cancel",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Transition"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "orders"
+                ]
+            }
+        },
+        "/api/v1/orders/{id}/confirm": {
+            "post": {
+                "operationId": "confirm",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Transition"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "orders"
+                ]
+            }
+        },
         "/api/v1/permissions": {
             "get": {
-                "operationId": "list_1",
+                "operationId": "list_2",
                 "parameters": [
                     {
                         "in": "header",
