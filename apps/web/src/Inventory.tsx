@@ -1,3 +1,4 @@
+import { useStockStream } from "./useStockStream";
 import { Counts } from "./Counts";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -115,6 +116,7 @@ function Positions({ member, site }: { member: Membership; site: Site }) {
   const [detailPage, detail] = useState(0);
   const client = useQueryClient();
   const prefix = ["stock", tenant, site.id];
+  const streamStatus = useStockStream(tenant, site.id);
   const params = "?siteId=" + site.id;
   const balances = useQuery({
     queryKey: [...prefix, "balances", page],
@@ -195,6 +197,7 @@ function Positions({ member, site }: { member: Membership; site: Site }) {
         <section>
           <header>
             <h2>Saldos por lote</h2>
+            <small>{streamStatus}</small>
             <button onClick={() => void refresh()}>
               <RefreshCw />
               Atualizar
