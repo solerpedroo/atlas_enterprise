@@ -156,7 +156,13 @@ function Shell() {
                   ))}
                 </select>
               </label>
-              <p>{member.role === "ADMIN" ? "Administrador" : "Auditor"}</p>
+              <p>
+                {member.role === "ADMIN"
+                  ? "Administrador"
+                  : member.role === "WAREHOUSE"
+                    ? "Operador de armazém"
+                    : "Auditor"}
+              </p>
             </div>
           </section>
         ) : (
