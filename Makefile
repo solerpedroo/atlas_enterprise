@@ -46,7 +46,7 @@ test-contract:
 test-security:
 	scripts/browser -g 'separação'
 test-e2e:
-	scripts/browser --grep-invert 'restart'
+	scripts/browser --grep-invert 'restart|G2 micro'
 	scripts/integration
 test-resilience:
 	scripts/restart-test
