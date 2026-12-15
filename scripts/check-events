@@ -11,11 +11,24 @@ done
 sql <<'SQL'
 SELECT event_type,count(*) events,count(published_at) published,count(received_at) received
  FROM operations.domain_outbox LEFT JOIN operations.domain_inbox USING(tenant_id,event_id) GROUP BY event_type ORDER BY event_type;
+SELECT count(*) documents,sum(e.quantity) net_units,sum(e.amount_cents) net_cents FROM operations.purchase_entry e;
 DO $$
 BEGIN
  IF EXISTS(SELECT FROM operations.order_position WHERE allocated>quantity OR backorder<0)
  OR EXISTS(SELECT FROM operations.order_position l JOIN operations.sales_order o ON o.tenant_id=l.tenant_id AND o.id=l.order_id
  WHERE (o.stage='CONFIRMED' AND l.allocated+l.backorder<>l.quantity) OR (o.stage<>'CONFIRMED' AND l.allocated<>0))
+ OR EXISTS(SELECT FROM operations.purchase_position p WHERE p.received>p.quantity OR p.returned>p.received
+  OR p.total_cents<>(p.received-p.returned)*p.unit_cents OR (p.stage<>'ORDERED' AND p.received<>0))
+ OR EXISTS(SELECT FROM operations.purchase_entry e JOIN operations.purchase_position p ON p.tenant_id=e.tenant_id AND p.id=e.purchase_id
+  JOIN operations.stock_movement m ON m.tenant_id=e.tenant_id AND m.id=e.movement_id
+  JOIN operations.stock s ON s.tenant_id=m.tenant_id AND s.id=m.stock_id
+  JOIN operations.inventory_lot l ON l.tenant_id=s.tenant_id AND s.lot_id=l.id
+  LEFT JOIN operations.purchase_entry b ON b.tenant_id=e.tenant_id AND b.id=e.reverses
+  WHERE e.quantity<>m.physical_delta OR p.site_id<>s.site_id OR p.product_id<>l.product_id OR p.unit_cents<>e.unit_cents
+  OR (e.quantity>0 AND (m.kind<>'RECEIVE' OR m.reference<>e.id OR m.blocked_delta<>e.quantity))
+  OR (e.quantity<0 AND (m.kind<>'SUPPLIER_RETURN' OR b.quantity<0 OR m.reference<>b.movement_id)))
+ OR EXISTS(SELECT FROM operations.purchase_entry a JOIN operations.purchase_entry b ON a.tenant_id=b.tenant_id AND a.id=b.reverses
+  GROUP BY a.tenant_id,a.id HAVING a.quantity+sum(b.quantity)<0)
  OR EXISTS(SELECT FROM operations.domain_outbox o LEFT JOIN operations.domain_inbox i USING(tenant_id,event_id)
  WHERE o.published_at IS NULL OR o.dead_at IS NOT NULL OR i.received_at IS NULL)
  THEN RAISE EXCEPTION 'order or event reconciliation failure'; END IF;
