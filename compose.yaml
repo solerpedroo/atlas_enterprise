@@ -13,6 +13,8 @@ services:
       timeout: 3s
       retries: 30
   core:
+    volumes:
+      - exports:/var/lib/atlas
     image: localhost/atlas-core:0.1.0-${ATLAS_IMAGE_SCOPE:-lite}
     build: ./services/core
     depends_on:
@@ -100,3 +102,4 @@ services:
 volumes:
   database:
   messages:
+  exports:
