@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source .env
+if [[ $ATLAS_ENV != dev || ${COMPOSE_PROJECT_NAME:-atlas_lite} != atlas_lite || ${CONFIRM:-} != APAGAR_ATLAS_LITE ]]; then
+  echo "Reset recusado. Exclusivo para atlas_lite dev com CONFIRM=APAGAR_ATLAS_LITE." >&2
+  exit 2
+fi
+[[ -z ${DOCKER_HOST:-} && -z ${CONTAINER_HOST:-} && -z ${DOCKER_CONTEXT:-} ]] || exit 2
+if command -v docker >/dev/null; then
+  [[ $(docker context inspect --format '{{.Endpoints.docker.Host}}') == unix://* ]] || exit 2
+fi
+scripts/compose down -v
+make up seed
