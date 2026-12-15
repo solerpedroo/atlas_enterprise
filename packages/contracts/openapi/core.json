@@ -762,6 +762,39 @@
                 ],
                 "type": "object"
             },
+            "ReturnInput": {
+                "properties": {
+                    "quantity": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "stockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "siteId",
+                    "stockId"
+                ],
+                "type": "object"
+            },
             "Revision": {
                 "properties": {
                     "active": {
@@ -793,6 +826,14 @@
                         "format": "int64",
                         "type": "integer"
                     },
+                    "coverageDays": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "excess": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
                     "expired": {
                         "format": "int64",
                         "type": "integer"
@@ -818,6 +859,10 @@
                     },
                     "uom": {
                         "type": "string"
+                    },
+                    "usage30": {
+                        "format": "int64",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -1201,6 +1246,24 @@
                     },
                     {
                         "in": "query",
+                        "name": "sku",
+                        "required": false,
+                        "schema": {
+                            "default": "",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "lot",
+                        "required": false,
+                        "schema": {
+                            "default": "",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
                         "name": "page",
                         "required": false,
                         "schema": {
@@ -1561,6 +1624,115 @@
                 ]
             }
         },
+        "/api/v1/inventory/issues": {
+            "post": {
+                "operationId": "issue",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Issue"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "issues"
+                ]
+            }
+        },
+        "/api/v1/inventory/issues/{movement}/returns": {
+            "post": {
+                "operationId": "receiveReturn",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "movement",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReturnInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "issues"
+                ]
+            }
+        },
         "/api/v1/inventory/movements": {
             "get": {
                 "operationId": "movements",
@@ -1589,6 +1761,24 @@
                         "required": true,
                         "schema": {
                             "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "fromDate",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "toDate",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
                             "type": "string"
                         }
                     },
