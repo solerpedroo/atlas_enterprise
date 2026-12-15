@@ -1,0 +1,52 @@
+SHELL := /bin/bash
+.DEFAULT_GOAL := doctor
+.NOTPARALLEL:
+.PHONY: doctor bootstrap build up migrate seed smoke lint format test-unit test-integration test-contract test-security test-e2e test-resilience verify down contracts
+doctor:
+	scripts/doctor
+bootstrap:
+	scripts/bootstrap
+	uv sync --project services/engine --frozen --python 3.12
+	cd apps/web && npm ci && ./node_modules/.bin/playwright install chromium
+	$(MAKE) build
+build:
+	scripts/maven package
+	npm --prefix apps/web run build
+	scripts/compose build
+up:
+	scripts/compose up -d
+	scripts/wait
+migrate:
+	scripts/compose up -d --force-recreate
+	scripts/wait
+seed:
+	scripts/seed
+smoke:
+	scripts/browser -g 'G0.*autenticação'
+lint:
+	scripts/maven spotless:check
+	cd services/engine && uv run --frozen ruff check && uv run --frozen ruff format --check && uv run --frozen mypy
+	npm --prefix apps/web run lint
+format:
+	scripts/maven spotless:apply
+	cd services/engine && uv run --frozen ruff check --fix && uv run --frozen ruff format
+	cd apps/web && ./node_modules/.bin/prettier --write src e2e
+test-unit:
+	scripts/maven test
+	cd services/engine && uv run --frozen python -m pytest -q
+	npm --prefix apps/web test
+test-integration:
+	scripts/integration
+contracts:
+	scripts/contracts generate
+test-contract:
+	scripts/contracts
+test-security:
+	scripts/browser -g 'separação'
+test-e2e:
+	scripts/browser --grep-invert 'restart'
+test-resilience:
+	scripts/restart-test
+verify: lint test-unit test-integration test-contract test-e2e
+down:
+	scripts/compose down
