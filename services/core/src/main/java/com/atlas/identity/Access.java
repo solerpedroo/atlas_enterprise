@@ -17,12 +17,12 @@ public class Access {
     this.db = db;
   }
 
-  public record Membership(UUID tenantId, String name, String role) {}
+  public record Membership(UUID tenantId, String name, String role, long version) {}
 
   @GetMapping("/api/v1/memberships")
   public List<Membership> memberships(@AuthenticationPrincipal Jwt jwt) {
     return db.sql(
-            "select tenant_id,name,role from membership join organization on id=tenant_id where subject=? order by name")
+            "select tenant_id,name,role,version from membership join organization on id=tenant_id where subject=? and enabled and role<>'SCHEDULER' order by name")
         .param(UUID.fromString(jwt.getSubject()))
         .query(Membership.class)
         .list();
