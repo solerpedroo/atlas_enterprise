@@ -107,6 +107,8 @@ class Inventory {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @RequestParam UUID siteId,
       @RequestParam(required = false) UUID productId,
+      @RequestParam(defaultValue = "") String sku,
+      @RequestParam(defaultValue = "") String lot,
       @RequestParam(defaultValue = "0") int page) {
     access.require(jwt, tenant, siteId, false);
     return db.sql(
@@ -118,9 +120,10 @@ class Inventory {
  join site w on w.tenant_id=s.tenant_id and w.id=s.site_id
  join location b on b.tenant_id=s.tenant_id and b.id=s.location_id
  where s.tenant_id=? and s.site_id=? and l.product_id=coalesce(?::uuid,l.product_id)
+ and starts_with(p.sku,upper(?)) and starts_with(l.code,upper(?))
  order by p.sku,l.expires_on nulls last,l.created_at,s.id limit 50 offset ?
  """)
-        .params(tenant, siteId, productId, offset(page))
+        .params(tenant, siteId, productId, sku.trim(), lot.trim(), offset(page))
         .query(Balance.class)
         .list();
   }
@@ -131,15 +134,23 @@ class Inventory {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @RequestParam UUID siteId,
       @RequestParam UUID stockId,
+      @RequestParam(required = false) LocalDate fromDate,
+      @RequestParam(required = false) LocalDate toDate,
       @RequestParam(defaultValue = "0") int page) {
     access.require(jwt, tenant, siteId, false);
+    if (fromDate != null && toDate != null && fromDate.isAfter(toDate))
+      throw new ResponseStatusException(BAD_REQUEST);
     return db.sql(
             """
  select m.id,m.stock_id,m.reference,m.kind,m.physical_delta,m.reserved_delta,m.blocked_delta,m.reason,m.occurred_at
  from stock_movement m join stock s on s.id=m.stock_id and s.tenant_id=m.tenant_id
- where m.tenant_id=? and s.site_id=? and s.id=? order by m.occurred_at desc,m.id limit 50 offset ?
+ join site w on w.tenant_id=s.tenant_id and w.id=s.site_id
+ where m.tenant_id=? and s.site_id=? and s.id=?
+ and m.occurred_at>=coalesce(?::date::timestamp at time zone w.zone,'-infinity'::timestamptz)
+ and m.occurred_at<coalesce((?::date+1)::timestamp at time zone w.zone,'infinity'::timestamptz)
+ order by m.occurred_at desc,m.id limit 50 offset ?
  """)
-        .params(tenant, siteId, stockId, offset(page))
+        .params(tenant, siteId, stockId, fromDate, toDate, offset(page))
         .query(Movement.class)
         .list();
   }
