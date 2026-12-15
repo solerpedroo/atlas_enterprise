@@ -978,6 +978,8 @@ export interface operations {
     recent_1: {
         parameters: {
             query?: {
+                action?: string;
+                correlationId?: string;
                 page?: number;
             };
             header: {
