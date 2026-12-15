@@ -1,0 +1,33 @@
+{
+  "realm": "atlas",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["pt-BR", "en"],
+  "defaultLocale": "pt-BR",
+  "clients": [{
+    "clientId": "atlas-web",
+    "publicClient": true,
+    "standardFlowEnabled": true,
+    "directAccessGrantsEnabled": false,
+    "redirectUris": ["${ATLAS_ORIGIN}/"],
+    "webOrigins": ["${ATLAS_ORIGIN}"],
+    "attributes": {
+      "pkce.code.challenge.method": "S256",
+      "post.logout.redirect.uris": "${ATLAS_ORIGIN}/"
+    },
+    "protocolMappers": [{
+      "name": "core audience", "protocol": "openid-connect",
+      "protocolMapper": "oidc-audience-mapper",
+      "config": {"included.custom.audience": "atlas-core", "access.token.claim": "true"}
+    }]
+  }],
+  "users": [
+    {"id":"10000000-0000-4000-8000-000000000001","username":"admin.demo","email":"admin@demo.invalid","firstName":"Admin","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
+    {"id":"10000000-0000-4000-8000-000000000002","username":"admin.lab","email":"admin@lab.invalid","firstName":"Admin","lastName":"Lab","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
+    {"id":"10000000-0000-4000-8000-000000000003","username":"auditor.demo","email":"audit@demo.invalid","firstName":"Auditor","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]}
+  ]
+}
