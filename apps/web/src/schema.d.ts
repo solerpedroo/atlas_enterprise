@@ -4,6 +4,118 @@
  */
 
 export interface paths {
+    "/api/v1/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recent_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["balances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["inspect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["movements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/transfers/{id}/arrive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["arrive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -68,10 +180,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["products"];
+        put?: never;
+        post: operations["createProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reservations"];
+        put?: never;
+        post: operations["reserve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["release"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sites"];
+        put?: never;
+        post: operations["createSite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Allocation: {
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int64 */
+            quantity?: number;
+        };
+        Arrival: {
+            /** Format: int64 */
+            quantity?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        Balance: {
+            /** Format: int64 */
+            available?: number;
+            /** Format: int64 */
+            blocked?: number;
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: uuid */
+            id?: string;
+            location?: string;
+            lot?: string;
+            name?: string;
+            /** Format: int64 */
+            physical?: number;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int64 */
+            reserved?: number;
+            sku?: string;
+            uom?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        Entry: {
+            action?: string;
+            /** Format: uuid */
+            actor?: string;
+            afterData?: string;
+            beforeData?: string;
+            /** Format: uuid */
+            correlationId?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            reason?: string;
+            /** Format: uuid */
+            resource?: string;
+        };
+        Inspection: {
+            block?: boolean;
+            /** Format: int64 */
+            quantity?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            stockId: string;
+            /** Format: int64 */
+            version?: number;
+        };
         Job: {
             algorithm?: string;
             /** Format: date-time */
@@ -92,8 +336,154 @@ export interface components {
             /** Format: uuid */
             tenantId?: string;
         };
+        Movement: {
+            /** Format: int64 */
+            blockedDelta?: number;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: int64 */
+            physicalDelta?: number;
+            reason?: string;
+            /** Format: uuid */
+            reference?: string;
+            /** Format: int64 */
+            reservedDelta?: number;
+            /** Format: uuid */
+            stockId?: string;
+        };
+        NewProduct: {
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: int32 */
+            leadDays?: number;
+            /** Format: int32 */
+            massG?: number;
+            /** Format: int64 */
+            maxStackG?: number;
+            name: string;
+            packaging: string;
+            perishable?: boolean;
+            /** Format: int64 */
+            safety?: number;
+            sku: string;
+            temperature: string;
+            uom: string;
+            /** Format: int32 */
+            widthMm?: number;
+        };
+        NewSite: {
+            code: string;
+            kind: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            name: string;
+            zone: string;
+        };
+        Product: {
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            leadDays?: number;
+            /** Format: int32 */
+            massG?: number;
+            /** Format: int64 */
+            maxStackG?: number;
+            name?: string;
+            packaging?: string;
+            perishable?: boolean;
+            /** Format: int64 */
+            safety?: number;
+            sku?: string;
+            temperature?: string;
+            uom?: string;
+            /** Format: int64 */
+            version?: number;
+            /** Format: int32 */
+            widthMm?: number;
+        };
+        Receipt: {
+            /** Format: uuid */
+            id?: string;
+        };
+        ReceiptInput: {
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: uuid */
+            locationId: string;
+            lot: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: int64 */
+            quantity?: number;
+            quarantine?: boolean;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        Release: {
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        Reserve: {
+            /** Format: int32 */
+            minutes?: number;
+            /** Format: uuid */
+            productId: string;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: uuid */
+            siteId: string;
+        };
+        Site: {
+            active?: boolean;
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            /** Format: uuid */
+            mainLocation?: string;
+            name?: string;
+            /** Format: int64 */
+            version?: number;
+            zone?: string;
+        };
         Smoke: {
             massesG: number[];
+        };
+        Transfer: {
+            /** Format: uuid */
+            destinationId: string;
+            /** Format: uuid */
+            destinationSiteId: string;
+            /** Format: int64 */
+            quantity?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            stockId: string;
+            /** Format: int64 */
+            version?: number;
         };
     };
     responses: never;
@@ -104,6 +494,192 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    recent_1: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    balances: {
+        parameters: {
+            query: {
+                siteId: string;
+                productId?: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Balance"][];
+                };
+            };
+        };
+    };
+    inspect: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Inspection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    movements: {
+        parameters: {
+            query: {
+                siteId: string;
+                stockId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Movement"][];
+                };
+            };
+        };
+    };
+    receive: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Transfer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    arrive: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Arrival"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
     recent: {
         parameters: {
             query?: {
@@ -195,6 +771,189 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Membership"][];
+                };
+            };
+        };
+    };
+    products: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Product"][];
+                };
+            };
+        };
+    };
+    createProduct: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProduct"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    reservations: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Allocation"][];
+                };
+            };
+        };
+    };
+    reserve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reserve"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    release: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Release"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    sites: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Site"][];
+                };
+            };
+        };
+    };
+    createSite: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSite"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
