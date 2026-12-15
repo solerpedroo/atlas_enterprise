@@ -5,7 +5,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ID | Onda | Componente | Teste | Comando | Resultado | Evidência | SHA | Notas |
 |---|---|---|---|---|---|---|---|---|
 | G0 | 0 | compose.yaml, apps/web, services | foundation.spec.ts | scripts/ci | PASS | [clone](evidence/wave-00/ci.txt), [UI](evidence/wave-00/jobs.png) | 924316c | Podman rootless |
-| G1 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
+| G1 | 1 | inventory, storage, identity | inventory, catalog, files, foundation | scripts/browser e scripts/integration | PASS | [gate](evidence/wave-01/gate-bb7c74c.txt), [propriedades](evidence/wave-01/ledger-properties.txt) | bb7c74c | 10 aceites, 40 conflitos e 33 posições reconciliadas |
 | G2 | 2 | — | — | — | NOT_RUN | — | — | — |
 | G3 | 3 | — | — | — | NOT_RUN | — | — | — |
 | G4 | 4 | — | — | — | NOT_RUN | — | — | — |
@@ -15,7 +15,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | G8 | 8 | — | — | — | NOT_RUN | — | — | — |
 | G9 | 9 | — | — | — | NOT_RUN | — | — | — |
 | G10 | 10 | — | — | — | NOT_RUN | — | — | — |
-| IAM-01 | 1 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
+| IAM-01 | 1 | session.ts, Keycloak | session.spec.ts, foundation.spec.ts | scripts/browser -g IAM-01 | IN_PROGRESS | [sessão](evidence/wave-01/session.txt) | 4016447 | Novos papéis nas ondas de cada módulo |
 | IAM-02 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | IAM-03 | 1 | administration, Permissions.tsx | permissions.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | IAM-04 | 1 | audit, Catalog.tsx | audit.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
@@ -23,7 +23,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | NET-02 | 1 | network, Catalog.tsx | network.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | NET-03 | 1 | network, Catalog.tsx | catalog.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | INV-01 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
-| INV-02 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
+| INV-02 | 1 | Ledger, Inventory | inventory.spec.ts, LedgerIT | scripts/browser e scripts/integration | PASS | [gate](evidence/wave-01/gate-bb7c74c.txt), [propriedades](evidence/wave-01/ledger-properties.txt) | bb7c74c | 10 aceites, 40 conflitos e 33 posições reconciliadas |
 | INV-03 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | INV-04 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | INV-05 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
@@ -117,7 +117,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | MAINT-01 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | MAINT-02 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | E2E-01 | 1 | network, Catalog.tsx | catalog.spec.ts | scripts/ci | PASS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Cadastro, CSV e auditoria |
-| E2E-02 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
+| E2E-02 | 1 | identity, storage, inventory | inventory, files, foundation | scripts/browser e scripts/integration | PASS | [gate](evidence/wave-01/gate-bb7c74c.txt), [propriedades](evidence/wave-01/ledger-properties.txt) | bb7c74c | 10 aceites, 40 conflitos e 33 posições reconciliadas |
 | E2E-03 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-04 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-05 | 10 | — | — | — | NOT_RUN | — | — | — |
