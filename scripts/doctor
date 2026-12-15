@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+for bin in git make npm node python3 uv curl unzip; do command -v "$bin"; done
+if command -v docker >/dev/null; then
+  docker info --format '{{.ServerVersion}}'
+  docker compose version
+else
+  podman info --format '{{.Version.Version}} rootless={{.Host.Security.Rootless}}'
+  if [[ -x .local/compose/bin/podman-compose ]]; then scripts/compose version; else echo 'make bootstrap instalará podman-compose em .local'; fi
+fi
+test -w .
+node -e 'console.log(process.version); if (+process.versions.node.split(".")[0]<22)process.exit(1)'
+npm --version
+uv --version
+scripts/maven -v
+if [[ -f .env ]]; then source .env; fi
+export ATLAS_PORT=${ATLAS_PORT:-8180}
+python3 - <<'PY'
+import os,socket
+port=int(os.environ['ATLAS_PORT'])
+print('CPU',os.cpu_count(),'RAM GiB',round(os.sysconf('SC_PHYS_PAGES')*os.sysconf('SC_PAGE_SIZE')/2**30,1))
+with socket.socket() as s:
+    print(port,'ocupada (verifique a pilha ativa)' if s.connect_ex(('127.0.0.1',port))==0 else 'livre')
+PY
