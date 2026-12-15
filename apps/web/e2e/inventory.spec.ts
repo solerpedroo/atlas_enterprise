@@ -453,3 +453,49 @@ test("IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor", asy
   await adminPage.close();
   await lab.close();
 });
+
+test("INV-04 | expiração no relógio operacional libera a reserva uma vez", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(105000);
+  const { get, create } = client(request, await login(page, "estoque.demo"));
+  const [site] = await (await get("sites")).json();
+  const balances = async () =>
+    (await (await get("inventory/balances?siteId=" + site.id)).json()).find(
+      (b: { sku: string }) => b.sku === "COMP-B",
+    );
+  const before = await balances();
+  const start = Date.now();
+  const id = await create("reservations", {
+    siteId: site.id,
+    productId: before.productId,
+    quantity: 1,
+    minutes: 1,
+  });
+  expect((await balances()).available).toBe(before.available - 1);
+  await expect
+    .poll(async () => (await balances()).available, {
+      intervals: [5000],
+      timeout: 85000,
+    })
+    .toBe(before.available);
+  const elapsed = Date.now() - start;
+  expect(elapsed).toBeGreaterThanOrEqual(59000);
+  const history = await (
+    await get("inventory/movements?siteId=" + site.id + "&stockId=" + before.id)
+  ).json();
+  expect(
+    history
+      .filter((m: { reference: string }) => m.reference === id)
+      .map((m: { kind: string }) => m.kind),
+  ).toEqual(["RELEASE", "RESERVE"]);
+  console.log(
+    "expiry ms",
+    elapsed,
+    "available",
+    before.available - 1,
+    "to",
+    before.available,
+  );
+});
