@@ -1,0 +1,5 @@
+scripts/browser -g IAM-01 --output=test-results/expiry · teste 4016447 com pilha f530bb3
+OIDC renewed ms 240213 previous credential denied ms 360381
+  ✓  1 e2e/session.spec.ts:3:1 › IAM-01 | renovação automática e rejeição da credencial expirada (6.0m)
+  1 passed (6.0m)
+exit 0
