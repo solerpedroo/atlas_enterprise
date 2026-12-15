@@ -499,3 +499,78 @@ test("INV-04 | expiração no relógio operacional libera a reserva uma vez", as
     before.available,
   );
 });
+
+test("INV-03 | receber, inspecionar e transferir pelo navegador", async ({
+  page,
+  request,
+}) => {
+  const { get, create } = client(request, await login(page));
+  const sku = "U" + crypto.randomUUID().slice(0, 8).toUpperCase();
+  const productId = await create("products", {
+    sku,
+    name: "Material de conferência",
+    uom: "UN",
+    massG: 100,
+    widthMm: 100,
+    heightMm: 100,
+    depthMm: 100,
+    costCents: 100,
+    safety: 4,
+    leadDays: 1,
+    packaging: "Caixa",
+    temperature: "AMBIENT",
+    perishable: false,
+    maxStackG: 100,
+  });
+  const dest = (await (await get("sites")).json()).find(
+    (s: { code: string }) => s.code === "CD-01",
+  );
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const confirmMove = async (quantity: string, dialog = false) => {
+    await page.getByLabel("Quantidade do movimento").fill(quantity);
+    await page.getByLabel("Motivo do movimento").fill("Fluxo de conferência");
+    if (dialog) page.once("dialog", (d) => d.accept());
+    await click("Confirmar movimento");
+    await expect(page.getByText(/Movimento registrado/)).toBeVisible();
+  };
+  await click("Estoque");
+  await click("Receber lote");
+  await page.getByLabel("Produto recebido").selectOption(productId);
+  await page.getByLabel("Código do lote").fill(sku + "-L1");
+  await confirmMove("8");
+  await click(sku);
+  await expect(page.getByRole("heading", { name: "0 UN" })).toBeVisible();
+  await click("Quarentena");
+  await page.getByLabel("Ação de qualidade").selectOption("unblock");
+  await confirmMove("8", true);
+  await expect(page.getByRole("heading", { name: "8 UN" })).toBeVisible();
+  await click("Transferir");
+  await page.getByLabel("Unidade de destino").selectOption(dest.id);
+  await confirmMove("6", true);
+  await expect(page.getByRole("heading", { name: "2 UN" })).toBeVisible();
+  await click("Validade e segurança");
+  await expect(
+    page.getByRole("row").filter({ hasText: sku + " (UN)" }),
+  ).toContainText("0 dias");
+  await page.getByLabel("Unidade de estoque").selectOption(dest.id);
+  for (const n of ["2", "4"]) {
+    await click("Chegadas");
+    const option = page
+      .locator("option")
+      .filter({ hasText: sku + " ·" })
+      .first();
+    await expect(option).toBeAttached();
+    await page
+      .getByLabel("Transferência pendente")
+      .selectOption((await option.getAttribute("value"))!);
+    await confirmMove(n);
+    await click(sku);
+    await expect(
+      page.getByRole("heading", { name: n === "2" ? "2 UN" : "6 UN" }),
+    ).toBeVisible();
+  }
+  await expect(
+    page.getByText("Chegada de transferência", { exact: true }),
+  ).toHaveCount(2);
+});
