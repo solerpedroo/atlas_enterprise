@@ -1,3 +1,11 @@
+import {
+  SiteEditor,
+  LaneEditor,
+  RevisionFields,
+  revision,
+  NetworkCells,
+  useLocations,
+} from "./Network";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -11,7 +19,16 @@ type Schema = components["schemas"];
 type Product = Required<Schema["Product"]>;
 type Site = Required<Schema["Site"]>;
 type Audit = Required<Schema["Entry"]>;
-const options = { products: "Produtos", sites: "Unidades", audit: "Auditoria" };
+type Lane = Required<Schema["Lane"]>;
+type Partner = Required<Schema["Partner"]>;
+const options = {
+  products: "Produtos",
+  sites: "Unidades",
+  lanes: "Ligações",
+  suppliers: "Fornecedores",
+  customers: "Clientes",
+  audit: "Auditoria",
+};
 const types = {
   FACTORY: "Fábrica",
   DC: "Centro de distribuição",
@@ -59,10 +76,12 @@ const fields = {
   maxStackG: "Carga superior (g)",
 };
 function CreateProduct({
+  initial,
   save,
   pending,
 }: {
-  save: (v: Schema["NewProduct"]) => void;
+  initial?: Product;
+  save: (v: Schema["NewProduct"] | Schema["Revision"]) => void;
   pending: boolean;
 }) {
   const {
@@ -71,22 +90,37 @@ function CreateProduct({
     formState: { errors },
   } = useForm<z.infer<typeof product>>({
     resolver: zodResolver(product),
-    defaultValues: {
-      uom: "UN",
-      packaging: "Caixa",
-      temperature: "AMBIENT",
-      safety: 0,
-      leadDays: 0,
-      maxStackG: 0,
-      perishable: false,
-    },
+    defaultValues: initial
+      ? product.parse(initial)
+      : {
+          uom: "UN",
+          packaging: "Caixa",
+          temperature: "AMBIENT",
+          safety: 0,
+          leadDays: 0,
+          maxStackG: 0,
+          perishable: false,
+        },
   });
   return (
-    <form className="edit" onSubmit={handleSubmit(save)}>
+    <form
+      className="edit"
+      onSubmit={(e) => {
+        const f = new FormData(e.currentTarget);
+        void handleSubmit((v) =>
+          save(
+            initial
+              ? { product: v, version: initial.version, ...revision(f) }
+              : v,
+          ),
+        )(e);
+      }}
+    >
       <label>
         SKU
         <input
           required
+          readOnly={!!initial}
           {...register("sku")}
           placeholder="Ex. COMP-C"
           pattern="[A-Z0-9_\-]+"
@@ -99,7 +133,7 @@ function CreateProduct({
       </label>
       <label>
         Unidade base
-        <select {...register("uom")}>
+        <select disabled={!!initial} {...register("uom")}>
           <option>UN</option>
           <option>G</option>
           <option>ML</option>
@@ -130,9 +164,14 @@ function CreateProduct({
         </select>
       </label>
       <label className="flex items-center gap-2">
-        <input type="checkbox" {...register("perishable")} />
+        <input
+          type="checkbox"
+          disabled={!!initial}
+          {...register("perishable")}
+        />
         Exige validade
       </label>
+      {initial && <RevisionFields record={initial} />}
       <button className="primary" disabled={pending}>
         Salvar produto
       </button>
@@ -303,25 +342,45 @@ function ImportCsv({
 export default function Catalog({ member }: { member: Membership }) {
   const [tab, setTab] = useState<keyof typeof options>("products");
   const [page, setPage] = useState(0);
-  const [editor, edit] = useState<"new" | "csv" | "none">("none");
+  const [editor, edit] = useState<
+    "new" | "csv" | "none" | Product | Site | Lane
+  >("none");
   const tenant = member.tenantId;
   const client = useQueryClient();
   const latest = useRef({ value: "", key: "" });
+  const locations = useLocations(tenant, tab === "lanes");
+  const changing = typeof editor === "object" ? editor : null;
+  const editable = adminTab(tab);
+  function adminTab(t: string) {
+    return (
+      member.role === "ADMIN" && ["products", "sites", "lanes"].includes(t)
+    );
+  }
   const rows = useQuery({
     queryKey: ["catalog", tenant, tab, page],
     queryFn: () =>
-      api<(Product | Site | Audit)[]>(tab + "?page=" + page, tenant),
+      api<(Product | Site | Audit | Lane | Partner)[]>(
+        tab + "?page=" + page,
+        tenant,
+      ),
   });
   function refresh() {
     void client.invalidateQueries({ queryKey: ["catalog", tenant] });
     void client.invalidateQueries({ queryKey: ["sites", tenant] });
+    void client.invalidateQueries({ queryKey: ["stock", tenant] });
   }
   const save = useMutation({
     mutationFn: (data: object) => {
-      const value = JSON.stringify(data);
+      const path = changing
+        ? tab +
+          "/" +
+          changing.id +
+          (tab === "products" ? "/revise" : "/configure")
+        : tab;
+      const value = path + JSON.stringify(data);
       if (latest.current.value !== value)
         latest.current = { value, key: crypto.randomUUID() };
-      return api<{ id: string }>(tab, tenant, data, latest.current.key);
+      return api<{ id: string }>(path, tenant, data, latest.current.key);
     },
     onSuccess: () => {
       latest.current.value = "";
@@ -347,10 +406,38 @@ export default function Catalog({ member }: { member: Membership }) {
           "Dimensões (mm)",
           "Custo unitário",
           "Segurança",
+          "Estado",
         ]
       : tab === "sites"
-        ? ["Código", "Unidade", "Tipo", "Longitude", "Latitude", "Estado"]
-        : ["Horário de Brasília", "Ação", "Recurso", "Motivo", "Correlação"];
+        ? [
+            "Código",
+            "Unidade",
+            "Tipo",
+            "Longitude",
+            "Latitude",
+            "Capacidade",
+            "Expediente local",
+            "Estado",
+          ]
+        : tab === "lanes"
+          ? [
+              "Origem",
+              "Destino",
+              "Modal",
+              "Duração",
+              "Capacidade",
+              "Custo",
+              "Estado",
+            ]
+          : tab === "suppliers" || tab === "customers"
+            ? ["Código", "Nome", "Estado"]
+            : [
+                "Horário de Brasília",
+                "Ação",
+                "Recurso",
+                "Motivo",
+                "Correlação",
+              ];
   return (
     <>
       <div className="heading">
@@ -380,21 +467,23 @@ export default function Catalog({ member }: { member: Membership }) {
         </div>
       </div>
       <div className="flex flex-wrap gap-2 my-5">
-        {admin && tab !== "audit" && (
+        {editable && (
           <button
             className="primary"
             disabled={save.isPending}
             onClick={() => {
               save.reset();
-              edit(editor === "new" ? "none" : "new");
+              edit(editor === "new" || changing ? "none" : "new");
             }}
           >
             <Plus />
-            {editor === "new"
+            {editor === "new" || changing
               ? "Cancelar"
               : tab === "products"
                 ? "Novo produto"
-                : "Nova unidade"}
+                : tab === "sites"
+                  ? "Nova unidade"
+                  : "Nova ligação"}
           </button>
         )}
         {tab === "products" && (
@@ -421,12 +510,45 @@ export default function Catalog({ member }: { member: Membership }) {
           </>
         )}
       </div>
-      {editor === "new" &&
-        (tab === "products" ? (
-          <CreateProduct save={save.mutate} pending={save.isPending} />
-        ) : (
-          <CreateSite save={save.mutate} pending={save.isPending} />
-        ))}
+      {locations.isError && tab === "lanes" && (
+        <p role="alert">{locations.error.message}</p>
+      )}
+      {(editor === "new" || changing) && (
+        <div key={changing?.id ?? "new"}>
+          {tab === "products" ? (
+            <CreateProduct
+              initial={changing && "sku" in changing ? changing : undefined}
+              save={save.mutate}
+              pending={save.isPending}
+            />
+          ) : tab === "lanes" ? (
+            locations.data ? (
+              <LaneEditor
+                lane={changing && "mode" in changing ? changing : undefined}
+                sites={locations.data}
+                save={save.mutate}
+                pending={save.isPending}
+              />
+            ) : (
+              locations.isPending && <p role="status">Consultando unidades…</p>
+            )
+          ) : changing && "kind" in changing ? (
+            <SiteEditor
+              site={changing}
+              pending={save.isPending}
+              save={save.mutate}
+            />
+          ) : (
+            <CreateSite save={save.mutate} pending={save.isPending} />
+          )}
+        </div>
+      )}
+      {(tab === "suppliers" || tab === "customers") && (
+        <p>
+          Para cadastrar ou alterar, use Unidades e o tipo{" "}
+          {tab === "suppliers" ? "Fornecedor" : "Destino"}.
+        </p>
+      )}
       {editor === "csv" && <ImportCsv tenant={tenant} refresh={refresh} />}
       {save.data && <p role="status">Cadastro salvo · {save.data.id}</p>}
       {(save.error || csv.error) && (
@@ -456,6 +578,7 @@ export default function Catalog({ member }: { member: Membership }) {
                   {headers.map((h) => (
                     <th key={h}>{h}</th>
                   ))}
+                  {editable && <th>Ações</th>}
                 </tr>
               </thead>
               <tbody>
@@ -478,6 +601,7 @@ export default function Catalog({ member }: { member: Membership }) {
                         <td>
                           {r.safety} {r.uom}
                         </td>
+                        <td>{r.active ? "Ativo" : "Inativo"}</td>
                       </>
                     ) : "kind" in r ? (
                       <>
@@ -486,8 +610,31 @@ export default function Catalog({ member }: { member: Membership }) {
                         <td>{types[r.kind as keyof typeof types]}</td>
                         <td>{r.longitude}</td>
                         <td>{r.latitude}</td>
+                        <td>{r.capacityKg} kg</td>
+                        <td>
+                          {r.weekdays
+                            .split("")
+                            .map(
+                              (d) =>
+                                [
+                                  "",
+                                  "Seg",
+                                  "Ter",
+                                  "Qua",
+                                  "Qui",
+                                  "Sex",
+                                  "Sáb",
+                                  "Dom",
+                                ][Number(d)],
+                            )
+                            .join(" · ")}
+                          <br />
+                          {r.opens} – {r.closes} · {r.zone}
+                        </td>
                         <td>{r.active ? "Ativa" : "Inativa"}</td>
                       </>
+                    ) : "mode" in r || "siteId" in r ? (
+                      <NetworkCells record={r} sites={locations.data ?? []} />
                     ) : (
                       <>
                         <td>
@@ -500,6 +647,20 @@ export default function Catalog({ member }: { member: Membership }) {
                         <td>{r.reason}</td>
                         <td>{r.correlationId.slice(0, 8)}</td>
                       </>
+                    )}
+                    {editable && "version" in r && (
+                      <td>
+                        <button
+                          disabled={save.isPending}
+                          onClick={() => {
+                            save.reset();
+                            edit(r);
+                            window.scrollTo({ top: 0 });
+                          }}
+                        >
+                          Editar · v{r.version}
+                        </button>
+                      </td>
                     )}
                   </tr>
                 ))}
