@@ -1,0 +1,156 @@
+import { createRoot } from "react-dom/client";
+import { useState } from "react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
+import {
+  Layers,
+  LogOut,
+  ArrowRight,
+  Building2,
+  SunMoon,
+  Workflow,
+} from "lucide-react";
+import { auth, api, signIn } from "./session";
+import { Jobs, type Membership } from "./Jobs";
+import "@fontsource-variable/inter/index.css";
+import "./theme.css";
+
+const client = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 10000 } },
+});
+const root = createRoot(document.getElementById("root")!);
+function Logo() {
+  return (
+    <div className="logo">
+      <Layers /> ATLAS <small>Enterprise</small>
+    </div>
+  );
+}
+function Landing({ error = false }: { error?: boolean }) {
+  return (
+    <main className="landing">
+      <Logo />
+      <div>
+        <p className="eyebrow">Supply Chain Operating System</p>
+        <h1>Central de operações</h1>
+        <p>Entre com sua conta corporativa para acessar a organização.</p>
+        {error && (
+          <p role="alert">
+            Não foi possível validar sua sessão. Tente novamente.
+          </p>
+        )}
+        <button
+          className="primary"
+          onClick={() =>
+            auth.signinRedirect().catch(() => root.render(<Landing error />))
+          }
+        >
+          Entrar <ArrowRight />
+        </button>
+      </div>
+      <small>Ambiente local · Dados fictícios</small>
+    </main>
+  );
+}
+function Shell() {
+  const [tenant, setTenant] = useState("");
+  const [profile, setProfile] = useState(false);
+  const members = useQuery({
+    queryKey: ["memberships"],
+    queryFn: () => api<Membership[]>("memberships"),
+  });
+  const member =
+    members.data?.find((m) => m.tenantId === tenant) ?? members.data?.[0];
+  return (
+    <>
+      <nav>
+        <Logo />
+        <div className="flex gap-2 flex-wrap">
+          <button aria-pressed={!profile} onClick={() => setProfile(false)}>
+            <Workflow />
+            Execuções
+          </button>
+          <button aria-pressed={profile} onClick={() => setProfile(true)}>
+            <Building2 />
+            {member?.name ?? "Organização"}
+          </button>
+          <button
+            aria-label="Alternar tema"
+            onClick={() => document.documentElement.classList.toggle("light")}
+          >
+            <SunMoon />
+          </button>
+          <button
+            onClick={() => {
+              sessionStorage.removeItem("atlas.session");
+              client.clear();
+              void auth.signoutRedirect();
+            }}
+          >
+            <LogOut />
+            Sair
+          </button>
+        </div>
+      </nav>
+      <main>
+        {members.isPending ? (
+          <p>Verificando acesso…</p>
+        ) : members.isError ? (
+          <>
+            <p role="alert">{members.error.message}</p>
+            <button onClick={() => void members.refetch()}>
+              Tentar novamente
+            </button>
+          </>
+        ) : !member ? (
+          <p role="alert">Sem vínculo autorizado.</p>
+        ) : profile ? (
+          <section>
+            <header>
+              <h1>Organização</h1>
+            </header>
+            <div className="detail">
+              <label>
+                Empresa ativa
+                <select
+                  value={member.tenantId}
+                  onChange={(e) => setTenant(e.target.value)}
+                >
+                  {members.data.map((m) => (
+                    <option key={m.tenantId} value={m.tenantId}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p>{member.role === "ADMIN" ? "Administrador" : "Auditor"}</p>
+            </div>
+          </section>
+        ) : (
+          <Jobs key={member.tenantId} member={member} />
+        )}
+      </main>
+    </>
+  );
+}
+function expired() {
+  sessionStorage.removeItem("atlas.session");
+  client.clear();
+  root.render(<Landing error />);
+}
+auth.events.addAccessTokenExpired(expired);
+auth.events.addSilentRenewError(expired);
+signIn()
+  .then((user) => {
+    if (!user) return root.render(<Landing />);
+    sessionStorage.setItem("atlas.session", "1");
+    root.render(
+      <QueryClientProvider client={client}>
+        <Shell />
+      </QueryClientProvider>,
+    );
+  })
+  .catch(expired);
