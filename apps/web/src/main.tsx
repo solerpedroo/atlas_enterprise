@@ -12,8 +12,10 @@ import {
   Building2,
   SunMoon,
   Workflow,
+  Boxes,
 } from "lucide-react";
 import { auth, api, signIn } from "./session";
+import { Inventory } from "./Inventory";
 import { Jobs, type Membership } from "./Jobs";
 import "@fontsource-variable/inter/index.css";
 import "./theme.css";
@@ -57,7 +59,7 @@ function Landing({ error = false }: { error?: boolean }) {
 }
 function Shell() {
   const [tenant, setTenant] = useState("");
-  const [profile, setProfile] = useState(false);
+  const [section, navigate] = useState("jobs");
   const members = useQuery({
     queryKey: ["memberships"],
     queryFn: () => api<Membership[]>("memberships"),
@@ -69,11 +71,24 @@ function Shell() {
       <nav>
         <Logo />
         <div className="flex gap-2 flex-wrap">
-          <button aria-pressed={!profile} onClick={() => setProfile(false)}>
+          <button
+            aria-pressed={section === "jobs"}
+            onClick={() => navigate("jobs")}
+          >
             <Workflow />
             Execuções
           </button>
-          <button aria-pressed={profile} onClick={() => setProfile(true)}>
+          <button
+            aria-pressed={section === "inventory"}
+            onClick={() => navigate("inventory")}
+          >
+            <Boxes />
+            Estoque
+          </button>
+          <button
+            aria-pressed={section === "profile"}
+            onClick={() => navigate("profile")}
+          >
             <Building2 />
             {member?.name ?? "Organização"}
           </button>
@@ -107,7 +122,9 @@ function Shell() {
           </>
         ) : !member ? (
           <p role="alert">Sem vínculo autorizado.</p>
-        ) : profile ? (
+        ) : section === "inventory" ? (
+          <Inventory key={member.tenantId} member={member} />
+        ) : section === "profile" ? (
           <section>
             <header>
               <h1>Organização</h1>
