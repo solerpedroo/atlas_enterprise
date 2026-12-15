@@ -28,6 +28,7 @@
   "users": [
     {"id":"10000000-0000-4000-8000-000000000001","username":"admin.demo","email":"admin@demo.invalid","firstName":"Admin","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
     {"id":"10000000-0000-4000-8000-000000000002","username":"admin.lab","email":"admin@lab.invalid","firstName":"Admin","lastName":"Lab","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
+    {"id":"10000000-0000-4000-8000-000000000004","username":"estoque.demo","email":"estoque@demo.invalid","firstName":"Operador","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
     {"id":"10000000-0000-4000-8000-000000000003","username":"auditor.demo","email":"audit@demo.invalid","firstName":"Auditor","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]}
   ]
 }
