@@ -116,6 +116,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/issues/{movement}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["receiveReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/movements": {
         parameters: {
             query?: never;
@@ -741,6 +773,17 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        ReturnInput: {
+            /** Format: int64 */
+            quantity?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            stockId: string;
+            /** Format: int64 */
+            version?: number;
+        };
         Revision: {
             active?: boolean;
             product: components["schemas"]["NewProduct"];
@@ -751,6 +794,10 @@ export interface components {
         Risk: {
             /** Format: int64 */
             available?: number;
+            /** Format: double */
+            coverageDays?: number;
+            /** Format: int64 */
+            excess?: number;
             /** Format: int64 */
             expired?: number;
             /** Format: int64 */
@@ -763,6 +810,8 @@ export interface components {
             safety?: number;
             sku?: string;
             uom?: string;
+            /** Format: int64 */
+            usage30?: number;
         };
         Schedule: {
             active?: boolean;
@@ -903,6 +952,8 @@ export interface operations {
             query: {
                 siteId: string;
                 productId?: string;
+                sku?: string;
+                lot?: string;
                 page?: number;
             };
             header: {
@@ -1087,11 +1138,69 @@ export interface operations {
             };
         };
     };
+    issue: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Issue"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    receiveReturn: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                movement: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
     movements: {
         parameters: {
             query: {
                 siteId: string;
                 stockId: string;
+                fromDate?: string;
+                toDate?: string;
                 page?: number;
             };
             header: {
