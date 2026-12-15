@@ -52,3 +52,7 @@ test-resilience:
 verify: lint test-unit test-integration test-contract test-e2e
 down:
 	scripts/compose down
+
+.PHONY: reset-demo
+reset-demo:
+	scripts/reset-demo
