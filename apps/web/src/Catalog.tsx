@@ -1,3 +1,4 @@
+import { Archives } from "./Archives";
 import {
   SiteEditor,
   LaneEditor,
@@ -343,7 +344,7 @@ export default function Catalog({ member }: { member: Membership }) {
   const [tab, setTab] = useState<keyof typeof options>("products");
   const [page, setPage] = useState(0);
   const [editor, edit] = useState<
-    "new" | "csv" | "none" | Product | Site | Lane
+    "new" | "csv" | "files" | "none" | Product | Site | Lane
   >("none");
   const tenant = member.tenantId;
   const client = useQueryClient();
@@ -556,6 +557,18 @@ export default function Catalog({ member }: { member: Membership }) {
               <Download />
               Exportar página
             </button>
+            {admin && (
+              <button
+                aria-pressed={editor === "files"}
+                disabled={save.isPending}
+                onClick={() => {
+                  save.reset();
+                  edit(editor === "files" ? "none" : "files");
+                }}
+              >
+                Arquivos CSV
+              </button>
+            )}
           </>
         )}
       </div>
@@ -598,6 +611,7 @@ export default function Catalog({ member }: { member: Membership }) {
           {tab === "suppliers" ? "Fornecedor" : "Destino"}.
         </p>
       )}
+      {editor === "files" && <Archives tenant={tenant} sourcePage={page} />}
       {editor === "csv" && <ImportCsv tenant={tenant} refresh={refresh} />}
       {save.data && <p role="status">Cadastro salvo · {save.data.id}</p>}
       {(save.error || csv.error) && (
