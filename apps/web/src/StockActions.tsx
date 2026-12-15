@@ -11,6 +11,7 @@ type Risk = Required<Models["Risk"]>;
 const titles = {
   receive: "Receber lote",
   inspect: "Quarentena",
+  issue: "Consumo e descarte",
   transfer: "Transferir",
   arrive: "Chegadas",
   risk: "Validade e segurança",
@@ -23,12 +24,14 @@ export function StockActions({
   stock,
   sites,
   canWrite,
+  inspectSku,
 }: {
   tenant: string;
   site: Site;
   stock?: Stock;
   sites: Site[];
   canWrite: boolean;
+  inspectSku: (sku: string) => void;
 }) {
   const [mode, set] = useState<Mode>();
   const [message, show] = useState("");
@@ -108,7 +111,8 @@ export function StockActions({
         : mode === "risk"
           ? risks
           : null;
-  const requiresStock = mode === "inspect" || mode === "transfer";
+  const requiresStock =
+    mode === "inspect" || mode === "transfer" || mode === "issue";
   const stale =
     requiresStock &&
     (stock?.id !== fixed?.id || stock?.version !== fixed?.version);
@@ -123,7 +127,7 @@ export function StockActions({
               aria-pressed={mode === m}
               disabled={
                 save.isPending ||
-                (m === "inspect" && !stock) ||
+                ((m === "inspect" || m === "issue") && !stock) ||
                 (m === "transfer" &&
                   (!targets.length || !stock || stock.available < 1))
               }
@@ -158,6 +162,12 @@ export function StockActions({
             <p>Nenhum registro nesta página.</p>
           ) : mode === "risk" ? (
             <div className="overflow-x-auto">
+              <p className="px-5 py-3 text-sm">
+                Consumo e expedição dos últimos 30 dias, incluindo hoje. A
+                cobertura usa a média diária. Excesso acima da segurança e do
+                consumo durante o prazo de reposição. Sem saídas, ambos ficam
+                N/D. Selecione o SKU para consultar os lotes.
+              </p>
               <table>
                 <thead>
                   <tr>
@@ -166,6 +176,9 @@ export function StockActions({
                       "Disponível",
                       "Segurança",
                       "Falta até a meta",
+                      "Saídas em 30 dias",
+                      "Cobertura",
+                      "Excesso",
                       "Vencido",
                       "Vence em até 30 dias",
                       "Lote mais antigo",
@@ -178,14 +191,31 @@ export function StockActions({
                   {risks.data?.map((r) => (
                     <tr key={r.productId}>
                       <td>
-                        {r.sku} ({r.uom})
+                        <button
+                          className="link"
+                          onClick={() => {
+                            inspectSku(r.sku);
+                            change();
+                          }}
+                        >
+                          {r.sku} ({r.uom})
+                        </button>
                       </td>
                       <td>{r.available}</td>
                       <td>{r.safety}</td>
                       <td>{Math.max(0, r.safety - r.available)}</td>
+                      <td>{r.usage30}</td>
+                      <td>
+                        {r.coverageDays == null
+                          ? "N/D"
+                          : r.coverageDays.toLocaleString("pt-BR") + " dias"}
+                      </td>
+                      <td>{r.excess ?? "N/D"}</td>
                       <td>{r.expired}</td>
                       <td>{r.expiring}</td>
-                      <td>{r.oldestDays} dias</td>
+                      <td>
+                        {r.oldestDays == null ? "—" : r.oldestDays + " dias"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -242,6 +272,30 @@ export function StockActions({
                       stockId: fixed.id,
                       version: fixed.version,
                       block: form.get("type") === "block",
+                    },
+                  });
+                if (
+                  mode === "issue" &&
+                  fixed &&
+                  confirm(
+                    "Confirmar " +
+                      (form.get("kind") === "SCRAP" ? "descarte" : "consumo") +
+                      " de " +
+                      common.quantity +
+                      " " +
+                      fixed.uom +
+                      " do lote " +
+                      fixed.lot +
+                      "?",
+                  )
+                )
+                  save.mutate({
+                    url: "issues",
+                    data: {
+                      ...common,
+                      stockId: fixed.id,
+                      version: fixed.version,
+                      kind: form.get("kind"),
                     },
                   });
                 if (mode === "transfer" && fixed) {
@@ -327,6 +381,15 @@ export function StockActions({
                         {r.sku} · {r.lot} · {r.remaining} {r.uom} pendentes
                       </option>
                     ))}
+                  </select>
+                </label>
+              )}
+              {mode === "issue" && (
+                <label>
+                  Tipo de saída
+                  <select required name="kind">
+                    <option value="CONSUME">Consumo interno</option>
+                    <option value="SCRAP">Descarte</option>
                   </select>
                 </label>
               )}
