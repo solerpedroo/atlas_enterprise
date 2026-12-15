@@ -8,5 +8,8 @@ if [[ ${GITHUB_ACTIONS:-} == true ]]; then (cd apps/web && ./node_modules/.bin/p
 trap 'scripts/compose down -v' EXIT
 make up
 scripts/check-fixture micro
+export ATLAS_MICRO_GATE=1
+scripts/browser -g "G2 micro"
+scripts/integration
 scripts/check-fixture demo
 make verify test-resilience
