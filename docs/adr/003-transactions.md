@@ -1,0 +1,5 @@
+# 003 · Transações e dados
+
+PostgreSQL READ COMMITTED com alteração condicional ou lock explícito. Usar FK composta para relações entre registros de empresas. Um comando sensível grava efeito, identidade da requisição, auditoria e outbox juntos. No diagnóstico, a única operação de escrita usa chave única por organização e hash SHA-256 dos inteiros em CSV ASCII. Serializar cota e consulta de duplicatas por empresa via advisory lock transacional. Mesma chave e corpo recuperam o job, corpo diferente recebe 409. Não usar esse lock amplo para saldo. Estoque requer locks por saldo em ordem estável e ledger reconciliável. A saída definitiva ocorrerá na confirmação transacional do despacho. Evitar baixa dupla no picking e no carregamento.
+
+Somente migrações Vn__descricao.sql progressivas em db/migration, nome de schema operations. Não editar versão aplicada. Credencial de runtime recebe grants explícitos. Antes de upgrade fazer backup e ensaiar restore em base isolada. Não habilitar clean. O seed dev roda separadamente das migrations. A auditoria de domínio entra na Onda 1.
