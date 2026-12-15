@@ -726,6 +726,18 @@
                 ],
                 "type": "object"
             },
+            "SseEmitter": {
+                "properties": {
+                    "timeout": {
+                        "format": "int64",
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "Start": {
                 "properties": {
                     "siteId": {
@@ -1294,6 +1306,55 @@
                 },
                 "tags": [
                     "inventory"
+                ]
+            }
+        },
+        "/api/v1/inventory/stream": {
+            "get": {
+                "operationId": "subscribe",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Last-Event-ID",
+                        "required": false,
+                        "schema": {
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "text/event-stream": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SseEmitter"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "stock-stream"
                 ]
             }
         },
