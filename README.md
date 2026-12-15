@@ -41,3 +41,7 @@ A carga é aditiva. Fixe a semente na primeira carga. Outra semente não substit
 ### Propriedades do estoque
 
 `scripts/test-ledger` executa Maven Failsafe, jqwik, Flyway e JaCoCo contra PostGIS descartável com a mesma imagem e os mesmos papéis do laboratório. Em Podman, abre um socket Unix em diretório temporário privado pelo tempo da execução. A porta PostgreSQL temporária só atende no loopback. Não usa o banco da pilha lite. O relatório está em `services/core/target/site/jacoco/index.html` e mede o processo Java de testes, sem incluir o processo do core atendendo Playwright. `make test-integration` também verifica a pilha ativa. A suíte de navegador inclui uma prova de renovação com o relógio real, que leva cerca de seis minutos.
+
+### Arquivos CSV
+
+Em Cadastros, um administrador pode abrir Arquivos CSV e arquivar a página atual. O volume local `exports` é privado do core. O acesso exige o mesmo vínculo de administrador e o mesmo autor. A cópia vale por 24 horas. Faça backup consistente do banco e desse volume em conjunto. O download direto em Exportar página não cria cópia. O reset destrutivo de laboratório também exclui esse volume.
