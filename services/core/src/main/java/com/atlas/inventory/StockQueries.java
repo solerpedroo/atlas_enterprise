@@ -32,7 +32,10 @@ class StockQueries {
       long safety,
       long expired,
       long expiring,
-      int oldestDays) {}
+      Integer oldestDays,
+      long usage30,
+      Double coverageDays,
+      Long excess) {}
 
   private int offset(int page) {
     if (page < 0 || page > 100000) throw new ResponseStatusException(BAD_REQUEST);
@@ -71,18 +74,30 @@ class StockQueries {
     return db.sql(
             """
  with positions as (
- select l.product_id,l.expires_on,l.created_at,s.physical,s.reserved,s.blocked,(now() at time zone w.zone)::date today
+ select l.product_id,l.expires_on,l.created_at,s.physical,s.reserved,s.blocked,(now() at time zone w.zone)::date today,
+ coalesce(usage.units,0) usage30
  from stock s join inventory_lot l on l.id=s.lot_id and l.tenant_id=s.tenant_id
  join site w on w.tenant_id=s.tenant_id and w.id=s.site_id
+ left join lateral (
+   select -sum(m.physical_delta) units from stock_movement m
+   where m.tenant_id=s.tenant_id and m.stock_id=s.id and m.kind in ('CONSUME','SHIP')
+   and m.occurred_at>=(((now() at time zone w.zone)::date-29)::timestamp at time zone w.zone)
+   and m.occurred_at<=statement_timestamp()
+ ) usage on true
  where s.tenant_id=? and s.site_id=?
- )
- select p.id product_id,p.sku,p.uom,p.safety,
- sum(case when x.expires_on<x.today then 0 else x.physical-x.reserved-x.blocked end)::bigint available,
+ ), totals as (
+ select p.id product_id,p.sku,p.uom,p.safety,p.lead_days,count(x.product_id)>0 tracked,
+ coalesce(sum(case when x.expires_on<x.today then 0 else x.physical-x.reserved-x.blocked end),0)::bigint available,
  sum(case when x.expires_on<x.today then x.physical else 0 end)::bigint expired,
  sum(case when x.expires_on between x.today and x.today+30 then x.physical else 0 end)::bigint expiring,
- coalesce(max(floor(extract(epoch from (now()-x.created_at))/86400)) filter(where x.physical>0),0)::int oldest_days
- from product p join positions x on x.product_id=p.id where p.tenant_id=?
- group by p.tenant_id,p.id order by p.sku limit 50 offset ?
+ max(floor(extract(epoch from (now()-x.created_at))/86400)) filter(where x.physical>0)::int oldest_days,
+ coalesce(sum(x.usage30),0)::bigint usage30
+ from product p left join positions x on x.product_id=p.id where p.tenant_id=? and (p.active or x.product_id is not null)
+ group by p.tenant_id,p.id
+ )
+ select *,round(available*30.0/nullif(usage30,0),2) coverage_days,
+ case when usage30>0 then greatest(0,available-safety-ceil(usage30::numeric*lead_days/30))::bigint end excess
+ from totals order by tracked desc,sku limit 50 offset ?
  """)
         .params(tenant, siteId, tenant, offset(page))
         .query(Risk.class)
