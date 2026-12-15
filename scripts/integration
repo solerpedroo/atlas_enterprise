@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+scripts/wait
+scripts/compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SELECT version,success FROM operations.flyway_schema_history;
+SELECT postgis_version();
+DO $$
+BEGIN
+ IF has_database_privilege('engine','atlas','CONNECT') OR
+    has_database_privilege('atlas_app','results','CONNECT') OR
+    has_schema_privilege('atlas_app','operations','CREATE') OR
+    has_table_privilege('atlas_app','operations.inbox','DELETE') OR
+    NOT EXISTS (SELECT FROM operations.flyway_schema_history WHERE version='1' AND success)
+ THEN RAISE EXCEPTION 'isolation or migration failure'; END IF;
+END $$;
+SQL
