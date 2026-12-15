@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -13,6 +13,7 @@ import {
   SunMoon,
   Workflow,
   Boxes,
+  FolderTree,
 } from "lucide-react";
 import { auth, api, signIn } from "./session";
 import { Inventory } from "./Inventory";
@@ -20,6 +21,7 @@ import { Jobs, type Membership } from "./Jobs";
 import "@fontsource-variable/inter/index.css";
 import "./theme.css";
 
+const Catalog = lazy(() => import("./Catalog"));
 const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 10000 } },
 });
@@ -79,6 +81,13 @@ function Shell() {
             Execuções
           </button>
           <button
+            aria-pressed={section === "catalog"}
+            onClick={() => navigate("catalog")}
+          >
+            <FolderTree />
+            Cadastros
+          </button>
+          <button
             aria-pressed={section === "inventory"}
             onClick={() => navigate("inventory")}
           >
@@ -122,6 +131,10 @@ function Shell() {
           </>
         ) : !member ? (
           <p role="alert">Sem vínculo autorizado.</p>
+        ) : section === "catalog" ? (
+          <Suspense fallback={<p>Carregando cadastros…</p>}>
+            <Catalog key={member.tenantId} member={member} />
+          </Suspense>
         ) : section === "inventory" ? (
           <Inventory key={member.tenantId} member={member} />
         ) : section === "profile" ? (
