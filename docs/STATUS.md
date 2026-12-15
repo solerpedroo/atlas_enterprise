@@ -1,7 +1,7 @@
 # 15/12/2026 · PARTIAL · Onda 1
 
-Base cead8b6, main. G0 PASS em 924316c, [ensaio local](evidence/wave-00/ci.txt), [ambiente](evidence/wave-00/initial.txt), [versões](architecture/dependencies.md). G1 IN_PROGRESS em 31dc85c. G2–G10 NOT_RUN. Nada publicado.
+Base cead8b6, main. G0 PASS em 924316c e regressão no [clone 27b44c2](evidence/wave-01/ci-27b44c2.txt), scripts/ci (0). [Ambiente](evidence/wave-00/initial.txt), [versões](architecture/dependencies.md). G1 IN_PROGRESS, G2–G10 NOT_RUN. Nada publicado.
 
-make verify (0), após migração V1→V2 e dupla aplicação do seed. [Log de estoque](evidence/wave-01/inventory.txt) e [navegador](evidence/wave-01/inventory.png). 10 reservas aceitas, 40 conflitos e reconciliação sem divergência. Nenhum bloqueio de credencial.
+Até 14981eb, ensaios de [expiração e transferência](evidence/wave-01/stock-actions.txt) com scripts/browser -g INV-04 e -g INV-03 (0). V1–V4 aplicadas. E2E-01 passou. Concorrência, isolamento de SSE, exportação, versão de contagem e ledger verificados nos casos da matriz. Sem credenciais externas pendentes.
 
-Retomar com git status, make doctor smoke e make verify. Próximo incremento de G1 é cadastro web e CSV de produtos, com relatório por linha e importação atômica. Faltam contagem, permissões granulares, fluxos e telas de dados mestres, importação, exportações, eventos e testes de isolamento de arquivo/stream. Ver KNOWN_LIMITATIONS e TRACEABILITY. Não iniciar G2 antes do aceite integral.
+Retomar com git status, make doctor smoke e make verify. Caso a pilha esteja parada, make up seed. Em clone novo, make bootstrap antes. Prosseguir em NET-01 e NET-02 com atualização versionada, calendários, capacidades, ligações e cadastro de participantes. Ver KNOWN_LIMITATIONS e TRACEABILITY para itens de G1 ainda abertos. Não iniciar G2 até fechar G1.
