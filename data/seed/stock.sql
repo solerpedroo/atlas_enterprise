@@ -29,4 +29,6 @@ INSERT INTO stock_movement(tenant_id,id,stock_id,reference,kind,physical_delta,r
  FROM stock s JOIN inventory_lot l ON l.tenant_id=s.tenant_id AND l.id=s.lot_id
  JOIN product p ON p.tenant_id=s.tenant_id AND p.id=l.product_id
  WHERE l.code='ABERTURA' AND s.id=md5(l.id::text||'MAIN')::uuid AND p.sku IN ('COMP-A','COMP-B') ON CONFLICT DO NOTHING;
+INSERT INTO site_grant SELECT tenant_id,'10000000-0000-4000-8000-000000000004',id FROM site
+ WHERE tenant_id='20000000-0000-4000-8000-000000000001' AND code='FAB-01' ON CONFLICT DO NOTHING;
 COMMIT;
