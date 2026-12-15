@@ -15,7 +15,7 @@ make smoke
 make verify
 ```
 
-Abra [localhost:8180](http://localhost:8180) pelo hostname localhost. Use admin.demo ou auditor.demo para Atlas Demo Industries e admin.lab para Atlas Isolation Lab. Consulte DEMO_PASSWORD em .env local, gerado com permissões restritas. Não publique o arquivo. O login usa Keycloak em /auth e callback na raiz da origem. A porta é configurável antes de iniciar o volume pela primeira vez. Reiniciar com outro valor no mesmo volume não altera o cliente importado. Troque senhas por um novo ambiente local isolado e uma nova importação. Não use o laboratório com credenciais empresariais.
+Abra [localhost:8180](http://localhost:8180) pelo hostname localhost. Use admin.demo, estoque.demo ou auditor.demo para Atlas Demo Industries e admin.lab para Atlas Isolation Lab. Consulte DEMO_PASSWORD em .env local, gerado com permissões restritas. Não publique o arquivo. O login usa Keycloak em /auth e callback na raiz da origem. A porta é configurável antes de iniciar o volume pela primeira vez. Reiniciar com outro valor no mesmo volume não altera o cliente importado. Troque senhas por um novo ambiente local isolado e uma nova importação. Não use o laboratório com credenciais empresariais.
 
 Apenas o gateway fica acessível no host. O core usa 8080, o IdP 8080, o worker 8000, PostgreSQL 5432 e RabbitMQ 5672 na rede privada. O perfil padrão é lite. O pipeline usa test em 18180. Full e obs pendentes. Sem dados reais.
 
@@ -27,3 +27,7 @@ Apenas o gateway fica acessível no host. O core usa 8080, o IdP 8080, o worker 
 - Se o navegador não abrir, verifique dependências locais do Chromium. Em erro de autenticação, confira origem, porta, relógio e `scripts/wait`. Se a pilha estiver desatualizada, reconstrua com `make build migrate`. Inspecione `scripts/compose ps` e os logs locais sem divulgar credenciais. Não apague volumes para resolver falhas de migração.
 
 [Arquitetura](docs/architecture/overview.md) · [Autorização e ameaças](docs/architecture/security.md) · [ADRs](docs/DECISIONS.md) · [API](docs/api/README.md) · [Experimento](docs/EXPERIMENT_LOG.md)
+
+### Atualização de uma instalação anterior à V3
+
+Somente ao preservar uma instalação **dev** anterior à introdução de estoque.demo, execute `scripts/upgrade-realm` após o backup e `make build migrate seed`. O script interrompe temporariamente web e auth, cria um cliente administrativo temporário, importa usuários ausentes sem substituir os existentes, valida os IDs e exclui o cliente. Acompanhe até a confirmação da remoção. Se a operação for interrompida com o cliente ativo, preserve .local/temporary-client para que o script possa terminar a limpeza. Instalações novas já importam as quatro contas. Não use essa rotina em produção.
