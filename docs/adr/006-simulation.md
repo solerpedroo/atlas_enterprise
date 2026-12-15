@@ -1,0 +1,3 @@
+# 006 · Cenários isolados
+
+Decisão para G8. Um cenário copia snapshot imutável, parâmetros, versão e seed. O motor só acessa results. A proibição de conexão a atlas já é verificada em scripts/integration. Usar streams de números pseudoaleatórios separados por recurso, eventos ordenados por tempo lógico e sequência e checkpoints com hash. Reprodução reconstrói o instante desejado. Rejeitada a escrita temporária em tabelas operacionais seguida de rollback pelo risco de vazamento via eventos e bloqueios longos. Uma proposta convertida será revalidada no core. Testar hash da operação antes e depois e causalidade em microcasos.
