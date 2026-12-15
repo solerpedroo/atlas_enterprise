@@ -1,6 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { login } from "./login";
 import { client } from "./client";
+async function openComponent(page: Page) {
+  await page.getByRole("button", { name: "Estoque", exact: true }).click();
+  await page.getByLabel("Prefixo do SKU").fill("COMP-A");
+  await page.getByLabel("Prefixo do lote").fill("ABERTURA");
+  await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  await page.getByRole("button", { name: "COMP-A", exact: true }).click();
+}
 test("G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento", async ({
   page,
   request,
@@ -194,7 +201,7 @@ test("G1 | estoque no navegador confere com saldo persistido e liberação", asy
   request,
 }) => {
   const { get } = client(request, await login(page));
-  await page.getByRole("button", { name: "Estoque", exact: true }).click();
+  await openComponent(page);
   await expect(
     page.getByRole("button", { name: "COMP-A", exact: true }),
   ).toBeVisible();
@@ -213,7 +220,7 @@ test("G1 | estoque no navegador confere com saldo persistido e liberação", asy
   await expect(page.getByText(/Reserva confirmada/)).toBeVisible();
   expect((await current()).available).toBe(before.available - 1);
   await page.reload();
-  await page.getByRole("button", { name: "Estoque", exact: true }).click();
+  await openComponent(page);
   await expect(
     page.getByRole("heading", {
       name: before.available - 1 + " UN",
@@ -395,7 +402,7 @@ test("IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor", asy
   const start = await connect();
   expect(start.event).toBe("snapshot");
   expect(start.id).toBeDefined();
-  await page.getByRole("button", { name: "Estoque", exact: true }).click();
+  await openComponent(page);
   await expect(page.getByText("Ao vivo")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: sku.available + " UN", exact: true }),
