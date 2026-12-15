@@ -356,11 +356,13 @@ export default function Catalog({ member }: { member: Membership }) {
       member.role === "ADMIN" && ["products", "sites", "lanes"].includes(t)
     );
   }
+  const [auditFilter, setAuditFilter] = useState("");
+  const suffix = tab === "audit" ? auditFilter : "";
   const rows = useQuery({
-    queryKey: ["catalog", tenant, tab, page],
+    queryKey: ["catalog", tenant, tab, page, suffix],
     queryFn: () =>
       api<(Product | Site | Audit | Lane | Partner)[]>(
-        tab + "?page=" + page,
+        tab + "?page=" + page + suffix,
         tenant,
       ),
   });
@@ -434,6 +436,7 @@ export default function Catalog({ member }: { member: Membership }) {
             : [
                 "Horário de Brasília",
                 "Ação",
+                "Ator",
                 "Recurso",
                 "Motivo",
                 "Correlação",
@@ -447,7 +450,7 @@ export default function Catalog({ member }: { member: Membership }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(options) as (keyof typeof options)[])
-            .filter((k) => admin || k !== "audit")
+            .filter((k) => admin || member.role === "AUDITOR" || k !== "audit")
             .map((k) => (
               <button
                 key={k}
@@ -455,6 +458,7 @@ export default function Catalog({ member }: { member: Membership }) {
                 aria-pressed={k === tab}
                 onClick={() => {
                   setTab(k);
+                  setAuditFilter("");
                   setPage(0);
                   edit("none");
                   save.reset();
@@ -466,6 +470,51 @@ export default function Catalog({ member }: { member: Membership }) {
             ))}
         </div>
       </div>
+      {tab === "audit" && (
+        <form
+          className="flex flex-wrap items-end"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const f = new FormData(event.currentTarget);
+            const search = new URLSearchParams();
+            for (const field of ["action", "correlationId"]) {
+              const value = String(f.get(field)).trim();
+              if (value) search.set(field, value);
+            }
+            setPage(0);
+            setAuditFilter("&" + search.toString());
+          }}
+        >
+          <label>
+            Ação exata
+            <input name="action" placeholder="StockReserved" maxLength={80} />
+          </label>
+          <label>
+            ID de correlação
+            <input
+              name="correlationId"
+              pattern="[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}"
+              placeholder="UUID completo"
+            />
+          </label>
+          <button type="submit">Pesquisar trilha</button>
+          <button
+            type="reset"
+            onClick={() => {
+              setPage(0);
+              setAuditFilter("");
+            }}
+          >
+            Limpar pesquisa
+          </button>
+          {!admin && (
+            <p>
+              Acesso a ações próprias, catálogo de produtos e diagnósticos da
+              organização.
+            </p>
+          )}
+        </form>
+      )}
       <div className="flex flex-wrap gap-2 my-5">
         {editable && (
           <button
@@ -642,7 +691,31 @@ export default function Catalog({ member }: { member: Membership }) {
                             timeZone: "America/Sao_Paulo",
                           })}
                         </td>
-                        <td>{r.action}</td>
+                        <td>
+                          <details>
+                            <summary className="cursor-pointer">
+                              {r.action}
+                            </summary>
+                            <div className="max-w-sm break-all py-3">
+                              <p>Ator · {r.actor}</p>
+                              <p>Recurso · {r.resource}</p>
+                              <p>Correlação · {r.correlationId}</p>
+                              <h3>Antes</h3>
+                              <pre className="max-h-52 overflow-auto whitespace-pre-wrap">
+                                {r.beforeData ?? "—"}
+                              </pre>
+                              <h3>Depois</h3>
+                              <pre className="max-h-52 overflow-auto whitespace-pre-wrap">
+                                {r.afterData}
+                              </pre>
+                            </div>
+                          </details>
+                        </td>
+                        <td>
+                          {r.actor === "00000000-0000-4000-8000-000000000001"
+                            ? "Sistema"
+                            : r.actor.slice(-8)}
+                        </td>
                         <td>{r.resource.slice(0, 8)}</td>
                         <td>{r.reason}</td>
                         <td>{r.correlationId.slice(0, 8)}</td>
