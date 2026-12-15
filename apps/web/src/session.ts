@@ -26,12 +26,12 @@ export async function signIn() {
   if (sessionStorage.getItem("atlas.session")) await auth.signinRedirect();
 }
 
-export async function api<T>(
+async function send(
   path: string,
   tenant?: string,
   body?: unknown,
   key?: string,
-): Promise<T> {
+) {
   const user = await auth.getUser();
   if (!user || user.expired)
     throw new Error("Sessão expirada. Entre novamente.");
@@ -58,5 +58,22 @@ export async function api<T>(
       )[response.status] ??
         "Não foi possível concluir a solicitação. Tente novamente.",
     );
-  return response.json();
+  return response;
+}
+
+export async function api<T>(
+  path: string,
+  tenant?: string,
+  body?: unknown,
+  key?: string,
+): Promise<T> {
+  return (await send(path, tenant, body, key)).json();
+}
+export async function download(path: string, tenant: string, filename: string) {
+  const blob = await (await send(path, tenant)).blob();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
