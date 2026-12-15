@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Dev only: add missing seed users without resetting realm or overwriting accounts.
+set -euo pipefail
+source .env
+[[ $ATLAS_ENV == dev ]]
+umask 077
+if [[ ! -f .local/temporary-client ]]; then
+  python3 -c "import secrets;print(secrets.token_hex(32))" > .local/temporary-client
+  scripts/compose stop web auth
+  scripts/compose run -T --rm --no-deps --entrypoint /bin/bash auth -ec 'read -r ATLAS_TEMP_SECRET; export ATLAS_TEMP_SECRET; exec /opt/keycloak/bin/kc.sh bootstrap-admin service --client-id atlas-seed-upgrade --client-secret:env ATLAS_TEMP_SECRET --no-prompt' < .local/temporary-client
+fi
+scripts/compose start auth
+scripts/compose start web
+scripts/wait
+export DEMO_PASSWORD ATLAS_PORT
+python3 - <<'PY'
+import urllib.request as http
+import urllib.parse as params
+from pathlib import Path
+import os,json
+base="http://localhost:"+os.environ["ATLAS_PORT"]+"/auth/"
+secret=Path(".local/temporary-client")
+client="atlas-seed-upgrade"
+form=params.urlencode(dict(client_id=client,client_secret=secret.read_text().strip(),grant_type="client_credentials")).encode()
+with http.urlopen(base+"realms/master/protocol/openid-connect/token",form,timeout=10) as reply:
+    token=json.load(reply)["access_token"]
+def admin(url,method="GET",data=None):
+    req=http.Request(base+"admin/realms/"+url,method=method,data=data,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+    with http.urlopen(req,timeout=20) as reply:
+        return json.load(reply) if reply.status!=204 else None
+resource="master/clients/"+admin("master/clients?clientId="+client)[0]["id"]
+try:
+    users=json.loads(Path("infra/keycloak/atlas-realm.json").read_text().replace("${DEMO_PASSWORD}",os.environ["DEMO_PASSWORD"]))["users"]
+    report=admin("atlas/partialImport","POST",json.dumps(dict(ifResourceExists="SKIP",users=users)).encode())
+    print("added",report["added"],"skipped",report["skipped"])
+    for user in users:
+        existing=admin("atlas/users?exact=true&username="+params.quote(user["username"]))
+        if len(existing)!=1 or user["id"]!=existing[0]["id"]:
+            raise ValueError("unexpected identity for "+user["username"])
+finally:
+    admin(resource,"DELETE")
+    secret.unlink()
+    print("Temporary client removed")
+PY
