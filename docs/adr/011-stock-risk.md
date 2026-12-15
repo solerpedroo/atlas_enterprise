@@ -1,0 +1,7 @@
+# 011 · Consumo interno, devolução e indicadores
+
+Decisão em G1. Consumo interno e descarte exigem saldo físico liberado sem reserva, posição e versão, motivo e confirmação. Consumo e transferência recusam validade passada. Descarte pode retirar vencido. Material sob quarentena requer inspeção antes da baixa. A devolução de consumo foi vinculada à saída original, serializada no saldo e limitada ao total consumido menos devoluções anteriores. Ela volta bloqueada até inspeção. O ajuste manual genérico foi rejeitado por perder a origem da devolução. Produção, pedidos e expedição deverão comandar suas próprias baixas e entradas nos respectivos módulos.
+
+O relatório por unidade inclui SKUs ativos sem posição e inativos com histórico. Disponível exclui os vencidos, bloqueados e reservados. Falta é o máximo entre zero e segurança menos disponível. Idade é o número de períodos completos de 24 h desde a criação do lote com saldo físico. Validade próxima considera de hoje a hoje mais 30 dias, inclusive, no fuso do local.
+
+Saída bruta Q soma consumo e expedição de hoje e dos 29 dias anteriores no calendário local. Descarte, transferência e devolução não representam demanda nova. Para Q positivo, cobertura em dias é 30 × disponível / Q, arredondada a duas casas. O excesso estimado é o máximo entre zero e disponível menos segurança menos o teto de Q × prazo em dias / 30. Sem saídas, não estimar cobertura nem excesso. Indicadores descritivos e sensíveis a histórico curto, sem previsão futura implícita. A evidência executável está em issues.spec.ts.
