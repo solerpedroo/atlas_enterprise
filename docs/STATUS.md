@@ -36,4 +36,8 @@ V28 aplicada. [Docas em dccf8e5](evidence/wave-04/docks-dccf8e5.txt), [ADR 034](
 
 G4 aprovado no recorte da seção 7. Em clone novo executar `timeout 1200 scripts/accept-warehouse`. [Amostra de KIT-A](evidence/wave-04/g4-57f2c38.json) e [pré-expedição em 3D](evidence/wave-04/g4-57f2c38.png). A preparação na doca preservou o estado ALLOCATED e as reservas de 12 e 8 kits após o reinício. G4 não inclui despacho, entrega nem o E2E-04 completo.
 
-Retomar a Onda 5 por TMS-01. Rodar git status e make doctor smoke na pilha ativa. Backup pré-V29 guardado localmente. Integrar o despacho de WMS-05 somente após as verificações de carga, rota e agenda.
+V29 aplicada. [TMS-01](evidence/wave-05/fleet-428ad53.txt) em 428ad53, `timeout 900 scripts/accept-fleet` (0) em clone limpo. Em Transporte, selecionar uma base e consultar a disponibilidade atual ou contínua de veículos e motoristas. [ADR 036](adr/036-fleet.md). Em realm dev antigo usar `scripts/upgrade-realm` e `make seed` se faltar a conta de transporte. Backup pré-V29 guardado localmente.
+
+Em 16c8fce, [matriz de vias sintéticas micro](evidence/wave-05/roads-16c8fce.txt) no engine, [ADR 037](adr/037-road-matrix.md). `make lint test-unit test-contract` (0). TMS-03 e ALG-04 parciais, G5 NOT_RUN. Sem despacho ou entrega.
+
+Retomar em `main` com `git status -sb` e `make doctor smoke` na pilha ativa. Prosseguir em TMS-02/ALG-05: obter volumes verificados na doca, conferir dimensões, massa, temperatura e orientação com o veículo e testar alocação única e itens impossíveis. Usar a matriz de ALG-04 na roteirização com janelas e turnos. Integrar a baixa de WMS-05 somente após validação da carga, rota e agenda.
