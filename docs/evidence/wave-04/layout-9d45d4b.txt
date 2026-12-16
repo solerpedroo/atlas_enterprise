@@ -1,0 +1,149 @@
+9d45d4b · V23 · lite · base acumulada de laboratório
+timeout 230 scripts/test-ledger
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+timeout 110 scripts/browser -g WMS-01
+WMS-01 99b078ed-aae2-4561-a99e-83ef54fbbda6 2d522ea9-8244-4de8-8cd1-bfe0f77f8739 3a7fae8a-cf51-4730-8471-80f378f597e9 dois lotes, 3000 g, 10000000 mm³. Disputa 200/409, isolamento 404, edição da doca na revisão 5.
+  ✓  1 e2e/warehouse.spec.ts:7:1 › WMS-01 | geometria, concorrência entre lotes, capacidade e isolamento (3.1s)
+  1 passed (3.7s)
+exit 0
+scripts/integration
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+ 18      | t
+ 19      | t
+ 20      | t
+ 21      | t
+ 22      | t
+ 23      | t
+(23 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+       250 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ BomPublished             |    147 |       147 |      147
+ CapacityChanged          |    385 |       385 |      385
+ DemandRevised            |     63 |        63 |       63
+ GoodsReceived            |    204 |       204 |      204
+ JobFailed                |     13 |        13 |       13
+ MachineCreated           |     92 |        92 |       92
+ MachineStopped           |     49 |        49 |       49
+ MaterialNeedReleased     |     27 |        27 |       27
+ MaterialRequested        |     60 |        60 |       60
+ OperationFinished        |     25 |        25 |       25
+ OperationPaused          |     25 |        25 |       25
+ OperationResumed         |     25 |        25 |       25
+ OperationStarted         |     25 |        25 |       25
+ OrderAllocationRequested |      6 |         6 |        6
+ OrderCancelled           |     12 |        12 |       12
+ OrderConfirmed           |     53 |        53 |       53
+ OrderCreated             |     53 |        53 |       53
+ PlanComputed             |    112 |       112 |      112
+ ProductionApplied        |     16 |        16 |       16
+ ProductionApproved       |     23 |        23 |       23
+ ProductionCompleted      |     17 |        17 |       17
+ PurchaseApproved         |     67 |        67 |       67
+ PurchaseCancelled        |     13 |        13 |       13
+ PurchaseOrdered          |     50 |        50 |       50
+ PurchaseReceived         |     38 |        38 |       38
+ PurchaseRequested        |     89 |        89 |       89
+ PurchaseReturned         |     20 |        20 |       20
+ QualityFailed            |      9 |         9 |        9
+ QualityPassed            |      8 |         8 |        8
+ QualityScrapped          |      1 |         1 |        1
+ ReinspectionFailed       |      1 |         1 |        1
+ ReinspectionPassed       |      1 |         1 |        1
+ ReworkFinished           |      2 |         2 |        2
+ ReworkStarted            |      2 |         2 |        2
+ ScheduleRequested        |     65 |        65 |       65
+ StockMoved               |    121 |       121 |      121
+ StockReleased            |    107 |       107 |      107
+ StockReserved            |    131 |       131 |      131
+ SupplierDelayed          |      5 |         5 |        5
+ WarehouseLayoutChanged   |     15 |        15 |       15
+ WorkOrderCancelled       |      8 |         8 |        8
+ WorkOrderCreated         |     73 |        73 |       73
+ WorkOrderReleased        |     32 |        32 |       32
+ WorkOrderRescheduled     |      1 |         1 |        1
+(44 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+        58 |       442 |    245000
+(1 row)
+
+ released | linked
+----------+--------
+       27 |     18
+(1 row)
+
+   state    | schedules | operations
+------------+-----------+------------
+ INFEASIBLE |        13 |          0
+ SUCCEEDED  |        52 |        113
+(2 rows)
+
+ released_orders | holds | allocated
+-----------------+-------+-----------
+              32 |    78 |      1002
+(1 row)
+
+ verdict | batches | good | scrap | material_cents | conversion_cents
+---------+---------+------+-------+----------------+------------------
+ FAILED  |       9 |    9 |     9 |          36000 |            90000
+ PASSED  |       8 |  160 |     0 |         320000 |            80000
+(2 rows)
+
+  status  |    cause    | incidents | affected | frozen
+----------+-------------+-----------+----------+--------
+ APPLIED  | MAINTENANCE |         1 |        1 |      0
+ PROPOSED | CAPACITY    |         1 |        1 |      0
+ REVIEW   | FAULT       |         1 |        0 |      1
+(3 rows)
+
+DO
+SET
+ bins | occupied | mass_g | volume_mm3
+------+----------+--------+------------
+  186 |        3 |   9000 |   30000000
+(1 row)
+
+DO
+exit 0
