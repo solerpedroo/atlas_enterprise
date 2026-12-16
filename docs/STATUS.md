@@ -23,3 +23,5 @@ V24 aplicada. [WMS-02](evidence/wave-04/putaway-aacbbec.txt) em aacbbec, [ADR 02
 [TWIN-03](evidence/wave-04/twin-90888a5.txt) em 90888a5, [armazém 3D](evidence/wave-04/warehouse-3d.png) e ADR 030. Conferidos clique, evento, estoque, recarga, perda de contexto e início sem WebGL. Faltam as movimentações de picking. Próxima dependência em ALG-06 e WMS-03.
 
 V25 aplicada, [ALG-06](evidence/wave-04/picking-8248a5f.txt) em 8248a5f. O planejamento por reserva compara percursos e desenha a proposta em duas vistas, ADR 031. Próximo passo em WMS-03 com execução da coleta e divergência. [Regressão 9d45d4b](evidence/wave-04/ci-9d45d4b.txt) concluída com código 0. Verificar .local/ci-1290a8e.exit.
+
+V26 aplicada. [WMS-03](evidence/wave-04/execution-d03734d.txt) em d03734d, [conferência](evidence/wave-04/pick-execution.png), [aprovação](evidence/wave-04/short-pick.png) e [ADR 032](adr/032-pick-execution.md). Na planta, abrir Planejar separação por reserva e selecionar o cálculo viável. [Clone V24](evidence/wave-04/ci-1290a8e.txt) concluído com código 0. Seguir em TWIN-03 e WMS-04. G4 continua NOT_RUN.
