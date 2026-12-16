@@ -1,0 +1,7 @@
+# 026 · Destinação de uma ocorrência de qualidade
+
+A inspeção inicial e a ocorrência permanecem disponíveis após tratamento do lote. Uma decisão posterior acrescenta uma linha identificada pela revisão da ordem, com autor, horário do banco, motivo e eventual custo. Os comandos usam a mesma alçada e o mesmo bloqueio da execução. A decisão envolve todas as unidades bloqueadas da saída. O retrabalho é manual, sem reserva de máquina ou consumo adicional de componentes.
+
+É possível descartar o lote reprovado ou iniciar retrabalho. A finalização do trabalho registra o custo adicional em centavos e exige nova inspeção. Uma nova reprovação permite repetir o ciclo. O custo gerencial soma material, transformação e todos os ciclos. Uma aprovação final libera o saldo ainda íntegro e dentro da validade. O descarte reduz simultaneamente físico e bloqueado em um único movimento. A restrição do ledger só aceita baixa de bloqueado como refugo quando há a decisão de descarte para aquela ordem, lote e quantidade.
+
+A cena desconta a quantidade da categoria reprovada quando o lote retorna à inspeção, é aprovado ou descartado. Os indicadores da ordem mantêm a qualidade da primeira passagem. A consulta de histórico permite reconciliar o custo e distinguir as duas perspectivas. Os registros fiscais, a decomposição dos custos de retrabalho por recurso e a recuperação parcial de um lote não integram este fluxo manual.
