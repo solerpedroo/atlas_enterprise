@@ -135,11 +135,13 @@ test("MFG-01 | compor, revisar e consultar a versão anterior na fábrica", asyn
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await button("Produção");
+  await page
+    .getByRole("combobox", { name: "Fábrica", exact: true })
+    .selectOption(factory.id);
   const table = page.getByRole("table");
   await expect(table).toContainText("COMP-A");
   await expect(table).toContainText("COMP-B");
   await page.screenshot({ path: "../../.local/bom-kit.png", fullPage: true });
-  await page.getByLabel("Fábrica").selectOption(factory.id);
   await page.getByLabel("Produto fabricado").selectOption(p.id);
   await button("Criar composição");
   const choose = async (index: number, sku: string) => {
@@ -192,6 +194,9 @@ test("MFG-01 | compor, revisar e consultar a versão anterior na fábrica", asyn
   });
   await login(viewer, "planejamento.demo");
   await viewer.getByRole("button", { name: "Produção" }).click();
+  await viewer
+    .getByRole("combobox", { name: "Fábrica", exact: true })
+    .selectOption(factory.id);
   await viewer.getByLabel("Produto fabricado").selectOption(p.id);
   await expect(viewer.getByText("95,25%")).toBeVisible();
   await expect(viewer.getByRole("button", { name: /Revisar/ })).toHaveCount(0);
