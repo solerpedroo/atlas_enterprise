@@ -374,3 +374,50 @@ dd {
   top: 0;
   background: var(--surface);
 }
+.bom-layout {
+  display: grid;
+  grid-template-columns: minmax(275px, 1fr) minmax(0, 3fr);
+  gap: 1.4rem;
+  align-items: start;
+}
+.bom-version {
+  width: 100%;
+  justify-content: space-between;
+  padding: 1.15rem 1.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+}
+.bom-editor fieldset {
+  width: 100%;
+  min-width: 0;
+}
+.bom-editor {
+  display: block;
+}
+.bom-editor input,
+.bom-editor select {
+  width: 100%;
+  min-width: 0;
+}
+.bom-line {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(115px, 22%) 32px auto;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.bom-line span {
+  padding-bottom: 0.7rem;
+}
+@media (max-width: 850px) {
+  .bom-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bom-line {
+    grid-template-columns: minmax(0, 1fr) 32px auto;
+  }
+  .bom-line label:first-child {
+    grid-column: 1/-1;
+  }
+}
