@@ -179,9 +179,9 @@ class Demand {
     var receipts = new HashMap<LocalDate, Long>();
     db.sql(
             """
-   select due_on as day,sum(quantity-received)::bigint quantity from purchase_position
-   where tenant_id=? and site_id=? and product_id=? and status in ('ORDERED','PARTIAL_RECEIPT') and due_on>=? and due_on<?
-   group by due_on
+   select expected_on as day,sum(quantity-received)::bigint quantity from purchase_schedule
+   where tenant_id=? and site_id=? and product_id=? and status in ('ORDERED','PARTIAL_RECEIPT') and expected_on>=? and expected_on<?
+   group by expected_on
    """)
         .params(tenant, siteId, productId, start, end)
         .query(Supply.class)
