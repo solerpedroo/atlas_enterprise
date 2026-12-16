@@ -346,6 +346,62 @@
                 },
                 "type": "object"
             },
+            "CloseOrder": {
+                "properties": {
+                    "conversionCents": {
+                        "format": "int64",
+                        "maximum": 1000000000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "expiresOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "good": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "locationId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lot": {
+                        "pattern": "[A-Z0-9_-]{1,64}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "scrap": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "conversionCents",
+                    "good",
+                    "reason",
+                    "scrap",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "DebitNote": {
                 "properties": {
                     "document": {
@@ -765,6 +821,33 @@
                         "type": "string"
                     }
                 },
+                "type": "object"
+            },
+            "InspectOrder": {
+                "properties": {
+                    "passed": {
+                        "type": "boolean"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "passed",
+                    "reason",
+                    "siteId"
+                ],
                 "type": "object"
             },
             "Inspection": {
@@ -1761,6 +1844,44 @@
                 },
                 "type": "object"
             },
+            "ProductionBatch": {
+                "properties": {
+                    "conversionCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "good": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "incidentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lot": {
+                        "type": "string"
+                    },
+                    "materialCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "scrap": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "stockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "verdict": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Projection": {
                 "properties": {
                     "buckets": {
@@ -2317,6 +2438,44 @@
                         "type": "integer"
                     }
                 },
+                "type": "object"
+            },
+            "ReportStep": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "START",
+                            "PAUSE",
+                            "RESUME",
+                            "FINISH",
+                            "CANCEL"
+                        ],
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "stepId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "action",
+                    "reason",
+                    "siteId"
+                ],
                 "type": "object"
             },
             "Requisition": {
@@ -2924,6 +3083,33 @@
                 },
                 "type": "object"
             },
+            "SourceLot": {
+                "properties": {
+                    "consumeId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lot": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "unitCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Span": {
                 "properties": {
                     "end": {
@@ -3112,6 +3298,49 @@
                 },
                 "type": "object"
             },
+            "Task": {
+                "properties": {
+                    "center": {
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "machine": {
+                        "type": "string"
+                    },
+                    "pausedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "pausedMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "position": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "startedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Ticket": {
                 "properties": {
                     "bomId": {
@@ -3290,6 +3519,59 @@
                         "type": "integer"
                     },
                     "release": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "WorkDetail": {
+                "properties": {
+                    "inputs": {
+                        "items": {
+                            "$ref": "#/components/schemas/SourceLot"
+                        },
+                        "type": "array"
+                    },
+                    "order": {
+                        "$ref": "#/components/schemas/WorkState"
+                    },
+                    "output": {
+                        "$ref": "#/components/schemas/ProductionBatch"
+                    },
+                    "tasks": {
+                        "items": {
+                            "$ref": "#/components/schemas/Task"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "WorkState": {
+                "properties": {
+                    "bomVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "version": {
                         "format": "int32",
                         "type": "integer"
                     }
@@ -5034,6 +5316,232 @@
                 },
                 "tags": [
                     "factory"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/orders/{id}": {
+            "get": {
+                "operationId": "execution",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "execution"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/orders/{id}/close": {
+            "post": {
+                "operationId": "closeWork",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CloseOrder"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "execution"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/orders/{id}/inspect": {
+            "post": {
+                "operationId": "inspectWork",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InspectOrder"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "execution"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/orders/{id}/report": {
+            "post": {
+                "operationId": "reportOperation",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportStep"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "execution"
                 ]
             }
         },
