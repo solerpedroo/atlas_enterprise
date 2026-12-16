@@ -4,12 +4,13 @@ import { z } from "zod";
 import type { components } from "./schema";
 import type { Place } from "./warehouseScene";
 import { api } from "./session";
+import { graphSchema, track, type Track } from "./pickTrack";
 import { PickTasks } from "./PickTasks";
 
 type Model = components["schemas"];
 type Source = Required<Model["PickSource"]>;
 type Job = Required<Model["PickJob"]>;
-const point = z.object({ x: z.int().nonnegative(), z: z.int().nonnegative() });
+
 const tour = z.object({
   tasks: z.array(z.guid()),
   distanceMm: z.int().nonnegative(),
@@ -32,11 +33,7 @@ const detail = z.object({
     state: z.string(),
     inputHash: z.string(),
   }),
-  graph: z.object({
-    nodes: z.array(point).max(2048),
-    maxMassG: z.int(),
-    maxVolumeMm3: z.int(),
-  }),
+  graph: graphSchema,
   sources: z.array(
     z.object({
       movementId: z.guid(),
@@ -56,12 +53,11 @@ const detail = z.object({
     })
     .nullish(),
 });
-export type PickRoute = {
+export type PickRoute = Track & {
   job: string;
   revision: number;
-  points: z.infer<typeof point>[];
+
   number: number;
-  distanceMm: number;
 };
 type Props = {
   tenant: string;
@@ -135,7 +131,9 @@ function Planner({
         (value.result && value.result.inputHash !== value.job.inputHash)
       )
         throw new Error("A proposta não corresponde ao cálculo.");
-      return value;
+      const routes =
+        value.result?.proposal?.tours.map((t) => track(value.graph, t)) ?? [];
+      return { ...value, routes };
     },
     refetchInterval: (q) =>
       q.state.data?.job.state === "QUEUED" ? 1100 : false,
@@ -405,8 +403,7 @@ function Planner({
                         job: data.job.id,
                         revision,
                         number: i + 1,
-                        distanceMm: t.distanceMm,
-                        points: t.path.map((n) => data.graph.nodes[n]!),
+                        ...data.routes[i]!,
                       })
                     }
                   >
