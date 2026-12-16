@@ -112,6 +112,36 @@ class Offers {
         .list();
   }
 
+  record PriceRevision(
+      int revision,
+      long unitCents,
+      int leadDays,
+      long minimum,
+      long multiple,
+      long dailyLimit,
+      java.time.Instant createdAt) {}
+
+  @GetMapping("/history")
+  List<PriceRevision> history(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam UUID productId,
+      @RequestParam UUID supplierId,
+      @RequestParam(defaultValue = "0") int page) {
+    var user = authorize(jwt, tenant, false);
+    if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
+    return db.sql(
+            """
+     select f.revision,f.unit_cents,f.lead_days,f.minimum,f.multiple,f.daily_limit,f.created_at
+     from supplier_offer f join partner a on a.tenant_id=f.tenant_id and a.id=f.supplier_id
+     join site_grant g on g.tenant_id=a.tenant_id and g.site_id=a.site_id and g.subject=?
+     where f.tenant_id=? and f.product_id=? and f.supplier_id=? order by f.revision desc limit 50 offset ?
+     """)
+        .params(user, tenant, productId, supplierId, page * 50)
+        .query(PriceRevision.class)
+        .list();
+  }
+
   @PostMapping
   Journal.Receipt publish(
       @AuthenticationPrincipal Jwt jwt,
