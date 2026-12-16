@@ -44,6 +44,7 @@ public final class OperationalDatabase implements AutoCloseable {
     var url =
         "jdbc:postgresql://" + postgres.getHost() + ":" + postgres.getMappedPort(5432) + "/atlas";
     Flyway.configure()
+        .connectRetries(5)
         .dataSource(url, "migrator", password)
         .defaultSchema("operations")
         .load()
