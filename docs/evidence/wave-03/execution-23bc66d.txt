@@ -1,0 +1,98 @@
+SHA 23bc66d · lite · extrato de testes e reconciliação
++ make doctor smoke lint test-unit test-integration test-contract
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.0s)
+  1 passed (2.4s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 12 source files
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.423 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+36 passed in 0.55s
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.146 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.102 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.182 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.638 s -- in com.atlas.manufacturing.FactoryIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.830 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.762 s -- in com.atlas.inventory.LedgerIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+DO
+ positions | physical | reserved | blocked
+       177 |        0 |        0 |       0
+DO
+ MachineStopped           |     32 |        32 |       32
+ PlanComputed             |     82 |        82 |       82
+ ProductionApplied        |      8 |         8 |        8
+ ProductionApproved       |     12 |        12 |       12
+ ScheduleRequested        |     44 |        44 |       44
+ WorkOrderCreated         |     48 |        48 |       48
+ WorkOrderReleased        |     16 |        16 |       16
+   state    | schedules | operations
+ INFEASIBLE |        10 |          0
+ SUCCEEDED  |        34 |         76
+ released_orders | holds | allocated
+DO
+../../.local/core.json: OK
++ scripts/browser -g 'MFG-0|ALG-01|PUR-01|INV-0'
+MFG-04 8cc64363-51dc-43aa-be2f-43dacbee706f 9e9b9636-ef65-43f5-b29b-3af6ee33eb0f 40 A + 20 B, material padrão 40000 + transformação 10000 centavos, 20 aprovados. Segunda ordem com refugo e ocorrência. Cancelamento devolveu 4 A e 2 B.
+  ✓   1 e2e/execution.spec.ts:7:1 › MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção (37.0s)
+  ✓   2 e2e/inventory.spec.ts:243:1 › INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro papel (1.1s)
+  ✓   3 e2e/inventory.spec.ts:448:1 › INV-04 | expiração no relógio operacional libera a reserva uma vez (1.2m)
+  ✓   4 e2e/inventory.spec.ts:494:1 › INV-03 | receber, inspecionar e transferir pelo navegador (1.5s)
+  ✓   5 e2e/issues.spec.ts:6:1 › INV-06 | consumo, devolução vinculada, filtros, cobertura e descarte (1.5s)
+MRP → compra 0bc62e4f-3c8e-45df-ab3b-5d9f517efde4 1529a902-ae41-4f76-8abb-a5fa0b007242 NA1E537E2 30 - 5 livres = 25 solicitados e emitidos. Nova falta 10, disputa 200 409 repetição idempotente e estado antigo recusado.
+  ✓   6 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (6.5s)
+BOM de4b3a4a-a2c3-40cb-90bc-427445e8bcd1 ciclo futuro 422, períodos disjuntos aceitos, corrida 200/422, planejador 403, outra empresa 404
+  ✓   7 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (1.2s)
+Fábrica FAB-01 MCEB75E3F duas versões na mesma data, 100% e 95,25%, histórico conferido no perfil de leitura
+  ✓   8 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (2.9s)
+ALG-01 01ccf1f8-1056-4277-bd82-983bd0566938 b5d0b5b8dc41fcf5c1bcafa8164ec3ba54ecb9b6fa2077e86ec57bf86c3ab31b KIT-A 12 + 8, previsão 20, COMP-A 40 - 10 = 30, COMP-B 20 - 5 = 15, bloqueados 100 fora do cálculo. Nova entrada de 5 reduz a sugestão para 25 e preserva a anterior.
+  ✓   9 e2e/mrp.spec.ts:8:1 › ALG-01 | dois pedidos, previsão, quarentena, material compartilhado e snapshot (4.1s)
+  ✓  10 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.3s)
+  ✓  11 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.5s)
+MFG-03 ee0f3b6c-c36b-4ec6-9b81-4934d6c4252b aprovação independente, calendário 409, saldo 409, corrida 200/409, 40 A + 20 B reservados, nenhum acabado, próxima operação em 330 s
+  ✓  12 e2e/release.spec.ts:9:1 › MFG-03 | duas alçadas, calendário obsoleto e reserva FEFO atômica (4.0s)
+ALG-02 3f316bec-a818-4e35-a585-e3b019b475fc SCH-531F28E1 4 operações, 1920 s, duas paradas, versão anterior preservada, acesso externo 404
+  ✓  13 e2e/schedule.spec.ts:8:1 › MFG-02 | calendário, alternativas, conflito, versão e acesso por fábrica (6.3s)
+  13 passed (2.3m)
++ scripts/integration
+DO
+ positions | physical | reserved | blocked
+       198 |        0 |        0 |       0
+DO
+ MachineStopped           |     36 |        36 |       36
+ PlanComputed             |     94 |        94 |       94
+ ProductionApplied        |     10 |        10 |       10
+ ProductionApproved       |     15 |        15 |       15
+ ScheduleRequested        |     51 |        51 |       51
+ WorkOrderCreated         |     56 |        56 |       56
+ WorkOrderReleased        |     20 |        20 |       20
+   state    | schedules | operations
+ INFEASIBLE |        11 |          0
+ SUCCEEDED  |        40 |         88
+ released_orders | holds | allocated
+DO
+ released_orders | holds | allocated
+-----------------+-------+-----------
+              20 |    50 |       660
+(1 row)
+
+ verdict | batches | good | scrap | material_cents | conversion_cents
+---------+---------+------+-------+----------------+------------------
+ FAILED  |       5 |    5 |     5 |          20000 |            50000
+ PASSED  |       5 |  100 |     0 |         200000 |            50000
+(2 rows)
+
+DO
+exit 0
