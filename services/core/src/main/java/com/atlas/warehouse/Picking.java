@@ -75,7 +75,7 @@ class Picking {
       """
  select movement_id,reservation_id,order_id,stock_id,location_id,location,sku,lot,quantity,
  mass_g::text,volume_mm3::text,expires_at
- from pick_source where tenant_id=:tenant and site_id=:site
+ from pick_source p where tenant_id=:tenant and site_id=:site and not exists(select from pick_task t where t.tenant_id=p.tenant_id and t.movement_id=p.movement_id)
  """;
 
   private void range(int page) {
@@ -139,6 +139,16 @@ class Picking {
     return restore(tenant, siteId, id);
   }
 
+  private String hashSnapshot(String snapshot) {
+    byte[] bytes = snapshot.getBytes(StandardCharsets.UTF_8);
+    if (bytes.length > 1048576) throw new ResponseStatusException(PAYLOAD_TOO_LARGE);
+    try {
+      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    } catch (NoSuchAlgorithmException ex) {
+      throw new IllegalStateException(ex);
+    }
+  }
+
   PickDetail restore(UUID tenant, UUID siteId, UUID id) throws JsonProcessingException {
     var job = get(tenant, siteId, id);
     var data =
@@ -150,6 +160,8 @@ class Picking {
             .params(tenant, siteId, id)
             .query(Stored.class)
             .single();
+    if (!job.inputHash().equals(hashSnapshot(data.snapshot)))
+      throw new ResponseStatusException(CONFLICT);
     return new PickDetail(
         job,
         json.readValue(data.snapshot, Graph.class),
@@ -256,9 +268,7 @@ class Picking {
     var graph = graph(tenant, r, sources);
     try {
       String snapshot = json.writeValueAsString(graph);
-      var bytes = snapshot.getBytes(StandardCharsets.UTF_8);
-      if (bytes.length > 1048576) throw new ResponseStatusException(PAYLOAD_TOO_LARGE);
-      String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+      String digest = hashSnapshot(snapshot);
       UUID id = UUID.randomUUID();
       UUID event =
           db.sql(
@@ -283,7 +293,7 @@ class Picking {
               digest)
           .update();
       return new Journal.Change(id, null, Map.of("inputHash", digest, "tasks", sources.size()));
-    } catch (NoSuchAlgorithmException | JsonProcessingException ex) {
+    } catch (JsonProcessingException ex) {
       throw new IllegalStateException(ex);
     }
   }
