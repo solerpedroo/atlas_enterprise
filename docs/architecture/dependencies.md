@@ -15,3 +15,4 @@ Inventário direto de G0. As versões transitivas estão no package-lock.json, u
 | Podman e podman-compose | 6.2.1, 1.5.0 | Apache-2.0, GPL-2.0 |
 | [OR-Tools](https://pypi.org/project/ortools/9.15.6755/) no motor | 9.15.6755 | Apache-2.0 |
 | Three.js, React Three Fiber, Drei, Zustand, tipos de Three.js | 0.187.0, 9.8.2, 10.7.9, 5.1.0, 0.187.0 | MIT |
+| [ZXing Core](https://central.sonatype.com/artifact/com.google.zxing/core/3.5.3) para QR offline | 3.5.3 | [Apache-2.0](https://repo.maven.apache.org/maven2/com/google/zxing/zxing-parent/3.5.3/zxing-parent-3.5.3.pom) |
