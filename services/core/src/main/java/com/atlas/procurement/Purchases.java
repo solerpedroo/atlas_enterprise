@@ -209,9 +209,10 @@ class Purchases {
 
   private void validateDate(UUID tenant, Purchase p, LocalDate date, boolean rescheduling) {
     long units = p.quantity - p.received;
-    // Serialize capacity commitments for the two sites, then read the committed load.
+    // Serialize capacity changes without upgrading the KEY SHARE lock held by each
+    // concurrent draft's foreign key. Both the order of the sites and lock mode matter.
     if (db.sql(
-                "select id from site where tenant_id=? and id in (?,?) and active order by id for update")
+                "select id from site where tenant_id=? and id in (?,?) and active order by id for no key update")
             .params(tenant, p.siteId, p.supplierSiteId)
             .query(UUID.class)
             .list()
