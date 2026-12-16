@@ -823,6 +823,84 @@
                 },
                 "type": "object"
             },
+            "Indicators": {
+                "properties": {
+                    "accepted": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "availability": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "closedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "elapsedMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "idealMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "issue": {
+                        "type": "string"
+                    },
+                    "leadMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "machines": {
+                        "items": {
+                            "$ref": "#/components/schemas/MachineUse"
+                        },
+                        "type": "array"
+                    },
+                    "oee": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "pausedMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "performance": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "plannedMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "plannedUnits": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "quality": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "releasedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "runMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "scrap": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "utilization": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
             "InspectOrder": {
                 "properties": {
                     "passed": {
@@ -1093,6 +1171,30 @@
                             "$ref": "#/components/schemas/Span"
                         },
                         "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "MachineUse": {
+                "properties": {
+                    "calendarMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "downtimeMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "machine": {
+                        "type": "string"
+                    },
+                    "runMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "utilization": {
+                        "format": "double",
+                        "type": "number"
                     }
                 },
                 "type": "object"
@@ -3693,6 +3795,9 @@
             },
             "WorkDetail": {
                 "properties": {
+                    "indicators": {
+                        "$ref": "#/components/schemas/Indicators"
+                    },
                     "inputs": {
                         "items": {
                             "$ref": "#/components/schemas/SourceLot"
