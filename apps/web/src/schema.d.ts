@@ -500,6 +500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturing/orders/{id}/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideQuality"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manufacturing/orders/{id}/report": {
         parameters: {
             query?: never;
@@ -1278,6 +1294,17 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        DecideQuality: {
+            /** @enum {string} */
+            action: "REWORK" | "FINISH_REWORK" | "ACCEPT" | "REJECT_AGAIN" | "SCRAP";
+            /** Format: int64 */
+            costCents: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
+        };
         Decision: {
             reason: string;
             /** Format: int64 */
@@ -1966,6 +1993,19 @@ export interface components {
             entries?: components["schemas"]["Posting"][];
             purchase?: components["schemas"]["Purchase"];
         };
+        QualityStep: {
+            /** @enum {string} */
+            action?: "REWORK" | "FINISH_REWORK" | "ACCEPT" | "REJECT_AGAIN" | "SCRAP";
+            /** Format: uuid */
+            actor?: string;
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: date-time */
+            occurredAt?: string;
+            reason?: string;
+            /** Format: int32 */
+            version?: number;
+        };
         QueueEntry: {
             orderCode?: string;
             /** Format: uuid */
@@ -2526,6 +2566,7 @@ export interface components {
             inputs?: components["schemas"]["SourceLot"][];
             order?: components["schemas"]["WorkState"];
             output?: components["schemas"]["ProductionBatch"];
+            qualityHistory?: components["schemas"]["QualityStep"][];
             tasks?: components["schemas"]["Task"][];
         };
         WorkState: {
@@ -3471,6 +3512,35 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["InspectOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    decideQuality: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideQuality"];
             };
         };
         responses: {
