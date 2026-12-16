@@ -142,8 +142,8 @@ class Ledger {
     var allocations =
         db.sql(
                 """
- select stock_id,reserved_delta from stock_movement where tenant_id=? and reference=? and kind='RESERVE'
- order by occurred_at,id
+ select stock_id,sum(reserved_delta)::bigint reserved_delta from stock_movement where tenant_id=? and reference=? and kind in ('RESERVE','RELEASE')
+ group by stock_id having sum(reserved_delta)>0 order by stock_id
  """)
             .params(tenant, id)
             .query(Allocation.class)
