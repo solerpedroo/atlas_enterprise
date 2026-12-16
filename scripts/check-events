@@ -107,9 +107,15 @@ BEGIN
   LEFT JOIN operations.stock s ON s.tenant_id=o.tenant_id AND s.id=o.stock_id
   LEFT JOIN operations.production_inspection i ON i.tenant_id=o.tenant_id AND i.order_id=o.order_id
   LEFT JOIN operations.quality_incident q ON q.tenant_id=o.tenant_id AND q.order_id=o.order_id
+  LEFT JOIN operations.last_quality_action a ON a.tenant_id=w.tenant_id AND a.order_id=w.id
   WHERE (w.stage='COMPLETED')<>(o.order_id IS NOT NULL) OR o.good+o.scrap<>w.quantity
   OR m.kind<>'PRODUCE' OR m.reference<>w.id OR m.stock_id<>o.stock_id OR m.physical_delta<>o.good OR m.blocked_delta<>o.good
-  OR (i.verdict IS DISTINCT FROM 'PASSED' AND (s.physical<>o.good OR s.blocked<>o.good OR s.reserved<>0))
+  OR (i.verdict IS DISTINCT FROM 'PASSED' AND coalesce(a.action,'') NOT IN ('ACCEPT','SCRAP') AND (s.physical<>o.good OR s.blocked<>o.good OR s.reserved<>0))
+  OR (a.action='SCRAP' AND (s.physical<>0 OR s.blocked<>0 OR NOT EXISTS(
+    SELECT FROM operations.stock_movement d WHERE d.tenant_id=w.tenant_id AND d.stock_id=s.id AND d.reference=w.id
+    AND d.kind='SCRAP' AND d.physical_delta=-o.good AND d.blocked_delta=-o.good)))
+  OR (a.action='ACCEPT' AND NOT EXISTS(SELECT FROM operations.stock_movement d
+    WHERE d.tenant_id=w.tenant_id AND d.stock_id=s.id AND d.reference=w.id AND d.kind='UNBLOCK' AND d.blocked_delta=-o.good))
   OR (i.verdict IS NOT DISTINCT FROM 'FAILED')<>(q.id IS NOT NULL)
   OR o.material_cents<>(SELECT sum(u.unit_cents::numeric*(-c.physical_delta)) FROM operations.work_hold h
     JOIN operations.production_input u ON u.tenant_id=h.tenant_id AND u.hold_id=h.movement_id
