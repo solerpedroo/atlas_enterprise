@@ -163,15 +163,28 @@ class Purchases {
             .params(tenant, id)
             .query(Posting.class)
             .list();
+    // The purchase has already been authorized and read in this snapshot. Avoid expanding
+    // its schedule and every order summary again just to authorize the destination.
+    if (!p.delayed) return new PurchaseDetail(p, entries, List.of());
     var risks =
         db.sql(
                 """
-    select r.order_id,r.promised_on,r.backorder from supply_risk r
-    join order_summary o on r.tenant_id=o.tenant_id and o.id=r.order_id
-    join site_grant g on g.tenant_id=o.tenant_id and g.site_id=o.destination_id and g.subject=?
-    where r.tenant_id=? and r.purchase_id=? order by r.promised_on,r.order_id limit 100
+    select l.order_id,o.promised_on,l.backorder
+    from order_position l
+    join sales_order o on o.tenant_id=l.tenant_id and o.id=l.order_id
+    join partner c on c.tenant_id=o.tenant_id and c.id=o.customer_id
+    join site_grant g on g.tenant_id=c.tenant_id and g.site_id=c.site_id and g.subject=?
+    where l.tenant_id=? and l.site_id=? and l.product_id=? and l.backorder>0
+    and (?::date is null or o.promised_on<?::date)
+    order by o.promised_on,l.order_id limit 100
     """)
-            .params(UUID.fromString(jwt.getSubject()), tenant, id)
+            .params(
+                UUID.fromString(jwt.getSubject()),
+                tenant,
+                p.siteId,
+                p.productId,
+                p.expectedOn,
+                p.expectedOn)
             .query(Exposure.class)
             .list();
     return new PurchaseDetail(p, entries, risks);
