@@ -14,6 +14,8 @@ SELECT event_type,count(*) events,count(published_at) published,count(received_a
 SELECT count(*) documents,sum(e.quantity) net_units,sum(e.amount_cents) net_cents FROM operations.purchase_entry e;
 SELECT count(*) released,count(x.need_id) linked FROM operations.material_need n
  LEFT JOIN operations.purchase_origin x ON x.tenant_id=n.tenant_id AND x.need_id=n.id;
+SELECT state,count(*) schedules,sum(jsonb_array_length(result->'slots')) operations
+ FROM operations.schedule_run GROUP BY state ORDER BY state;
 DO $$
 BEGIN
  IF EXISTS(SELECT FROM operations.order_position WHERE allocated>quantity OR backorder<0)
@@ -48,6 +50,18 @@ BEGIN
     OR (r.state='SUCCEEDED' AND (r.input_hash IS DISTINCT FROM r.result->>'inputHash' OR NOT EXISTS(
      SELECT FROM operations.domain_outbox c WHERE c.tenant_id=r.tenant_id AND c.aggregate_id=r.id
       AND c.event_type='PlanComputed' AND c.causation_id=r.response_event AND c.correlation_id=q.correlation_id))))
+ OR EXISTS(SELECT FROM operations.schedule_run r JOIN operations.domain_outbox q
+  ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
+  WHERE q.aggregate_id<>r.id OR q.event_type<>'ScheduleRequested' OR r.input_hash<>q.payload->>'inputHash'
+    OR r.input_hash<>encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
+    OR (r.result IS NOT NULL AND (r.input_hash IS DISTINCT FROM r.result->>'inputHash'
+      OR r.result->>'algorithmId' IS DISTINCT FROM 'ALG-02'
+      OR (r.state='SUCCEEDED') IS DISTINCT FROM (r.result->>'status' IN ('FEASIBLE','OPTIMAL'))
+      OR (r.state='SUCCEEDED' AND jsonb_array_length(r.result->'slots')<>(SELECT sum(jsonb_array_length(w->'operations'))
+       FROM jsonb_array_elements((q.payload->>'snapshot')::jsonb->'orders') w))
+      OR NOT EXISTS(SELECT FROM operations.domain_outbox c WHERE c.tenant_id=r.tenant_id AND c.aggregate_id=r.id
+      AND c.event_type=CASE WHEN r.state='SUCCEEDED' THEN 'PlanComputed' ELSE 'JobFailed' END
+      AND c.causation_id=r.response_event AND c.correlation_id=q.correlation_id))))
  OR EXISTS(SELECT FROM operations.domain_outbox o LEFT JOIN operations.domain_inbox i USING(tenant_id,event_id)
  WHERE o.published_at IS NULL OR o.dead_at IS NOT NULL OR i.received_at IS NULL)
  THEN RAISE EXCEPTION 'order or event reconciliation failure'; END IF;
