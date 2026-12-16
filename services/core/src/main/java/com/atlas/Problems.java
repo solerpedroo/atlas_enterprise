@@ -6,6 +6,13 @@ import org.springframework.web.bind.annotation.*;
 
 @RestControllerAdvice
 class Problems {
+  @ExceptionHandler(org.springframework.dao.PessimisticLockingFailureException.class)
+  ProblemDetail conflict() {
+    return ProblemDetail.forStatusAndDetail(
+        HttpStatus.CONFLICT,
+        "Conflito entre operações simultâneas. Atualize os dados e tente novamente.");
+  }
+
   @ExceptionHandler(DataIntegrityViolationException.class)
   ProblemDetail invalidChange() {
     return ProblemDetail.forStatusAndDetail(
