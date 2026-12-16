@@ -14,14 +14,17 @@ from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
 from .jobs import Request, compute
+from .material_events import MaterialRequest, plan
 
 ready = threading.Event()
 completed = Counter("atlas_engine_published", "Confirmed results")
 
 
-def persist(db: psycopg.Connection[Any], request: Request) -> bytes:
+def persist(db: psycopg.Connection[Any], request: Request | MaterialRequest) -> bytes:
     with db.transaction():
-        result = compute(request)
+        result = (
+            plan(request) if isinstance(request, MaterialRequest) else compute(request)
+        )
         db.execute(
             "insert into engine_inbox(event_id,tenant_id,job_id,response) values(%s,%s,%s,%s) on conflict do nothing",
             (
@@ -74,17 +77,29 @@ def consume(stop: threading.Event) -> None:
                     if method.delivery_tag is None:
                         raise RuntimeError("missing delivery tag")
                     try:
-                        if body is None or len(body) > 16384:
+                        if body is None or len(body) > 2_200_000:
                             raise ValueError("oversize")
-                        request = Request.model_validate_json(body)
+                        request: Request | MaterialRequest
+                        raw = json.loads(body)
+                        if (
+                            isinstance(raw, dict)
+                            and raw.get("type") == "MaterialRequested"
+                        ):
+                            request = MaterialRequest.model_validate_json(body)
+                        elif len(body) <= 16384:
+                            request = Request.model_validate_json(body)
+                        else:
+                            raise ValueError("oversize diagnostic")
                         response = persist(db, request)
-                    except (ValidationError, ValueError):
+                    except (ValidationError, ValueError, RecursionError):
                         channel.basic_reject(method.delivery_tag, requeue=False)
                         print(json.dumps({"event": "rejected"}), flush=True)
                         continue
                     channel.basic_publish(
                         exchange="",
-                        routing_key="atlas.result",
+                        routing_key="atlas.material.result"
+                        if isinstance(request, MaterialRequest)
+                        else "atlas.result",
                         body=response,
                         mandatory=True,
                         properties=pika.BasicProperties(
