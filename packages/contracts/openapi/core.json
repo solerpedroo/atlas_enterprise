@@ -440,6 +440,47 @@
                 ],
                 "type": "object"
             },
+            "DecideQuality": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "REWORK",
+                            "FINISH_REWORK",
+                            "ACCEPT",
+                            "REJECT_AGAIN",
+                            "SCRAP"
+                        ],
+                        "type": "string"
+                    },
+                    "costCents": {
+                        "format": "int64",
+                        "maximum": 1000000000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "action",
+                    "costCents",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "Decision": {
                 "properties": {
                     "reason": {
@@ -2275,6 +2316,40 @@
                 },
                 "type": "object"
             },
+            "QualityStep": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "REWORK",
+                            "FINISH_REWORK",
+                            "ACCEPT",
+                            "REJECT_AGAIN",
+                            "SCRAP"
+                        ],
+                        "type": "string"
+                    },
+                    "actor": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "costCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "QueueEntry": {
                 "properties": {
                     "orderCode": {
@@ -3809,6 +3884,12 @@
                     },
                     "output": {
                         "$ref": "#/components/schemas/ProductionBatch"
+                    },
+                    "qualityHistory": {
+                        "items": {
+                            "$ref": "#/components/schemas/QualityStep"
+                        },
+                        "type": "array"
                     },
                     "tasks": {
                         "items": {
@@ -5735,6 +5816,65 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/InspectOrder"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "execution"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/orders/{id}/quality": {
+            "post": {
+                "operationId": "decideQuality",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DecideQuality"
                             }
                         }
                     },
