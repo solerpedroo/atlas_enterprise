@@ -37,3 +37,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [031](adr/031-picking.md) | Grafo da planta, agrupamento de reservas e verificação de rotas |
 | [032](adr/032-pick-execution.md) | Coleta, reserva em pré-expedição e ajuste de faltas por outro papel |
 | [033](adr/033-handling-units.md) | Validação de volumes, QR local e reabertura com novo lacre |
+| [034](adr/034-dock-preparation.md) | Capacidade da doca, janelas exclusivas e fronteira de despacho |
