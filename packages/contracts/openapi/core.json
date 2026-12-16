@@ -274,6 +274,29 @@
                 ],
                 "type": "object"
             },
+            "Delay": {
+                "properties": {
+                    "expectedOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "expectedOn",
+                    "reason"
+                ],
+                "type": "object"
+            },
             "Delegation": {
                 "properties": {
                     "enabled": {
@@ -492,6 +515,23 @@
                 "required": [
                     "page"
                 ],
+                "type": "object"
+            },
+            "Exposure": {
+                "properties": {
+                    "backorder": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "orderId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "promisedOn": {
+                        "format": "date",
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "History": {
@@ -718,6 +758,9 @@
                     },
                     "sku": {
                         "type": "string"
+                    },
+                    "supplyRisk": {
+                        "type": "boolean"
                     },
                     "uom": {
                         "type": "string"
@@ -1209,6 +1252,12 @@
             },
             "Purchase": {
                 "properties": {
+                    "delayReason": {
+                        "type": "string"
+                    },
+                    "delayed": {
+                        "type": "boolean"
+                    },
                     "destination": {
                         "type": "string"
                     },
@@ -1216,7 +1265,15 @@
                         "format": "date",
                         "type": "string"
                     },
+                    "expectedOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
                     "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "incidentId": {
                         "format": "uuid",
                         "type": "string"
                     },
@@ -1285,6 +1342,12 @@
             },
             "PurchaseDetail": {
                 "properties": {
+                    "atRisk": {
+                        "items": {
+                            "$ref": "#/components/schemas/Exposure"
+                        },
+                        "type": "array"
+                    },
                     "entries": {
                         "items": {
                             "$ref": "#/components/schemas/Posting"
@@ -4495,6 +4558,65 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/PurchaseDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "purchases"
+                ]
+            }
+        },
+        "/api/v1/purchases/{id}/delays": {
+            "post": {
+                "operationId": "delay",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Delay"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
                                 }
                             }
                         },
