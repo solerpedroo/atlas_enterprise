@@ -1,0 +1,211 @@
+{
+  "$defs": {
+    "Aisle": {
+      "additionalProperties": false,
+      "properties": {
+        "front": {
+          "maximum": 200000,
+          "minimum": 0,
+          "title": "Front",
+          "type": "integer"
+        },
+        "right": {
+          "maximum": 200000,
+          "minimum": 0,
+          "title": "Right",
+          "type": "integer"
+        },
+        "x": {
+          "maximum": 200000,
+          "minimum": 0,
+          "title": "X",
+          "type": "integer"
+        },
+        "z": {
+          "maximum": 200000,
+          "minimum": 0,
+          "title": "Z",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "z",
+        "right",
+        "front"
+      ],
+      "title": "Aisle",
+      "type": "object"
+    },
+    "Edge": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "maximum": 2047,
+          "minimum": 0,
+          "title": "A",
+          "type": "integer"
+        },
+        "aisle": {
+          "maximum": 2047,
+          "minimum": 0,
+          "title": "Aisle",
+          "type": "integer"
+        },
+        "b": {
+          "maximum": 2047,
+          "minimum": 0,
+          "title": "B",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "aisle"
+      ],
+      "title": "Edge",
+      "type": "object"
+    },
+    "Node": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "maximum": 200000,
+          "minimum": 0,
+          "title": "X",
+          "type": "integer"
+        },
+        "z": {
+          "maximum": 200000,
+          "minimum": 0,
+          "title": "Z",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "z"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "Pick": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "massG": {
+          "maximum": 9000000000000000,
+          "minimum": 1,
+          "title": "Massg",
+          "type": "integer"
+        },
+        "node": {
+          "maximum": 2047,
+          "minimum": 0,
+          "title": "Node",
+          "type": "integer"
+        },
+        "volumeMm3": {
+          "maximum": 9000000000000000,
+          "minimum": 1,
+          "title": "Volumemm3",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "node",
+        "massG",
+        "volumeMm3"
+      ],
+      "title": "Pick",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "aisles": {
+      "items": {
+        "$ref": "#/$defs/Aisle"
+      },
+      "maxItems": 512,
+      "minItems": 1,
+      "title": "Aisles",
+      "type": "array"
+    },
+    "depot": {
+      "maximum": 2047,
+      "minimum": 0,
+      "title": "Depot",
+      "type": "integer"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/Edge"
+      },
+      "maxItems": 4096,
+      "title": "Edges",
+      "type": "array"
+    },
+    "maxMassG": {
+      "maximum": 9000000000000000,
+      "minimum": 1,
+      "title": "Maxmassg",
+      "type": "integer"
+    },
+    "maxVolumeMm3": {
+      "maximum": 9000000000000000,
+      "minimum": 1,
+      "title": "Maxvolumemm3",
+      "type": "integer"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "maxItems": 2048,
+      "minItems": 1,
+      "title": "Nodes",
+      "type": "array"
+    },
+    "seed": {
+      "maximum": 999999999,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/Pick"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Tasks",
+      "type": "array"
+    },
+    "timeLimitMs": {
+      "maximum": 30000,
+      "minimum": 1,
+      "title": "Timelimitms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "aisles",
+    "nodes",
+    "edges",
+    "depot",
+    "tasks",
+    "maxMassG",
+    "maxVolumeMm3",
+    "seed",
+    "timeLimitMs"
+  ],
+  "title": "PickInput",
+  "type": "object"
+}
