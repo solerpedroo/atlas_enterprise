@@ -1,3 +1,4 @@
+import { Forklift, TravelBar, player } from "./Forklift";
 import type { PickRoute } from "./Picking";
 import {
   Component,
@@ -347,7 +348,7 @@ export default function WarehouseTwin({
       const a = route.points[i - 1]!,
         b = route.points[i]!;
       result.push({
-        at: [(a.x + b.x) / 2000, 0.43, (a.z + b.z) / 2000],
+        at: [(a.x + b.x) / 2000, 0.075, (a.z + b.z) / 2000],
         size: [
           Math.abs(a.x - b.x) / 1000 + 0.1,
           0.06,
@@ -358,6 +359,7 @@ export default function WarehouseTwin({
     }
     return result;
   }, [parts, route]);
+  const motion = useMemo(() => (route ? player(route) : undefined), [route]);
   const target = scene.entities.get(selected);
   if (unavailable) return fallback;
   return (
@@ -399,6 +401,7 @@ export default function WarehouseTwin({
           </select>
         </label>
       </div>
+      {motion && <TravelBar store={motion} />}
       <div
         className="wh-canvas"
         data-testid="warehouse-canvas"
@@ -434,6 +437,7 @@ export default function WarehouseTwin({
               shadow-camera-right={40}
             />
             <Parts parts={geometry} choose={choose} hover={hover} />
+            {motion && <Forklift store={motion} />}
             {target && (
               <Html
                 position={[
