@@ -256,6 +256,13 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
       conversionCents: 10000,
       verdict: "PENDING",
     });
+    expect(trace.indicators.oee).toBeNull();
+    expect(trace.indicators.quality).toBeNull();
+    expect(trace.indicators.pausedMs).toBeGreaterThan(0);
+    expect(trace.indicators.runMs + trace.indicators.pausedMs).toBe(
+      trace.indicators.elapsedMs,
+    );
+    expect(trace.indicators.plannedUnits).toBe(qty);
     expect(trace.inputs).toHaveLength(2);
     expect(
       trace.inputs.map((input: Model["SourceLot"]) => input.quantity),
@@ -296,8 +303,22 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
     await expect(panel).toContainText(pass ? "Aprovado" : "Reprovado");
     if (!pass)
       await panel.screenshot({ path: "../../.local/production-failure.png" });
+    const metrics = panel.getByRole("region", { name: "Indicadores da ordem" });
+    await expect(metrics).toContainText("OEE");
+    await expect(metrics).toContainText("N/A");
+    await metrics.getByText(/Origem, perdas/).click();
+    await expect(metrics.getByRole("table")).toContainText(
+      data.tasks[0].machine,
+    );
     await click("Fechar detalhes");
     const result = await read(id);
+    expect(result.indicators).toMatchObject({
+      quality: pass ? 1 : 0,
+      accepted: pass ? qty : 0,
+      scrap: pass ? 0 : 1,
+      oee: null,
+      issue: "INVALID_RATE",
+    });
     expect(result.output.verdict).toBe(pass ? "PASSED" : "FAILED");
     if (!pass) {
       expect(result.output.incidentId).toBeTruthy();
