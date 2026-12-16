@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, GitBranch, RefreshCw } from "lucide-react";
+import MaterialPlan from "./MaterialPlan";
 import { api } from "./session";
 import { useLocations } from "./Network";
 import type { Membership } from "./Jobs";
@@ -414,6 +415,7 @@ function History({
 export default function Materials({ member }: { member: Membership }) {
   const tenant = member.tenantId;
   const sites = useLocations(tenant);
+  const [plan, showPlan] = useState(false);
   const catalog = useQuery({
     queryKey: ["catalog", tenant, "all-active"],
     queryFn: async () => {
@@ -440,7 +442,14 @@ export default function Materials({ member }: { member: Membership }) {
       <div className="heading">
         <div>
           <p className="eyebrow">Produção · Engenharia</p>
-          <h1>Lista de materiais</h1>
+          <h1>{plan ? "Planejamento de materiais" : "Lista de materiais"}</h1>
+        </div>
+        <div>
+          {member.role !== "AUDITOR" && (
+            <button onClick={() => showPlan(!plan)}>
+              {plan ? "Lista de materiais" : "Planejar materiais"}
+            </button>
+          )}
         </div>
       </div>
       {sites.isError || catalog.isError ? (
@@ -487,11 +496,20 @@ export default function Materials({ member }: { member: Membership }) {
               </select>
             </label>
           </div>
-          <History
-            key={factory.id + product.id}
-            siteId={factory.id}
-            {...{ member, product, items }}
-          />
+          {plan ? (
+            <MaterialPlan
+              key={factory.id + product.id}
+              tenant={tenant}
+              siteId={factory.id}
+              productId={product.id}
+            />
+          ) : (
+            <History
+              key={factory.id + product.id}
+              siteId={factory.id}
+              {...{ member, product, items }}
+            />
+          )}
         </>
       ) : (
         <p>Nenhuma fábrica autorizada ou produto ativo.</p>
