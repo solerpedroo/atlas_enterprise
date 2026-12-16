@@ -1,0 +1,28 @@
+16/12/2026 · TMS-01 · extrato sanitizado
+SHA 428ad53c5e5dab33f5ca9065b555b579a99bbd90, clone local limpo, Podman rootless, porta 48180.
+timeout 900 scripts/accept-fleet (exit 0, 160940 ms). Não é o aceite de G5.
+Seis serviços saudáveis, V29, smoke (1 passed), OpenAPI OK.
+
+Seed 42 micro, passagens 1 e 2: 4 unidades, 8 SKUs, 3 pedidos, 2 veículos, 2 motoristas.
+Seed 42 demo sobre a micro, passagens 1 e 2: 39 unidades, 80 SKUs, 3 pedidos, 20 veículos, 20 motoristas.
+scripts/browser -g 'TMS-01': 1 passed (6.1s)
+Cadastro duplicado e reutilização incompatível da chave: 409. Concorrência no turno: 200/409.
+Motorista em pausa, ausência prioritária, cancelamento de turno futuro, adjacência e intervalo sem cobertura.
+Veículo terceiro refrigerado: 8,1 m³, 1.200.000 g, 175 centavos/km. Manutenção registrada na UI.
+Janela inválida bloqueada na UI. Janela futura livre para ambos e retorno à leitura atual.
+Auditor: leitura 200, escrita 403. Outro tenant: 404 na leitura e na tentativa de programação.
+Capturas locais do ensaio: .local/fleet29.png e .local/driver29.png no clone.
+
+Após scripts/compose down e make up:
+scripts/browser -g 'restart.*frota': 1 passed (2.0s)
+TMS-01 reinício preservou cadastros, versões e quatro intervalos.
+scripts/integration antes e depois: 4 posições, diferenças físico/reservado/bloqueado 0/0/0.
+Eventos antes e depois (total, publicados, recebidos):
+FleetIntervalBooked     4 4 4
+FleetIntervalCancelled  1 1 1
+FleetRegistered         2 2 2
+
+Pilha lite com histórico acumulado, fora do clone:
+timeout 480 make test-integration (exit 0); 19 testes Java e 7 de integração, sem falha ou salto.
+510 posições, diferenças físico/reservado/bloqueado 0/0/0. Eventos de frota 16 agendamentos,
+4 cancelamentos e 8 cadastros, todos publicados e recebidos.
