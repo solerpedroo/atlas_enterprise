@@ -277,7 +277,16 @@ function Inspector({
                   {l.backorder}
                 </td>
                 {!portal && <td>{l.available}</td>}
-                {!portal && <td>{l.planned}</td>}
+                {!portal && (
+                  <td>
+                    {l.planned}
+                    {l.supplyRisk && (
+                      <small className="block text-[var(--bad)]">
+                        Risco de atraso no fornecimento
+                      </small>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
