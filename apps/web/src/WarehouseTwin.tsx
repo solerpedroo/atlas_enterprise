@@ -16,6 +16,7 @@ import { Color, InstancedMesh, Object3D } from "three";
 import { Focus, Minus, Plus, Scan } from "lucide-react";
 import {
   expiry,
+  occupancyBand,
   type Element3D,
   type Place,
   type Vector,
@@ -37,6 +38,13 @@ const iron = "#496982",
   beam = "#ffac45",
   dark = "#20354c",
   mint = "#4bf1ce";
+const heat = {
+  "wh-vacant": "#7995ad",
+  used: "#42c19e",
+  "wh-mid": "#519eff",
+  "wh-high": "#ffbb54",
+  full: "#f58465",
+};
 function draw(
   scene: WarehouseScene,
   items: Element3D[],
@@ -80,11 +88,7 @@ function draw(
     const fade = !!query && !p.matches && !chosen;
     const hue = byDate
       ? dates[expiry(p, scene.siteDate)]
-      : state >= 0.9
-        ? "#f58465"
-        : state > 0
-          ? "#42c19e"
-          : "#7995ad";
+      : heat[occupancyBand(state)];
     const tone = chosen ? mint : query && p.matches ? "#fce05d" : hue;
     const base = y - h / 2;
     const box = (
@@ -459,7 +463,7 @@ export default function WarehouseTwin({
       <div className="wh-strip">
         {byDate
           ? "Vermelho · vencido / Amarelo · até 7 dias / Verde · válido / Cinza · sem validade"
-          : "Verde · em uso / Coral · ocupação ≥ 90% / Cinza · livre"}
+          : "Cinza · livre / Verde · em uso < 50% / Azul · 50 a < 75% / Amarelo · 75 a < 90% / Coral · ≥ 90%"}
         <span>Turquesa · seleção</span>
       </div>
       <p>
