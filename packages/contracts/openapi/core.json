@@ -161,6 +161,30 @@
                 ],
                 "type": "object"
             },
+            "BinOption": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "destination": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "distanceMm": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "BomHistory": {
                 "properties": {
                     "latest": {
@@ -2547,6 +2571,134 @@
                     },
                     "purchase": {
                         "$ref": "#/components/schemas/Purchase"
+                    }
+                },
+                "type": "object"
+            },
+            "PutawayCommand": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "ACCEPT",
+                            "REJECT",
+                            "RESET"
+                        ],
+                        "type": "string"
+                    },
+                    "destination": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "layoutRevision": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "stockVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "action",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "PutawayProposal": {
+                "properties": {
+                    "options": {
+                        "items": {
+                            "$ref": "#/components/schemas/BinOption"
+                        },
+                        "type": "array"
+                    },
+                    "outflow30d": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "rejected": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "task": {
+                        "$ref": "#/components/schemas/PutawayTask"
+                    }
+                },
+                "type": "object"
+            },
+            "PutawayTask": {
+                "properties": {
+                    "available": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "blocked": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "expiresOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "layoutRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "lot": {
+                        "type": "string"
+                    },
+                    "physical": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reserved": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "stockVersion": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -6644,7 +6796,7 @@
         },
         "/api/v1/manufacturing/scene": {
             "get": {
-                "operationId": "read",
+                "operationId": "read_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -9049,6 +9201,165 @@
                 },
                 "tags": [
                     "warehouse"
+                ]
+            }
+        },
+        "/api/v1/warehouse/putaway": {
+            "get": {
+                "operationId": "tasks",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PutawayTask"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "putaway"
+                ]
+            }
+        },
+        "/api/v1/warehouse/putaway/{id}": {
+            "get": {
+                "operationId": "read",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PutawayProposal"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "putaway"
+                ]
+            },
+            "post": {
+                "operationId": "decide",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PutawayCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "putaway"
                 ]
             }
         },
