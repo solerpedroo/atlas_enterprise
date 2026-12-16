@@ -29,6 +29,13 @@ BEGIN
   OR (e.quantity<0 AND (m.kind<>'SUPPLIER_RETURN' OR b.quantity<0 OR m.reference<>b.movement_id)))
  OR EXISTS(SELECT FROM operations.purchase_entry a JOIN operations.purchase_entry b ON a.tenant_id=b.tenant_id AND a.id=b.reverses
   GROUP BY a.tenant_id,a.id HAVING a.quantity+sum(b.quantity)<0)
+ OR EXISTS(SELECT FROM operations.material_run r JOIN operations.domain_outbox q
+  ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
+  WHERE q.aggregate_id<>r.id OR q.event_type<>'MaterialRequested' OR r.input_hash<>q.payload->>'inputHash'
+    OR r.input_hash<>encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
+    OR (r.state='SUCCEEDED' AND (r.input_hash IS DISTINCT FROM r.result->>'inputHash' OR NOT EXISTS(
+     SELECT FROM operations.domain_outbox c WHERE c.tenant_id=r.tenant_id AND c.aggregate_id=r.id
+      AND c.event_type='PlanComputed' AND c.causation_id=r.response_event AND c.correlation_id=q.correlation_id))))
  OR EXISTS(SELECT FROM operations.domain_outbox o LEFT JOIN operations.domain_inbox i USING(tenant_id,event_id)
  WHERE o.published_at IS NULL OR o.dead_at IS NOT NULL OR i.received_at IS NULL)
  THEN RAISE EXCEPTION 'order or event reconciliation failure'; END IF;
