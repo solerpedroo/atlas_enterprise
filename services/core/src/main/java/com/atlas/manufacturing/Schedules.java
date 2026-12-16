@@ -48,13 +48,14 @@ class Schedules {
       String state,
       String inputHash,
       Instant createdAt,
-      Instant finishedAt) {}
+      Instant finishedAt,
+      UUID repairId) {}
 
   record ScheduleDetail(
       ScheduleJob job, Shop input, Proposal proposal, List<Factory.Ticket> orders) {}
 
   private static final String SELECT =
-      "select id,site_id,revision,origin,state,input_hash,created_at,finished_at from schedule_run where tenant_id=? and site_id=?";
+      "select id,site_id,revision,origin,state,input_hash,created_at,finished_at,(select f.id from factory_replan f where f.tenant_id=schedule_run.tenant_id and f.run_id=schedule_run.id) repair_id from schedule_run where tenant_id=? and site_id=?";
 
   @GetMapping
   List<ScheduleJob> schedules(
@@ -123,11 +124,12 @@ class Schedules {
             "ScheduleRequested",
             r.reason,
             r,
-            () -> request(tenant, actor, key, r));
+            () -> request(tenant, actor, key, r, false));
     return job(tenant, r.siteId, receipt.id());
   }
 
-  private Journal.Change request(UUID tenant, UUID actor, UUID key, ScheduleCommand r) {
+  private Journal.Change request(
+      UUID tenant, UUID actor, UUID key, ScheduleCommand r, boolean repair) {
     if (r.origin.getNano() != 0
         || r.origin.isBefore(Instant.parse("2000-01-01T00:00:00Z"))
         || r.origin.isAfter(Instant.parse("2200-01-01T00:00:00Z"))
@@ -143,10 +145,10 @@ class Schedules {
             .query(Integer.class)
             .single()
         >= 8) throw new ResponseStatusException(TOO_MANY_REQUESTS);
-    var orders = factory.orders(tenant, r.siteId, 0, r.orders);
+    var orders = factory.orders(tenant, r.siteId, 0, r.orders, repair);
     if (orders.size() != r.orders.size())
       throw new ResponseStatusException(CONFLICT, "Selecione ordens em rascunho da mesma fábrica.");
-    var snapshot = calendar(tenant, zone, r, orders);
+    var snapshot = calendar(tenant, zone, r, orders, repair);
     String input, digest;
     try {
       input = mapper.writeValueAsString(snapshot);
@@ -188,21 +190,127 @@ class Schedules {
         id, null, Map.of("revision", revision, "orders", orders, "inputHash", digest));
   }
 
-  Shop calendar(UUID tenant, ZoneId zone, ScheduleCommand r, List<Factory.Ticket> orders) {
-    var stops =
+  Shop calendar(
+      UUID tenant, ZoneId zone, ScheduleCommand r, List<Factory.Ticket> orders, boolean repair) {
+    var query =
         db.sql(
                 """
-    select id,machine,kind,starts_at,ends_at,reason from factory_calendar
-    where tenant_id=? and site_id=? and starts_at<? and ends_at>? order by machine,starts_at,ends_at,id limit 6401
-    """)
-            .params(
-                tenant,
-                r.siteId,
-                r.origin.plusSeconds(r.horizon).atOffset(ZoneOffset.UTC),
-                r.origin.atOffset(ZoneOffset.UTC))
-            .query(Factory.Stop.class)
-            .list();
+     select id,machine,kind,starts_at,ends_at,reason from factory_calendar
+     where tenant_id=:tenant and site_id=:site and starts_at<:until and ends_at>:begin
+     """
+                    + (repair ? " and (kind<>'BOOKING' or id not in (:steps))" : "")
+                    + " order by machine,starts_at,ends_at,id limit 6401")
+            .param("tenant", tenant)
+            .param("site", r.siteId)
+            .param("until", r.origin.plusSeconds(r.horizon).atOffset(ZoneOffset.UTC))
+            .param("begin", r.origin.atOffset(ZoneOffset.UTC));
+    if (repair)
+      query.param(
+          "steps", orders.stream().flatMap(o -> o.steps().stream()).map(Factory.Step::id).toList());
+    var stops = query.query(Factory.Stop.class).list();
     return ShopCalendar.freeze(
         r.origin, r.horizon, zone, factory.machines(tenant, r.siteId), stops, orders);
+  }
+
+  record Disruption(
+      UUID id,
+      String machine,
+      String cause,
+      String reason,
+      Instant createdAt,
+      int affected,
+      int frozen,
+      String status,
+      UUID runId) {}
+
+  @GetMapping("/disruptions")
+  List<Disruption> disruptions(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam UUID siteId,
+      @RequestParam(defaultValue = "0") int page) {
+    factory.authorize(jwt, tenant, siteId, Factory.Permission.READ);
+    if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
+    return db.sql(
+            """
+    select id,machine,cause,reason,created_at,cardinality(affected) affected,cardinality(frozen) frozen,status,run_id
+    from factory_replan where tenant_id=? and site_id=? order by created_at desc,id limit 20 offset ?
+   """)
+        .params(tenant, siteId, page * 20)
+        .query(Disruption.class)
+        .list();
+  }
+
+  private record Pending(
+      UUID tenant,
+      UUID site,
+      UUID id,
+      UUID actor,
+      String reason,
+      List<UUID> orders,
+      Instant first,
+      Instant due) {}
+
+  @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 1500)
+  void proposeRepairs() {
+    var pending =
+        db.sql(
+                """
+   select f.*,d.first_start,d.last_due from factory_replan f cross join lateral (
+    select min(b.starts_at) first_start,max(w.due_at) last_due from machine_booking b join work_order w
+    on w.tenant_id=b.tenant_id and w.id=b.order_id where b.tenant_id=f.tenant_id and b.order_id=any(f.affected)
+   ) d where status='PENDING' order by f.created_at limit 8
+  """)
+            .query(
+                (r, i) ->
+                    new Pending(
+                        r.getObject("tenant_id", UUID.class),
+                        r.getObject("site_id", UUID.class),
+                        r.getObject("id", UUID.class),
+                        r.getObject("actor", UUID.class),
+                        r.getString("reason"),
+                        List.of((UUID[]) r.getArray("affected").getArray()),
+                        r.getTimestamp("first_start").toInstant(),
+                        r.getTimestamp("last_due").toInstant()))
+            .list();
+    for (var item : pending) {
+      var start =
+          Instant.ofEpochSecond(
+              Math.max(Instant.now().getEpochSecond() + 120, item.first.getEpochSecond()));
+      long horizon = Math.max(86400, item.due.getEpochSecond() - start.getEpochSecond() + 3600);
+      if (item.due.isBefore(start) || horizon > 2678400 || item.orders.size() > 150) {
+        flag(item, "LIMIT");
+        continue;
+      }
+      var command = new ScheduleCommand(item.site, start, (int) horizon, item.orders, item.reason);
+      try {
+        journal.run(
+            item.tenant,
+            item.actor,
+            item.id,
+            "ScheduleRequested",
+            item.reason,
+            Map.of("incident", item.id),
+            () -> {
+              var result = request(item.tenant, item.actor, item.id, command, true);
+              int changed =
+                  db.sql(
+                          "update factory_replan set status='PROPOSED',run_id=? where tenant_id=? and id=? and status='PENDING'")
+                      .params(result.id(), item.tenant, item.id)
+                      .update();
+              if (changed != 1) throw new ResponseStatusException(CONFLICT);
+              return result;
+            });
+      } catch (ResponseStatusException e) {
+        if (e.getStatusCode() != TOO_MANY_REQUESTS)
+          flag(item, e.getStatusCode() == CONFLICT ? "STALE" : "LIMIT");
+      }
+    }
+  }
+
+  private void flag(Pending item, String status) {
+    db.sql("update factory_replan set status=? where tenant_id=? and id=? and status='PENDING'")
+        .params(status, item.tenant, item.id)
+        .update();
   }
 }
