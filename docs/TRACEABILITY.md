@@ -6,7 +6,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 |---|---|---|---|---|---|---|---|---|
 | G0 | 0 | compose.yaml, apps/web, services | foundation.spec.ts | scripts/ci | PASS | [clone](evidence/wave-00/ci.txt), [UI](evidence/wave-00/jobs.png) | 924316c | Podman rootless |
 | G1 | 1 | inventory, storage, identity | inventory, catalog, files, foundation | scripts/browser e scripts/integration | PASS | [gate](evidence/wave-01/gate-bb7c74c.txt), [propriedades](evidence/wave-01/ledger-properties.txt) | bb7c74c | 10 aceites, 40 conflitos e 33 posições reconciliadas |
-| G2 | 2 | — | — | — | NOT_RUN | — | — | — |
+| G2 | 2 | orders, procurement, demand, inventory, apps/web | micro, orders, purchases, quotations, delays, demand, restart | scripts/accept-g2 | PASS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Três pedidos, duplicatas, reservas, custo e reinício |
 | G3 | 3 | — | — | — | NOT_RUN | — | — | — |
 | G4 | 4 | — | — | — | NOT_RUN | — | — | — |
 | G5 | 5 | — | — | — | NOT_RUN | — | — | — |
@@ -28,13 +28,13 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | INV-04 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | INV-05 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | INV-06 | 1 | StockQueries, StockActions.tsx | issues.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
-| ORD-01 | 2 | orders, inventory, integration, apps/web | orders.spec.ts | scripts/browser -g ORD-01 | IN_PROGRESS | [pedidos](evidence/wave-02/orders-c4aff06.txt) | c4aff06 | Até o cancelamento antes do despacho |
-| ORD-02 | 2 | orders, inventory, integration, apps/web | orders.spec.ts | scripts/browser -g ORD-01 | IN_PROGRESS | [pedidos](evidence/wave-02/orders-c4aff06.txt) | c4aff06 | Horizonte físico, faltam entradas planejadas |
-| ORD-03 | 2 | orders, inventory, integration, apps/web | orders.spec.ts | scripts/browser -g ORD-01 | IN_PROGRESS | [pedidos](evidence/wave-02/orders-c4aff06.txt) | c4aff06 | Portal e eventos comerciais, sem etapas posteriores |
-| ORD-04 | 2 | — | — | — | NOT_STARTED | — | — | — |
-| PUR-01 | 2 | — | — | — | NOT_STARTED | — | — | — |
-| PUR-02 | 2 | — | — | — | NOT_STARTED | — | — | — |
-| PUR-03 | 2 | — | — | — | NOT_STARTED | — | — | — |
+| ORD-01 | 2 | orders, inventory | orders, micro | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Etapas de execução e entrega pendentes |
+| ORD-02 | 2 | orders, demand, inventory | orders, demand, micro | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | ATP físico e projeção separados. Falta promessa sobre plano viável |
+| ORD-03 | 2 | orders, integration | orders, micro | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Portal, filtros e eventos comerciais. Faltam eventos posteriores |
+| ORD-04 | 2 | demand, Demand.tsx | DemandProjectionTest, demand | scripts/accept-g2 | PASS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Histórico](evidence/wave-02/demand-history.png) e [projeção](evidence/wave-02/demand-plan.png) |
+| PUR-01 | 2 | procurement, Quotation.tsx | purchases, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Cotação](evidence/wave-02/quote.png) e compra manual. Falta gerar por MRP |
+| PUR-02 | 2 | procurement, inventory, Purchases.tsx | purchases, inventory | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Recebimento e devolução](evidence/wave-02/po-ui.png). Falta ensaio integrado de inspeção do lote comprado |
+| PUR-03 | 2 | procurement, orders, demand | SupplyDelayIT, delays, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Ranking](evidence/wave-02/ranking.png) e [risco](evidence/wave-02/delay.png) do mesmo SKU. Propagação por BOM pendente |
 | MFG-01 | 3 | — | — | — | NOT_STARTED | — | — | — |
 | MFG-02 | 3 | — | — | — | NOT_STARTED | — | — | — |
 | MFG-03 | 3 | — | — | — | NOT_STARTED | — | — | — |
@@ -79,7 +79,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | REP-01 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | REP-02 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | REP-03 | 9 | — | — | — | NOT_STARTED | — | — | — |
-| ALG-01 | 3 | — | — | — | NOT_STARTED | — | — | — |
+| ALG-01 | 3 | DemandProjection | DemandProjectionTest, demand | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Consumo de previsão e saldo por período. Faltam BOM, lotes e deslocamento por prazo |
 | ALG-02 | 3 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-03 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
@@ -118,7 +118,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | MAINT-02 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | E2E-01 | 1 | network, Catalog.tsx | catalog.spec.ts | scripts/ci | PASS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Cadastro, CSV e auditoria |
 | E2E-02 | 1 | identity, storage, inventory | inventory, files, foundation | scripts/browser e scripts/integration | PASS | [gate](evidence/wave-01/gate-bb7c74c.txt), [propriedades](evidence/wave-01/ledger-properties.txt) | bb7c74c | 10 aceites, 40 conflitos e 33 posições reconciliadas |
-| E2E-03 | 10 | — | — | — | NOT_RUN | — | — | — |
+| E2E-03 | 10 | orders, procurement | micro, purchases | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Ensaios separados. Falta encadear a produção e a inspeção |
 | E2E-04 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-05 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-06 | 10 | — | — | — | NOT_RUN | — | — | — |
@@ -127,7 +127,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | E2E-09 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-10 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-11 | 10 | — | — | — | NOT_RUN | — | — | — |
-| E2E-12 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
+| E2E-12 | 1 | inventory, procurement | inventory, purchases, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Reservas e compras concorrentes. Faltam docas, slots e repetição de entrega |
 | E2E-13 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | E2E-14 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-15 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
