@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { warehouseScene, expiry } from "./warehouseScene";
+import { warehouseScene, expiry, occupancyBand } from "./warehouseScene";
 const site = "311a0a64-5537-4a8a-83be-6f63837b706f";
 const bin = {
   id: "ae298ec1-d66b-4ba6-b005-e181a2223176",
@@ -57,4 +57,20 @@ describe("endereço físico do armazém", () => {
       expect(() => warehouseScene({ ...frame, places }, site)).toThrow();
     expect(() => warehouseScene(frame, bin.id)).toThrow();
   });
+});
+
+it("usa as mesmas faixas de ocupação na planta e no 3D", () => {
+  expect(
+    [0, 0.00001, 0.49999, 0.5, 0.749, 0.75, 0.899, 0.9, 1].map(occupancyBand),
+  ).toEqual([
+    "wh-vacant",
+    "used",
+    "used",
+    "wh-mid",
+    "wh-mid",
+    "wh-high",
+    "wh-high",
+    "full",
+    "full",
+  ]);
 });
