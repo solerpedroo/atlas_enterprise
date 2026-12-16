@@ -91,7 +91,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post: operations["start_1"];
         delete?: never;
@@ -763,7 +763,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post: operations["draft"];
         delete?: never;
@@ -779,7 +779,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["detail_2"];
+        get: operations["detail_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -843,7 +843,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -955,7 +955,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post: operations["request"];
         delete?: never;
@@ -1003,7 +1003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["detail_1"];
+        get: operations["detail_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1166,6 +1166,70 @@ export interface paths {
         get: operations["layout"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["pack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/packages/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sources_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/packages/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reopen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2118,6 +2182,133 @@ export interface components {
             /** Format: uuid */
             id?: string;
         };
+        PackCommand: {
+            /** Format: int32 */
+            depthMm?: number;
+            fragile: boolean;
+            /** Format: int32 */
+            heightMm?: number;
+            items: components["schemas"]["PackItem"][];
+            /** @enum {string} */
+            kind: "BOX" | "PALLET";
+            /** Format: int64 */
+            maxGrossG?: number;
+            /** Format: int64 */
+            maxStackG: number;
+            /** @enum {string} */
+            orientation: "FIXED" | "UPRIGHT" | "FREE";
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int64 */
+            tareG?: number;
+            /** Format: int32 */
+            widthMm?: number;
+        };
+        PackItem: {
+            /** Format: int32 */
+            quantity?: number;
+            /** Format: uuid */
+            taskId: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        PackSource: {
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: int32 */
+            heightMm?: number;
+            location?: string;
+            lot?: string;
+            /** Format: int32 */
+            massG?: number;
+            /** Format: int64 */
+            maxStackG?: number;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: int64 */
+            packed?: number;
+            /** Format: int64 */
+            productVersion?: number;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: uuid */
+            reservationId?: string;
+            sku?: string;
+            /** Format: uuid */
+            stagedStock?: string;
+            /** Format: uuid */
+            staging?: string;
+            /** Format: uuid */
+            taskId?: string;
+            temperature?: string;
+            uom?: string;
+            /** Format: int32 */
+            version?: number;
+            /** Format: int32 */
+            widthMm?: number;
+        };
+        PackageDetail: {
+            code?: string;
+            items?: components["schemas"]["PackedItem"][];
+            qr?: string[];
+            unit?: components["schemas"]["PackageSummary"];
+        };
+        PackageSummary: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int32 */
+            depthMm?: number;
+            eligible?: boolean;
+            fragile?: boolean;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: int64 */
+            maxGrossG?: number;
+            /** Format: int64 */
+            maxStackG?: number;
+            /** Format: uuid */
+            orderId?: string;
+            orientation?: string;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: uuid */
+            staging?: string;
+            state?: string;
+            /** Format: int64 */
+            tareG?: number;
+            temperature?: string;
+            /** Format: int32 */
+            version?: number;
+            /** Format: int32 */
+            widthMm?: number;
+        };
+        PackedItem: {
+            lot?: string;
+            /** Format: uuid */
+            lotId?: string;
+            /** Format: int64 */
+            productVersion?: number;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: uuid */
+            reservationId?: string;
+            sku?: string;
+            /** Format: uuid */
+            stagedStock?: string;
+            /** Format: uuid */
+            taskId?: string;
+            /** Format: int32 */
+            unitMassG?: number;
+            uom?: string;
+        };
         Partner: {
             active?: boolean;
             code?: string;
@@ -2648,6 +2839,13 @@ export interface components {
             applied?: boolean;
             approved?: boolean;
             author?: boolean;
+        };
+        ReopenPackage: {
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
         };
         Report: {
             applied?: boolean;
@@ -3388,7 +3586,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query: {
                 siteId: string;
@@ -4719,7 +4917,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 id?: string;
@@ -4771,7 +4969,7 @@ export interface operations {
             };
         };
     };
-    detail_2: {
+    detail_3: {
         parameters: {
             query?: never;
             header: {
@@ -4882,7 +5080,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 page?: number;
@@ -5095,7 +5293,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_1: {
         parameters: {
             query?: {
                 page?: number;
@@ -5198,7 +5396,7 @@ export interface operations {
             };
         };
     };
-    detail_1: {
+    detail_2: {
         parameters: {
             query?: never;
             header: {
@@ -5548,6 +5746,138 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WarehouseLayout"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PackageSummary"][];
+                };
+            };
+        };
+    };
+    pack: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    sources_1: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PackSource"][];
+                };
+            };
+        };
+    };
+    detail_1: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PackageDetail"];
+                };
+            };
+        };
+    };
+    reopen: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReopenPackage"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
