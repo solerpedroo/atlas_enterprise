@@ -126,3 +126,30 @@ BEGIN
  THEN RAISE EXCEPTION 'pick execution mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT state,count(*) packages,sum(gross_g) gross_g FROM handling_unit GROUP BY state ORDER BY state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM handling_unit h LEFT JOIN packed_line i ON i.tenant_id=h.tenant_id AND i.unit_id=h.id
+ GROUP BY h.tenant_id,h.id HAVING h.gross_g-h.tare_g IS DISTINCT FROM sum(i.quantity*i.unit_mass_g)
+ OR sum(i.quantity)>10000 OR count(*)>100)
+ OR EXISTS(SELECT FROM packed_line i JOIN handling_unit h ON h.tenant_id=i.tenant_id AND h.id=i.unit_id
+ JOIN pick_task t ON t.tenant_id=i.tenant_id AND t.id=i.task_id
+ JOIN stock s ON t.tenant_id=s.tenant_id AND s.id=t.staged_stock
+ JOIN reservation r ON r.tenant_id=t.tenant_id AND r.id=t.reservation_id
+ LEFT JOIN order_line l ON l.tenant_id=r.tenant_id AND l.id=r.order_line_id
+ WHERE h.site_id<>t.site_id OR s.location_id<>h.staging OR l.order_id IS DISTINCT FROM h.order_id
+ OR (h.state='SEALED' AND (t.state<>'STAGED' OR r.released_at IS NOT NULL)))
+ OR EXISTS(SELECT FROM packed_line i JOIN handling_unit h ON h.tenant_id=i.tenant_id AND h.id=i.unit_id
+ JOIN pick_task t ON t.tenant_id=i.tenant_id AND t.id=i.task_id
+ WHERE h.state='SEALED' GROUP BY t.tenant_id,t.id HAVING sum(i.quantity)>t.quantity)
+ OR EXISTS(SELECT FROM handling_unit h WHERE NOT EXISTS(
+ SELECT FROM domain_outbox e WHERE e.tenant_id=h.tenant_id AND e.aggregate_id=h.id AND e.aggregate_version=h.version
+ AND e.event_type=CASE h.state WHEN 'SEALED' THEN 'PackageSealed' WHEN 'REOPENED' THEN 'PackageReopened' ELSE 'PackageVoided' END)
+ OR NOT EXISTS(SELECT FROM audit_entry a WHERE a.tenant_id=h.tenant_id AND a.resource=h.id AND a.action='PackageSealed')
+ OR (h.state='REOPENED' AND NOT EXISTS(SELECT FROM audit_entry a WHERE a.tenant_id=h.tenant_id AND a.resource=h.id AND a.action='PackageReopened')))
+ THEN RAISE EXCEPTION 'package genealogy or mass mismatch'; END IF;
+END $$;
+SQL
