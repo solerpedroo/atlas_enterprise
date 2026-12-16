@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
 import { api } from "./session";
 import type { components } from "./schema";
 import "./gantt.css";
+import ReleasePanel from "./ReleasePanel";
 
 type Model = components["schemas"];
 type Full<T> = T extends (infer U)[]
@@ -295,7 +296,11 @@ export default function Gantt({
   tenant,
   siteId,
   requested,
+  canOperate,
+  onRelease,
 }: {
+  canOperate: boolean;
+  onRelease: () => void;
   tenant: string;
   siteId: string;
   requested: string;
@@ -377,7 +382,18 @@ export default function Gantt({
       ) : !id ? (
         <p>Nenhuma proposta nesta página.</p>
       ) : detail.data ? (
-        <Chart key={id} data={detail.data} />
+        <>
+          <Chart key={id} data={detail.data} />
+          {detail.data.job.state === "SUCCEEDED" && (
+            <ReleasePanel
+              key={id}
+              tenant={tenant}
+              job={detail.data.job}
+              canOperate={canOperate}
+              onRelease={onRelease}
+            />
+          )}
+        </>
       ) : (
         <p>Carregando cronograma…</p>
       )}
