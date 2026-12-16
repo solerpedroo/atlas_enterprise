@@ -30,3 +30,9 @@ A mesma autenticação e chave de comando se aplicam. Ações sobre um documento
 - GET /demand exige siteId e productId. Janela, histórico e horizonte em dias usam window, history e horizon. POST /demand acrescenta uma medição OBSERVED ou um plano PLAN com day, quantity, reason, version e os mesmos identificadores. Primeira versão enviada igual a zero. Um WAPE de 0,75 equivale a 75%.
 
 Ver os [perfis de acesso](../architecture/security.md), as [regras de compras](../adr/015-procurement.md) e a [política de previsão](../adr/016-demand.md).
+
+## Produção
+
+GET /api/v1/manufacturing/boms recebe siteId, productId e page a partir de zero. Devolve hoje no fuso da fábrica, última versão e linhas de até dez versões em ordem decrescente. O campo currentVersion identifica a revisão vigente, que pode diferir da última. ADMIN, PLANNER e AUDITOR precisam de escopo na fábrica.
+
+POST na mesma rota exige ADMIN, X-Tenant-ID e Idempotency-Key. Enviar siteId, productId, uom, version observada (zero na criação), effectiveFrom, yieldBps, reason e lines com componentId, quantity e uom. Resposta com o id da versão. Tipos inválidos retornam 400, escopo ausente 404, versão obsoleta 409 e ciclo ou unidade divergente 422. [Política de vigência](../adr/017-materials.md).
