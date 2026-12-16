@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { CalendarClock, Plus, RefreshCw } from "lucide-react";
+import { Capacity, Disruptions } from "./Disruptions";
 import WorkDetail from "./WorkDetail";
 import Gantt from "./Gantt";
 import { api } from "./session";
@@ -436,7 +437,7 @@ export default function Factory(props: Context) {
           : action === "orders"
             ? "Ordem em rascunho selecionada."
             : action === "stops"
-              ? "Parada registrada. Recalcule para considerar o novo calendário."
+              ? "Parada registrada. Consulte o impacto no cronograma."
               : "Máquina cadastrada.",
       );
       void floor.refetch();
@@ -510,6 +511,7 @@ export default function Factory(props: Context) {
           </p>
         )
       )}
+      <Disruptions tenant={tenant} siteId={siteId} open={show} />
       <Gantt
         key={requested}
         {...{ tenant, siteId, requested, canOperate }}
@@ -650,7 +652,19 @@ export default function Factory(props: Context) {
                   <tr key={m.code}>
                     <td>{m.code}</td>
                     <td>{m.center}</td>
-                    <td>{m.capacity}</td>
+                    <td>
+                      {canOperate ? (
+                        <Capacity
+                          key={m.capacityVersion}
+                          machine={m}
+                          tenant={tenant}
+                          siteId={siteId}
+                          refresh={() => void floor.refetch()}
+                        />
+                      ) : (
+                        m.capacity
+                      )}
+                    </td>
                     <td>
                       <details>
                         <summary>{m.shifts.length} turnos semanais</summary>
