@@ -32,3 +32,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [026](adr/026-quality-disposition.md) | Retrabalho manual, reinspeção e descarte em quarentena |
 | [027](adr/027-factory-replanning.md) | Incidentes, ordens congeladas e aplicação de nova programação |
 | [028](adr/028-warehouse.md) | Endereços em mm, limites de ocupação e integração com o ledger |
+| [029](adr/029-putaway.md) | Tarefas por saldo, prioridade de posições e movimentação atômica |
