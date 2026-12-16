@@ -13,3 +13,4 @@ Inventário direto de G0. As versões transitivas estão no package-lock.json, u
 | TypeScript, Playwright | 5.9.3, 1.66.0 | Apache-2.0 |
 | Inter via Fontsource | 5.3.2 | OFL-1.1 |
 | Podman e podman-compose | 6.2.1, 1.5.0 | Apache-2.0, GPL-2.0 |
+| [OR-Tools](https://pypi.org/project/ortools/9.15.6755/) no motor | 9.15.6755 | Apache-2.0 |
