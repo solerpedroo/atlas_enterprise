@@ -372,6 +372,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturing/boms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bomHistory"];
+        put?: never;
+        post: operations["publish_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/memberships": {
         parameters: {
             query?: never;
@@ -852,6 +868,37 @@ export interface components {
         Batch: {
             csv: string;
         };
+        BomHistory: {
+            /** Format: int32 */
+            latest?: number;
+            rows?: components["schemas"]["BomRow"][];
+            /** Format: date */
+            today?: string;
+        };
+        BomLine: {
+            /** Format: uuid */
+            componentId: string;
+            /** Format: int32 */
+            quantity?: number;
+            uom: string;
+        };
+        BomRow: {
+            /** Format: uuid */
+            componentId?: string;
+            currentVersion?: boolean;
+            /** Format: date */
+            effectiveFrom?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            quantity?: number;
+            sku?: string;
+            uom?: string;
+            /** Format: int32 */
+            version?: number;
+            /** Format: int32 */
+            yieldBps?: number;
+        };
         Bucket: {
             /** Format: int64 */
             allocated?: number;
@@ -1278,6 +1325,21 @@ export interface components {
             wape?: number;
             /** Format: int32 */
             window?: number;
+        };
+        PublishBom: {
+            /** Format: date */
+            effectiveFrom: string;
+            lines: components["schemas"]["BomLine"][];
+            /** Format: uuid */
+            productId: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            uom: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            yieldBps?: number;
         };
         Purchase: {
             delayReason?: string;
@@ -2283,6 +2345,59 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Update"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    bomHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+                productId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BomHistory"];
+                };
+            };
+        };
+    };
+    publish_1: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishBom"];
             };
         };
         responses: {
