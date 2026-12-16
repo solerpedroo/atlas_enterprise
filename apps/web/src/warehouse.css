@@ -375,3 +375,41 @@
 .wh-docks article .wh-strip {
   padding-inline: 0;
 }
+.warehouse .wh-mid {
+  --zone: color-mix(in srgb, #3f9df9 42%, var(--surface));
+}
+.warehouse .wh-high {
+  --zone: color-mix(in srgb, #efac35 44%, var(--surface));
+}
+.wh-report dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 0.75rem;
+}
+.wh-report dl div {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.75rem;
+}
+.wh-report dd {
+  font-size: 1.3rem;
+  font-weight: 650;
+  margin: 0.25rem 0 0;
+}
+.wh-report meter {
+  width: clamp(3rem, 9vw, 10rem);
+  margin-right: 0.4rem;
+}
+.wh-report header {
+  padding: 0;
+  flex-wrap: wrap;
+}
+.wh-report label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.wh-report .wh-table {
+  max-height: 320px;
+}
+.wh-report th[scope="row"] {
+  position: static;
+}
