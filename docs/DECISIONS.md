@@ -22,3 +22,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [016](adr/016-demand.md) | Demanda, média móvel e consumo de previsão |
 | [017](adr/017-materials.md) | Composição, unidades e ciclos por vigência |
 | [018](adr/018-mrp.md) | Explosão, validação e histórico do MRP |
+| [019](adr/019-material-purchasing.md) | Encaminhamento ao comprador e integridade do vínculo |
