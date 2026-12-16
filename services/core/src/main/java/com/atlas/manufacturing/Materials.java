@@ -87,7 +87,8 @@ class Materials {
       @RequestParam UUID siteId,
       @RequestParam UUID productId,
       @RequestParam(defaultValue = "0") int page) {
-    if (!Set.of("ADMIN", "PLANNER", "AUDITOR").contains(access.require(jwt, tenant, false).role()))
+    if (!Set.of("ADMIN", "PLANNER", "AUDITOR", "SUPERVISOR")
+        .contains(access.require(jwt, tenant, false).role()))
       throw new ResponseStatusException(FORBIDDEN);
     sites.require(jwt, tenant, siteId, false);
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
