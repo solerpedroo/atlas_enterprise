@@ -299,6 +299,37 @@
                 },
                 "type": "object"
             },
+            "Calculation": {
+                "properties": {
+                    "algorithmId": {
+                        "type": "string"
+                    },
+                    "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "periods": {
+                        "items": {
+                            "$ref": "#/components/schemas/MaterialPeriod"
+                        },
+                        "type": "array"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "DebitNote": {
                 "properties": {
                     "document": {
@@ -884,6 +915,150 @@
                     "mode",
                     "source"
                 ],
+                "type": "object"
+            },
+            "MaterialCommand": {
+                "properties": {
+                    "horizon": {
+                        "format": "int32",
+                        "maximum": 366,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "productId",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "MaterialDetail": {
+                "properties": {
+                    "calculation": {
+                        "$ref": "#/components/schemas/Calculation"
+                    },
+                    "job": {
+                        "$ref": "#/components/schemas/MaterialJob"
+                    }
+                },
+                "type": "object"
+            },
+            "MaterialJob": {
+                "properties": {
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "failure": {
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "horizon": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "startDay": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "MaterialPeriod": {
+                "properties": {
+                    "bomId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "closing": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "day": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "expired": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "gross": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "net": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "opening": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "planned": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "releaseDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "scheduled": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "starts": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "unmet": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "warning": {
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "Membership": {
@@ -3825,6 +4000,156 @@
                 },
                 "tags": [
                     "materials"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/runs": {
+            "get": {
+                "operationId": "recentRuns",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "productId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/MaterialJob"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "material-runs"
+                ]
+            },
+            "post": {
+                "operationId": "submitMaterials",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MaterialCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MaterialJob"
+                                }
+                            }
+                        },
+                        "description": "Accepted"
+                    }
+                },
+                "tags": [
+                    "material-runs"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/runs/{id}": {
+            "get": {
+                "operationId": "materialDetail",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MaterialDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "material-runs"
                 ]
             }
         },
