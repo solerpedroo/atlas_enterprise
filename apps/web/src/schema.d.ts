@@ -2847,8 +2847,12 @@ export interface components {
             cursor?: number;
             floor?: components["schemas"]["Dimensions"];
             places?: components["schemas"]["WarehousePlace"][];
+            /** Format: date */
+            siteDate?: string;
             /** Format: uuid */
             siteId?: string;
+            /** Format: date-time */
+            time?: string;
         };
         WarehousePlace: {
             allowedSku?: string;
