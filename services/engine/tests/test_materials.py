@@ -203,3 +203,30 @@ def test_lot_size_conservation(buckets, minimum, multiple):
         if row.planned:
             assert row.planned >= minimum and row.planned % multiple == 0
             assert stock < max(minimum, multiple) + multiple
+
+
+def test_envelope_and_invalid_input_digest():
+    from atlas_engine.material_events import MaterialRequest, plan
+
+    envelope = dict(
+        type="MaterialRequested",
+        aggregateVersion=1,
+        schemaVersion=1,
+        occurredAt="2026-12-15T15:00:00Z",
+        payload={"inputHash": sha256(kit()).hexdigest(), "snapshot": kit().decode()},
+    )
+    for i, name in enumerate(
+        ["eventId", "tenantId", "aggregateId", "correlationId", "causationId"]
+    ):
+        envelope[name] = str(UUID(int=i + 1))
+    request = MaterialRequest.model_validate_json(json.dumps(envelope))
+    result = plan(request)
+    assert result.causationId == request.eventId
+    assert (
+        result.aggregateId == request.aggregateId
+        and result.tenantId == request.tenantId
+    )
+    assert result.payload.inputHash == request.payload.inputHash
+    envelope["payload"]["snapshot"] += " "
+    with pytest.raises(ValidationError):
+        MaterialRequest.model_validate_json(json.dumps(envelope))
