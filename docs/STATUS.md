@@ -19,3 +19,5 @@ Retomada da Onda 4 em WMS-01. Antes da V23 foi feito backup local. Preservar os 
 V23 aplicada na lite. [WMS-01](evidence/wave-04/layout-9d45d4b.txt) em 9d45d4b, [ADR 028](adr/028-warehouse.md). Em Estoque, selecionar uma fábrica ou CD e abrir Planta do armazém. Testes de capacidade, edição e eventos executados. Próximo incremento em WMS-02. Conferir o resultado da regressão em .local/ci-9d45d4b.exit. G4 ainda sem aceite integrado.
 
 V24 aplicada. [WMS-02](evidence/wave-04/putaway-aacbbec.txt) em aacbbec, [ADR 029](adr/029-putaway.md). Para operar, abrir Endereçar recebimentos na planta da unidade. Seguir com TWIN-03 e depois WMS-03 e ALG-06. Os percursos de coleta, packing, docas e G4 continuam pendentes.
+
+[TWIN-03](evidence/wave-04/twin-90888a5.txt) em 90888a5, [armazém 3D](evidence/wave-04/warehouse-3d.png) e ADR 030. Conferidos clique, evento, estoque, recarga, perda de contexto e início sem WebGL. Faltam as movimentações de picking. Próxima dependência em ALG-06 e WMS-03.
