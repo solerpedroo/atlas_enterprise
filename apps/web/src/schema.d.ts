@@ -388,6 +388,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturing/factory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["floor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/factory/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/factory/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["draftWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/factory/stops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["stopMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manufacturing/runs": {
         parameters: {
             query?: never;
@@ -430,6 +494,38 @@ export interface paths {
         get: operations["releasedNeeds"];
         put?: never;
         post: operations["releaseNeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["schedules"];
+        put?: never;
+        post: operations["schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["scheduleDetail"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1018,6 +1114,13 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        Choice: {
+            machine?: string;
+            /** Format: int32 */
+            setupS?: number;
+            /** Format: int32 */
+            unitS?: number;
+        };
         DebitNote: {
             document: string;
             /** Format: uuid */
@@ -1115,6 +1218,12 @@ export interface components {
             orderId?: string;
             /** Format: date */
             promisedOn?: string;
+        };
+        Floor: {
+            machines?: components["schemas"]["Resource"][];
+            orders?: components["schemas"]["Ticket"][];
+            stops?: components["schemas"]["Stop"][];
+            zone?: string;
         };
         FromNeed: {
             /** Format: date */
@@ -1236,6 +1345,14 @@ export interface components {
             /** Format: uuid */
             source: string;
         };
+        Machine: {
+            /** Format: int32 */
+            capacity?: number;
+            family?: string;
+            id?: string;
+            shifts?: components["schemas"]["Span"][];
+            unavailable?: components["schemas"]["Span"][];
+        };
         MaterialCommand: {
             /** Format: int32 */
             horizon?: number;
@@ -1341,6 +1458,16 @@ export interface components {
             stale?: boolean;
             uom?: string;
         };
+        NewMachine: {
+            /** Format: int32 */
+            capacity?: number;
+            center: string;
+            code: string;
+            reason: string;
+            shifts: components["schemas"]["Shift"][];
+            /** Format: uuid */
+            siteId: string;
+        };
         NewProduct: {
             /** Format: int64 */
             costCents?: number;
@@ -1374,6 +1501,25 @@ export interface components {
             longitude: number;
             name: string;
             zone: string;
+        };
+        NewWorkOrder: {
+            /** Format: uuid */
+            bomId: string;
+            code: string;
+            /** Format: date-time */
+            dueAt: string;
+            family: string;
+            hardDue: boolean;
+            /** Format: uuid */
+            productId: string;
+            /** Format: int32 */
+            quantity?: number;
+            reason: string;
+            /** Format: date-time */
+            releaseAt: string;
+            /** Format: uuid */
+            siteId: string;
+            steps: components["schemas"]["RoutingStep"][];
         };
         Observation: {
             /** Format: int64 */
@@ -1413,6 +1559,11 @@ export interface components {
             /** Format: int64 */
             unitCents?: number;
             weekdays?: string;
+        };
+        Operation: {
+            alternatives?: components["schemas"]["Choice"][];
+            /** Format: uuid */
+            id?: string;
         };
         Partner: {
             active?: boolean;
@@ -1504,6 +1655,24 @@ export interface components {
             wape?: number;
             /** Format: int32 */
             window?: number;
+        };
+        Proposal: {
+            algorithmId?: string;
+            baseline?: components["schemas"]["Score"];
+            baselineSlots?: components["schemas"]["Slot"][];
+            /** Format: int64 */
+            durationMs?: number;
+            inputHash?: string;
+            missing?: string[];
+            /** Format: double */
+            objectiveBound?: number;
+            reason?: string;
+            score?: components["schemas"]["Score"];
+            selected?: string;
+            slots?: components["schemas"]["Slot"][];
+            status?: string;
+            /** Format: int32 */
+            version?: number;
         };
         PublishBom: {
             /** Format: date */
@@ -1672,6 +1841,14 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        Resource: {
+            /** Format: int32 */
+            capacity?: number;
+            center?: string;
+            code?: string;
+            family?: string;
+            shifts?: components["schemas"]["Shift"][];
+        };
         ReturnInput: {
             /** Format: int64 */
             quantity?: number;
@@ -1712,6 +1889,13 @@ export interface components {
             /** Format: int64 */
             usage30?: number;
         };
+        RoutingStep: {
+            center: string;
+            /** Format: int32 */
+            setupS?: number;
+            /** Format: int32 */
+            unitS?: number;
+        };
         Schedule: {
             active?: boolean;
             /** Format: int32 */
@@ -1731,6 +1915,44 @@ export interface components {
             weekdays: string;
             zone: string;
         };
+        ScheduleCommand: {
+            /** Format: int32 */
+            horizon?: number;
+            orders: string[];
+            /** Format: date-time */
+            origin: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        ScheduleDetail: {
+            input?: components["schemas"]["Shop"];
+            job?: components["schemas"]["ScheduleJob"];
+            orders?: components["schemas"]["Ticket"][];
+            proposal?: components["schemas"]["Proposal"];
+        };
+        ScheduleJob: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            /** Format: date-time */
+            origin?: string;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: uuid */
+            siteId?: string;
+            state?: string;
+        };
+        Score: {
+            /** Format: int32 */
+            makespanS?: number;
+            /** Format: int32 */
+            tardinessS?: number;
+        };
         Session: {
             /** Format: int64 */
             counted?: number;
@@ -1748,6 +1970,24 @@ export interface components {
             stockId?: string;
             /** Format: int64 */
             stockVersion?: number;
+        };
+        Shift: {
+            /** Format: int32 */
+            endMin?: number;
+            /** Format: int32 */
+            startMin?: number;
+            /** Format: int32 */
+            weekday?: number;
+        };
+        Shop: {
+            /** Format: int32 */
+            horizon?: number;
+            machines?: components["schemas"]["Machine"][];
+            orders?: components["schemas"]["Work"][];
+            /** Format: int32 */
+            seed?: number;
+            /** Format: int32 */
+            timeLimitMs?: number;
         };
         Site: {
             active?: boolean;
@@ -1773,6 +2013,17 @@ export interface components {
             weekdays?: string;
             zone?: string;
         };
+        Slot: {
+            /** Format: int32 */
+            end?: number;
+            machine?: string;
+            /** Format: uuid */
+            operation?: string;
+            /** Format: int32 */
+            setupS?: number;
+            /** Format: int32 */
+            start?: number;
+        };
         Smoke: {
             massesG: number[];
         };
@@ -1789,6 +2040,12 @@ export interface components {
             page?: number;
             sha256?: string;
         };
+        Span: {
+            /** Format: int32 */
+            end?: number;
+            /** Format: int32 */
+            start?: number;
+        };
         SseEmitter: {
             /** Format: int64 */
             timeout?: number | null;
@@ -1798,6 +2055,39 @@ export interface components {
             siteId: string;
             /** Format: uuid */
             stockId: string;
+        };
+        Step: {
+            center?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            position?: number;
+            /** Format: int32 */
+            setupS?: number;
+            /** Format: int32 */
+            unitS?: number;
+        };
+        Stop: {
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            machine?: string;
+            reason?: string;
+            /** Format: date-time */
+            startsAt?: string;
+        };
+        StopMachine: {
+            /** Format: date-time */
+            endsAt: string;
+            kind: string;
+            machine: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: date-time */
+            startsAt: string;
         };
         Summary: {
             /** Format: date-time */
@@ -1822,6 +2112,28 @@ export interface components {
             status?: string;
             terms?: string;
             /** Format: int64 */
+            version?: number;
+        };
+        Ticket: {
+            /** Format: uuid */
+            bomId?: string;
+            /** Format: int32 */
+            bomVersion?: number;
+            code?: string;
+            /** Format: date-time */
+            dueAt?: string;
+            family?: string;
+            hardDue?: boolean;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            quantity?: number;
+            /** Format: date-time */
+            releaseAt?: string;
+            sku?: string;
+            stage?: string;
+            steps?: components["schemas"]["Step"][];
+            /** Format: int32 */
             version?: number;
         };
         Transfer: {
@@ -1855,6 +2167,19 @@ export interface components {
             reason: string;
             /** Format: int64 */
             version?: number;
+        };
+        Work: {
+            /** Format: int32 */
+            due?: number;
+            family?: string;
+            hardDue?: boolean;
+            /** Format: uuid */
+            id?: string;
+            operations?: components["schemas"]["Operation"][];
+            /** Format: int32 */
+            quantity?: number;
+            /** Format: int32 */
+            release?: number;
         };
     };
     responses: never;
@@ -2610,6 +2935,112 @@ export interface operations {
             };
         };
     };
+    floor: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Floor"];
+                };
+            };
+        };
+    };
+    addMachine: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMachine"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    draftWork: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWorkOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    stopMachine: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopMachine"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
     recentRuns: {
         parameters: {
             query: {
@@ -2736,6 +3167,84 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    schedules: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScheduleJob"][];
+                };
+            };
+        };
+    };
+    schedule: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleCommand"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScheduleJob"];
+                };
+            };
+        };
+    };
+    scheduleDetail: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScheduleDetail"];
                 };
             };
         };
