@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturing/runs/{runId}/needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["releasedNeeds"];
+        put?: never;
+        post: operations["releaseNeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/memberships": {
         parameters: {
             query?: never;
@@ -670,6 +686,38 @@ export interface paths {
         get: operations["list"];
         put?: never;
         post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/from-need": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fromNeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["purchaseNeeds"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1068,6 +1116,15 @@ export interface components {
             /** Format: date */
             promisedOn?: string;
         };
+        FromNeed: {
+            /** Format: date */
+            dueOn: string;
+            /** Format: uuid */
+            needId: string;
+            /** Format: uuid */
+            offerId: string;
+            reason: string;
+        };
         History: {
             /** Format: date */
             day?: string;
@@ -1266,6 +1323,24 @@ export interface components {
             /** Format: uuid */
             stockId?: string;
         };
+        Need: {
+            destination?: string;
+            /** Format: date */
+            dueOn?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: uuid */
+            runId?: string;
+            /** Format: uuid */
+            siteId?: string;
+            sku?: string;
+            stale?: boolean;
+            uom?: string;
+        };
         NewProduct: {
             /** Format: int64 */
             costCents?: number;
@@ -1445,6 +1520,15 @@ export interface components {
             /** Format: int32 */
             yieldBps?: number;
         };
+        PublishedNeed: {
+            /** Format: date */
+            dueOn?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            quantity?: number;
+            sku?: string;
+        };
         Purchase: {
             delayReason?: string;
             delayed?: boolean;
@@ -1457,6 +1541,8 @@ export interface components {
             id?: string;
             /** Format: uuid */
             incidentId?: string;
+            /** Format: uuid */
+            needId?: string;
             /** Format: uuid */
             offerId?: string;
             /** Format: uuid */
@@ -1471,6 +1557,8 @@ export interface components {
             returned?: number;
             /** Format: int32 */
             revision?: number;
+            /** Format: uuid */
+            runId?: string;
             /** Format: uuid */
             siteId?: string;
             sku?: string;
@@ -1548,6 +1636,12 @@ export interface components {
             reason: string;
             /** Format: uuid */
             siteId: string;
+        };
+        ReleaseNeed: {
+            /** Format: int32 */
+            day: number;
+            reason: string;
+            sku: string;
         };
         Report: {
             applied?: boolean;
@@ -2593,6 +2687,59 @@ export interface operations {
             };
         };
     };
+    releasedNeeds: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublishedNeed"][];
+                };
+            };
+        };
+    };
+    releaseNeed: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReleaseNeed"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
     memberships: {
         parameters: {
             query?: never;
@@ -3118,6 +3265,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    fromNeed: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromNeed"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    purchaseNeeds: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Need"][];
                 };
             };
         };
