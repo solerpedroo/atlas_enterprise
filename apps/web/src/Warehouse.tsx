@@ -277,6 +277,7 @@ export default function Warehouse({
       )}
       {floor && (
         <Picking
+          role={member.role}
           tenant={tenant}
           site={site.id}
           revision={floor.revision}
