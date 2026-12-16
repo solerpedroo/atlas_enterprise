@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Run in a disposable clone. Keep all exit codes, including the final reconciliation.
+set -euo pipefail
+if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
+  echo "Use um clone limpo, sem .env nem .local" >&2
+  exit 2
+fi
+rev=$(git rev-parse --short HEAD)
+export COMPOSE_PROJECT_NAME=atlas_test_g2_${rev}_$(python3 -c 'import secrets;print(secrets.token_hex(5))')
+export ATLAS_MICRO_GATE=1
+echo "G2 $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
+scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=28180/' .env
+make doctor bootstrap
+trap 'scripts/compose down -v' EXIT
+make up
+scripts/check-fixture micro
+scripts/browser -g 'G2 micro'
+scripts/integration
+scripts/check-fixture demo
+make lint test-unit test-integration test-contract
+scripts/browser -g 'ORD-0|PUR-0|G1 |IAM-02'
+scripts/integration
+make test-resilience
