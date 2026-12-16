@@ -10,6 +10,7 @@ import {
 import type { components } from "./schema";
 import type { Membership } from "./Jobs";
 import { api } from "./session";
+import PurchaseNeeds from "./PurchaseNeeds";
 import Quotation from "./Quotation";
 import { useLocations } from "./Network";
 
@@ -92,6 +93,11 @@ function Review({
       <header>
         <div>
           <p className="eyebrow">Compra · {p.id}</p>
+          {p.runId && (
+            <p>
+              Origem MRP · {p.runId} · Necessidade {p.needId}
+            </p>
+          )}
           <h2>
             {p.sku} · {states[p.status]}
           </h2>
@@ -616,18 +622,19 @@ function Ranking({
 export default function Purchases({ member }: { member: Membership }) {
   const tenant = member.tenantId;
   const [ranking, show] = useState(false);
+  const [needs, showNeeds] = useState(false);
   const [page, go] = useState(0);
   const [active, select] = useState("");
   const cache = useQueryClient();
   const list = useQuery({
     queryKey: ["purchases", tenant, "list", page],
-    enabled: !ranking,
+    enabled: !ranking && !needs,
     queryFn: () => api<Purchase[]>("purchases?page=" + page, tenant),
   });
   const id = active || list.data?.[0]?.id;
   const detail = useQuery({
     queryKey: ["purchases", tenant, "detail", id],
-    enabled: !!id && !ranking,
+    enabled: !!id && !ranking && !needs,
     queryFn: () =>
       api<{ purchase: Purchase; entries: Posting[]; atRisk: Exposure[] }>(
         "purchases/" + id,
@@ -654,6 +661,7 @@ export default function Purchases({ member }: { member: Membership }) {
       select(r.id);
       go(0);
       show(false);
+      showNeeds(false);
       await refresh();
       await cache.invalidateQueries({ queryKey: ["orders", tenant] });
       await cache.invalidateQueries({ queryKey: ["stock", tenant] });
@@ -665,7 +673,13 @@ export default function Purchases({ member }: { member: Membership }) {
       <div className="heading mb-6">
         <div>
           <p className="eyebrow">Suprimentos</p>
-          <h1>{ranking ? "Ofertas de fornecedores" : "Compras"}</h1>
+          <h1>
+            {needs
+              ? "Compras por MRP"
+              : ranking
+                ? "Ofertas de fornecedores"
+                : "Compras"}
+          </h1>
         </div>
         <div className="flex gap-2 flex-wrap">
           <button
@@ -678,10 +692,23 @@ export default function Purchases({ member }: { member: Membership }) {
             <RefreshCw />
             Atualizar
           </button>
+          {member.role === "BUYER" && (
+            <button
+              disabled={save.isPending}
+              onClick={() => {
+                show(false);
+                showNeeds(!needs);
+                save.reset();
+              }}
+            >
+              {needs ? "Voltar às compras" : "Necessidades do MRP"}
+            </button>
+          )}
           <button
             className="primary"
             disabled={save.isPending}
             onClick={() => {
+              showNeeds(false);
               show(!ranking);
               save.reset();
             }}
@@ -692,7 +719,13 @@ export default function Purchases({ member }: { member: Membership }) {
         </div>
       </div>
       {save.error && <p role="alert">{save.error.message}</p>}
-      {ranking ? (
+      {needs && member.role === "BUYER" ? (
+        <PurchaseNeeds
+          tenant={tenant}
+          busy={save.isPending}
+          submit={save.mutate}
+        />
+      ) : ranking ? (
         <Ranking member={member} busy={save.isPending} submit={save.mutate} />
       ) : list.isError || detail.isError ? (
         <p role="alert">{list.error?.message ?? detail.error?.message}</p>
