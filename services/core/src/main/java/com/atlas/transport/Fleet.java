@@ -1,0 +1,369 @@
+package com.atlas.transport;
+
+import static org.springframework.http.HttpStatus.*;
+
+import com.atlas.audit.Journal;
+import com.atlas.identity.Access;
+import com.atlas.identity.SiteAccess;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.time.*;
+import java.util.*;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/v1/transport/fleet")
+class Fleet {
+  private final JdbcClient db;
+  private final Journal journal;
+  private final Access access;
+  private final SiteAccess sites;
+
+  Fleet(JdbcClient db, Journal journal, Access access, SiteAccess sites) {
+    this.db = db;
+    this.journal = journal;
+    this.access = access;
+    this.sites = sites;
+  }
+
+  enum ResourceKind {
+    VEHICLE,
+    DRIVER
+  }
+
+  enum VehicleClass {
+    VAN,
+    UTILITY,
+    TRUCK
+  }
+
+  enum Ownership {
+    OWN,
+    CONTRACTED
+  }
+
+  enum Climate {
+    AMBIENT,
+    CHILLED,
+    FROZEN
+  }
+
+  enum CalendarKind {
+    SHIFT,
+    MAINTENANCE,
+    ABSENCE
+  }
+
+  record VehicleSpec(
+      @NotNull Ownership ownership,
+      @Min(1) @Max(5000) int widthMm,
+      @Min(1) @Max(5000) int heightMm,
+      @Min(1) @Max(30000) int depthMm,
+      @Min(1) @Max(100000000) long payloadG,
+      @NotNull Climate temperature,
+      @NotNull @Min(0) @Max(100000000) Long fixedCents,
+      @NotNull @Min(0) @Max(1000000) Long kmCents,
+      @NotNull @Min(0) @Max(1000000) Long hourCents) {}
+
+  record RegisterResource(
+      @NotNull UUID siteId,
+      @NotNull ResourceKind kind,
+      @NotNull @Pattern(regexp = "[A-Z0-9_-]{1,32}") String code,
+      @NotNull VehicleClass vehicleClass,
+      @Valid VehicleSpec vehicle,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  record FleetResource(
+      UUID id,
+      UUID siteId,
+      String location,
+      String code,
+      String kind,
+      String vehicleClass,
+      String ownership,
+      Integer widthMm,
+      Integer heightMm,
+      Integer depthMm,
+      Long payloadG,
+      Long volumeMm3,
+      String temperature,
+      Long fixedCents,
+      Long kmCents,
+      Long hourCents,
+      int version,
+      String availability) {}
+
+  record CalendarEntry(
+      UUID id,
+      UUID resourceId,
+      String kind,
+      Instant startsAt,
+      Instant endsAt,
+      Instant breakStart,
+      Instant breakEnd,
+      boolean cancelled) {}
+
+  record BookInterval(
+      @NotNull UUID siteId,
+      @Positive int version,
+      @NotNull CalendarKind kind,
+      @NotNull Instant startsAt,
+      @NotNull Instant endsAt,
+      Instant breakStart,
+      Instant breakEnd,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  record CancelInterval(
+      @NotNull UUID siteId, @Positive int version, @NotBlank @Size(max = 200) String reason) {}
+
+  private UUID authorize(Jwt jwt, UUID tenant, UUID site, boolean write) {
+    String role = access.require(jwt, tenant, false).role();
+    if (!Set.of("ADMIN", "TRANSPORT").contains(role)
+        && (write || !Set.of("AUDITOR", "PLANNER").contains(role)))
+      throw new ResponseStatusException(FORBIDDEN);
+    return sites.require(jwt, tenant, site, false);
+  }
+
+  private int offset(int page) {
+    if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
+    return page * 50;
+  }
+
+  private void depot(UUID tenant, UUID site) {
+    if (!db.sql(
+            "select active and kind in ('FACTORY','DC') from site where tenant_id=? and id=? for share")
+        .params(tenant, site)
+        .query(Boolean.class)
+        .single()) throw new ResponseStatusException(CONFLICT);
+  }
+
+  private static final String RESOURCES =
+      """
+ select id,site_id,location,code,kind,vehicle_class,ownership,width_mm,height_mm,depth_mm,payload_g,
+ volume_mm3,temperature,fixed_cents,km_cents,hour_cents,version,availability
+ from fleet_status where tenant_id=? and site_id=?
+ """;
+  private static final String CALENDAR =
+      """
+ select id,resource_id,kind,starts_at,ends_at,break_start,break_end,cancelled
+ from fleet_calendar where tenant_id=? and site_id=? and resource_id=?
+ """;
+
+  private FleetResource resource(UUID tenant, UUID site, UUID id) {
+    return db.sql(RESOURCES + " and id=?")
+        .params(tenant, site, id)
+        .query(FleetResource.class)
+        .optional()
+        .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+  }
+
+  @GetMapping
+  List<FleetResource> list(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam UUID siteId,
+      @RequestParam ResourceKind kind,
+      @RequestParam(defaultValue = "0") int page) {
+    authorize(jwt, tenant, siteId, false);
+    return db.sql(RESOURCES + " and kind=? order by code limit 50 offset ?")
+        .params(tenant, siteId, kind.name(), offset(page))
+        .query(FleetResource.class)
+        .list();
+  }
+
+  @GetMapping("/{id}/calendar")
+  List<CalendarEntry> calendar(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @PathVariable UUID id,
+      @RequestParam UUID siteId,
+      @RequestParam(defaultValue = "0") int page) {
+    authorize(jwt, tenant, siteId, false);
+    resource(tenant, siteId, id);
+    return db.sql(CALENDAR + " order by starts_at desc,id limit 50 offset ?")
+        .params(tenant, siteId, id, offset(page))
+        .query(CalendarEntry.class)
+        .list();
+  }
+
+  private void event(
+      UUID tenant, UUID key, UUID site, UUID resource, int version, String action, UUID entry) {
+    db.sql(
+            """
+ insert into domain_outbox(tenant_id,aggregate_id,aggregate_version,event_type,correlation_id,causation_id,payload)
+ values(?,?,?,?,current_setting('atlas.correlation_id')::uuid,?,jsonb_build_object('siteId',?::uuid,'entryId',?::uuid))
+ """)
+        .params(tenant, resource, version, action, key, site, entry)
+        .update();
+  }
+
+  @PostMapping
+  Journal.Receipt register(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @Valid @RequestBody RegisterResource r) {
+    var actor = authorize(jwt, tenant, r.siteId, true);
+    var v = r.vehicle;
+    if ((r.kind == ResourceKind.VEHICLE) != (v != null))
+      throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "FleetRegistered",
+        r.reason,
+        r,
+        () -> {
+          depot(tenant, r.siteId);
+          UUID id =
+              v == null
+                  ? db.sql(
+                          "insert into fleet_resource(tenant_id,site_id,kind,code,vehicle_class) values(?,?,?,?,?) returning id")
+                      .params(tenant, r.siteId, r.kind.name(), r.code, r.vehicleClass.name())
+                      .query(UUID.class)
+                      .single()
+                  : db.sql(
+                          """
+ insert into fleet_resource(tenant_id,site_id,kind,code,vehicle_class,ownership,width_mm,height_mm,depth_mm,payload_g,
+ temperature,fixed_cents,km_cents,hour_cents) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id
+ """)
+                      .params(
+                          tenant,
+                          r.siteId,
+                          r.kind.name(),
+                          r.code,
+                          r.vehicleClass.name(),
+                          v.ownership.name(),
+                          v.widthMm,
+                          v.heightMm,
+                          v.depthMm,
+                          v.payloadG,
+                          v.temperature.name(),
+                          v.fixedCents,
+                          v.kmCents,
+                          v.hourCents)
+                      .query(UUID.class)
+                      .single();
+          event(tenant, key, r.siteId, id, 1, "FleetRegistered", null);
+          return new Journal.Change(id, null, resource(tenant, r.siteId, id));
+        });
+  }
+
+  private FleetResource lock(UUID tenant, UUID site, UUID id, int version) {
+    depot(tenant, site);
+    int current =
+        db.sql(
+                "select version from fleet_resource where tenant_id=? and site_id=? and id=? for update")
+            .params(tenant, site, id)
+            .query(Integer.class)
+            .optional()
+            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+    if (current != version) throw new ResponseStatusException(CONFLICT);
+    return resource(tenant, site, id);
+  }
+
+  private Journal.Change changed(
+      UUID tenant, UUID key, FleetResource before, UUID entry, String action) {
+    db.sql("update fleet_resource set version=version+1 where tenant_id=? and id=?")
+        .params(tenant, before.id)
+        .update();
+    event(tenant, key, before.siteId, before.id, before.version + 1, action, entry);
+    return new Journal.Change(entry, before, resource(tenant, before.siteId, before.id));
+  }
+
+  private Instant now() {
+    return db.sql("select clock_timestamp()").query(Instant.class).single();
+  }
+
+  private static OffsetDateTime utc(Instant t) {
+    return t == null ? null : t.atOffset(ZoneOffset.UTC);
+  }
+
+  @PostMapping("/{id}/calendar")
+  Journal.Receipt book(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody BookInterval r) {
+    var actor = authorize(jwt, tenant, r.siteId, true);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "FleetIntervalBooked",
+        r.reason,
+        List.of(id, r),
+        () -> {
+          var old = lock(tenant, r.siteId, id, r.version);
+          var at = now();
+          boolean pause = r.breakStart != null || r.breakEnd != null;
+          if (old.kind.equals("VEHICLE") != (r.kind == CalendarKind.MAINTENANCE)
+              || !r.startsAt.isBefore(r.endsAt)
+              || !r.endsAt.isAfter(at)
+              || r.startsAt.isBefore(at.minus(Duration.ofDays(1)))
+              || r.endsAt.isAfter(at.plus(Duration.ofDays(366)))
+              || Duration.between(r.startsAt, r.endsAt)
+                      .compareTo(Duration.ofDays(r.kind == CalendarKind.SHIFT ? 1 : 365))
+                  > 0
+              || pause
+                  && (r.kind != CalendarKind.SHIFT
+                      || r.breakStart == null
+                      || r.breakEnd == null
+                      || !r.startsAt.isBefore(r.breakStart)
+                      || !r.breakStart.isBefore(r.breakEnd)
+                      || !r.breakEnd.isBefore(r.endsAt)))
+            throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
+          UUID entry =
+              db.sql(
+                      """
+ insert into fleet_calendar(tenant_id,site_id,resource_id,kind,starts_at,ends_at,break_start,break_end)
+ values(?,?,?,?,?,?,?,?) returning id
+ """)
+                  .params(
+                      tenant,
+                      r.siteId,
+                      id,
+                      r.kind.name(),
+                      utc(r.startsAt),
+                      utc(r.endsAt),
+                      utc(r.breakStart),
+                      utc(r.breakEnd))
+                  .query(UUID.class)
+                  .single();
+          return changed(tenant, key, old, entry, "FleetIntervalBooked");
+        });
+  }
+
+  @PostMapping("/{id}/calendar/{entry}/cancel")
+  Journal.Receipt cancel(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @PathVariable UUID entry,
+      @Valid @RequestBody CancelInterval r) {
+    var actor = authorize(jwt, tenant, r.siteId, true);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "FleetIntervalCancelled",
+        r.reason,
+        List.of(id, entry, r),
+        () -> {
+          var old = lock(tenant, r.siteId, id, r.version);
+          if (db.sql(
+                      "update fleet_calendar set cancelled=true where tenant_id=? and resource_id=? and id=? and not cancelled and starts_at>clock_timestamp()")
+                  .params(tenant, id, entry)
+                  .update()
+              != 1) throw new ResponseStatusException(CONFLICT);
+          return changed(tenant, key, old, entry, "FleetIntervalCancelled");
+        });
+  }
+}
