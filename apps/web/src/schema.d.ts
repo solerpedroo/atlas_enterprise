@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/demand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["project"];
+        put?: never;
+        post: operations["record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files": {
         parameters: {
             query?: never;
@@ -804,6 +820,34 @@ export interface components {
         Batch: {
             csv: string;
         };
+        Bucket: {
+            /** Format: int64 */
+            allocated?: number;
+            /** Format: double */
+            baseline?: number;
+            /** Format: int64 */
+            confirmed?: number;
+            /** Format: date */
+            day?: string;
+            /** Format: int64 */
+            independent?: number;
+            /** Format: int64 */
+            overdue?: number;
+            /** Format: int64 */
+            plan?: number;
+            /** Format: int64 */
+            plannedReceipts?: number;
+            /** Format: int64 */
+            remaining?: number;
+            /** Format: int64 */
+            requirement?: number;
+            /** Format: int64 */
+            shortage?: number;
+            /** Format: int64 */
+            usable?: number;
+            /** Format: int32 */
+            version?: number;
+        };
         DebitNote: {
             document: string;
             /** Format: uuid */
@@ -886,6 +930,16 @@ export interface components {
         ExportPage: {
             /** Format: int32 */
             page: number;
+        };
+        History: {
+            /** Format: date */
+            day?: string;
+            /** Format: double */
+            forecast?: number;
+            /** Format: int64 */
+            observed?: number;
+            /** Format: int32 */
+            version?: number;
         };
         Incoming: {
             /** Format: int64 */
@@ -1145,6 +1199,22 @@ export interface components {
             /** Format: int32 */
             widthMm?: number;
         };
+        Projection: {
+            buckets?: components["schemas"]["Bucket"][];
+            /** Format: int32 */
+            comparisons?: number;
+            history?: components["schemas"]["History"][];
+            /** Format: int32 */
+            horizon?: number;
+            /** Format: double */
+            mae?: number;
+            /** Format: date */
+            today?: string;
+            /** Format: double */
+            wape?: number;
+            /** Format: int32 */
+            window?: number;
+        };
         Purchase: {
             destination?: string;
             /** Format: date */
@@ -1202,6 +1272,21 @@ export interface components {
             supplierId: string;
             /** Format: int64 */
             unitCents?: number;
+        };
+        Reading: {
+            /** Format: date */
+            day: string;
+            /** @enum {string} */
+            kind: "OBSERVED" | "PLAN";
+            /** Format: uuid */
+            productId: string;
+            /** Format: int64 */
+            quantity: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
         };
         Receipt: {
             /** Format: uuid */
@@ -1471,6 +1556,61 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    project: {
+        parameters: {
+            query: {
+                siteId: string;
+                productId: string;
+                window?: number;
+                horizon?: number;
+                history?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Projection"];
+                };
+            };
+        };
+    };
+    record: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reading"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
