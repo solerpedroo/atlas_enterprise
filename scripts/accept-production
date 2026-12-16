@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Production slice of G3. The factory twin has a separate acceptance criterion.
+set -euo pipefail
+if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
+ echo "Use um clone limpo, sem .env nem .local" >&2
+ exit 2
+fi
+rev=$(git rev-parse --short HEAD)
+export COMPOSE_PROJECT_NAME=atlas_test_factory_${rev}_$(python3 -c 'import secrets;print(secrets.token_hex(5))')
+export ATLAS_PRODUCTION_GATE=1
+echo "Produção $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
+scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=28180/' .env
+make doctor bootstrap
+trap 'scripts/compose down' EXIT
+make up
+scripts/check-fixture demo
+make smoke test-contract
+scripts/browser -g 'KIT-A integrado'
+scripts/integration
+scripts/compose down
+make up
+scripts/browser -g 'KIT-A persistido'
+scripts/integration
