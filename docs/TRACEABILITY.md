@@ -8,7 +8,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | G1 | 1 | inventory, storage, identity | inventory, catalog, files, foundation | scripts/browser e scripts/integration | PASS | [gate](evidence/wave-01/gate-bb7c74c.txt), [propriedades](evidence/wave-01/ledger-properties.txt) | bb7c74c | 10 aceites, 40 conflitos e 33 posições reconciliadas |
 | G2 | 2 | orders, procurement, demand, inventory, apps/web | micro, orders, purchases, quotations, delays, demand, restart | scripts/accept-g2 | PASS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Três pedidos, duplicatas, reservas, custo e reinício |
 | G3 | 3 | Produção, inventário, engine, web | kit, schedule, scene, release, execution | scripts/accept-production | PASS | [clone](evidence/wave-03/production-118755e.txt), [regressão V21](evidence/wave-03/quality-1ef3c44.txt) | 118755e | Quantidades, inspeção, programação, incidente, Gantt, cena e reinício |
-| G4 | 4 | — | — | — | NOT_RUN | — | — | — |
+| G4 | 4 | WMS, produção, estoque, engine e web | kit, warehouse-gate, WMS-01 a 06, TWIN-03, ALG-06 | timeout 1200 scripts/accept-warehouse | PASS | [clone](evidence/wave-04/g4-57f2c38.txt), [3D](evidence/wave-04/g4-57f2c38.png), [amostra](evidence/wave-04/g4-57f2c38.json) | 57f2c38 | Critérios da seção 7. Preparação preservada após reinício. Despacho em G5. |
 | G5 | 5 | — | — | — | NOT_RUN | — | — | — |
 | G6 | 6 | — | — | — | NOT_RUN | — | — | — |
 | G7 | 7 | — | — | — | NOT_RUN | — | — | — |
