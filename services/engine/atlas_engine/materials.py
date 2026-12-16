@@ -39,6 +39,8 @@ class Recipe(Strict):
 
 
 class Material(Strict):
+    productId: UUID | None = None
+    offerId: UUID | None = None
     sku: Sku
     leadDays: int = Field(ge=0, le=3650)
     safety: Quantity
