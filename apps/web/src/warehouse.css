@@ -236,3 +236,43 @@
   color: var(--sub);
   margin: 0.6rem 0;
 }
+.wh-execution header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wh-execution header b {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+.wh-execution article p {
+  overflow-wrap: anywhere;
+  margin: 0.6rem 0;
+}
+.wh-execution article form {
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: end;
+  gap: 1.2rem;
+}
+.wh-execution h3 {
+  margin: 1rem 0;
+}
+
+.wh-execution article form input {
+  width: 100%;
+}
+.wh-execution article > p {
+  padding-inline: 1.5rem;
+}
+.wh-execution article form p {
+  margin: 0;
+}
+.wh-execution article header {
+  padding-block: 0.8rem;
+}
+.wh-execution article form button {
+  justify-self: start;
+}
