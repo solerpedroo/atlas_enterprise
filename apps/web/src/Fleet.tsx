@@ -373,16 +373,82 @@ function Calendar({
     </section>
   );
 }
-function Directory(props: Props & { kind: Kind }) {
-  const { tenant, siteId, kind, write } = props;
+type Period = { startsAt: string; endsAt: string };
+
+function Availability({
+  period,
+  apply,
+}: {
+  period: Period | null;
+  apply: (period: Period | null) => void;
+}) {
+  const [error, setError] = useState(false);
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const local = (s: string) =>
+    new Date(s).toLocaleString("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+  return (
+    <section aria-label="Disponibilidade da frota">
+      <form
+        className="fleet-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          const start = Date.parse(value(data, "from"));
+          const end = Date.parse(value(data, "to"));
+          const duration = end - start;
+          if (!(duration > 0 && duration <= 86400000)) {
+            setError(true);
+            return;
+          }
+          setError(false);
+          apply({
+            startsAt: new Date(start).toISOString(),
+            endsAt: new Date(end).toISOString(),
+          });
+        }}
+        onReset={() => {
+          setError(false);
+          apply(null);
+        }}
+      >
+        <label>
+          De ({zone})<input type="datetime-local" name="from" required />
+        </label>
+        <label>
+          Até ({zone})<input type="datetime-local" name="to" required />
+        </label>
+        <button className="primary">Consultar intervalo</button>
+        <button type="reset">Ver agora</button>
+        {error && (
+          <p role="alert">
+            O término deve ser posterior ao início, em até 24 horas.
+          </p>
+        )}
+      </form>
+      <p role="status">
+        {period
+          ? `Disponibilidade contínua de ${local(period.startsAt)} até ${local(period.endsAt)} (${zone}). A consulta não reserva recursos.`
+          : "Disponibilidade atual · Atualização a cada 15 segundos."}
+      </p>
+    </section>
+  );
+}
+
+function Directory(props: Props & { kind: Kind; period: Period | null }) {
+  const { tenant, siteId, kind, write, period } = props;
   const [page, move] = useState(0),
     [editing, show] = useState(false),
     [selected, choose] = useState("");
   const list = useQuery({
-    queryKey: ["fleet", tenant, siteId, kind, page],
+    queryKey: ["fleet", tenant, siteId, kind, page, period],
     queryFn: () =>
       api<Resource[]>(
-        root + "?siteId=" + siteId + "&kind=" + kind + "&page=" + page,
+        root +
+          "?" +
+          new URLSearchParams({ siteId, kind, page: String(page), ...period }),
         tenant,
       ),
     refetchInterval: 15000,
@@ -442,7 +508,7 @@ function Directory(props: Props & { kind: Kind }) {
                       <th>Fixo · km · hora</th>
                     </>
                   )}
-                  <th>Disponibilidade</th>
+                  <th>{period ? "No intervalo" : "Disponibilidade"}</th>
                   <th>Agenda</th>
                 </tr>
               </thead>
@@ -525,6 +591,7 @@ function Directory(props: Props & { kind: Kind }) {
 export default function Fleet({ member }: { member: Membership }) {
   const [site, select] = useState(""),
     [kind, change] = useState<Kind>("VEHICLE");
+  const [period, setPeriod] = useState<Period | null>(null);
   const sites = useLocations(member.tenantId);
   const depots =
     sites.data?.filter((s) => s.kind === "FACTORY" || s.kind === "DC") ?? [];
@@ -549,6 +616,7 @@ export default function Fleet({ member }: { member: Membership }) {
           </label>
         )}
       </div>
+      {active && <Availability period={period} apply={setPeriod} />}
       <div className="flex flex-wrap gap-2">
         <button
           aria-pressed={kind === "VEHICLE"}
@@ -574,6 +642,7 @@ export default function Fleet({ member }: { member: Membership }) {
       ) : (
         <Directory
           key={active.id + kind}
+          period={period}
           siteId={active.id}
           zone={active.zone}
           tenant={member.tenantId}
