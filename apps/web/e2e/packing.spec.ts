@@ -5,7 +5,7 @@ import type { components } from "../src/schema";
 type M = components["schemas"];
 type Pick = Required<M["PickStep"]>;
 type Source = Required<M["PackSource"]>;
-test("WMS-04 | coleta comercial, lacre, etiqueta, reabertura e invalidação", async ({
+test("WMS-04 WMS-05 | coleta comercial, lacre, etiqueta, reabertura e invalidação", async ({
   page,
   browser,
   request,
@@ -59,6 +59,12 @@ test("WMS-04 | coleta comercial, lacre, etiqueta, reabertura e invalidação", a
     zMm: 3000,
     temperature: "AMBIENT",
     maxMassG: 200000,
+  });
+  const dockId = await place({
+    kind: "DOCK",
+    code: "D-01",
+    xMm: 2000,
+    zMm: 3000,
   });
   const customers: Required<M["Partner"]>[] = await (
     await api.get("customers")
@@ -230,6 +236,64 @@ test("WMS-04 | coleta comercial, lacre, etiqueta, reabertura e invalidação", a
     404,
   );
   await other.close();
+  const docks = "warehouse/docks",
+    slots = docks + "/slots",
+    visits = docks + "/visits";
+  async function read<T>(url: string): Promise<T[]> {
+    const response = await api.get(url + query);
+    expect(response.status(), await response.text()).toBe(200);
+    return response.json();
+  }
+  const candidates = () => read<Required<M["DockOrder"]>>(docks + "/orders");
+  const queue = () => read<Required<M["DockVisit"]>>(visits);
+  const calendar = () => read<Required<M["DockSlot"]>>(slots);
+  const now = Date.now();
+  const stamp = (minutes: number) =>
+    new Date(now + minutes * 60000).toISOString();
+  const window = {
+    siteId,
+    dockId,
+    startsAt: stamp(5),
+    endsAt: stamp(35),
+    maxGrossG: 1260,
+    maxVolumeMm3: 12000000,
+    reason,
+  };
+  expect(await candidates()).toEqual([]);
+  expect((await api.post(slots, { ...window, dockId: staging })).status()).toBe(
+    409,
+  );
+  expect(
+    (await api.post(slots, { ...window, endsAt: stamp(4) })).status(),
+  ).toBe(422);
+  const concurrent = await Promise.all([
+    api.post(slots, window),
+    api.post(slots, window),
+  ]);
+  expect(concurrent.map((r) => r.status()).sort()).toEqual([200, 409]);
+  const slotId = (await concurrent.find((r) => r.ok())!.json()).id as string;
+  const small = await api.create(slots, {
+    ...window,
+    startsAt: stamp(35),
+    endsAt: stamp(60),
+    maxGrossG: 1259,
+  });
+  const narrow = await api.create(slots, {
+    ...window,
+    startsAt: stamp(60),
+    endsAt: stamp(80),
+    maxVolumeMm3: 11999999,
+  });
+  expect(await calendar()).toHaveLength(3);
+  const booking = {
+    siteId,
+    slotId,
+    slotVersion: 1,
+    orderId: order,
+    orderVersion: 2,
+    reason,
+  };
+  expect((await api.post(visits, booking)).status()).toBe(409);
   const reopen = packages + "/" + first + "/reopen";
   expect(
     (await api.post(reopen, { siteId, version: 2, reason })).status(),
@@ -288,11 +352,56 @@ test("WMS-04 | coleta comercial, lacre, etiqueta, reabertura e invalidação", a
   await page.emulateMedia({ media: "screen" });
   await page.getByText("Rastreabilidade do volume", { exact: true }).click();
   await expect(page.locator(".wh-unit")).toContainText(source.stagedStock);
+  expect(await candidates()).toMatchObject([
+    { orderId: order, grossG: 1260, packages: 1, volumeMm3: 12000000 },
+  ]);
+  for (const tooSmall of [small, narrow])
+    expect(
+      (await api.post(visits, { ...booking, slotId: tooSmall })).status(),
+    ).toBe(422);
+  await page.getByText("Docas e fila de carregamento", { exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Janela disponível" })
+    .selectOption(slotId);
+  await page.getByLabel("Motivo · Agendar pedido").fill(reason);
+  const enqueue = page.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().endsWith("/" + visits),
+  );
+  await click("Agendar pedido");
+  const booked = await enqueue;
+  expect(booked.status(), await booked.text()).toBe(200);
+  const initialVisit = (await booked.json()).id as string;
+  const load = page.getByTestId("dock-load");
+  await expect(load).toContainText("0 de 1 conferidos");
+  await load
+    .getByLabel("Código da etiqueta")
+    .fill("ATLAS-HU-" + fromUi + "-V1");
+  await load.getByLabel("Motivo · Conferir volume").fill(reason);
+  await click("Conferir volume");
+  await expect(load).toContainText("Pronto para expedição");
+  await expect(load).toContainText("1 de 1 conferidos");
+  await expect(load).toContainText("Conferido em");
+  await page
+    .locator(".wh-docks")
+    .screenshot({ path: "../../.local/dock28.png" });
+  expect(
+    (
+      await api.post(slots + "/" + slotId + "/cancel", {
+        siteId,
+        version: 1,
+        reason,
+      })
+    ).status(),
+  ).toBe(409);
+  expect((await api.post(visits, booking)).status()).toBe(409);
   await page.getByLabel("Motivo da reabertura").fill(reason);
   await click("Reabrir volume");
   await expect(sticker).toContainText("Reaberto");
   await expect(sticker.getByRole("img")).toHaveCount(0);
   expect((await detail(fromUi)).unit.state).toBe("REOPENED");
+  expect(await queue()).toMatchObject([
+    { id: initialVisit, state: "INVALID", version: 3 },
+  ]);
   const fresh = await ready();
   expect(fresh.every((s) => s.packed === 0)).toBe(true);
   const all = {
@@ -315,7 +424,53 @@ test("WMS-04 | coleta comercial, lacre, etiqueta, reabertura e invalidação", a
   });
   expect(final.items).toHaveLength(2);
   expect(await ready()).toEqual([]);
+  const enqueueKey = crypto.randomUUID();
+  const visit = await api.create(visits, booking, enqueueKey);
+  expect(await api.create(visits, booking, enqueueKey)).toBe(visit);
+  expect(await read(visits + "/" + visit)).toMatchObject([
+    { unitId: unit, location: "ST", grossG: 1260 },
+  ]);
+  const check = visits + "/" + visit + "/verify";
+  const body = { siteId, version: 1, reason, code: final.code };
+  expect(
+    (
+      await api.post(check, { ...body, code: "ATLAS-HU-" + fromUi + "-V1" })
+    ).status(),
+  ).toBe(422);
+  const keyScan = crypto.randomUUID();
+  expect(
+    await Promise.all([
+      api.create(check, body, keyScan),
+      api.create(check, body, keyScan),
+    ]),
+  ).toEqual([visit, visit]);
+  expect((await api.post(check, body)).status()).toBe(409);
+  expect((await queue()).find((x) => x.id === visit)).toMatchObject({
+    verified: 1,
+    state: "READY",
+    version: 2,
+  });
+  expect(
+    (await (await api.get("orders/" + order)).json()).lines
+      .map((x: { allocated: number }) => x.allocated)
+      .sort(),
+  ).toEqual([4, 8]);
   await api.create("orders/" + order + "/cancel", { version: 2, reason });
+  expect((await queue()).find((x) => x.id === visit)).toMatchObject({
+    state: "INVALID",
+    version: 3,
+  });
+  await api.create(slots + "/" + slotId + "/cancel", {
+    siteId,
+    version: 1,
+    reason,
+  });
+  expect(await calendar()).toHaveLength(2);
+  console.log(
+    "WMS-05",
+    visit,
+    "janelas concorrentes 200/409, intervalos contíguos, massa e volume 422, QR inválido 422, preparação única e invalidação.",
+  );
   expect((await detail(unit)).unit).toMatchObject({
     state: "VOID",
     eligible: false,
