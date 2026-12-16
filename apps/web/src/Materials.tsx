@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, lazy, Suspense } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, GitBranch, RefreshCw } from "lucide-react";
 import Factory from "./Factory";
@@ -8,6 +8,7 @@ import { useLocations } from "./Network";
 import type { Membership } from "./Jobs";
 import type { components } from "./schema";
 
+const FactoryTwin = lazy(() => import("./FactoryTwin"));
 type Model = components["schemas"];
 type Product = Required<Model["Product"]>;
 type Row = Required<Model["BomRow"]>;
@@ -416,7 +417,7 @@ function History({
 export default function Materials({ member }: { member: Membership }) {
   const tenant = member.tenantId;
   const sites = useLocations(tenant);
-  const [tab, selectTab] = useState<"bom" | "plan" | "floor">("bom");
+  const [tab, selectTab] = useState<"bom" | "plan" | "floor" | "twin">("bom");
   const plan = tab === "plan";
   const catalog = useQuery({
     queryKey: ["catalog", tenant, "all-active"],
@@ -445,11 +446,13 @@ export default function Materials({ member }: { member: Membership }) {
         <div>
           <p className="eyebrow">Produção · Engenharia</p>
           <h1>
-            {tab === "floor"
-              ? "Programação da fábrica"
-              : plan
-                ? "Planejamento de materiais"
-                : "Lista de materiais"}
+            {tab === "twin"
+              ? "Fábrica 3D"
+              : tab === "floor"
+                ? "Programação da fábrica"
+                : plan
+                  ? "Planejamento de materiais"
+                  : "Lista de materiais"}
           </h1>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -460,6 +463,9 @@ export default function Materials({ member }: { member: Membership }) {
             <button onClick={() => selectTab("plan")}>
               Planejar materiais
             </button>
+          )}
+          {tab !== "twin" && (
+            <button onClick={() => selectTab("twin")}>Fábrica 3D</button>
           )}
           {tab !== "floor" && (
             <button onClick={() => selectTab("floor")}>
@@ -498,21 +504,31 @@ export default function Materials({ member }: { member: Membership }) {
                 ))}
               </select>
             </label>
-            <label>
-              Produto fabricado
-              <select
-                value={product.id}
-                onChange={(e) => setSku(e.target.value)}
-              >
-                {items.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.sku} · {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {tab !== "twin" && (
+              <label>
+                Produto fabricado
+                <select
+                  value={product.id}
+                  onChange={(e) => setSku(e.target.value)}
+                >
+                  {items.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.sku} · {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
-          {tab === "floor" ? (
+          {tab === "twin" ? (
+            <Suspense fallback={<p>Carregando fábrica…</p>}>
+              <FactoryTwin
+                key={tenant + factory.id}
+                site={factory.id}
+                member={member}
+              />
+            </Suspense>
+          ) : tab === "floor" ? (
             <Factory
               key={factory.id}
               member={member}
