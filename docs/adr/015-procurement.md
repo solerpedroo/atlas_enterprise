@@ -1,0 +1,15 @@
+# 015 · Aprovação, compras e custo realizado
+
+A requisição manual agrupa um produto, uma oferta e um destino. O comprador solicita. O administrador aprova em outra identidade. Na emissão, o core serializa os compromissos travando os dois locais por UUID e relê a carga comprometida. Prazo em dias corridos, recebimento em dia de operação das duas unidades, MOQ, múltiplo, capacidade por produto e massa por dia são restrições duras. Uma nova oferta antes da emissão exige outra solicitação. Uma oferta posterior não muda o preço contratado.
+
+Receber só é permitido com saldo a receber. A tolerância adotada é zero. Chave de comando repetida com o mesmo corpo retorna o comprovante anterior. A unicidade do documento na compra impede nova entrada com outra chave. Um documento representa uma entrada ou devolução de um lote. A operação usa o mesmo commit para movimento, custo, evento, versão e auditoria. Um lote reutilizado precisa ter a mesma validade para o SKU. Toda entrada de compra fica bloqueada até inspeção em Estoque.
+
+Cada lançamento grava quantidade com sinal, centavos BRL por unidade, valor gerado pelo banco, movimento e referência à compra. A devolução compensa a entrada e reduz o saldo bloqueado ou o saldo livre indicado, sem atingir reservas. Não reabre a compra. Uma reposição exige nova autorização. Evitamos alterar o lançamento anterior porque isso perderia a trilha da divergência. A reconciliação cruza movimentos, produtos, unidades, preços, identificadores e quantidades, inclusive o limite de devolução por documento.
+
+## Fornecimento e risco
+
+Por SKU, os índices são preço mínimo dividido pelo preço e prazo mínimo mais um dividido pelo prazo mais um. O deslocamento permite prazo zero. A nota é a média ponderada dos índices disponíveis vezes cem, com pesos de 0 a 100. Pesos iniciais de 50, 30 e 20 para preço, prazo e OTIF. OTIF usa quantidades brutas recebidas até o vencimento original no fuso do destino. O denominador conta compras emitidas com prazo já encerrado, exclui canceladas e inclui parciais. Uma devolução posterior é uma questão de qualidade separada. O histórico é limitado ao escopo de leitura. Com menos de três compras elegíveis para algum fornecedor do SKU, a comparação inteira omite o peso do OTIF. Se não restar peso, a nota fica indisponível.
+
+O contrato original é preservado. O comprador ou administrador pode informar uma chegada posterior com motivo e revalidação de calendário e capacidade. A cada 30 segundos o monitor verifica até 40 prazos perdidos e cria um incidente sem nova data. A compra deixa de contribuir para o saldo projetado até nova previsão ou recebimento. A lista de risco identifica faltas do mesmo SKU e unidade com promessa anterior à nova data, respeitando acesso ao destino do cliente. Indica exposição, sem comprometer o lote. O recebimento integral ou cancelamento encerra a condição e preserva o incidente.
+
+Testes em purchases.spec.ts, quotations.spec.ts, delays.spec.ts e SupplyDelayIT. Regressão por scripts/accept-g2. Limites na matriz de rastreabilidade.
