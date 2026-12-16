@@ -43,7 +43,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | MFG-06 | 3 | ProductionMetrics.java, ProductionMetrics.tsx | ProductionMetricsTest, kit, execution | scripts/accept-production | IN_PROGRESS | [indicadores](evidence/wave-03/kit-metrics.png), [clone](evidence/wave-03/production-118755e.txt) | 118755e | Por ordem, com utilização ponderada por janela líquida e OEE de primeira passagem |
 | WMS-01 | 4 | V23, Warehouse, WarehouseEditor | WarehouseIT, warehouse.spec | scripts/test-ledger e scripts/browser -g WMS-01 | PASS | [ensaio](evidence/wave-04/layout-9d45d4b.txt), [planta](evidence/wave-04/warehouse-layout.png), [lotes](evidence/wave-04/warehouse-stock.png) | 9d45d4b | Geometria, massa, volume, SKU e capacidade entre lotes concorrentes |
 | WMS-02 | 4 | V24, Putaway, Ledger | putaway.spec | scripts/browser -g WMS-02 e scripts/integration | PASS | [ensaio](evidence/wave-04/putaway-aacbbec.txt), [decisão](evidence/wave-04/putaway.png) | aacbbec | Quarentena, giro, rejeição, temperatura, divisão e conservação do lote |
-| WMS-03 | 4 | — | — | — | NOT_STARTED | — | — | — |
+| WMS-03 | 4 | V25, Picking, Walkway | picking.spec | scripts/browser -g ALG-06 | IN_PROGRESS | [ensaio](evidence/wave-04/picking-8248a5f.txt) | 8248a5f | Planejamento por reservas. Faltam confirmação e divergência |
 | WMS-04 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-05 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-06 | 4 | Warehouse | warehouse.spec | scripts/browser -g WMS-01 | IN_PROGRESS | [ocupação](evidence/wave-04/warehouse-stock.png) | 9d45d4b | Por endereço com tabela e filtros. Faltam indicadores de tarefas e divergências |
@@ -84,13 +84,13 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ALG-03 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-05 | 5 | — | — | — | NOT_STARTED | — | — | — |
-| ALG-06 | 4 | — | — | — | NOT_STARTED | — | — | — |
+| ALG-06 | 4 | Walkway, picking_solver, picking_check, PickValidation | test_picking, WalkwayTest, picking.spec | make test-unit e scripts/browser -g ALG-06 | PASS | [ensaio](evidence/wave-04/picking-8248a5f.txt), [rota](evidence/wave-04/pick-route.png) | 8248a5f | Viagens com retorno, referência, capacidade e validação independente |
 | ALG-07 | 6 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-08 | 8 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-09 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-01 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-02 | 3 | V20, FactoryScene, ShopFloor, FactoryTwin | FactoryIT, factoryScene.test, scene.spec, kit.spec | scripts/accept-production | IN_PROGRESS | [3D](evidence/wave-03/factory-scene.png), [tabela](evidence/wave-03/factory-fallback.png), [fila](evidence/wave-03/kit-progress.png) | 118755e | Calendário, SSE, seleção, histórico e recarga. Pendentes transferências e desempenho da cena |
-| TWIN-03 | 4 | Warehouse, WarehouseEditor, WarehouseTwin, warehouseScene | warehouse-twin, warehouse-fallback, warehouseScene.test | scripts/browser -g TWIN-03 e npm --prefix apps/web test | IN_PROGRESS | [ensaio](evidence/wave-04/twin-90888a5.txt), [3D](evidence/wave-04/warehouse-3d.png) | 90888a5 | Seleção, níveis, ocupação, validade, atualização e fallback. Faltam trajetos e movimentos de coleta |
+| TWIN-03 | 4 | Warehouse, WarehouseEditor, WarehouseTwin, warehouseScene | warehouse-twin, warehouse-fallback, warehouseScene.test | scripts/browser -g TWIN-03 e npm --prefix apps/web test | IN_PROGRESS | [ensaio](evidence/wave-04/twin-90888a5.txt), [3D](evidence/wave-04/warehouse-3d.png) | 90888a5 | Seleção, níveis, ocupação, validade, atualização e fallback. Trajetos em 8248a5f. Faltam movimentos de coleta |
 | TWIN-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-05 | 6 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-06 | 8 | — | — | — | NOT_STARTED | — | — | — |
