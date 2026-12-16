@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { warehouseScene, expiry } from "./warehouseScene";
+const site = "311a0a64-5537-4a8a-83be-6f63837b706f";
+const bin = {
+  id: "ae298ec1-d66b-4ba6-b005-e181a2223176",
+  kind: "BIN",
+  code: "A",
+  rack: "R",
+  tier: 2,
+  area: "A",
+  xMm: 2000,
+  yMm: 1500,
+  zMm: 3000,
+  widthMm: 800,
+  heightMm: 500,
+  depthMm: 1200,
+  temperature: "AMBIENT",
+  maxMassG: 2000,
+  usedMassG: 1400,
+  usedVolumeMm3: 2000000,
+  lots: 1,
+  matches: true,
+  nearestExpiry: "2030-06-02",
+};
+const frame = {
+  siteId: site,
+  siteDate: "2030-05-30",
+  time: "2030-05-30T18:12:00Z",
+  cursor: 87,
+  floor: { widthMm: 2800, depthMm: 4200, heightMm: 2000, revision: 2 },
+  places: [bin],
+};
+describe("endereço físico do armazém", () => {
+  it("converte o canto em centro X/Y/Z e mede o recurso limitante", () => {
+    const scene = warehouseScene(frame, site);
+    expect(scene.entities.get(bin.id)).toMatchObject({
+      pose: [2.4, 1.75, 3.6],
+      dimensions: [0.8, 0.5, 1.2],
+      state: 0.7,
+    });
+    expect(expiry(scene.places[0]!, scene.siteDate)).toBe("soon");
+    expect(expiry(scene.places[0]!, "2030-06-02")).toBe("soon");
+    expect(expiry(scene.places[0]!, "2030-06-03")).toBe("expired");
+    expect(warehouseScene({ ...frame, places: [] }, site).entities.size).toBe(
+      0,
+    );
+  });
+  it("recusa repetição, organização espacial inválida e unidade divergente", () => {
+    for (const places of [
+      [bin, bin],
+      [{ ...bin, zMm: 3001 }],
+      [{ ...bin, heightMm: 501 }],
+      [{ ...bin, usedMassG: 2001 }],
+      [{ ...bin, xMm: -1 }],
+      [{ ...bin, usedVolumeMm3: 480000001 }],
+    ])
+      expect(() => warehouseScene({ ...frame, places }, site)).toThrow();
+    expect(() => warehouseScene(frame, bin.id)).toThrow();
+  });
+});
