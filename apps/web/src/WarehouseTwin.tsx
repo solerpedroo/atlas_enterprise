@@ -1,3 +1,4 @@
+import type { PickRoute } from "./Picking";
 import {
   Component,
   useEffect,
@@ -22,6 +23,7 @@ import {
 
 type Props = {
   scene: WarehouseScene;
+  route?: PickRoute;
   selected: string;
   choose: (b: Place) => void;
   query: string;
@@ -303,6 +305,7 @@ class Boundary extends Component<{ children: ReactNode }> {
 }
 export default function WarehouseTwin({
   scene,
+  route,
   selected,
   choose,
   query,
@@ -337,6 +340,24 @@ export default function WarehouseTwin({
       ),
     [scene, cut, level, selected, byDate, query, profile],
   );
+  const geometry = useMemo(() => {
+    if (!route) return parts;
+    const result = parts.slice();
+    for (let i = 1; i < route.points.length; i++) {
+      const a = route.points[i - 1]!,
+        b = route.points[i]!;
+      result.push({
+        at: [(a.x + b.x) / 2000, 0.43, (a.z + b.z) / 2000],
+        size: [
+          Math.abs(a.x - b.x) / 1000 + 0.1,
+          0.06,
+          Math.abs(a.z - b.z) / 1000 + 0.1,
+        ],
+        color: "#ffd145",
+      });
+    }
+    return result;
+  }, [parts, route]);
   const target = scene.entities.get(selected);
   if (unavailable) return fallback;
   return (
@@ -381,6 +402,7 @@ export default function WarehouseTwin({
       <div
         className="wh-canvas"
         data-testid="warehouse-canvas"
+        data-route={route?.job}
         data-cursor={scene.cursor}
         data-entities={scene.entities.size}
       >
@@ -411,7 +433,7 @@ export default function WarehouseTwin({
               shadow-camera-left={-40}
               shadow-camera-right={40}
             />
-            <Parts parts={parts} choose={choose} hover={hover} />
+            <Parts parts={geometry} choose={choose} hover={hover} />
             {target && (
               <Html
                 position={[
