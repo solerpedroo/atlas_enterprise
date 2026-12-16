@@ -1,0 +1,70 @@
+SHA acf0038 · lite · extrato de testes e reconciliação
++ make doctor smoke lint test-unit test-integration test-contract
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.5s)
+  1 passed (3.0s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 12 source files
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.119 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.137 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+36 passed in 0.60s
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.321 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.840 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.696 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.596 s -- in com.atlas.manufacturing.FactoryIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.962 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.156 s -- in com.atlas.inventory.LedgerIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+DO
+ positions | physical | reserved | blocked
+       101 |        0 |        0 |       0
+DO
+ MachineStopped           |     16 |        16 |       16
+ PlanComputed             |     34 |        34 |       34
+ ScheduleRequested        |     16 |        16 |       16
+ WorkOrderCreated         |     16 |        16 |       16
+   state    | schedules | operations
+ INFEASIBLE |         6 |          0
+ SUCCEEDED  |        10 |         28
+DO
+../../.local/core.json: OK
++ scripts/browser -g 'MFG-0|ALG-01|PUR-01'
+MRP → compra 2c4c1b4f-5b86-4be2-8cb7-c45bc2a12ad9 2548f23c-0d34-4849-9187-cb3fd7a065d9 N629A7E5C 30 - 5 livres = 25 solicitados e emitidos. Nova falta 10, disputa 200 409 repetição idempotente e estado antigo recusado.
+  ✓  1 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (6.5s)
+BOM f1d825c5-6aa0-4b6f-abf0-f16c325d1d68 ciclo futuro 422, períodos disjuntos aceitos, corrida 200/422, planejador 403, outra empresa 404
+  ✓  2 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (2.1s)
+Fábrica FAB-01 M54FCEE95 duas versões na mesma data, 100% e 95,25%, histórico conferido no perfil de leitura
+  ✓  3 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (3.3s)
+ALG-01 2fd81e22-30e1-4c14-bb8c-2871774b7fd0 c722cb639e7a6fa77872d69342edc0ff12a4f5f5e46f0e415a6c9d62cb72eca6 KIT-A 12 + 8, previsão 20, COMP-A 40 - 10 = 30, COMP-B 20 - 5 = 15, bloqueados 100 fora do cálculo. Nova entrada de 5 reduz a sugestão para 25 e preserva a anterior.
+  ✓  4 e2e/mrp.spec.ts:8:1 › ALG-01 | dois pedidos, previsão, quarentena, material compartilhado e snapshot (5.2s)
+  ✓  5 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (3.1s)
+  ✓  6 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (3.8s)
+ALG-02 98df1c3f-b550-49cb-9554-2f1edda551e7 SCH-E42BE1B2 4 operações, 1920 s, duas paradas, versão anterior preservada, acesso externo 404
+  ✓  7 e2e/schedule.spec.ts:8:1 › MFG-02 | calendário, alternativas, conflito, versão e acesso por fábrica (7.3s)
+  7 passed (32.0s)
++ scripts/integration
+DO
+ positions | physical | reserved | blocked
+       107 |        0 |        0 |       0
+DO
+ MachineStopped           |     19 |        19 |       19
+ PlanComputed             |     42 |        42 |       42
+ ScheduleRequested        |     19 |        19 |       19
+ WorkOrderCreated         |     19 |        19 |       19
+   state    | schedules | operations
+ INFEASIBLE |         7 |          0
+ SUCCEEDED  |        12 |         33
+DO
+exit 0
