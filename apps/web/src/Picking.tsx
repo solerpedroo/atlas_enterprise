@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { components } from "./schema";
 import type { Place } from "./warehouseScene";
 import { api } from "./session";
+import { PickTasks } from "./PickTasks";
 
 type Model = components["schemas"];
 type Source = Required<Model["PickSource"]>;
@@ -67,6 +68,7 @@ type Props = {
   site: string;
   revision: number;
   writable: boolean;
+  role: string;
   stages: Place[];
   display: (route?: PickRoute) => void;
 };
@@ -91,7 +93,15 @@ export function Picking(props: Props) {
   );
 }
 
-function Planner({ tenant, site, revision, writable, stages, display }: Props) {
+function Planner({
+  tenant,
+  site,
+  revision,
+  writable,
+  role,
+  stages,
+  display,
+}: Props) {
   const [page, move] = useState(0),
     [history, browse] = useState(0);
   const [selected, choose] = useState<string[]>([]);
@@ -405,6 +415,18 @@ function Planner({ tenant, site, revision, writable, stages, display }: Props) {
                 </article>
               ))}
             </>
+          )}
+          {data.job.state === "SUCCEEDED" && (
+            <PickTasks
+              key={data.job.id}
+              tenant={tenant}
+              site={site}
+              job={data.job.id}
+              hash={data.job.inputHash}
+              current={data.job.layoutRevision === revision}
+              writable={writable}
+              role={role}
+            />
           )}
           {result && (
             <details>
