@@ -21,3 +21,5 @@ V23 aplicada na lite. [WMS-01](evidence/wave-04/layout-9d45d4b.txt) em 9d45d4b, 
 V24 aplicada. [WMS-02](evidence/wave-04/putaway-aacbbec.txt) em aacbbec, [ADR 029](adr/029-putaway.md). Para operar, abrir Endereçar recebimentos na planta da unidade. Seguir com TWIN-03 e depois WMS-03 e ALG-06. Os percursos de coleta, packing, docas e G4 continuam pendentes.
 
 [TWIN-03](evidence/wave-04/twin-90888a5.txt) em 90888a5, [armazém 3D](evidence/wave-04/warehouse-3d.png) e ADR 030. Conferidos clique, evento, estoque, recarga, perda de contexto e início sem WebGL. Faltam as movimentações de picking. Próxima dependência em ALG-06 e WMS-03.
+
+V25 aplicada, [ALG-06](evidence/wave-04/picking-8248a5f.txt) em 8248a5f. O planejamento por reserva compara percursos e desenha a proposta em duas vistas, ADR 031. Próximo passo em WMS-03 com execução da coleta e divergência. [Regressão 9d45d4b](evidence/wave-04/ci-9d45d4b.txt) concluída com código 0. Verificar .local/ci-1290a8e.exit.
