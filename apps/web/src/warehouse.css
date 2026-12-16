@@ -354,3 +354,24 @@
     break-inside: avoid;
   }
 }
+.wh-docks form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: end;
+  gap: 1.2rem;
+}
+.wh-docks form input,
+.wh-docks form select,
+.wh-docks > label select {
+  width: 100%;
+}
+.wh-docks article p {
+  margin: 0.7rem 0;
+}
+.wh-docks ol li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--edge);
+}
+.wh-docks article .wh-strip {
+  padding-inline: 0;
+}
