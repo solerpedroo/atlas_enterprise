@@ -1,3 +1,4 @@
+import { Putaway } from "./Putaway";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw, Plus, PenLine } from "lucide-react";
@@ -273,6 +274,17 @@ export default function Warehouse({
           </div>
         )}
       </section>
+      {floor && (
+        <Putaway
+          tenant={tenant}
+          site={site.id}
+          writable={writable}
+          inspect={(id) => {
+            const b = places.find((p) => p.id === id);
+            if (b) choose(b);
+          }}
+        />
+      )}
       {editor && writable && (
         <WarehouseEditor
           key={editor}
