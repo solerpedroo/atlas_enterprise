@@ -7,7 +7,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | G0 | 0 | compose.yaml, apps/web, services | foundation.spec.ts | scripts/ci | PASS | [clone](evidence/wave-00/ci.txt), [UI](evidence/wave-00/jobs.png) | 924316c | Podman rootless |
 | G1 | 1 | inventory, storage, identity | inventory, catalog, files, foundation | scripts/browser e scripts/integration | PASS | [gate](evidence/wave-01/gate-bb7c74c.txt), [propriedades](evidence/wave-01/ledger-properties.txt) | bb7c74c | 10 aceites, 40 conflitos e 33 posições reconciliadas |
 | G2 | 2 | orders, procurement, demand, inventory, apps/web | micro, orders, purchases, quotations, delays, demand, restart | scripts/accept-g2 | PASS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Três pedidos, duplicatas, reservas, custo e reinício |
-| G3 | 3 | Produção, inventário, engine, web | kit, schedule, scene | scripts/accept-production | IN_PROGRESS | [clone](evidence/wave-03/production-b3d0fec.txt) | b3d0fec | Critérios integrados exercitados. Regressão e incidentes em curso |
+| G3 | 3 | Produção, inventário, engine, web | kit, schedule, scene, release, execution | scripts/accept-production | PASS | [clone](evidence/wave-03/production-118755e.txt), [regressão V21](evidence/wave-03/quality-1ef3c44.txt) | 118755e | Quantidades, inspeção, programação, incidente, Gantt, cena e reinício |
 | G4 | 4 | — | — | — | NOT_RUN | — | — | — |
 | G5 | 5 | — | — | — | NOT_RUN | — | — | — |
 | G6 | 6 | — | — | — | NOT_RUN | — | — | — |
@@ -37,10 +37,10 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | PUR-03 | 2 | procurement, orders, demand | SupplyDelayIT, delays, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Ranking](evidence/wave-02/ranking.png) e [risco](evidence/wave-02/delay.png) do mesmo SKU. Propagação por BOM pendente |
 | MFG-01 | 3 | Materials.java, V14, Materials.tsx | materials.spec.ts | scripts/browser -g MFG-01 | IN_PROGRESS | [ensaio](evidence/wave-03/materials-fa7fbfc.txt), [kit](evidence/wave-03/bom-kit.png), [editor](evidence/wave-03/bom-editor.png), [móvel](evidence/wave-03/bom-mobile.png) | fa7fbfc | Versões, unidades, ciclos e concorrência. MRP em fea4ef6. Ordem com receita congelada em [acf0038](evidence/wave-03/factory-acf0038.txt) |
 | MFG-02 | 3 | V17, Factory, Schedules, ShopCalendar, Gantt | FactoryIT, ShopCalendarTest, schedule.spec.ts | scripts/browser -g MFG-02 | IN_PROGRESS | [ensaio](evidence/wave-03/factory-acf0038.txt) | acf0038 | Turnos, capacidade, operações, setup, alternativas, paradas, versões e [Gantt](evidence/wave-03/factory-gantt.png) |
-| MFG-03 | 3 | V17–19, Releases, Execution, ProductionStock, WorkDetail | release, execution, kit | scripts/browser -g MFG-03, scripts/accept-production | IN_PROGRESS | [liberação](evidence/wave-03/release-25cf359.txt), [apontamento](evidence/wave-03/execution-23bc66d.txt), [lote](evidence/wave-03/production-batch.png) | 23bc66d | Baixa FEFO e encerramento conciliados. Retrabalho em validação na V21 |
-| MFG-04 | 3 | V19, Execution, WorkDetail | execution.spec.ts, kit.spec.ts | scripts/accept-production, scripts/browser -g MFG-04 | IN_PROGRESS | [kit](evidence/wave-03/production-1826f5c.txt), [ocorrência](evidence/wave-03/production-failure.png) | 1826f5c, 23bc66d | Inspeção e genealogia persistidas. V21 com retrabalho manual, reinspeção e descarte em validação |
-| MFG-05 | 3 | V17, Factory, Schedules, ShopCalendar, Gantt | FactoryIT, ShopCalendarTest, schedule.spec.ts | scripts/browser -g MFG-02 | IN_PROGRESS | [ensaio](evidence/wave-03/factory-acf0038.txt) | acf0038 | Indisponibilidade e recálculo manual. Replanejamento por incidente pendente |
-| MFG-06 | 3 | ProductionMetrics.java, ProductionMetrics.tsx | ProductionMetricsTest, kit, execution | scripts/accept-production | IN_PROGRESS | [indicadores](evidence/wave-03/kit-metrics.png), [clone](evidence/wave-03/production-b3d0fec.txt) | b3d0fec | Por ordem, com utilização ponderada por janela líquida e OEE de primeira passagem |
+| MFG-03 | 3 | V17–22, Releases, Execution, ProductionStock, WorkDetail | release, execution, kit | scripts/accept-production | IN_PROGRESS | [apontamento](evidence/wave-03/execution-23bc66d.txt), [retrabalho](evidence/wave-03/rework.png) | 118755e | Baixa FEFO, encerramento, falha em execução e retrabalho manual |
+| MFG-04 | 3 | V19, V21, Execution, WorkDetail | execution, kit | scripts/accept-production | PASS | [kit](evidence/wave-03/production-118755e.txt), [ocorrência](evidence/wave-03/production-failure.png), [reinspeção](evidence/wave-03/rework.png) | 118755e | Inspeção, genealogia, retrabalho, descarte e concorrência |
+| MFG-05 | 3 | V17–22, Factory, Schedules, ShopCalendar, Gantt | schedule, execution, release | scripts/accept-production | PASS | [ensaio](evidence/wave-03/production-118755e.txt), [realocação](evidence/wave-03/replanning.png) | 118755e | Falha com operação fixa, manutenção com alternativa e capacidade inviável |
+| MFG-06 | 3 | ProductionMetrics.java, ProductionMetrics.tsx | ProductionMetricsTest, kit, execution | scripts/accept-production | IN_PROGRESS | [indicadores](evidence/wave-03/kit-metrics.png), [clone](evidence/wave-03/production-118755e.txt) | 118755e | Por ordem, com utilização ponderada por janela líquida e OEE de primeira passagem |
 | WMS-01 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-02 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-03 | 4 | — | — | — | NOT_STARTED | — | — | — |
@@ -89,7 +89,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ALG-08 | 8 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-09 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-01 | 5 | — | — | — | NOT_STARTED | — | — | — |
-| TWIN-02 | 3 | V20, FactoryScene, ShopFloor, FactoryTwin | FactoryIT, factoryScene.test, scene.spec, kit.spec | scripts/accept-production | IN_PROGRESS | [3D](evidence/wave-03/factory-scene.png), [tabela](evidence/wave-03/factory-fallback.png), [fila](evidence/wave-03/kit-progress.png) | b3d0fec | Calendário, SSE, seleção, histórico e recarga. Pendentes transferências e desempenho da cena |
+| TWIN-02 | 3 | V20, FactoryScene, ShopFloor, FactoryTwin | FactoryIT, factoryScene.test, scene.spec, kit.spec | scripts/accept-production | IN_PROGRESS | [3D](evidence/wave-03/factory-scene.png), [tabela](evidence/wave-03/factory-fallback.png), [fila](evidence/wave-03/kit-progress.png) | 118755e | Calendário, SSE, seleção, histórico e recarga. Pendentes transferências e desempenho da cena |
 | TWIN-03 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-05 | 6 | — | — | — | NOT_STARTED | — | — | — |
@@ -111,14 +111,14 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | PERF-05 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-06 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-07 | 10 | — | — | — | NOT_RUN | — | — | — |
-| PERF-08 | 10 | — | — | — | NOT_RUN | — | — | — |
+| PERF-08 | 10 | FactoryScene, FactoryTwin | factory-latency.spec.ts | ATLAS_SCENE_BENCHMARK=1 timeout 265 scripts/browser -g PERF-08 | PASS | [amostras](evidence/wave-03/factory-latency-0151778.json) | 0151778 | Três séries. P95 mediano 836 ms, pior 850 ms. Reconexão na revisão 129 |
 | UX-01 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | UX-02 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | MAINT-01 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | MAINT-02 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | E2E-01 | 1 | network, Catalog.tsx | catalog.spec.ts | scripts/ci | PASS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Cadastro, CSV e auditoria |
 | E2E-02 | 1 | identity, storage, inventory | inventory, files, foundation | scripts/browser e scripts/integration | PASS | [gate](evidence/wave-01/gate-bb7c74c.txt), [propriedades](evidence/wave-01/ledger-properties.txt) | bb7c74c | 10 aceites, 40 conflitos e 33 posições reconciliadas |
-| E2E-03 | 10 | orders, procurement | micro, purchases | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Ensaios separados. Falta encadear a produção e a inspeção |
+| E2E-03 | 10 | orders, procurement, manufacturing, inventory | kit.spec.ts | scripts/accept-production | PASS | [clone](evidence/wave-03/production-118755e.txt) | 118755e | 20 kits a 2.500 centavos, inspeções, genealogia e reservas conferidas após reinício |
 | E2E-04 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-05 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-06 | 10 | — | — | — | NOT_RUN | — | — | — |
