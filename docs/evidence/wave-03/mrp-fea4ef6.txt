@@ -1,0 +1,78 @@
+SHA fea4ef6 · lite · extrato de testes e reconciliação
++ make doctor smoke lint test-unit test-integration test-contract
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.0s)
+  1 passed (3.4s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 7 source files
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.334 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+25 passed in 0.26s
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.191 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.809 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.964 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.734 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.447 s -- in com.atlas.inventory.LedgerIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ positions | physical | reserved | blocked
+        73 |        0 |        0 |       0
+ MaterialRequested        |      4 |         4 |        4
+ PlanComputed             |      4 |         4 |        4
+        28 |       190 |    111000
+../../.local/core.json: OK
++ scripts/browser -g 'MFG-01|ALG-01|PUR-01|ORD-04'
+  ✓  1 e2e/demand.spec.ts:6:1 › ORD-04 | revisão, previsão, consumo pelos pedidos e isolamento (4.1s)
+BOM 44df9db3-4c0e-4458-a2cc-c737ecf3de21 ciclo futuro 422, períodos disjuntos aceitos, corrida 200/422, planejador 403, outra empresa 404
+  ✓  2 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (1.4s)
+Fábrica FAB-01 M90438A75 duas versões na mesma data, 100% e 95,25%, histórico conferido no perfil de leitura
+  ✓  3 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (2.9s)
+ALG-01 ea09f43a-2514-4bb9-8e74-3c69749994d2 2ee4d9ec1e01d279e7ac6581510dcda1315a89ab551a86bf617f3b78f2c42b36 KIT-A 12 + 8, previsão 20, COMP-A 40 - 10 = 30, COMP-B 20 - 5 = 15, bloqueados 100 fora do cálculo. Nova entrada de 5 reduz a sugestão para 25 e preserva a anterior.
+  ✓  4 e2e/mrp.spec.ts:8:1 › ALG-01 | dois pedidos, previsão, quarentena, material compartilhado e snapshot (4.2s)
+  ✓  5 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.5s)
+  ✓  6 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.4s)
+  6 passed (16.9s)
++ scripts/integration
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ positions | physical | reserved | blocked
+        79 |        0 |        0 |       0
+ MaterialRequested        |      6 |         6 |        6
+ PlanComputed             |      6 |         6 |        6
+        31 |       218 |    125000
+exit 0
