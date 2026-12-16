@@ -1,0 +1,699 @@
+git clone --no-local . <clone>
+SHA 1826f5c
+timeout 900 scripts/accept-production
+Produção 1826f5c92a398dbc0f6054006d2bfdae9c3653bc atlas_test_factory_1826f5c_a198a622c0
+Using CPython 3.12.15 interpreter at: <home>/.local/bin/python3.12
+Creating virtual environment at: .local/compose
+Activate with: source .local/compose/bin/activate
+Using Python 3.12.15 environment at: .local/compose
+Resolved 3 packages in 177ms
+Installed 3 packages in 3ms
+ + podman-compose==1.5.0
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.5
+scripts/doctor
+/usr/bin/git
+/usr/bin/make
+<home>/.nvm/versions/node/v24.21.0/bin/npm
+<home>/.nvm/versions/node/v24.21.0/bin/node
+/usr/bin/python3
+/usr/bin/uv
+/usr/bin/curl
+/usr/bin/unzip
+6.2.1 rootless=true
+podman version 6.2.1
+podman-compose version 1.5.0
+v24.21.0
+11.19.0
+uv 0.13.10 (x86_64-unknown-linux-gnu)
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: <home>/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f
+Java version: 21.0.12.1, vendor: Microsoft, runtime: <home>/.jdks/ms-21.0.12.1
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.3.8-300.fc45.x86_64", arch: "amd64", family: "unix"
+CPU 12 RAM GiB 15.3
+28180 livre
+scripts/bootstrap
+uv sync --project services/engine --frozen --python 3.12
+Using CPython 3.12.15 interpreter at: <home>/.local/bin/python3.12
+Creating virtual environment at: services/engine/.venv
+Installed 57 packages in 103ms
+ + absl-py==2.5.1
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + ast-serialize==0.13.1
+ + attrs==26.1.0
+ + click==8.5.1
+ + coverage==7.18.0
+ + fastapi==0.168.1
+ + h11==0.16.0
+ + hypothesis==6.175.0
+ + idna==3.22
+ + immutabledict==4.3.1
+ + iniconfig==2.3.1
+ + jsonschema==4.26.0
+ + jsonschema-path==0.5.0
+ + jsonschema-specifications==2025.9.1
+ + lazy-object-proxy==1.13.1
+ + librt==0.17.0
+ + mypy==2.4.1
+ + mypy-extensions==1.2.0
+ + numpy==2.5.5
+ + openapi-schema-validator==0.9.0
+ + openapi-spec-validator==0.9.0
+ + opentelemetry-api==1.46.1
+ + ortools==9.15.6755
+ + packaging==26.4
+ + pandas==3.1.2
+ + pathable==0.6.0
+ + pathspec==1.1.1
+ + pika==1.5.2
+ + pluggy==1.7.0
+ + prometheus-client==0.26.0
+ + protobuf==6.33.6
+ + psycopg==3.3.10
+ + psycopg-binary==3.3.10
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-settings==2.16.4
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pytest-cov==7.1.0
+ + python-dateutil==4.0.0
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.5
+ + referencing==0.37.0
+ + rfc3339-validator==0.1.4
+ + rpds-py==2026.9.1
+ + ruff==0.17.7
+ + six==1.17.0
+ + sortedcontainers==2.4.0
+ + starlette==1.10.0
+ + types-pika==1.2.0b1
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + tzdata==2026.6
+ + uvicorn==0.57.0
+cd apps/web && npm ci && ./node_modules/.bin/playwright install chromium
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 243 packages, and audited 250 packages in 2s
+
+71 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+make build
+make[1]: Entering directory '<repo>/.local/kit-1826f5c'
+scripts/maven package
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 19 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 44 source files with javac [debug parameters release 21] to target/classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into <repo>/.local/kit-1826f5c/services/core/./target/generated-spring-modulith/javadoc.json.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] skip non existing resourceDirectory <repo>/.local/kit-1826f5c/services/core/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.ArchitectureTest
+08:25:54.414 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.790 s -- in com.atlas.ArchitectureTest
+[INFO] Running com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Running com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Running com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Running com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ core ---
+[INFO] Building jar: <repo>/.local/kit-1826f5c/services/core/target/atlas.jar
+[INFO]
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ core ---
+[INFO] Replacing main artifact <repo>/.local/kit-1826f5c/services/core/target/atlas.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/.local/kit-1826f5c/services/core/target/atlas.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.002 s
+[INFO] Finished at: 2026-12-16T08:25:56-03:00
+[INFO] ------------------------------------------------------------------------
+npm --prefix apps/web run build
+
+> atlas-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 2397 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.39 kB │ gzip:   0.28 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/Materials-CnQcSUV2.css                           2.56 kB │ gzip:   1.02 kB
+dist/assets/index-DDHDYKUR.css                              16.37 kB │ gzip:   4.84 kB
+dist/assets/plus-Ba2Yo7lN.js                                 0.18 kB │ gzip:   0.16 kB
+dist/assets/arrow-left-D1W9byZz.js                           0.19 kB │ gzip:   0.17 kB
+dist/assets/trash-DpejJRDy.js                                0.37 kB │ gzip:   0.24 kB
+dist/assets/Permissions-DzNTKoXt.js                          4.37 kB │ gzip:   1.75 kB
+dist/assets/Demand-DjnVPAl-.js                               9.05 kB │ gzip:   3.15 kB
+dist/assets/Orders-DbuAW10w.js                              11.83 kB │ gzip:   4.19 kB
+dist/assets/Purchases-Dy8wT6Vx.js                           24.35 kB │ gzip:   6.82 kB
+dist/assets/Materials-w-NEAIA8.js                           48.41 kB │ gzip:  13.28 kB
+dist/assets/Catalog-FjcPKzSU.js                            139.90 kB │ gzip:  43.13 kB
+dist/assets/index-BwSv_HMz.js                              375.07 kB │ gzip: 111.88 kB
+
+✓ built in 387ms
+scripts/compose build
+STEP 1/6: FROM docker.io/library/nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+[1/2] STEP 1/1: FROM ghcr.io/astral-sh/uv@sha256:3af4716e991d6956a41e573eab705d0ee08500cd829ed30293eb8472f372c65a AS uv
+STEP 1/5: FROM docker.io/library/eclipse-temurin@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+STEP 2/5: COPY target/atlas.jar /app.jar
+STEP 2/6: COPY nginx.conf /etc/nginx/nginx.conf
+--> Using cache ccfec7211646cacd8d63619fc1cde69c4a665335699f041cb91f48146c02d58d
+--> ccfec7211646
+STEP 3/6: COPY dist /srv
+--> Using cache 8594aea4ac640dd29de753850683ce2bebea9ec6a7ff981cc5a08d6694abd74b
+--> 8594aea4ac64
+STEP 4/6: COPY start.sh /start.sh
+--> Using cache f41d3bcccb83ab5982207b978328a9ae90e99f481edf1bd685bf83b0d3d24ad7
+--> f41d3bcccb83
+STEP 5/6: USER nginx
+--> Using cache 1b168efaf012c1f67e6c78013e3817a2065253d2c1cc221ccb5b2ec93057a3b1
+--> 1b168efaf012
+STEP 6/6: ENTRYPOINT ["sh","/start.sh"]
+--> 1162a58c0608
+STEP 3/5: RUN mkdir -p /var/lib/atlas && chown 10001:10001 /var/lib/atlas && chmod 700 /var/lib/atlas
+--> Using cache 2118225883ccaaa51d2116f75d673ff05ebfaa20199284ae28d8513aa151c628
+COMMIT localhost/atlas-web:0.1.0-atlas_test_factory_1826f5c_a198a622c0
+--> 2118225883cc
+Successfully tagged localhost/atlas-web:0.1.0-atlas_test_factory_1826f5c_a198a622c0
+Successfully tagged localhost/atlas-web:0.1.0-atlas_lite
+2118225883ccaaa51d2116f75d673ff05ebfaa20199284ae28d8513aa151c628
+--> 8179ddc08adf
+STEP 4/5: USER 10001
+--> 9390f2a81514
+STEP 5/5: ENTRYPOINT ["java","-Xmx448m","-jar","/app.jar"]
+--> 8de7d3c8e6ce
+[2/2] STEP 1/8: FROM docker.io/library/python@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4
+COMMIT localhost/atlas-core:0.1.0-atlas_test_factory_1826f5c_a198a622c0
+--> 7f162e4a5385
+Successfully tagged localhost/atlas-core:0.1.0-atlas_test_factory_1826f5c_a198a622c0
+7f162e4a53853379eae5a3d34f9bdd993fb8633abdc53e42e227ff44eeb0f8cb
+[2/2] STEP 2/8: COPY --from=uv /uv /bin/uv
+--> Using cache ad2988594c4452a5005487ee7fd72769d17c13aff927c626bab9961bd7e2dec8
+--> ad2988594c44
+[2/2] STEP 3/8: WORKDIR /app
+--> Using cache 5fcf7fb06e45163caba0b381d8a78384387655c54a471d9a519b6bc6ab89f7c1
+--> 5fcf7fb06e45
+[2/2] STEP 4/8: COPY pyproject.toml uv.lock ./
+--> Using cache 278761f0041df6eac302b818ae9ce3b39793df25b399128ab7197dc2b245d33e
+--> 278761f0041d
+[2/2] STEP 5/8: RUN uv sync --frozen --no-dev --no-cache
+--> Using cache 0d85f7c759b7ae3692758a4bae49f18b3e8e2b6abe66d7e3db820d6ce0761c75
+--> 0d85f7c759b7
+[2/2] STEP 6/8: COPY atlas_engine atlas_engine
+--> Using cache f1e898754336fc4205357b5f33b3c3dcd1488ef70dfd44d3ec17f220fad2264d
+--> f1e898754336
+[2/2] STEP 7/8: USER 10001
+--> Using cache 26caeb684bceb8b494b74f5b697d5650781c932709daf9a02975c1a405b0cb87
+--> 26caeb684bce
+[2/2] STEP 8/8: CMD [".venv/bin/uvicorn","atlas_engine.main:app","--host","0.0.0.0","--no-access-log","--log-level","warning"]
+--> Using cache 89e82524583a75f1ad6b7fe4e0e71875bd9baf6e21f6b036bb895a40e6c84678
+[2/2] COMMIT localhost/atlas-engine:0.1.0-atlas_test_factory_1826f5c_a198a622c0
+--> 89e82524583a
+Successfully tagged localhost/atlas-engine:0.1.0-atlas_test_factory_1826f5c_a198a622c0
+Successfully tagged localhost/atlas-engine:0.1.0-atlas_test_acf0038
+89e82524583a75f1ad6b7fe4e0e71875bd9baf6e21f6b036bb895a40e6c84678
+make[1]: Leaving directory '<repo>/.local/kit-1826f5c'
+scripts/compose up -d
+78a597fc554ba8e733c9e723a7c3090686bb156eda5a212130249ac1ad5c4abd
+854a463f65bc934c97cc211cf346330660de90d93165586b56e09ef95b63db11
+ddef157188c780a48d7c5bcd5d095bbf6566cf98184a9355e0c5b00b3ac91eb8
+900ee50050c8381e6d930ff4423f8f006e2cb39c232aec203ec7da54bccec78c
+22a41bf5a8b1a9cc337506db8beb4186b99532eec24e1660dc5b14ce67af3307
+1507b374b3b5cc753794d66f0545ba6adf8d5c4e73054c4e6784489a9ab6529f
+8e02939334367a6c31131f484be40132e9e5175ae00acae0605ee78a8a05eb75
+atlas_test_factory_1826f5c_a198a622c0_db_1
+atlas_test_factory_1826f5c_a198a622c0_broker_1
+atlas_test_factory_1826f5c_a198a622c0_core_1
+atlas_test_factory_1826f5c_a198a622c0_auth_1
+atlas_test_factory_1826f5c_a198a622c0_engine_1
+atlas_test_factory_1826f5c_a198a622c0_web_1
+scripts/wait
+atlas_test_factory_1826f5c_a198a622c0_db_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_broker_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_core_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_auth_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_engine_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_web_1 healthy
+fixture=demo seed=42
+BEGIN
+INSERT 0 2
+INSERT 0 6
+UPDATE 6
+COMMIT
+BEGIN
+SET
+INSERT 0 8
+INSERT 0 12
+INSERT 0 8
+INSERT 0 16
+INSERT 0 4
+INSERT 0 4
+INSERT 0 4
+INSERT 0 2
+COMMIT
+BEGIN
+SET
+INSERT 0 2
+INSERT 0 6
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+COMMIT
+BEGIN
+SET
+SELECT 1
+SELECT 35
+INSERT 0 35
+SELECT 35
+DO
+INSERT 0 35
+INSERT 0 70
+INSERT 0 32
+INSERT 0 35
+INSERT 0 72
+DO
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 5
+INSERT 0 6
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 3
+COMMIT
+BEGIN
+SET
+INSERT 0 2
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 2
+INSERT 0 4
+INSERT 0 120
+COMMIT
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12
+fixture=demo seed=42
+BEGIN
+INSERT 0 0
+INSERT 0 0
+UPDATE 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+SELECT 1
+SELECT 35
+INSERT 0 0
+SELECT 35
+DO
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+DO
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12
+scripts/browser -g 'G0.*autenticação'
+
+Running 1 test using 1 worker
+
+(node:2583257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+job b388c8dc-1387-484c-8683-6e4a1e2a6238 SUCCEEDED 2300 g
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.2s)
+
+  1 passed (3.9s)
+scripts/contracts
+../../.local/core.json: OK
+✨ openapi-typescript 7.13.0
+🚀 ../../.local/core.json → ../../.local/schema.d.ts [121.2ms]
+
+Running 1 test using 1 worker
+
+(node:2584729) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+KIT-A compras 30 A a 500 e 15 B a 1000 centavos. Duas inspeções de recebimento.
+KIT-A 0b6f4e18-0dfb-468e-8cf2-ccc53756c837 consumo 40 A e 20 B, custo padrão 40000 + 10000 = 50000, 2500 por kit. Quarentena 20, alocação recusada, aprovação 20, reservas 12 e 8.
+  ✓  1 e2e/kit.spec.ts:13:3 › KIT-A integrado | pedidos, MRP, compras, produção, inspeção e alocação (59.6s)
+
+  1 passed (1.0m)
+atlas_test_factory_1826f5c_a198a622c0_db_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_broker_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_core_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_auth_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_engine_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+ 18      | t
+ 19      | t
+(19 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+         7 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ PlanComputed             |      2 |         2 |        2
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ QualityPassed            |      1 |         1 |        1
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |      8 |         8 |        8
+ StockReleased            |      4 |         4 |        4
+ StockReserved            |      6 |         6 |        6
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+(24 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+         2 |        45 |     30000
+(1 row)
+
+ released | linked
+----------+--------
+        2 |      2
+(1 row)
+
+   state   | schedules | operations
+-----------+-----------+------------
+ SUCCEEDED |         1 |          2
+(1 row)
+
+ released_orders | holds | allocated
+-----------------+-------+-----------
+               1 |     4 |        60
+(1 row)
+
+ verdict | batches | good | scrap | material_cents | conversion_cents
+---------+---------+------+-------+----------------+------------------
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+(1 row)
+
+DO
+atlas_test_factory_1826f5c_a198a622c0_core_1
+atlas_test_factory_1826f5c_a198a622c0_db_1
+atlas_test_factory_1826f5c_a198a622c0_web_1
+atlas_test_factory_1826f5c_a198a622c0_broker_1
+atlas_test_factory_1826f5c_a198a622c0_engine_1
+atlas_test_factory_1826f5c_a198a622c0_auth_1
+atlas_test_factory_1826f5c_a198a622c0_web_1
+atlas_test_factory_1826f5c_a198a622c0_engine_1
+atlas_test_factory_1826f5c_a198a622c0_auth_1
+atlas_test_factory_1826f5c_a198a622c0_core_1
+atlas_test_factory_1826f5c_a198a622c0_broker_1
+atlas_test_factory_1826f5c_a198a622c0_db_1
+78a597fc554ba8e733c9e723a7c3090686bb156eda5a212130249ac1ad5c4abd
+atlas_test_factory_1826f5c_a198a622c0_default
+scripts/compose up -d
+24750c4eedcc608e1716d2638a81885830701f135aded7a7c241557df5a8a755
+67c4705eb7ce0c3d59e0a34365641710cd51f8929e9e5866a092e136dfc7c635
+7ecb48ba2c852ae3419ea4d83048f0ee173ba35c88836c9d4576dab3cbe8ca77
+8ecab45327a575aaabdb2cfdd322fff06be6918cd4b4dc25729a7fce1d5253fa
+03edc9a896841aff3392dbb5aa4b532babf03c086e7fe3bb75dd5cb6e10f9d1a
+38b34d369b28cf48010d21768f00e926d277b52cfefc5f0784efc014e248079d
+66b5161bc59d71a1d13623884c8ada6b7ca671fe2538d39c9222c46e4df93ddb
+atlas_test_factory_1826f5c_a198a622c0_db_1
+atlas_test_factory_1826f5c_a198a622c0_broker_1
+atlas_test_factory_1826f5c_a198a622c0_core_1
+atlas_test_factory_1826f5c_a198a622c0_auth_1
+atlas_test_factory_1826f5c_a198a622c0_engine_1
+atlas_test_factory_1826f5c_a198a622c0_web_1
+scripts/wait
+atlas_test_factory_1826f5c_a198a622c0_db_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_broker_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_core_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_auth_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_engine_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_web_1 healthy
+
+Running 1 test using 1 worker
+
+(node:2592101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/kit.spec.ts:312:3 › KIT-A persistido | genealogia, inspeção e duas alocações (1.5s)
+
+  1 passed (1.9s)
+atlas_test_factory_1826f5c_a198a622c0_db_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_broker_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_core_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_auth_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_engine_1 healthy
+atlas_test_factory_1826f5c_a198a622c0_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+ 18      | t
+ 19      | t
+(19 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+         7 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ PlanComputed             |      2 |         2 |        2
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ QualityPassed            |      1 |         1 |        1
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |      8 |         8 |        8
+ StockReleased            |      4 |         4 |        4
+ StockReserved            |      6 |         6 |        6
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+(24 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+         2 |        45 |     30000
+(1 row)
+
+ released | linked
+----------+--------
+        2 |      2
+(1 row)
+
+   state   | schedules | operations
+-----------+-----------+------------
+ SUCCEEDED |         1 |          2
+(1 row)
+
+ released_orders | holds | allocated
+-----------------+-------+-----------
+               1 |     4 |        60
+(1 row)
+
+ verdict | batches | good | scrap | material_cents | conversion_cents
+---------+---------+------+-------+----------------+------------------
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+(1 row)
+
+DO
+atlas_test_factory_1826f5c_a198a622c0_web_1
+atlas_test_factory_1826f5c_a198a622c0_auth_1
+atlas_test_factory_1826f5c_a198a622c0_engine_1
+atlas_test_factory_1826f5c_a198a622c0_db_1
+atlas_test_factory_1826f5c_a198a622c0_core_1
+atlas_test_factory_1826f5c_a198a622c0_broker_1
+atlas_test_factory_1826f5c_a198a622c0_web_1
+atlas_test_factory_1826f5c_a198a622c0_engine_1
+atlas_test_factory_1826f5c_a198a622c0_auth_1
+atlas_test_factory_1826f5c_a198a622c0_core_1
+atlas_test_factory_1826f5c_a198a622c0_broker_1
+atlas_test_factory_1826f5c_a198a622c0_db_1
+24750c4eedcc608e1716d2638a81885830701f135aded7a7c241557df5a8a755
+atlas_test_factory_1826f5c_a198a622c0_default
+exit 0
