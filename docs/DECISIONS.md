@@ -17,3 +17,6 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [011](adr/011-stock-risk.md) | Consumo interno e indicadores |
 | [012](adr/012-delegation.md) | Autoridade e revogação de vínculos |
 | [013](adr/013-export-storage.md) | Arquivos CSV e armazenamento local |
+| [014](adr/014-orders.md) | Reserva comercial e entrega de eventos |
+| [015](adr/015-procurement.md) | Compras, custos e atrasos de fornecedores |
+| [016](adr/016-demand.md) | Demanda, média móvel e consumo de previsão |
