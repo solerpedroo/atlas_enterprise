@@ -31,3 +31,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [025](adr/025-production-metrics.md) | Escopo dos indicadores, perdas, calendário e OEE da ordem |
 | [026](adr/026-quality-disposition.md) | Retrabalho manual, reinspeção e descarte em quarentena |
 | [027](adr/027-factory-replanning.md) | Incidentes, ordens congeladas e aplicação de nova programação |
+| [028](adr/028-warehouse.md) | Endereços em mm, limites de ocupação e integração com o ledger |
