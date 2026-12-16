@@ -388,6 +388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturing/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recentRuns"];
+        put?: never;
+        post: operations["submitMaterials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["materialDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/memberships": {
         parameters: {
             query?: never;
@@ -927,6 +959,17 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        Calculation: {
+            algorithmId?: string;
+            /** Format: int64 */
+            durationMs?: number;
+            inputHash?: string;
+            periods?: components["schemas"]["MaterialPeriod"][];
+            reason?: string;
+            status?: string;
+            /** Format: int32 */
+            version?: number;
+        };
         DebitNote: {
             document: string;
             /** Format: uuid */
@@ -1135,6 +1178,67 @@ export interface components {
             mode: string;
             /** Format: uuid */
             source: string;
+        };
+        MaterialCommand: {
+            /** Format: int32 */
+            horizon?: number;
+            /** Format: uuid */
+            productId: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        MaterialDetail: {
+            calculation?: components["schemas"]["Calculation"];
+            job?: components["schemas"]["MaterialJob"];
+        };
+        MaterialJob: {
+            /** Format: date-time */
+            createdAt?: string;
+            failure?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: int32 */
+            horizon?: number;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: date */
+            startDay?: string;
+            state?: string;
+        };
+        MaterialPeriod: {
+            /** Format: uuid */
+            bomId?: string;
+            /** Format: int64 */
+            closing?: number;
+            /** Format: int32 */
+            day?: number;
+            /** Format: int64 */
+            expired?: number;
+            /** Format: int64 */
+            gross?: number;
+            kind?: string;
+            /** Format: int64 */
+            net?: number;
+            /** Format: int64 */
+            opening?: number;
+            /** Format: int64 */
+            planned?: number;
+            /** Format: int32 */
+            releaseDay?: number;
+            /** Format: int64 */
+            scheduled?: number;
+            sku?: string;
+            /** Format: int64 */
+            starts?: number;
+            /** Format: int64 */
+            unmet?: number;
+            warning?: string;
         };
         Membership: {
             name?: string;
@@ -2408,6 +2512,83 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    recentRuns: {
+        parameters: {
+            query: {
+                siteId: string;
+                productId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MaterialJob"][];
+                };
+            };
+        };
+    };
+    submitMaterials: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialCommand"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MaterialJob"];
+                };
+            };
+        };
+    };
+    materialDetail: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MaterialDetail"];
                 };
             };
         };
