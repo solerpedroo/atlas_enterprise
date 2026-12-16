@@ -1,0 +1,9 @@
+# 032 · Execução de picking e divergências
+
+A abertura valida novamente a planta, o SHA-256 da entrada, os vínculos, a validade das parcelas e a proposta completa. O Core bloqueia a planta e as reservas em ordem estável e atribui cada movimento de reserva uma única vez. O histórico inclui propostas que ficaram inviáveis depois do cálculo. Uma onda pode reunir pedidos distintos. Cada viagem exige sequência e admite outra viagem independente. A revisão da planta fica bloqueada enquanto há coleta ou falta pendente.
+
+A leitura informa SKU, lote, quantidade, versão da tarefa e versão do saldo. Uma confirmação completa libera o vínculo na origem, transfere o lote para a pré-expedição e restaura a mesma reserva no destino em uma transação. O físico global e a alocação comercial permanecem constantes. A liberação por cancelamento ou expiração usa o saldo líquido de cada posição. Mercadoria já movimentada continua no destino, disponível após a liberação. Não há despacho.
+
+Uma coleta incompleta exige operador de estoque e conferência física do lote inteiro, inclusive as unidades encontradas. A diferença deve corresponder à falta. A parcela permanece na origem. O Core registra a exceção e a contagem. Um administrador distinto identifica a reserva e justifica o ajuste. A aprovação libera todas as parcelas dessa reserva, inclusive as já transferidas, cancela suas tarefas e reconcilia somente a posição contada. O pedido mantém a demanda em aberto para realocação. Outras reservas e bloqueios prevalecem. Se a versão de estoque mudou, a contagem fica obsoleta e a tarefa ativa volta à conferência.
+
+O diário armazena ator, comando idempotente, motivo e estados. A outbox registra início, transferência e comunicação de falta. O saldo segue a trilha de movimentos. A integração verifica cada tarefa contra a rota, o lote, as duas pernas da transferência, os vínculos líquidos e os ajustes aprovados.
