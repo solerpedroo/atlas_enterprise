@@ -21,8 +21,15 @@ class Execution {
   private final Factory factory;
   private final ProductionStock inventory;
   private final Journal journal;
+  private final ProductionMetrics metrics;
 
-  Execution(JdbcClient db, Factory factory, ProductionStock inventory, Journal journal) {
+  Execution(
+      JdbcClient db,
+      Factory factory,
+      ProductionStock inventory,
+      Journal journal,
+      ProductionMetrics metrics) {
+    this.metrics = metrics;
     this.db = db;
     this.factory = factory;
     this.inventory = inventory;
@@ -97,7 +104,11 @@ class Execution {
       String reason) {}
 
   record WorkDetail(
-      WorkState order, List<Task> tasks, List<SourceLot> inputs, ProductionBatch output) {}
+      WorkState order,
+      List<Task> tasks,
+      List<SourceLot> inputs,
+      ProductionBatch output,
+      ProductionMetrics.Indicators indicators) {}
 
   private WorkState state(UUID tenant, UUID site, UUID id) {
     return db.sql(
@@ -168,7 +179,13 @@ class Execution {
             .params(tenant, id)
             .query(SourceLot.class)
             .list();
-    return new WorkDetail(order, tasks(tenant, id), inputs, batch(tenant, id));
+    var output = batch(tenant, id);
+    return new WorkDetail(
+        order,
+        tasks(tenant, id),
+        inputs,
+        output,
+        output == null ? null : metrics.measure(tenant, siteId, id, order.quantity, output));
   }
 
   private static void check(boolean ok) {
