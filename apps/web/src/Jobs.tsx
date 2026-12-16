@@ -63,7 +63,11 @@ export function Jobs({ member }: { member: Membership }) {
       void client.invalidateQueries({ queryKey: ["jobs", tenant] });
     },
   });
-  const selected = jobs.data?.find((j) => j.id === id) ?? jobs.data?.[0];
+  const selected =
+    jobs.data?.find((j) => j.id === id) ??
+    (id && submit.data?.id === id && page === 0 && jobs.isFetching
+      ? submit.data
+      : jobs.data?.[0]);
   return (
     <>
       <div className="heading">
