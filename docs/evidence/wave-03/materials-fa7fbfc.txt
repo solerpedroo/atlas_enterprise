@@ -1,0 +1,78 @@
+V14 · árvore fa7fbfc · lite
+scripts/browser -g MFG-01
+BOM e3537289-719f-4588-bd5d-e1a947901f20 ciclo futuro 422, períodos disjuntos aceitos, corrida 200/422, planejador 403, outra empresa 404
+  ✓  1 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (1.3s)
+Fábrica FAB-01 MECB5F8B9 duas versões na mesma data, 100% e 95,25%, histórico conferido no perfil de leitura
+  ✓  2 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (2.8s)
+  2 passed (4.6s)
+exit 0
+scripts/integration
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+(14 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+        65 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ BomPublished             |     23 |        23 |       23
+ DemandRevised            |     18 |        18 |       18
+ GoodsReceived            |     33 |        33 |       33
+ OrderAllocationRequested |      4 |         4 |        4
+ OrderCancelled           |      7 |         7 |        7
+ OrderConfirmed           |     18 |        18 |       18
+ OrderCreated             |     18 |        18 |       18
+ PurchaseApproved         |     30 |        30 |       30
+ PurchaseCancelled        |      5 |         5 |        5
+ PurchaseOrdered          |     21 |        21 |       21
+ PurchaseReceived         |     18 |        18 |       18
+ PurchaseRequested        |     35 |        35 |       35
+ PurchaseReturned         |     10 |        10 |       10
+ StockMoved               |     14 |        14 |       14
+ StockReleased            |     27 |        27 |       27
+ StockReserved            |     23 |        23 |       23
+ SupplierDelayed          |      3 |         3 |        3
+(17 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+        28 |       190 |    111000
+(1 row)
+
+DO
+exit 0
+scripts/contracts
+../../.local/core.json: OK
+✨ openapi-typescript 7.13.0
+🚀 ../../.local/core.json → ../../.local/schema.d.ts [85.6ms]
+exit 0
