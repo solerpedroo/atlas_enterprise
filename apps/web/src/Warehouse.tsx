@@ -1,3 +1,4 @@
+import { Docks } from "./Docks";
 import { Packing } from "./Packing";
 import { Picking, type PickRoute } from "./Picking";
 import { Putaway } from "./Putaway";
@@ -291,6 +292,15 @@ export default function Warehouse({
         />
       )}
       {floor && <Packing tenant={tenant} site={site.id} writable={writable} />}
+      {floor && (
+        <Docks
+          tenant={tenant}
+          site={site.id}
+          writable={writable}
+          zone={site.zone}
+          docks={places.filter((p) => p.kind === "DOCK")}
+        />
+      )}
       {shown && (
         <section>
           <header>
