@@ -1,0 +1,142 @@
+Clone limpo 9d45d4b, COMPOSE_PROJECT_NAME=atlas_test_wms_9d45d4b
+sed 's/compose down -v/compose down/' scripts/ci > ../ci-local.sh
+timeout 1500 bash ../ci-local.sh
+Extrato da execução em test com volumes preservados
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.580 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+✓ 2959 modules transformed.
+✓ built in 553ms
+DO
+micro pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins 4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1|2|60
+DO
+micro pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins 4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1|2|60
+  ✓  1 e2e/micro.spec.ts:9:3 › G2 micro | 12 domésticos, 8 exportados e cancelamento pré-despacho (2.2s)
+  1 passed (2.9s)
+DO
+ positions | physical | reserved | blocked
+         4 |        0 |        0 |       0
+DO
+DO
+ bins | occupied | mass_g | volume_mm3
+  120 |        0 |      0 |          0
+DO
+DO
+DO
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins 39|80|3|30|38|2|15|0|0|1|3|6|COMP-A=2,COMP-B=1|12|120
+DO
+DO
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins 39|80|3|30|38|2|15|0|0|1|3|6|COMP-A=2,COMP-B=1|12|120
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 12 source files
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.174 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.090 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+36 passed, 2 warnings in 1.94s
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+scripts/test-ledger
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.648 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.66 s -- in com.atlas.manufacturing.FactoryIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.912 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.396 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.975 s -- in com.atlas.warehouse.WarehouseIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.857 s -- in com.atlas.inventory.LedgerIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+scripts/integration
+DO
+ positions | physical | reserved | blocked
+         4 |        0 |        0 |       0
+DO
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        0 |      0 |          0
+DO
+../../.local/core.json: OK
+scripts/browser --grep-invert 'restart|G2 micro'
+  ✓   1 e2e/audit.spec.ts:6:1 › IAM-04 | recusa sem corpo e cadeia de auditoria do job (2.8s)
+  ✓   2 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (2.8s)
+  ✓   3 e2e/delays.spec.ts:6:1 › PUR-03 | prazo revisado afeta a promessa e preserva o preço e a data contratados (4.2s)
+  ✓   4 e2e/demand.spec.ts:6:1 › ORD-04 | revisão, previsão, consumo pelos pedidos e isolamento (3.8s)
+  ✓   5 e2e/execution.spec.ts:7:1 › MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção (25.2s)
+  ✓   6 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (2.6s)
+  ✓   7 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.1s)
+  ✓   8 e2e/foundation.spec.ts:44:1 › G0 | separação de empresas e auditor sem mutação (735ms)
+  ✓   9 e2e/inventory.spec.ts:11:1 › G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento (1.6s)
+  ✓  10 e2e/inventory.spec.ts:199:1 › G1 | estoque no navegador confere com saldo persistido e liberação (1.4s)
+  ✓  11 e2e/inventory.spec.ts:243:1 › INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro papel (1.7s)
+  ✓  12 e2e/inventory.spec.ts:349:1 › IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor (2.7s)
+  ✓  13 e2e/inventory.spec.ts:448:1 › INV-04 | expiração no relógio operacional libera a reserva uma vez (1.1m)
+  ✓  14 e2e/inventory.spec.ts:494:1 › INV-03 | receber, inspecionar e transferir pelo navegador (4.9s)
+  ✓  15 e2e/issues.spec.ts:6:1 › INV-06 | consumo, devolução vinculada, filtros, cobertura e descarte (5.5s)
+  ✓  16 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (8.5s)
+  ✓  17 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (2.4s)
+  ✓  18 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (3.2s)
+  ✓  19 e2e/mrp.spec.ts:8:1 › ALG-01 | dois pedidos, previsão, quarentena, material compartilhado e snapshot (5.1s)
+  ✓  20 e2e/network.spec.ts:6:1 › NET-01 e NET-02 | calendário, parceiros, versões e isolamento da rede (3.0s)
+  ✓  21 e2e/orders.spec.ts:6:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (3.2s)
+  ✓  22 e2e/permissions.spec.ts:6:1 › IAM-03 | delegação limitada, revogação e troca de contexto (21.0s)
+  ✓  23 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.4s)
+  ✓  24 e2e/purchases.spec.ts:203:1 › PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interface (3.2s)
+  ✓  25 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.4s)
+  ✓  26 e2e/release.spec.ts:9:1 › MFG-03 MFG-05 | duas alçadas, calendário obsoleto e reserva FEFO atômica (7.3s)
+TWIN-02 b84050d9-5fee-41d2-9c0c-448c977713f2 máquina 36595200-9457-4591-958d-7b7465428195 revisões 1 2 3 4 histórico imutável, fora do escopo 404
+  ✓  27 e2e/scene.spec.ts:6:1 › TWIN-02 | parada temporizada, revisão imutável e isolamento da cena (9.2s)
+TWIN-02 cf0e8d6d-8c34-4bd0-a131-ffaef575fde5 seis máquinas, seleção por raycast, falha MON-02, revisão 7 recarga e fallback a 390 px
+  ✓  28 e2e/scene.spec.ts:84:1 › TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda do contexto (5.9s)
+  ✓  29 e2e/schedule.spec.ts:8:1 › MFG-02 | calendário, alternativas, conflito, versão e acesso por fábrica (5.8s)
+OIDC renewed ms 240083 previous credential denied ms 360220
+  ✓  30 e2e/session.spec.ts:3:1 › IAM-01 | renovação automática e rejeição da credencial expirada (6.0m)
+WMS-01 d85ef0c9-6d5f-4d6f-ba05-5bd06d803c55 6e4b2c68-5989-43ec-b684-eaf4828cd119 140524df-b994-495f-9530-4ef3d8656bc6 dois lotes, 3000 g, 10000000 mm³. Disputa 200/409, isolamento 404, edição da doca na revisão 5.
+  ✓  31 e2e/warehouse.spec.ts:7:1 › WMS-01 | geometria, concorrência entre lotes, capacidade e isolamento (3.0s)
+  31 passed (9.6m)
+scripts/integration
+DO
+ positions | physical | reserved | blocked
+        38 |        0 |        0 |       0
+DO
+ WarehouseLayoutChanged   |      5 |         5 |        5
+DO
+ bins | occupied | mass_g | volume_mm3
+  182 |        1 |   3000 |   10000000
+DO
+scripts/restart-test
+  ✓  1 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (2.1s)
+  ✓  2 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.1s)
+  ✓  3 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (5.4s)
+  ✓  4 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.3s)
+  ✓  5 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.4s)
+  5 passed (13.8s)
+  ✓  1 e2e/files.spec.ts:73:1 › restart | arquivo preserva conteúdo e checksum (1.2s)
+  ✓  2 e2e/foundation.spec.ts:78:1 › restart | resultado permanece após reinício (411ms)
+  ✓  3 e2e/micro.spec.ts:91:3 › restart | micro mantém eventos, quantidades e estado dos três pedidos (488ms)
+  ✓  4 e2e/purchases.spec.ts:190:1 › restart | custos, situação e movimentos de compra persistem (427ms)
+  4 passed (3.1s)
+DO
+ positions | physical | reserved | blocked
+        40 |        0 |        0 |       0
+DO
+ WarehouseLayoutChanged   |      5 |         5 |        5
+DO
+ bins | occupied | mass_g | volume_mm3
+  182 |        1 |   3000 |   10000000
+DO
+exit 0
