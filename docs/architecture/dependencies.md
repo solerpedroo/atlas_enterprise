@@ -14,3 +14,4 @@ Inventário direto de G0. As versões transitivas estão no package-lock.json, u
 | Inter via Fontsource | 5.3.2 | OFL-1.1 |
 | Podman e podman-compose | 6.2.1, 1.5.0 | Apache-2.0, GPL-2.0 |
 | [OR-Tools](https://pypi.org/project/ortools/9.15.6755/) no motor | 9.15.6755 | Apache-2.0 |
+| Three.js, React Three Fiber, Drei, Zustand, tipos de Three.js | 0.187.0, 9.8.2, 10.7.9, 5.1.0, 0.187.0 | MIT |
