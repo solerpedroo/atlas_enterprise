@@ -1,0 +1,11 @@
+# 016 · Demanda independente e saldo por período
+
+Decisão da Onda 2. A projeção diária é uma consulta síncrona de leitura repetível no core, limitada a 366 dias futuros, 365 de histórico e janela de 1 a 90. Não cria plano aprovado nem altera estoque. O cálculo de otimização com snapshots e jobs permanece no motor. Este recorte evita uma segunda cópia defasada das reservas para uma consulta de um único produto e unidade.
+
+O planejador informa observações passadas e planos presentes ou futuros como totais incluindo pedidos. O dia segue o fuso da unidade. A ausência de medição é diferente de zero. A revisão acrescenta uma linha com a próxima versão, protegida por unicidade e chave idempotente. A última revisão é a vigente. O teste retrospectivo prevê cada dia pela média da janela imediatamente anterior completa, sem usar o valor do dia avaliado. O MAE divide a soma dos erros absolutos pelo número de comparações. O WAPE divide a mesma soma pelo volume observado nessas comparações. Denominador zero resulta em N/A.
+
+O nível da última janela completa fica constante no horizonte. Para o cálculo em unidades inteiras usa-se o inteiro mais próximo, com empate para cima. Um plano manual substitui a média daquele dia. Sem média ou plano valem apenas os compromissos. Somar a previsão inteira aos pedidos inflaria a demanda. Por isso a parcela independente é o máximo entre zero e o plano menos os pedidos confirmados do dia.
+
+A necessidade a cobrir soma a parcela independente e o saldo ainda não reservado dos pedidos confirmados. Atrasados não reservados entram uma vez no primeiro dia. O estoque inicial já exclui reservas e bloqueios. O cálculo elimina vencidos antes do uso, consome primeiro a menor validade e considera cada recebimento pendente a partir da chegada prevista. O uso projetado de compras supõe inspeção favorável e validade ainda desconhecida. Uma entrada posterior não apaga a falta registrada antes dela. O ATP físico exclui todas as compras futuras. A projeção não calcula segurança, produção ou substituição de SKU.
+
+Ver DemandProjectionTest, demand.spec.ts e a evidência do ensaio comercial. Na série 10, 20, 30, 10 com janela 2, o teste retrospectivo compara 15 com 30 e 25 com 10. MAE 15, WAPE 30/40 e nível futuro 20.
