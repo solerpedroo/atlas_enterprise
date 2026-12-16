@@ -1,0 +1,7 @@
+# 023 · Consumo, encerramento e quarentena de produção
+
+O Core serializa comandos por fábrica e verifica alçada, versão da ordem e chave de idempotência. O primeiro início baixa somente os lotes sob reserva da ordem, na mesma transação do apontamento. Cancelar antes do primeiro início libera reservas sem consumo. A operação anterior precisa estar concluída, a janela precisa ter começado e a máquina deve estar em turno e disponível. O índice único sobre a execução aberta mantém a exclusividade inclusive em pausa.
+
+Os horários apontados medem o trabalho realizado. O cronograma fornece estimativas e a passagem do tempo não encerra uma operação. A pausa mantém o motivo na auditoria e acumula duração na retomada. O encerramento exige o fim das operações e a conciliação de boas e refugadas com a quantidade da ordem. O custo de material registra preço padrão e versão dos componentes na baixa. A transformação é informada em centavos. O custeio por aquisição e o rateio integrado seguem pendentes.
+
+A quantidade boa entra bloqueada. Somente a aprovação da inspeção permite desbloqueio. Uma reprovação abre ocorrência e conserva o bloqueio. Uma proteção no banco impede liberar o acabado por ajuste genérico ou devolver o material consumido como saída comum. A genealogia conecta reserva, baixa, ordem, lote e resultado de inspeção. Ainda faltam a destinação da ocorrência e o fluxo de retrabalho.
