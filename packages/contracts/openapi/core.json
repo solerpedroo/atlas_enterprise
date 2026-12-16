@@ -161,6 +161,87 @@
                 ],
                 "type": "object"
             },
+            "BomHistory": {
+                "properties": {
+                    "latest": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "rows": {
+                        "items": {
+                            "$ref": "#/components/schemas/BomRow"
+                        },
+                        "type": "array"
+                    },
+                    "today": {
+                        "format": "date",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "BomLine": {
+                "properties": {
+                    "componentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "uom": {
+                        "minLength": 1,
+                        "pattern": "UN|G|ML",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "componentId",
+                    "uom"
+                ],
+                "type": "object"
+            },
+            "BomRow": {
+                "properties": {
+                    "componentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "currentVersion": {
+                        "type": "boolean"
+                    },
+                    "effectiveFrom": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "uom": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "yieldBps": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Bucket": {
                 "properties": {
                     "allocated": {
@@ -1281,6 +1362,61 @@
                         "type": "integer"
                     }
                 },
+                "type": "object"
+            },
+            "PublishBom": {
+                "properties": {
+                    "effectiveFrom": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "lines": {
+                        "items": {
+                            "$ref": "#/components/schemas/BomLine"
+                        },
+                        "maxItems": 100,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "uom": {
+                        "minLength": 1,
+                        "pattern": "UN|G|ML",
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "yieldBps": {
+                        "format": "int32",
+                        "maximum": 10000,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "effectiveFrom",
+                    "lines",
+                    "productId",
+                    "reason",
+                    "siteId",
+                    "uom",
+                    "version"
+                ],
                 "type": "object"
             },
             "Purchase": {
@@ -3582,6 +3718,113 @@
                 },
                 "tags": [
                     "network"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/boms": {
+            "get": {
+                "operationId": "bomHistory",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "productId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BomHistory"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "materials"
+                ]
+            },
+            "post": {
+                "operationId": "publish_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PublishBom"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "materials"
                 ]
             }
         },
