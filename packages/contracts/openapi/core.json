@@ -30,6 +30,27 @@
                 },
                 "type": "object"
             },
+            "Aisle": {
+                "properties": {
+                    "front": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "right": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "x": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "z": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Allocation": {
                 "properties": {
                     "expiresAt": {
@@ -791,6 +812,23 @@
                 ],
                 "type": "object"
             },
+            "Edge": {
+                "properties": {
+                    "a": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "aisle": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "b": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Entry": {
                 "properties": {
                     "action": {
@@ -968,6 +1006,55 @@
                     "offerId",
                     "reason"
                 ],
+                "type": "object"
+            },
+            "Graph": {
+                "properties": {
+                    "aisles": {
+                        "items": {
+                            "$ref": "#/components/schemas/Aisle"
+                        },
+                        "type": "array"
+                    },
+                    "depot": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "edges": {
+                        "items": {
+                            "$ref": "#/components/schemas/Edge"
+                        },
+                        "type": "array"
+                    },
+                    "maxMassG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "maxVolumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "nodes": {
+                        "items": {
+                            "$ref": "#/components/schemas/Point"
+                        },
+                        "type": "array"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tasks": {
+                        "items": {
+                            "$ref": "#/components/schemas/PickTask"
+                        },
+                        "type": "array"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             },
             "History": {
@@ -1962,6 +2049,18 @@
                 },
                 "type": "object"
             },
+            "Omission": {
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    },
+                    "task": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Operation": {
                 "properties": {
                     "alternatives": {
@@ -1995,6 +2094,244 @@
                     "siteId": {
                         "format": "uuid",
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PickCommand": {
+                "properties": {
+                    "layoutRevision": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxMassG": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "maximum": 1000000000000,
+                        "type": "integer"
+                    },
+                    "maxVolumeMm3": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "maximum": 1000000000000000,
+                        "type": "integer"
+                    },
+                    "movements": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "maxItems": 128,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "staging": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "movements",
+                    "reason",
+                    "siteId",
+                    "staging"
+                ],
+                "type": "object"
+            },
+            "PickDetail": {
+                "properties": {
+                    "graph": {
+                        "$ref": "#/components/schemas/Graph"
+                    },
+                    "job": {
+                        "$ref": "#/components/schemas/PickJob"
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/PickResult"
+                    },
+                    "sources": {
+                        "items": {
+                            "$ref": "#/components/schemas/PickSource"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "PickJob": {
+                "properties": {
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "layoutRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "staging": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PickPlan": {
+                "properties": {
+                    "distanceMm": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "omitted": {
+                        "items": {
+                            "$ref": "#/components/schemas/Omission"
+                        },
+                        "type": "array"
+                    },
+                    "tours": {
+                        "items": {
+                            "$ref": "#/components/schemas/Tour"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "PickResult": {
+                "properties": {
+                    "algorithmId": {
+                        "type": "string"
+                    },
+                    "baseline": {
+                        "$ref": "#/components/schemas/PickPlan"
+                    },
+                    "checks": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "proposal": {
+                        "$ref": "#/components/schemas/PickPlan"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "selected": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "termination": {
+                        "type": "string"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PickSource": {
+                "properties": {
+                    "expiresAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "locationId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lot": {
+                        "type": "string"
+                    },
+                    "massG": {
+                        "type": "string"
+                    },
+                    "movementId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "orderId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reservationId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "volumeMm3": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PickTask": {
+                "properties": {
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "massG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "node": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "volumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -2099,6 +2436,19 @@
                     "reason",
                     "siteId"
                 ],
+                "type": "object"
+            },
+            "Point": {
+                "properties": {
+                    "x": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "z": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             },
             "Posting": {
@@ -4170,6 +4520,37 @@
                         "type": "integer"
                     },
                     "scrap": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Tour": {
+                "properties": {
+                    "distanceMm": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "massG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "path": {
+                        "items": {
+                            "format": "int32",
+                            "type": "integer"
+                        },
+                        "type": "array"
+                    },
+                    "tasks": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "volumeMm3": {
                         "format": "int64",
                         "type": "integer"
                     }
@@ -7587,7 +7968,7 @@
         },
         "/api/v1/orders/{id}": {
             "get": {
-                "operationId": "detail_1",
+                "operationId": "detail_2",
                 "parameters": [
                     {
                         "in": "header",
@@ -8403,7 +8784,7 @@
         },
         "/api/v1/purchases/{id}": {
             "get": {
-                "operationId": "detail",
+                "operationId": "detail_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -9097,6 +9478,209 @@
                 },
                 "tags": [
                     "warehouse"
+                ]
+            }
+        },
+        "/api/v1/warehouse/picking": {
+            "get": {
+                "operationId": "jobs",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PickJob"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "picking"
+                ]
+            },
+            "post": {
+                "operationId": "plan",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PickCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PickJob"
+                                }
+                            }
+                        },
+                        "description": "Accepted"
+                    }
+                },
+                "tags": [
+                    "picking"
+                ]
+            }
+        },
+        "/api/v1/warehouse/picking/sources": {
+            "get": {
+                "operationId": "sources",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PickSource"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "picking"
+                ]
+            }
+        },
+        "/api/v1/warehouse/picking/{id}": {
+            "get": {
+                "operationId": "detail",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PickDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "picking"
                 ]
             }
         },
