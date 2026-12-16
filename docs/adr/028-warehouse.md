@@ -1,0 +1,9 @@
+# 028 · Endereços físicos do armazém
+
+Uma planta por fábrica ou CD delimita X e Z no piso, Y na vertical. As coordenadas inteiras em mm indicam o canto inferior de menor X e Z. Intervalos semiabertos admitem contato de faces. Cada rack tem uma base comum e um nível por posição. O nível cresce com Y. Corredores, docas e pré-expedição ocupam a projeção vertical completa para fins de colisão. A zona é um agrupamento lógico dos endereços. Os limites locais são 200 × 200 m, 30 m de altura e 5.000 elementos por planta.
+
+A gravação exige concessão na unidade, papel de administração ou armazém, versão da planta, chave idempotente e motivo. As revisões são serializadas por planta e publicadas no outbox. Código, tipo e identificador são estáveis. Apenas posições de rack e pré-expedição têm endereço de inventário com o mesmo UUID. MAIN continua sendo o ponto lógico de entrada, fora do mapa. O seed só cria elementos em plantas novas.
+
+A ocupação considera todo o físico, inclusive reservas e quarentena, sem somar essas parcelas novamente. A projeção calcula massa e volume em g e mm³, por unidade de estoque do cadastro. Mostra o maior percentual utilizado. O volume disponível deriva do espaço interno. A peça precisa caber sem rotação, com temperatura compatível e eventual exclusividade de SKU. A V23 não resolve o empacotamento tridimensional das unidades.
+
+Movimentos positivos no ledger bloqueiam a posição e validam a soma dos lotes na transação. O banco recusa alterações de posição ocupada e de atributos físicos ou temperatura de produtos armazenados. O redimensionamento da planta é permitido se preservar todos os endereços. A leitura usa snapshot transacional com cursor do estoque. Eventos de inventário invalidam a planta e os detalhes. Alterações de desenho de outra sessão são consultadas a cada 15 segundos.
