@@ -3,10 +3,10 @@ set -euo pipefail
 source .env
 [[ $ATLAS_ENV == test && ${COMPOSE_PROJECT_NAME:-} == atlas_test_* ]]
 case ${1:-} in
-  micro) expected='4|8|0|1|3|2|15|0|0|0|3|0' ;;
+  micro) expected='4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1' ;;
   demo) expected_orders=0
         if [[ ${ATLAS_MICRO_GATE:-} == 1 ]]; then expected_orders=3; fi
-        expected="39|80|3|30|38|2|15|0|0|1|$expected_orders|6" ;;
+        expected="39|80|3|30|38|2|15|0|0|1|$expected_orders|6|COMP-A=2,COMP-B=1" ;;
   *) exit 2 ;;
 esac
 snapshot() {
@@ -22,7 +22,15 @@ SELECT (SELECT count(*) FROM site JOIN org USING(tenant_id)),
  sum(physical),sum(reserved),sum(blocked),
  (SELECT count(*) FROM lane JOIN org USING(tenant_id) WHERE mode='SEA'),
  (SELECT count(*) FROM sales_order JOIN org USING(tenant_id)),
- (SELECT count(*) FROM current_offer JOIN org USING(tenant_id))
+ (SELECT count(*) FROM current_offer JOIN org USING(tenant_id)),
+ (SELECT string_agg(c.sku||'='||l.quantity,',' ORDER BY c.sku)
+    FROM bom_period b JOIN org USING(tenant_id)
+    JOIN site f ON f.tenant_id=b.tenant_id AND f.id=b.site_id
+    JOIN product p ON p.tenant_id=b.tenant_id AND p.id=b.product_id
+    JOIN bom_component l ON l.tenant_id=b.tenant_id AND l.bom_id=b.id
+    JOIN product c ON c.tenant_id=b.tenant_id AND c.id=l.component_id
+    WHERE p.sku='KIT-A' AND f.code='FAB-01' AND b.version=1 AND b.yield_bps=10000
+    AND b.validity @> CURRENT_DATE AND l.uom='UN')
  FROM stock JOIN org USING(tenant_id);
 SQL
 }
@@ -30,6 +38,6 @@ scripts/seed --fixture "$1" --seed 42
 for pass in 1 2; do
   if [[ $pass == 2 ]]; then scripts/seed --fixture "$1" --seed 42; fi
   actual=$(snapshot | tail -1)
-  echo "$1 pass=$pass sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers $actual"
+  echo "$1 pass=$pass sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a $actual"
   [[ $actual == "$expected" ]]
 done
