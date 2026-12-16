@@ -108,7 +108,8 @@ class Execution {
       List<Task> tasks,
       List<SourceLot> inputs,
       ProductionBatch output,
-      ProductionMetrics.Indicators indicators) {}
+      ProductionMetrics.Indicators indicators,
+      List<QualityStep> qualityHistory) {}
 
   private WorkState state(UUID tenant, UUID site, UUID id) {
     return db.sql(
@@ -185,7 +186,8 @@ class Execution {
         tasks(tenant, id),
         inputs,
         output,
-        output == null ? null : metrics.measure(tenant, siteId, id, order.quantity, output));
+        output == null ? null : metrics.measure(tenant, siteId, id, order.quantity, output),
+        output != null && output.incidentId != null ? history(tenant, id) : List.of());
   }
 
   private static void check(boolean ok) {
@@ -448,6 +450,98 @@ class Execution {
               "COMPLETED",
               r.passed ? "QualityPassed" : "QualityFailed",
               null);
+        });
+  }
+
+  enum Disposition {
+    REWORK("ReworkStarted"),
+    FINISH_REWORK("ReworkFinished"),
+    ACCEPT("ReinspectionPassed"),
+    REJECT_AGAIN("ReinspectionFailed"),
+    SCRAP("QualityScrapped");
+    private final String event;
+
+    Disposition(String event) {
+      this.event = event;
+    }
+
+    boolean follows(Disposition prior) {
+      return switch (this) {
+        case REWORK, SCRAP -> prior == null || prior == REJECT_AGAIN;
+        case FINISH_REWORK -> prior == REWORK;
+        case ACCEPT, REJECT_AGAIN -> prior == FINISH_REWORK;
+      };
+    }
+  }
+
+  record DecideQuality(
+      @NotNull UUID siteId,
+      @Positive int version,
+      @NotNull Disposition action,
+      @NotNull @Min(0) @Max(1000000000000L) Long costCents,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  record QualityStep(
+      int version,
+      Disposition action,
+      UUID actor,
+      String reason,
+      long costCents,
+      Instant occurredAt) {}
+
+  private List<QualityStep> history(UUID tenant, UUID order) {
+    return db.sql(
+            """
+    select version,action,actor,reason,cost_cents,occurred_at from quality_action
+    where tenant_id=? and order_id=? order by version
+    """)
+        .params(tenant, order)
+        .query(QualityStep.class)
+        .list();
+  }
+
+  @PostMapping("/quality")
+  Journal.Receipt decideQuality(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody DecideQuality r) {
+    var actor = factory.authorize(jwt, tenant, r.siteId, Factory.Permission.OPERATE);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        r.action.event,
+        r.reason,
+        List.of(id, r),
+        () -> {
+          var order = current(tenant, r.siteId, id, r.version);
+          var output = batch(tenant, id);
+          check(
+              order.stage.equals("COMPLETED")
+                  && output != null
+                  && output.incidentId != null
+                  && output.verdict.equals("FAILED"));
+          var steps = history(tenant, id);
+          check(r.action.follows(steps.isEmpty() ? null : steps.getLast().action));
+          if (r.action != Disposition.FINISH_REWORK && r.costCents != 0)
+            throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
+          long cost = output.materialCents + output.conversionCents;
+          for (var step : steps) cost = Math.addExact(cost, step.costCents);
+          check(cost <= 9007199254740991L - r.costCents);
+          db.sql(
+                  """
+    insert into quality_action(tenant_id,order_id,version,action,actor,reason,cost_cents)
+    values(?,?,?,?,?,?,?)
+    """)
+              .params(tenant, id, order.version + 1, r.action.name(), actor, r.reason, r.costCents)
+              .update();
+          if (r.action == Disposition.ACCEPT)
+            inventory.approve(tenant, r.siteId, output.stockId, id, output.good, r.reason);
+          if (r.action == Disposition.SCRAP)
+            inventory.scrapRejected(tenant, r.siteId, output.stockId, id, output.good, r.reason);
+          return change(tenant, r.siteId, id, key, order, "COMPLETED", r.action.event, null);
         });
   }
 }
