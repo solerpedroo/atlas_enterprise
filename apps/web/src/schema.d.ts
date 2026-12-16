@@ -1403,6 +1403,42 @@ export interface components {
             sku?: string;
             uom?: string;
         };
+        Indicators: {
+            /** Format: int32 */
+            accepted?: number;
+            /** Format: double */
+            availability?: number;
+            /** Format: date-time */
+            closedAt?: string;
+            /** Format: int64 */
+            elapsedMs?: number;
+            /** Format: int64 */
+            idealMs?: number;
+            issue?: string;
+            /** Format: int64 */
+            leadMs?: number;
+            machines?: components["schemas"]["MachineUse"][];
+            /** Format: double */
+            oee?: number;
+            /** Format: int64 */
+            pausedMs?: number;
+            /** Format: double */
+            performance?: number;
+            /** Format: int64 */
+            plannedMs?: number;
+            /** Format: int32 */
+            plannedUnits?: number;
+            /** Format: double */
+            quality?: number;
+            /** Format: date-time */
+            releasedAt?: string;
+            /** Format: int64 */
+            runMs?: number;
+            /** Format: int32 */
+            scrap?: number;
+            /** Format: double */
+            utilization?: number;
+        };
         InspectOrder: {
             passed: boolean;
             reason: string;
@@ -1506,6 +1542,17 @@ export interface components {
             id?: string;
             shifts?: components["schemas"]["Span"][];
             unavailable?: components["schemas"]["Span"][];
+        };
+        MachineUse: {
+            /** Format: int64 */
+            calendarMs?: number;
+            /** Format: int64 */
+            downtimeMs?: number;
+            machine?: string;
+            /** Format: int64 */
+            runMs?: number;
+            /** Format: double */
+            utilization?: number;
         };
         MaterialCommand: {
             /** Format: int32 */
@@ -2475,6 +2522,7 @@ export interface components {
             release?: number;
         };
         WorkDetail: {
+            indicators?: components["schemas"]["Indicators"];
             inputs?: components["schemas"]["SourceLot"][];
             order?: components["schemas"]["WorkState"];
             output?: components["schemas"]["ProductionBatch"];
