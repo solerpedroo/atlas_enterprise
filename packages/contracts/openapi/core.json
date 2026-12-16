@@ -646,6 +646,34 @@
                 },
                 "type": "object"
             },
+            "FromNeed": {
+                "properties": {
+                    "dueOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "needId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "offerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "dueOn",
+                    "needId",
+                    "offerId",
+                    "reason"
+                ],
+                "type": "object"
+            },
             "History": {
                 "properties": {
                     "day": {
@@ -1114,6 +1142,47 @@
                     },
                     "stockId": {
                         "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Need": {
+                "properties": {
+                    "destination": {
+                        "type": "string"
+                    },
+                    "dueOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "runId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stale": {
+                        "type": "boolean"
+                    },
+                    "uom": {
                         "type": "string"
                     }
                 },
@@ -1594,6 +1663,26 @@
                 ],
                 "type": "object"
             },
+            "PublishedNeed": {
+                "properties": {
+                    "dueOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Purchase": {
                 "properties": {
                     "delayReason": {
@@ -1618,6 +1707,10 @@
                         "type": "string"
                     },
                     "incidentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "needId": {
                         "format": "uuid",
                         "type": "string"
                     },
@@ -1648,6 +1741,10 @@
                     "revision": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "runId": {
+                        "format": "uuid",
+                        "type": "string"
                     },
                     "siteId": {
                         "format": "uuid",
@@ -1879,6 +1976,31 @@
                 "required": [
                     "reason",
                     "siteId"
+                ],
+                "type": "object"
+            },
+            "ReleaseNeed": {
+                "properties": {
+                    "day": {
+                        "format": "int32",
+                        "maximum": 365,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "sku": {
+                        "pattern": "[A-Z0-9_-]{1,40}",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "day",
+                    "reason",
+                    "sku"
                 ],
                 "type": "object"
             },
@@ -4153,6 +4275,106 @@
                 ]
             }
         },
+        "/api/v1/manufacturing/runs/{runId}/needs": {
+            "get": {
+                "operationId": "releasedNeeds",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "runId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PublishedNeed"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "material-needs"
+                ]
+            },
+            "post": {
+                "operationId": "releaseNeed",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "runId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReleaseNeed"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "material-needs"
+                ]
+            }
+        },
         "/api/v1/memberships": {
             "get": {
                 "operationId": "memberships",
@@ -5181,6 +5403,100 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "purchases"
+                ]
+            }
+        },
+        "/api/v1/purchases/from-need": {
+            "post": {
+                "operationId": "fromNeed",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FromNeed"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "purchases"
+                ]
+            }
+        },
+        "/api/v1/purchases/needs": {
+            "get": {
+                "operationId": "purchaseNeeds",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Need"
+                                    },
+                                    "type": "array"
                                 }
                             }
                         },
