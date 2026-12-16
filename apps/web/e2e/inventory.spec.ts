@@ -319,6 +319,8 @@ test("INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro 
   });
   for (const p of [workerPage, page]) {
     await p.getByRole("button", { name: "Estoque", exact: true }).click();
+    await p.getByLabel("Prefixo do SKU").fill(sku);
+    await p.getByRole("button", { name: "Filtrar", exact: true }).click();
     await p.getByRole("button", { name: sku, exact: true }).click();
     if (p === workerPage) {
       await p.getByRole("button", { name: "Iniciar contagem" }).click();
