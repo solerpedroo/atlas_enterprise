@@ -146,22 +146,7 @@ class Schedules {
     var orders = factory.orders(tenant, r.siteId, 0, r.orders);
     if (orders.size() != r.orders.size())
       throw new ResponseStatusException(CONFLICT, "Selecione ordens em rascunho da mesma fábrica.");
-    var stops =
-        db.sql(
-                """
-    select id,machine,kind,starts_at,ends_at,reason from machine_stop
-    where tenant_id=? and site_id=? and starts_at<? and ends_at>? order by machine,starts_at,ends_at,id limit 6401
-    """)
-            .params(
-                tenant,
-                r.siteId,
-                r.origin.plusSeconds(r.horizon).atOffset(ZoneOffset.UTC),
-                r.origin.atOffset(ZoneOffset.UTC))
-            .query(Factory.Stop.class)
-            .list();
-    var snapshot =
-        ShopCalendar.freeze(
-            r.origin, r.horizon, zone, factory.machines(tenant, r.siteId), stops, orders);
+    var snapshot = calendar(tenant, zone, r, orders);
     String input, digest;
     try {
       input = mapper.writeValueAsString(snapshot);
@@ -201,5 +186,23 @@ class Schedules {
             .single();
     return new Journal.Change(
         id, null, Map.of("revision", revision, "orders", orders, "inputHash", digest));
+  }
+
+  Shop calendar(UUID tenant, ZoneId zone, ScheduleCommand r, List<Factory.Ticket> orders) {
+    var stops =
+        db.sql(
+                """
+    select id,machine,kind,starts_at,ends_at,reason from factory_calendar
+    where tenant_id=? and site_id=? and starts_at<? and ends_at>? order by machine,starts_at,ends_at,id limit 6401
+    """)
+            .params(
+                tenant,
+                r.siteId,
+                r.origin.plusSeconds(r.horizon).atOffset(ZoneOffset.UTC),
+                r.origin.atOffset(ZoneOffset.UTC))
+            .query(Factory.Stop.class)
+            .list();
+    return ShopCalendar.freeze(
+        r.origin, r.horizon, zone, factory.machines(tenant, r.siteId), stops, orders);
   }
 }
