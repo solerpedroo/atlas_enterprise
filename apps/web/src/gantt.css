@@ -1,0 +1,164 @@
+.gantt-metrics,
+.operation,
+.gantt-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  padding: 1rem 1.6rem;
+  color: var(--sub);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.gantt-metrics b,
+.operation b,
+.operation h2 {
+  color: var(--text);
+}
+.gantt-metrics b {
+  margin-left: 0.35rem;
+}
+.gantt {
+  padding: 0 1.6rem;
+  min-width: 780px;
+  font:
+    0.84rem ui-monospace,
+    monospace;
+}
+.gantt-row {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--edge);
+  padding: 0.65rem 0;
+}
+.gantt-row > span {
+  overflow-wrap: anywhere;
+}
+.gantt-row:first-child {
+  font-size: 0.78rem;
+  color: var(--sub);
+}
+.track {
+  position: relative;
+  height: 3rem;
+  background: var(--base);
+}
+.track i,
+.track button.slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.track .shift,
+.gantt-key span:first-child:before {
+  background: var(--edge);
+}
+.track .downtime,
+.gantt-key span:nth-child(3):before {
+  background: repeating-linear-gradient(125deg, #a54547 0 4px, #702e3d 4px 8px);
+}
+.track button.slot {
+  min-height: 0;
+  min-width: 1px;
+  padding: 0;
+  border: 1px solid var(--surface);
+  border-radius: 5px;
+  color: #081928;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.83rem;
+}
+.track button.slot:is(:hover, [aria-pressed="true"]) {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.track .slot span {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gantt .track button.slot.shade-0 {
+  background: #59d9c4;
+}
+.gantt .track button.slot.shade-1 {
+  background: #9bbeff;
+}
+.gantt .track button.slot.shade-2 {
+  background: #d7b5ff;
+}
+.gantt .track button.slot.shade-3 {
+  background: #c4de87;
+}
+.track .prep,
+.gantt-key span:nth-child(2):before {
+  left: 0;
+  background: repeating-linear-gradient(125deg, #ffca7a 0 4px, #eaa95c 4px 8px);
+}
+.gantt-key {
+  font-size: 0.8rem;
+}
+.gantt-key span:before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: var(--base);
+}
+.operation {
+  justify-content: space-between;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+section details.detail {
+  padding: 1rem 1.6rem;
+  border-top: 1px solid var(--edge);
+  font-size: 0.88rem;
+}
+section details.detail summary {
+  cursor: pointer;
+}
+.demand-table input[type="checkbox"] {
+  width: 1.3rem;
+  min-height: 1.3rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+@media (max-width: 560px) {
+  .plan-picker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    width: 100%;
+  }
+  .plan-picker select {
+    width: 100%;
+    padding-inline: 0.5rem;
+  }
+  .plan-picker button {
+    padding: 0.5rem;
+  }
+  .gantt {
+    min-width: 520px;
+    padding: 0 0.9rem;
+  }
+  .gantt-row {
+    grid-template-columns: 4rem 1fr;
+    gap: 0.6rem;
+  }
+  .gantt-row > span {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    z-index: 2;
+  }
+  .gantt-key {
+    gap: 0.5rem 1rem;
+  }
+}
