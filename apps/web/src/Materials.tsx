@@ -518,6 +518,7 @@ export default function Materials({ member }: { member: Membership }) {
               member={member}
               siteId={factory.id}
               productId={product.id}
+              locationId={factory.mainLocation}
               sku={product.sku}
             />
           ) : plan ? (
