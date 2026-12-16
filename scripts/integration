@@ -66,3 +66,26 @@ BEGIN
  THEN RAISE EXCEPTION 'putaway conservation failure'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT state,count(*) runs,sum(jsonb_array_length(sources)) tasks,
+ sum((result->'baseline'->>'distanceMm')::bigint) registration_mm,
+ sum((result->'proposal'->>'distanceMm')::bigint) proposed_mm
+ FROM picking_run GROUP BY state ORDER BY state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM picking_run r JOIN domain_outbox q ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
+ WHERE q.event_type<>'PickingRequested' OR q.aggregate_id<>r.id OR q.payload->>'inputHash'<>r.input_hash
+ OR r.input_hash<>encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
+ OR jsonb_array_length((q.payload->>'snapshot')::jsonb->'tasks')<>jsonb_array_length(r.sources)
+ OR (r.result IS NOT NULL AND (r.result->>'algorithmId' IS DISTINCT FROM 'ALG-06' OR r.result->>'inputHash' IS DISTINCT FROM r.input_hash
+ OR NOT EXISTS(SELECT FROM domain_outbox o WHERE o.tenant_id=r.tenant_id AND o.aggregate_id=r.id AND o.correlation_id=q.correlation_id
+ AND o.causation_id=r.response_event AND o.event_type=CASE WHEN r.state='TIMED_OUT' THEN 'JobFailed' ELSE 'PlanComputed' END))))
+ OR EXISTS(SELECT FROM picking_run r CROSS JOIN LATERAL jsonb_array_elements(r.sources) a
+ LEFT JOIN stock_movement m ON m.tenant_id=r.tenant_id AND m.id=(a->>'movementId')::uuid
+ WHERE m.id IS NULL OR m.kind<>'RESERVE' OR m.stock_id<>(a->>'stockId')::uuid OR m.reference<>(a->>'reservationId')::uuid
+ OR m.reserved_delta<>(a->>'quantity')::bigint)
+ THEN RAISE EXCEPTION 'picking proposal mismatch'; END IF;
+END $$;
+SQL
