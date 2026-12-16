@@ -38,6 +38,8 @@ class Purchases {
 
   record Purchase(
       UUID id,
+      UUID needId,
+      UUID runId,
       UUID offerId,
       UUID siteId,
       UUID productId,
@@ -119,7 +121,9 @@ class Purchases {
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
     return db.sql(
             """
-   select p.* from purchase_schedule p
+   select p.*,o.need_id,n.run_id from purchase_schedule p
+   left join purchase_origin o on o.tenant_id=p.tenant_id and o.purchase_id=p.id
+   left join material_need n on n.tenant_id=o.tenant_id and n.id=o.need_id
    join site_grant a on a.tenant_id=p.tenant_id and a.site_id=p.site_id and a.subject=?
    join site_grant b on b.tenant_id=p.tenant_id and b.site_id=p.supplier_site_id and b.subject=a.subject
    where p.tenant_id=? and p.id=coalesce(?::uuid,p.id) order by p.created_at desc,p.id limit 50 offset ?
@@ -279,21 +283,124 @@ class Purchases {
         r.reason,
         r,
         () -> {
-          var id =
-              db.sql(
-                      """
-    insert into purchase_order(tenant_id,offer_id,site_id,quantity,due_on,requested_by)
-    select tenant_id,id,?,?,?,? from current_offer where tenant_id=? and id=? returning id
-    """)
-                  .params(r.siteId, r.quantity, r.dueOn, buyer, tenant, r.offerId)
-                  .query(UUID.class)
+          var p = insert(tenant, buyer, r);
+          event(tenant, p.id, key, "PurchaseRequested");
+          return new Change(p.id, null, p);
+        });
+  }
+
+  record Need(
+      UUID id,
+      UUID runId,
+      UUID siteId,
+      UUID productId,
+      String destination,
+      String sku,
+      String uom,
+      long quantity,
+      LocalDate dueOn,
+      boolean stale) {}
+
+  record FromNeed(
+      @NotNull UUID needId,
+      @NotNull UUID offerId,
+      @NotNull LocalDate dueOn,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  private static final String NEEDS =
+      """
+   select n.*,n.input_hash is distinct from encode(sha256(convert_to(
+     material_snapshot(n.tenant_id,n.site_id,n.root_id,n.horizon,n.actor)::text,'UTF8')),'hex') stale
+   from material_queue n join site_grant g on g.tenant_id=n.tenant_id and g.site_id=n.site_id
+   where n.tenant_id=? and g.subject=?
+   """;
+
+  @GetMapping("/needs")
+  @Transactional(readOnly = true, timeout = 6)
+  public List<Need> purchaseNeeds(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam(defaultValue = "0") int page) {
+    if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
+    var buyer = actor(jwt, tenant, "BUYER");
+    return db.sql(NEEDS + " order by n.created_at desc,n.id limit 20 offset ?")
+        .params(tenant, buyer, page * 20)
+        .query(Need.class)
+        .list();
+  }
+
+  @PostMapping("/from-need")
+  Receipt fromNeed(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @Valid @RequestBody FromNeed request) {
+    var buyer = actor(jwt, tenant, "BUYER");
+    return journal.run(
+        tenant,
+        buyer,
+        key,
+        "PurchaseRequested",
+        request.reason,
+        request,
+        () -> {
+          db.sql("select set_config('statement_timeout','5s',true)").query(String.class).single();
+          var need =
+              db.sql(NEEDS + " and n.id=?")
+                  .params(tenant, buyer, request.needId)
+                  .query(Need.class)
                   .optional()
                   .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
-          var p = one(tenant, buyer, id);
-          validate(tenant, p);
-          event(tenant, id, key, "PurchaseRequested");
-          return new Change(id, null, p);
+          if (need.stale) throw new ResponseStatusException(CONFLICT, "Necessidade desatualizada.");
+          if (request.dueOn.isAfter(need.dueOn))
+            throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
+          var draft =
+              new Requisition(
+                  request.offerId, need.siteId, need.quantity, request.dueOn, request.reason);
+          var p = insert(tenant, buyer, draft);
+          if (!p.productId.equals(need.productId))
+            throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
+          // validate() has locked both sites in stable order. Read again after any wait.
+          boolean current =
+              db.sql(
+                      """
+        select exists(select from material_queue n
+        where n.tenant_id=? and n.id=?
+        and n.input_hash=encode(sha256(convert_to(material_snapshot(n.tenant_id,n.site_id,n.root_id,n.horizon,n.actor)::text,'UTF8')),'hex')
+        and not exists(
+         select from material_need other join purchase_origin o on o.tenant_id=other.tenant_id and o.need_id=other.id
+         join purchase_order p on p.tenant_id=o.tenant_id and p.id=o.purchase_id
+         where other.tenant_id=n.tenant_id and other.product_id=n.product_id and other.due_on=n.due_on
+          and p.site_id=n.site_id and p.stage in ('DRAFT','APPROVED')))
+        """)
+                  .params(tenant, need.id)
+                  .query(Boolean.class)
+                  .single();
+          if (!current)
+            throw new ResponseStatusException(
+                CONFLICT, "Necessidade desatualizada ou já solicitada.");
+          db.sql("insert into purchase_origin(tenant_id,purchase_id,need_id) values(?,?,?)")
+              .params(tenant, p.id, need.id)
+              .update();
+          event(tenant, p.id, key, "PurchaseRequested");
+          return new Change(p.id, null, one(tenant, buyer, p.id));
         });
+  }
+
+  private Purchase insert(UUID tenant, UUID buyer, Requisition r) {
+    var id =
+        db.sql(
+                """
+       insert into purchase_order(tenant_id,offer_id,site_id,quantity,due_on,requested_by)
+       select tenant_id,id,?,?,?,? from current_offer where tenant_id=? and id=? returning id
+       """)
+            .params(r.siteId, r.quantity, r.dueOn, buyer, tenant, r.offerId)
+            .query(UUID.class)
+            .optional()
+            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+    var p = one(tenant, buyer, id);
+    validate(tenant, p);
+    return p;
   }
 
   private Receipt change(
