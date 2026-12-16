@@ -1,0 +1,21 @@
+Revisão 0d74766121aef705121447432fac32140a2fe52f
+timeout 1200 scripts/accept-g2
+Extrato sem cabeçalhos de requisições, contextos de sessão ou credenciais.
+  ✓  1 e2e/micro.spec.ts:9:3 › G2 micro | 12 domésticos, 8 exportados e cancelamento pré-despacho (2.4s)
+  1 passed (2.9s)
+  ✓  1 e2e/delays.spec.ts:6:1 › PUR-03 | prazo revisado afeta a promessa e preserva o preço e a data contratados (7.6s)
+  ✓  2 e2e/demand.spec.ts:6:1 › ORD-04 | revisão, previsão, consumo pelos pedidos e isolamento (3.9s)
+  ✓  3 e2e/inventory.spec.ts:11:1 › G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento (1.3s)
+  ✓  4 e2e/inventory.spec.ts:199:1 › G1 | estoque no navegador confere com saldo persistido e liberação (1.2s)
+  ✓  5 e2e/inventory.spec.ts:347:1 › IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor (2.7s)
+  ✓  6 e2e/orders.spec.ts:6:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (3.5s)
+  ✘  7 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (45.1s)
+  ✘  8 e2e/purchases.spec.ts:203:1 › PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interface (45.0s)
+  ✘  9 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (3.6s)
+    Test timeout of 45000ms exceeded.
+    Test timeout of 45000ms exceeded.
+    Expected: 200
+    Received: 403
+  3 failed
+  6 passed (1.9m)
+exit 1
