@@ -61,6 +61,12 @@ export default function ReleasePanel({
     );
   if (!status.data) return <p>Consultando aprovação…</p>;
   const { applied, approved, author } = status.data;
+  if (applied && job.repairId)
+    return (
+      <p role="status">
+        Replanejamento aplicado. Reservas de materiais preservadas.
+      </p>
+    );
   if (applied)
     return (
       <p role="status">
@@ -96,9 +102,11 @@ export default function ReleasePanel({
           {job.revision}
         </h2>
         <p>
-          {approved
-            ? "A liberação reserva máquinas e insumos para todas as ordens desta versão. O consumo ocorre na execução."
-            : "A aprovação registra a decisão. Os recursos serão reservados na liberação."}
+          {job.repairId
+            ? "A aplicação substitui as janelas das ordens liberadas e preserva as reservas de materiais."
+            : approved
+              ? "A liberação reserva máquinas e insumos para todas as ordens desta versão. O consumo ocorre na execução."
+              : "A aprovação registra a decisão. Os recursos serão reservados na liberação."}
         </p>
       </div>
       <label>
@@ -112,7 +120,11 @@ export default function ReleasePanel({
         />
       </label>
       <button className="primary" disabled={send.isPending}>
-        {approved ? "Liberar ordens" : "Aprovar cronograma"}
+        {approved
+          ? job.repairId
+            ? "Aplicar replanejamento"
+            : "Liberar ordens"
+          : "Aprovar cronograma"}
       </button>
       {send.error && (
         <p role="alert">
