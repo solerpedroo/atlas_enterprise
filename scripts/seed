@@ -15,7 +15,7 @@ done
 echo "fixture=$fixture seed=$seed"
 files=(identity stock network customer)
 if [[ $fixture == demo ]]; then files+=(demo); else files+=(micro-orders); fi
-files+=(procurement)
+files+=(procurement planner)
 for file in "${files[@]}"; do
   scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -v seed="$seed" -U postgres -d atlas < "data/seed/$file.sql"
 done
