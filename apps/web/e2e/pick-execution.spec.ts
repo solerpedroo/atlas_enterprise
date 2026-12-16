@@ -170,6 +170,18 @@ test("WMS-03 | confirmação concorrente, falta, revisão e cancelamento", async
         })
       ).status(),
     ).toBe(409);
+    const click = (name: string) =>
+      page.getByRole("button", { name, exact: true }).click();
+    await click("Ver trajeto 1");
+    await click("Inspecionar " + first.location);
+    await click("3D");
+    const scene = page.getByTestId("warehouse-canvas"),
+      inspector = page.getByTestId("warehouse-inspector");
+    await expect(scene).toHaveAttribute("data-route", id);
+    const before = Number(await scene.getAttribute("data-cursor"));
+    const detail = (sku: string) =>
+      inspector.locator("article").filter({ hasText: sku });
+    await expect(detail(first.sku)).toContainText("4 físicos · 3 reservados");
     const key = crypto.randomUUID();
     const submit = () => worker.create(url(first), scan(first), key);
     expect(await Promise.all([submit(), submit()])).toEqual([
@@ -187,6 +199,32 @@ test("WMS-03 | confirmação concorrente, falta, revisão e cancelamento", async
       [first.location, 1, 0],
       ["ST-01", 3, 3],
     ]);
+    const current = (await (
+      await api.get("warehouse/layout" + query)
+    ).json()) as Required<Model["WarehouseLayout"]>;
+    expect(current.cursor).toBe(before + 4);
+    await expect(scene).toHaveAttribute("data-cursor", String(current.cursor));
+    await expect(detail(first.sku)).toContainText("1 físicos · 0 reservados");
+    await detail(first.sku).getByText("Rastreabilidade").click();
+    await expect(detail(first.sku)).toContainText(first.stockId);
+    await click("Tabela");
+    await expect(detail(first.sku)).toContainText("1 físicos · 0 reservados");
+    await click("ST-01");
+    await expect(detail(first.sku)).toContainText("3 físicos · 3 reservados");
+    await detail(first.sku).getByText("Rastreabilidade").click();
+    const moved = (await tasks())[0]!;
+    await expect(detail(first.sku)).toContainText(moved.stagedStock);
+    await click("3D");
+    await expect(scene).toHaveAttribute("data-cursor", String(current.cursor));
+    await expect(detail(first.sku)).toContainText(moved.stagedStock);
+    console.log(
+      "TWIN-03 picking",
+      id,
+      before,
+      current.cursor,
+      first.stockId,
+      moved.stagedStock,
+    );
     const short = { ...scan(last), quantity: 2, counted: 3 };
     expect((await api.post(url(last), short)).status()).toBe(403);
     await worker.create(url(last), short);
