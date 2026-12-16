@@ -26,9 +26,44 @@ function day(start: string, offset: number) {
     { timeZone: "UTC" },
   );
 }
-function Results({ result }: { result: Result }) {
+function Results({ result, tenant }: { result: Result; tenant: string }) {
   const { job, calculation } = result;
   const [page, turn] = useState(0);
+  const [selection, choose] = useState<Period>();
+  const request = useRef({ signature: "", key: "" });
+  const canRelease =
+    job.state === "SUCCEEDED" && calculation?.status === "CALCULATED";
+  const sent = useQuery({
+    queryKey: ["material-needs", tenant, job.id],
+    enabled: canRelease,
+    staleTime: 0,
+    queryFn: () =>
+      api<Required<Model["PublishedNeed"]>[]>(
+        path + "/" + job.id + "/needs",
+        tenant,
+      ),
+  });
+  const send = useMutation({
+    mutationFn: (body: Model["ReleaseNeed"]) => {
+      const signature = JSON.stringify(body);
+      if (signature !== request.current.signature)
+        request.current = { signature, key: crypto.randomUUID() };
+      return api(
+        path + "/" + job.id + "/needs",
+        tenant,
+        body,
+        request.current.key,
+      );
+    },
+    onSuccess: async () => {
+      choose(undefined);
+      await sent.refetch();
+    },
+  });
+  const released = (r: Period) =>
+    sent.data?.some(
+      (n) => n.sku === r.sku && day(job.startDay, r.day) === day(n.dueOn, 0),
+    );
   if (job.state === "QUEUED")
     return <p role="status">Aguardando cálculo do motor…</p>;
   if (job.state !== "SUCCEEDED" || !calculation)
@@ -107,6 +142,24 @@ function Results({ result }: { result: Result }) {
                             r.planned
                           : "—"}
                       </span>
+                      {canRelease &&
+                        r.kind === "BUY" &&
+                        sent.data &&
+                        (released(r) ? (
+                          <small className="block">Enviado a Compras</small>
+                        ) : (
+                          <button
+                            className="link"
+                            aria-label={"Encaminhar " + r.sku + " a Compras"}
+                            disabled={send.isPending || r.planned > 1000000}
+                            onClick={() => {
+                              send.reset();
+                              choose(r);
+                            }}
+                          >
+                            Encaminhar
+                          </button>
+                        ))}
                       {r.bomId && (
                         <details>
                           <summary>Composição</summary>
@@ -151,6 +204,62 @@ function Results({ result }: { result: Result }) {
             </footer>
           )}
         </>
+      )}
+      {sent.isError && (
+        <p role="alert">
+          {sent.error.message}
+          <button onClick={() => void sent.refetch()}>Tentar novamente</button>
+        </p>
+      )}
+      {selection && (
+        <form
+          className="edit"
+          key={selection.sku + selection.day}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            send.mutate({
+              sku: selection.sku,
+              day: selection.day,
+              reason: String(data.get("reason")).trim(),
+            });
+          }}
+        >
+          <div>
+            <h2>
+              {selection.sku} · {selection.planned}
+            </h2>
+            <p>Necessário até {day(job.startDay, selection.day)}</p>
+          </div>
+          <label>
+            Motivo do envio
+            <input name="reason" required maxLength={200} pattern=".*\S.*" />
+          </label>
+          <button className="primary" disabled={send.isPending}>
+            Enviar a Compras
+          </button>
+          <button
+            type="button"
+            disabled={send.isPending}
+            onClick={() => {
+              choose(undefined);
+              send.reset();
+            }}
+          >
+            Cancelar
+          </button>
+        </form>
+      )}
+      {send.isError && (
+        <p role="alert">
+          {send.error.message} Recalcule se a demanda, os saldos ou os prazos
+          mudaram.
+        </p>
+      )}
+      {send.isSuccess && (
+        <p role="status">
+          Necessidade enviada. O comprador pode escolher uma oferta.
+        </p>
       )}
       <div className="detail text-sm">
         <p>
@@ -316,7 +425,7 @@ export default function MaterialPlan({
         </section>
         <section>
           {detail.data ? (
-            <Results result={detail.data} key={id} />
+            <Results tenant={tenant} result={detail.data} key={id} />
           ) : id ? (
             <p>Consultando resultado…</p>
           ) : (
