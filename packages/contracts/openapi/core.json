@@ -291,6 +291,56 @@
                 },
                 "type": "object"
             },
+            "BookInterval": {
+                "properties": {
+                    "breakEnd": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "breakStart": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "enum": [
+                            "SHIFT",
+                            "MAINTENANCE",
+                            "ABSENCE"
+                        ],
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "endsAt",
+                    "kind",
+                    "reason",
+                    "siteId",
+                    "startsAt"
+                ],
+                "type": "object"
+            },
             "Bucket": {
                 "properties": {
                     "allocated": {
@@ -377,6 +427,64 @@
                         "type": "integer"
                     }
                 },
+                "type": "object"
+            },
+            "CalendarEntry": {
+                "properties": {
+                    "breakEnd": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "breakStart": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "cancelled": {
+                        "type": "boolean"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "resourceId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "CancelInterval": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "siteId"
+                ],
                 "type": "object"
             },
             "CapacityChange": {
@@ -1130,6 +1238,76 @@
                     "promisedOn": {
                         "format": "date",
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "FleetResource": {
+                "properties": {
+                    "availability": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "depthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "fixedCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "hourCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "kmCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "ownership": {
+                        "type": "string"
+                    },
+                    "payloadG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "temperature": {
+                        "type": "string"
+                    },
+                    "vehicleClass": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "volumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "widthMm": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -4007,6 +4185,49 @@
                 ],
                 "type": "object"
             },
+            "RegisterResource": {
+                "properties": {
+                    "code": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "enum": [
+                            "VEHICLE",
+                            "DRIVER"
+                        ],
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "vehicle": {
+                        "$ref": "#/components/schemas/VehicleSpec"
+                    },
+                    "vehicleClass": {
+                        "enum": [
+                            "VAN",
+                            "UTILITY",
+                            "TRUCK"
+                        ],
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "kind",
+                    "reason",
+                    "siteId",
+                    "vehicleClass"
+                ],
+                "type": "object"
+            },
             "Release": {
                 "properties": {
                     "reason": {
@@ -5518,6 +5739,75 @@
                 },
                 "type": "object"
             },
+            "VehicleSpec": {
+                "properties": {
+                    "depthMm": {
+                        "format": "int32",
+                        "maximum": 30000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "fixedCents": {
+                        "format": "int64",
+                        "maximum": 100000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "maximum": 5000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "hourCents": {
+                        "format": "int64",
+                        "maximum": 1000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "kmCents": {
+                        "format": "int64",
+                        "maximum": 1000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "ownership": {
+                        "enum": [
+                            "OWN",
+                            "CONTRACTED"
+                        ],
+                        "type": "string"
+                    },
+                    "payloadG": {
+                        "format": "int64",
+                        "maximum": 100000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "temperature": {
+                        "enum": [
+                            "AMBIENT",
+                            "CHILLED",
+                            "FROZEN"
+                        ],
+                        "type": "string"
+                    },
+                    "widthMm": {
+                        "format": "int32",
+                        "maximum": 5000,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "fixedCents",
+                    "hourCents",
+                    "kmCents",
+                    "ownership",
+                    "temperature"
+                ],
+                "type": "object"
+            },
             "VerifyUnit": {
                 "properties": {
                     "code": {
@@ -6144,7 +6434,7 @@
         },
         "/api/v1/inventory/counts": {
             "get": {
-                "operationId": "list_3",
+                "operationId": "list_4",
                 "parameters": [
                     {
                         "in": "header",
@@ -8784,7 +9074,7 @@
         },
         "/api/v1/orders": {
             "get": {
-                "operationId": "list_2",
+                "operationId": "list_3",
                 "parameters": [
                     {
                         "in": "header",
@@ -8984,7 +9274,7 @@
         },
         "/api/v1/orders/{id}/cancel": {
             "post": {
-                "operationId": "cancel_1",
+                "operationId": "cancel_2",
                 "parameters": [
                     {
                         "in": "header",
@@ -9102,7 +9392,7 @@
         },
         "/api/v1/permissions": {
             "get": {
-                "operationId": "list_4",
+                "operationId": "list_5",
                 "parameters": [
                     {
                         "in": "header",
@@ -9506,7 +9796,7 @@
         },
         "/api/v1/purchases": {
             "get": {
-                "operationId": "list_1",
+                "operationId": "list_2",
                 "parameters": [
                     {
                         "in": "header",
@@ -10296,6 +10586,306 @@
                 },
                 "tags": [
                     "network"
+                ]
+            }
+        },
+        "/api/v1/transport/fleet": {
+            "get": {
+                "operationId": "list_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "kind",
+                        "required": true,
+                        "schema": {
+                            "enum": [
+                                "VEHICLE",
+                                "DRIVER"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FleetResource"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "fleet"
+                ]
+            },
+            "post": {
+                "operationId": "register",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterResource"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "fleet"
+                ]
+            }
+        },
+        "/api/v1/transport/fleet/{id}/calendar": {
+            "get": {
+                "operationId": "calendar",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/CalendarEntry"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "fleet"
+                ]
+            },
+            "post": {
+                "operationId": "book_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BookInterval"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "fleet"
+                ]
+            }
+        },
+        "/api/v1/transport/fleet/{id}/calendar/{entry}/cancel": {
+            "post": {
+                "operationId": "cancel_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "entry",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelInterval"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "fleet"
                 ]
             }
         },
