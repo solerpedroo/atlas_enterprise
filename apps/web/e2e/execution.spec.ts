@@ -9,7 +9,7 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
   request,
   browser,
 }) => {
-  test.setTimeout(90000);
+  test.setTimeout(120000);
   const api = client(request, await login(page));
   const other = await browser.newPage();
   const supervisor = client(request, await login(other, "producao.demo"));
@@ -83,8 +83,8 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
     await (
       await api.get("inventory/balances?siteId=" + siteId + "&productId=" + id)
     ).json();
-  await receive(a, 48);
-  await receive(b, 24);
+  await receive(a, 52);
+  await receive(b, 26);
   const start = Math.floor(Date.now() / 1000) * 1000 + 12000;
   const at = (s: number) => new Date(start + s * 1000).toISOString();
   const draft = {
@@ -106,13 +106,14 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
       steps: multi ? [step, step] : [step],
     });
   const failed = await order("QC-", 2, true),
+    discarded = await order("SC-", 2),
     passed = await order("OK-", 20),
     cancel = await order("CN-", 2);
   const queue = await api.post("manufacturing/schedules", {
     siteId,
     origin: at(0),
     horizon: 1800,
-    orders: [failed, passed, cancel],
+    orders: [failed, discarded, passed, cancel],
     reason,
   });
   expect(queue.status()).toBe(202);
@@ -153,8 +154,8 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
   expect((await report(cancel, 2, "CANCEL")).status()).toBe(200);
   expect((await read(cancel)).order.stage).toBe("CANCELLED");
   expect((await balances(a))[0]).toMatchObject({
-    physical: 48,
-    reserved: 44,
+    physical: 52,
+    reserved: 48,
     available: 4,
   });
   const bad = await read(failed),
@@ -196,6 +197,7 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
     ).toHaveCount(0);
   };
   const runs = [
+    { id: discarded, data: await read(discarded), qty: 2, pass: false },
     { id: failed, data: bad, qty: 2, pass: false },
     { id: passed, data: ok, qty: 20, pass: true },
   ].sort(
@@ -206,7 +208,7 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
   for (const run of runs) {
     const { id, data, qty, pass } = run;
     let version = 2;
-    const lot = (pass ? "OK-" : "QC-") + suffix;
+    const lot = (pass ? "OK-" : id === failed ? "QC-" : "SC-") + suffix;
     for (const task of data.tasks) {
       const key = crypto.randomUUID();
       await expect
@@ -330,6 +332,108 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
       (await balances(productId)).find((s) => s.lot === lot),
     ).toMatchObject({ available: pass ? 20 : 0, blocked: pass ? 0 : 1 });
   }
+  const disposition = async (
+    id: string,
+    action: string,
+    version: number,
+    costCents = 0,
+    key?: string,
+  ) =>
+    supervisor.post(
+      path(id) + "/quality",
+      { siteId, version, action, costCents, reason },
+      key,
+    );
+  const totals = async () =>
+    (await (await api.get("manufacturing/scene?siteId=" + siteId)).json())
+      .totals;
+  const before = await totals();
+  const original = await read(failed);
+  const version = original.order.version;
+  expect((await disposition(failed, "ACCEPT", version)).status()).toBe(409);
+  expect((await disposition(failed, "REWORK", version, 2)).status()).toBe(422);
+  expect(
+    (
+      await disposition(passed, "SCRAP", (await read(passed)).order.version)
+    ).status(),
+  ).toBe(409);
+  await click("Consultar QC-" + suffix);
+  await click("Iniciar retrabalho");
+  await confirm();
+  await expect(panel).toContainText("Em retrabalho");
+  expect((await disposition(failed, "SCRAP", version + 1)).status()).toBe(409);
+  await click("Finalizar retrabalho");
+  await panel.getByLabel("Custo do retrabalho (centavos)").fill("345");
+  await confirm();
+  await expect(panel).toContainText("Aguardando reinspeção");
+  expect(
+    (await balances(productId)).find((s) => s.lot === "QC-" + suffix),
+  ).toMatchObject({ available: 0, blocked: 1 });
+  expect(await totals()).toEqual({
+    ...before,
+    pending: before.pending + 1,
+    failed: before.failed - 1,
+  });
+  await click("Reprovar reinspeção");
+  await confirm();
+  await expect(panel).toContainText("Reprovado na reinspeção");
+  expect(await totals()).toEqual(before);
+  await click("Iniciar retrabalho");
+  await confirm();
+  await click("Finalizar retrabalho");
+  await panel.getByLabel("Custo do retrabalho (centavos)").fill("155");
+  await confirm();
+  await click("Aprovar reinspeção");
+  await confirm();
+  await expect(panel).toContainText("Liberado após retrabalho");
+  await expect(panel).toContainText("145,00");
+  await panel.screenshot({ path: "../../.local/rework.png" });
+  const recovered = await read(failed);
+  expect(recovered.output).toEqual(original.output);
+  expect(
+    recovered.qualityHistory.map((e: Model["QualityStep"]) => e.action),
+  ).toEqual([
+    "REWORK",
+    "FINISH_REWORK",
+    "REJECT_AGAIN",
+    "REWORK",
+    "FINISH_REWORK",
+    "ACCEPT",
+  ]);
+  expect(recovered.indicators.quality).toBe(0);
+  expect(
+    (await balances(productId)).find((s) => s.lot === "QC-" + suffix),
+  ).toMatchObject({ available: 1, blocked: 0, physical: 1 });
+  expect(
+    (await disposition(failed, "SCRAP", recovered.order.version)).status(),
+  ).toBe(409);
+  const scrapVersion = (await read(discarded)).order.version;
+  const key = crypto.randomUUID();
+  const [one, two] = await Promise.all([
+    disposition(discarded, "SCRAP", scrapVersion, 0, key),
+    disposition(discarded, "SCRAP", scrapVersion, 0, key),
+  ]);
+  expect([one.status(), two.status()]).toEqual([200, 200]);
+  expect((await read(discarded)).qualityHistory).toHaveLength(1);
+  expect(await totals()).toEqual({
+    ...before,
+    failed: before.failed - 2,
+    passed: before.passed + 1,
+    scrap: before.scrap + 1,
+  });
+  expect(
+    (await balances(productId)).find((s) => s.lot === "SC-" + suffix),
+  ).toMatchObject({ physical: 0, blocked: 0, available: 0 });
+  expect(
+    (await disposition(discarded, "REWORK", scrapVersion + 1)).status(),
+  ).toBe(409);
+  console.log(
+    "MFG-04 retrabalho",
+    failed,
+    "345 + 155 centavos, duas reinspeções e uma unidade recuperada. Descarte",
+    discarded,
+    "duas solicitações idempotentes, saldo zero.",
+  );
   expect((await balances(a))[0]).toMatchObject({ physical: 4, reserved: 0 });
   expect((await balances(b))[0]).toMatchObject({ physical: 2, reserved: 0 });
   await other.close();
