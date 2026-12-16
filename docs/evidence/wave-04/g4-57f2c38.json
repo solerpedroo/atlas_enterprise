@@ -1,0 +1,233 @@
+{
+  "revision": "57f2c38",
+  "cursor": 28,
+  "order": {
+    "id": "10c74b41-604f-463d-9bc5-bdc409efae48",
+    "mode": "DOMESTIC",
+    "status": "ALLOCATED",
+    "version": 3
+  },
+  "balances": [
+    {
+      "id": "64f8b475-9ca7-4ea6-91a6-ed9e9dd22d2c",
+      "sku": "KIT-A",
+      "lot": "KIT-FINAL",
+      "location": "R9-N1",
+      "physical": 8,
+      "blocked": 0,
+      "reserved": 8,
+      "available": 0
+    },
+    {
+      "id": "ada54e21-f334-475a-9588-a39aae257ee2",
+      "sku": "KIT-A",
+      "lot": "KIT-FINAL",
+      "location": "MAIN",
+      "physical": 0,
+      "blocked": 0,
+      "reserved": 0,
+      "available": 0
+    },
+    {
+      "id": "cb21e28e-1172-450e-897d-3d0bc685ecf9",
+      "sku": "KIT-A",
+      "lot": "KIT-FINAL",
+      "location": "ST-01",
+      "physical": 12,
+      "blocked": 0,
+      "reserved": 12,
+      "available": 0
+    }
+  ],
+  "plan": {
+    "algorithmId": "ALG-06",
+    "version": "1.0",
+    "seed": 42,
+    "inputHash": "9ff46afebc50f9e17f73d1420a656e8be3aea84b4b134f0462f95f550007f10a",
+    "termination": "COMPLETED",
+    "baseline": {
+      "tours": [
+        {
+          "tasks": [
+            "3d2c7dae-de1c-4c92-aee7-7e2d781a81d4"
+          ],
+          "path": [
+            6,
+            7,
+            6
+          ],
+          "distanceMm": 9200,
+          "massG": 12000,
+          "volumeMm3": 12000000
+        }
+      ],
+      "omitted": [],
+      "distanceMm": 9200
+    },
+    "proposal": {
+      "tours": [
+        {
+          "tasks": [
+            "3d2c7dae-de1c-4c92-aee7-7e2d781a81d4"
+          ],
+          "path": [
+            6,
+            7,
+            6
+          ],
+          "distanceMm": 9200,
+          "massG": 12000,
+          "volumeMm3": 12000000
+        }
+      ],
+      "omitted": [],
+      "distanceMm": 9200
+    }
+  },
+  "pathMm": [
+    {
+      "x": 5500,
+      "z": 9000
+    },
+    {
+      "x": 10100,
+      "z": 9000
+    },
+    {
+      "x": 5500,
+      "z": 9000
+    }
+  ],
+  "tasks": [
+    {
+      "id": "caae7ea2-266a-4f82-882c-b1ce9362ae27",
+      "movementId": "3d2c7dae-de1c-4c92-aee7-7e2d781a81d4",
+      "reservationId": "80983df3-5e0a-4899-b72d-b94c922215c2",
+      "stockId": "64f8b475-9ca7-4ea6-91a6-ed9e9dd22d2c",
+      "location": "R9-N1",
+      "sku": "KIT-A",
+      "lot": "KIT-FINAL",
+      "quantity": 12,
+      "tour": 1,
+      "position": 1,
+      "state": "STAGED",
+      "version": 4,
+      "stockVersion": 5,
+      "stagedStock": "cb21e28e-1172-450e-897d-3d0bc685ecf9",
+      "countId": null,
+      "countState": null,
+      "counted": null,
+      "found": null,
+      "expected": null
+    }
+  ],
+  "volumes": [
+    {
+      "unit": {
+        "id": "cdd07cea-a085-4ca0-b1c3-d5b4f4f2d8de",
+        "siteId": "f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+        "orderId": "10c74b41-604f-463d-9bc5-bdc409efae48",
+        "staging": "e80370c5-b09d-d5d5-3b64-a32c9863dea2",
+        "kind": "BOX",
+        "widthMm": 300,
+        "depthMm": 200,
+        "heightMm": 100,
+        "tareG": 500,
+        "grossG": 6500,
+        "maxGrossG": 6500,
+        "fragile": false,
+        "orientation": "UPRIGHT",
+        "maxStackG": 3000,
+        "temperature": "AMBIENT",
+        "createdAt": "2026-12-16T21:59:13.474700Z",
+        "state": "SEALED",
+        "version": 1,
+        "eligible": true
+      },
+      "items": [
+        {
+          "taskId": "caae7ea2-266a-4f82-882c-b1ce9362ae27",
+          "reservationId": "80983df3-5e0a-4899-b72d-b94c922215c2",
+          "stagedStock": "cb21e28e-1172-450e-897d-3d0bc685ecf9",
+          "lotId": "05eb1186-3a08-47cf-9e35-305a9ddab04b",
+          "sku": "KIT-A",
+          "lot": "KIT-FINAL",
+          "uom": "UN",
+          "quantity": 6,
+          "unitMassG": 1000,
+          "productVersion": 1
+        }
+      ]
+    },
+    {
+      "unit": {
+        "id": "5b0ecf94-fc6d-4a46-a8dd-bd7d7ac59110",
+        "siteId": "f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+        "orderId": "10c74b41-604f-463d-9bc5-bdc409efae48",
+        "staging": "e80370c5-b09d-d5d5-3b64-a32c9863dea2",
+        "kind": "BOX",
+        "widthMm": 300,
+        "depthMm": 200,
+        "heightMm": 100,
+        "tareG": 500,
+        "grossG": 6500,
+        "maxGrossG": 6500,
+        "fragile": false,
+        "orientation": "UPRIGHT",
+        "maxStackG": 3000,
+        "temperature": "AMBIENT",
+        "createdAt": "2026-12-16T21:59:13.548167Z",
+        "state": "SEALED",
+        "version": 1,
+        "eligible": true
+      },
+      "items": [
+        {
+          "taskId": "caae7ea2-266a-4f82-882c-b1ce9362ae27",
+          "reservationId": "80983df3-5e0a-4899-b72d-b94c922215c2",
+          "stagedStock": "cb21e28e-1172-450e-897d-3d0bc685ecf9",
+          "lotId": "05eb1186-3a08-47cf-9e35-305a9ddab04b",
+          "sku": "KIT-A",
+          "lot": "KIT-FINAL",
+          "uom": "UN",
+          "quantity": 6,
+          "unitMassG": 1000,
+          "productVersion": 1
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "unitId": "5b0ecf94-fc6d-4a46-a8dd-bd7d7ac59110",
+      "location": "ST-01",
+      "kind": "BOX",
+      "grossG": 6500,
+      "verifiedAt": "2026-12-16T21:59:13.830114Z"
+    },
+    {
+      "unitId": "cdd07cea-a085-4ca0-b1c3-d5b4f4f2d8de",
+      "location": "ST-01",
+      "kind": "BOX",
+      "grossG": 6500,
+      "verifiedAt": "2026-12-16T21:59:13.747269Z"
+    }
+  ],
+  "queue": [
+    {
+      "id": "4522e449-31ac-4189-85d0-93a95228a297",
+      "slotId": "d72c4609-a2f2-4690-a483-73cdc34d789c",
+      "dock": "D-01",
+      "startsAt": "2026-12-16T22:04:13.620Z",
+      "endsAt": "2026-12-16T22:59:13.620Z",
+      "orderId": "10c74b41-604f-463d-9bc5-bdc409efae48",
+      "destination": "DEST-01",
+      "version": 3,
+      "state": "READY",
+      "packages": 2,
+      "verified": 2,
+      "grossG": 13000,
+      "volumeMm3": 12000000
+    }
+  ]
+}
