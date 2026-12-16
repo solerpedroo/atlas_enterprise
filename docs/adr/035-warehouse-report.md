@@ -1,0 +1,9 @@
+# 035 · Indicadores do armazém
+
+O relatório exige associação à organização e permissão sobre a unidade. O Core lê as três consultas em uma transação PostgreSQL de leitura repetível, com relógio fixo e limite de oito segundos. A janela móvel aceita de uma a 744 horas. O relatório pagina separadamente as divergências e os atrasos em grupos de 50. A hora de referência acompanha a resposta. Mudar de página cria outra leitura e pode deslocar linhas com atividade concorrente.
+
+A unidade de trabalho é uma tarefa de coleta. O evento PickStaged registra sua transferência completa, inclusive se houver cancelamento posterior. A acurácia divide as coletas completas pela soma delas com faltas reconciliadas. A data de abertura da contagem determina o período da falta. A aprovação pode revisar o indicador desse período. Uma contagem pendente ou invalidada fica separada. Sem observações a interface exibe “Sem amostra”. Produtividade mede coletas completas por hora corrida, sem inferir jornada individual. Lacres e leituras de QR medem trabalho realizado e incluem preparações posteriormente invalidadas.
+
+A fila de atrasos independe do período escolhido. A coleta em aberto vence no primeiro prazo entre a expiração da reserva e o fim do dia prometido no fuso da unidade. A visita em fila ou pronta vence ao final da janela. Uma preparação invalidada sai da fila.
+
+A ocupação usa o último instantâneo de estoque da planta. Por zona, somamos separadamente massas e volumes dos endereços de armazenagem e pré-expedição e suas capacidades em inteiros de precisão arbitrária antes da divisão. MAIN, docas e corredores não entram. Na planta e na cena, a maior razão entre massa e volume define a faixa de cada posição. A seleção e o filtro de validade podem alterar a cor. Há percentuais e valores no modo tabela e no inspetor.
