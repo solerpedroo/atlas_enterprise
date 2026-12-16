@@ -31,3 +31,5 @@ V26 aplicada. [WMS-03](evidence/wave-04/execution-d03734d.txt) em d03734d, [conf
 V27 aplicada. [WMS-04](evidence/wave-04/packing-398fe03.txt) em 398fe03 e [ADR 033](adr/033-handling-units.md). Abrir Embalagem e etiquetas na planta. O ensaio de 12 unidades de dois SKUs é independente do futuro aceite de 12 kits de G4. Prosseguir em WMS-05 com preparação nas docas. A baixa de despacho exige a verificação de carga de G5. Conferir o clone 17d499a.
 
 V28 aplicada. [Docas em dccf8e5](evidence/wave-04/docks-dccf8e5.txt), [ADR 034](adr/034-dock-preparation.md). Abrir Docas e fila de carregamento na planta. [Clone 17d499a](evidence/wave-04/ci-17d499a.txt) concluído (0). Preparação mantém reserva e saldo. A baixa única aguarda a validação da carga na Onda 5. Próximos passos em WMS-06 e aceite isolado de G4.
+
+[WMS-06 em 8347fcc](evidence/wave-04/metrics-8347fcc.txt) e [ADR 035](adr/035-warehouse-report.md). Indicadores do armazém disponíveis na planta. [Roteiro de operação](runbooks/warehouse.md). Aceite G4 em execução em clone de 57f2c38. Conferir .local/g4-57f2c38.exit e o log sanitizado antes de avançar.
