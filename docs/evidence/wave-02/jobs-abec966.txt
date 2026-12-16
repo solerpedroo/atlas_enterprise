@@ -1,0 +1,25 @@
+make doctor smoke na retomada de c8d6352
+    Error: expect(received).toMatchObject(expected)
+    - Expected  - 2
+    + Received  + 2
+        "id": "d6ee0918-85dc-4a69-a5b3-07049d72e282",
+    -   "state": "SUCCEEDED",
+    -   "totalG": 2300,
+    +   "state": "QUEUED",
+    +   "totalG": null,
+  1 failed
+make: *** [Makefile:26: smoke] Error 1
+exit 2
+Correção na árvore de abec966
+make doctor smoke e scripts/browser -g 'G0.*autenticação' --repeat-each 3
+job 9185f50e-c1d4-45dd-95bd-1cfebaec16f2 SUCCEEDED 2300 g
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.2s)
+  1 passed (2.6s)
+job 5d8c3070-cbbe-4c00-92c4-782048e8053a SUCCEEDED 2300 g
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.0s)
+job 76e7d066-3d35-409b-bdbc-b49a1f382fe2 SUCCEEDED 2300 g
+  ✓  2 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.0s)
+job ed64080e-db57-4bd9-8254-727312ba4d76 SUCCEEDED 2300 g
+  ✓  3 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.0s)
+  3 passed (7.0s)
+exit 0
