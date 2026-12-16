@@ -1,0 +1,1375 @@
+git clone --no-local . <clone>
+SHA acf0038
+COMPOSE_PROJECT_NAME=atlas_test_acf0038 timeout 1800 scripts/ci
+Using CPython 3.12.15 interpreter at: <home>/.local/bin/python3.12
+Creating virtual environment at: .local/compose
+Activate with: source .local/compose/bin/activate
+Using Python 3.12.15 environment at: .local/compose
+Resolved 3 packages in 116ms
+Installed 3 packages in 3ms
+ + podman-compose==1.5.0
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.5
+scripts/doctor
+/usr/bin/git
+/usr/bin/make
+<home>/.nvm/versions/node/v24.21.0/bin/npm
+<home>/.nvm/versions/node/v24.21.0/bin/node
+/usr/bin/python3
+/usr/bin/uv
+/usr/bin/curl
+/usr/bin/unzip
+6.2.1 rootless=true
+podman version 6.2.1
+podman-compose version 1.5.0
+v24.21.0
+11.19.0
+uv 0.13.10 (x86_64-unknown-linux-gnu)
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: <home>/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f
+Java version: 21.0.12.1, vendor: Microsoft, runtime: <home>/.jdks/ms-21.0.12.1
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.3.8-300.fc45.x86_64", arch: "amd64", family: "unix"
+CPU 12 RAM GiB 15.3
+18180 livre
+scripts/bootstrap
+uv sync --project services/engine --frozen --python 3.12
+Using CPython 3.12.15 interpreter at: <home>/.local/bin/python3.12
+Creating virtual environment at: services/engine/.venv
+Installed 57 packages in 105ms
+ + absl-py==2.5.1
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + ast-serialize==0.13.1
+ + attrs==26.1.0
+ + click==8.5.1
+ + coverage==7.18.0
+ + fastapi==0.168.1
+ + h11==0.16.0
+ + hypothesis==6.175.0
+ + idna==3.22
+ + immutabledict==4.3.1
+ + iniconfig==2.3.1
+ + jsonschema==4.26.0
+ + jsonschema-path==0.5.0
+ + jsonschema-specifications==2025.9.1
+ + lazy-object-proxy==1.13.1
+ + librt==0.17.0
+ + mypy==2.4.1
+ + mypy-extensions==1.2.0
+ + numpy==2.5.5
+ + openapi-schema-validator==0.9.0
+ + openapi-spec-validator==0.9.0
+ + opentelemetry-api==1.46.1
+ + ortools==9.15.6755
+ + packaging==26.4
+ + pandas==3.1.2
+ + pathable==0.6.0
+ + pathspec==1.1.1
+ + pika==1.5.2
+ + pluggy==1.7.0
+ + prometheus-client==0.26.0
+ + protobuf==6.33.6
+ + psycopg==3.3.10
+ + psycopg-binary==3.3.10
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-settings==2.16.4
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pytest-cov==7.1.0
+ + python-dateutil==4.0.0
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.5
+ + referencing==0.37.0
+ + rfc3339-validator==0.1.4
+ + rpds-py==2026.9.1
+ + ruff==0.17.7
+ + six==1.17.0
+ + sortedcontainers==2.4.0
+ + starlette==1.10.0
+ + types-pika==1.2.0b1
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + tzdata==2026.6
+ + uvicorn==0.57.0
+cd apps/web && npm ci && ./node_modules/.bin/playwright install chromium
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 243 packages, and audited 250 packages in 2s
+
+71 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+make build
+make[1]: Entering directory '<repo>/.local/clean-acf0038'
+scripts/maven package
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 17 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 41 source files with javac [debug parameters release 21] to target/classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into <repo>/.local/clean-acf0038/services/core/./target/generated-spring-modulith/javadoc.json.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] skip non existing resourceDirectory <repo>/.local/clean-acf0038/services/core/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.ArchitectureTest
+03:55:42.015 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.577 s -- in com.atlas.ArchitectureTest
+[INFO] Running com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.054 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Running com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Running com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Running com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ core ---
+[INFO] Building jar: <repo>/.local/clean-acf0038/services/core/target/atlas.jar
+[INFO]
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ core ---
+[INFO] Replacing main artifact <repo>/.local/clean-acf0038/services/core/target/atlas.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/.local/clean-acf0038/services/core/target/atlas.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.668 s
+[INFO] Finished at: 2026-12-16T03:55:43-03:00
+[INFO] ------------------------------------------------------------------------
+npm --prefix apps/web run build
+
+> atlas-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 2395 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.39 kB │ gzip:   0.28 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/Materials-CnQcSUV2.css                           2.56 kB │ gzip:   1.02 kB
+dist/assets/index-Cyv5bEtN.css                              16.28 kB │ gzip:   4.83 kB
+dist/assets/plus-BMWx4ow_.js                                 0.18 kB │ gzip:   0.16 kB
+dist/assets/arrow-left-D_k_9E5F.js                           0.19 kB │ gzip:   0.17 kB
+dist/assets/trash-DMsTHSJF.js                                0.37 kB │ gzip:   0.24 kB
+dist/assets/Permissions-BsC8FOuS.js                          4.37 kB │ gzip:   1.75 kB
+dist/assets/Demand-Du2E5COi.js                               9.05 kB │ gzip:   3.15 kB
+dist/assets/Orders-gT3-yOiv.js                              11.83 kB │ gzip:   4.18 kB
+dist/assets/Purchases-BhMWrLTR.js                           24.35 kB │ gzip:   6.82 kB
+dist/assets/Materials-6oJr6ui1.js                           38.62 kB │ gzip:  10.77 kB
+dist/assets/Catalog-DSpuLMVY.js                            139.90 kB │ gzip:  43.13 kB
+dist/assets/index-C1iHo2rR.js                              375.07 kB │ gzip: 111.88 kB
+
+✓ built in 377ms
+scripts/compose build
+[1/2] STEP 1/1: FROM ghcr.io/astral-sh/uv@sha256:3af4716e991d6956a41e573eab705d0ee08500cd829ed30293eb8472f372c65a AS uv
+STEP 1/5: FROM docker.io/library/eclipse-temurin@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+STEP 1/6: FROM docker.io/library/nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+STEP 2/5: COPY target/atlas.jar /app.jar
+STEP 2/6: COPY nginx.conf /etc/nginx/nginx.conf
+--> Using cache ccfec7211646cacd8d63619fc1cde69c4a665335699f041cb91f48146c02d58d
+--> ccfec7211646
+STEP 3/6: COPY dist /srv
+--> Using cache 00dbe3f45b764410dc3c0ea3200fd11b3f7a4efb9de05b24bebc671ad26c9143
+--> 00dbe3f45b76
+STEP 4/6: COPY start.sh /start.sh
+--> Using cache b3ae95ffc82251452a48e84a4af33161215e5a4ac81b0d97d480429f509a18dd
+--> b3ae95ffc822
+STEP 5/6: USER nginx
+--> ae9189b5bb98
+STEP 3/5: RUN mkdir -p /var/lib/atlas && chown 10001:10001 /var/lib/atlas && chmod 700 /var/lib/atlas
+--> Using cache e57b4f46c6c3162ba2d6ca11632b0e8513a24e840a63e750a96231b51a845aba
+--> e57b4f46c6c3
+STEP 6/6: ENTRYPOINT ["sh","/start.sh"]
+--> Using cache 8faa18f005d592b7b40b53fd576b438affd0fda277d1446c4b3fcf673052fb28
+COMMIT localhost/atlas-web:0.1.0-atlas_test_acf0038
+--> 8faa18f005d5
+Successfully tagged localhost/atlas-web:0.1.0-atlas_test_acf0038
+Successfully tagged localhost/atlas-web:0.1.0-atlas_lite
+8faa18f005d592b7b40b53fd576b438affd0fda277d1446c4b3fcf673052fb28
+--> 6b1f33b12b86
+STEP 4/5: USER 10001
+--> 8e4615536b62
+STEP 5/5: ENTRYPOINT ["java","-Xmx448m","-jar","/app.jar"]
+COMMIT localhost/atlas-core:0.1.0-atlas_test_acf0038
+--> 5dcb39c4d4f1
+Successfully tagged localhost/atlas-core:0.1.0-atlas_test_acf0038
+5dcb39c4d4f1fe9ff2dd40124a8ba7208726ec4f657490a15fee7de725b8dd31
+--> 8de7d3c8e6ce
+[2/2] STEP 1/8: FROM docker.io/library/python@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4
+[2/2] STEP 2/8: COPY --from=uv /uv /bin/uv
+--> Using cache ad2988594c4452a5005487ee7fd72769d17c13aff927c626bab9961bd7e2dec8
+--> ad2988594c44
+[2/2] STEP 3/8: WORKDIR /app
+--> Using cache 5fcf7fb06e45163caba0b381d8a78384387655c54a471d9a519b6bc6ab89f7c1
+--> 5fcf7fb06e45
+[2/2] STEP 4/8: COPY pyproject.toml uv.lock ./
+--> Using cache 278761f0041df6eac302b818ae9ce3b39793df25b399128ab7197dc2b245d33e
+--> 278761f0041d
+[2/2] STEP 5/8: RUN uv sync --frozen --no-dev --no-cache
+--> Using cache 0d85f7c759b7ae3692758a4bae49f18b3e8e2b6abe66d7e3db820d6ce0761c75
+--> 0d85f7c759b7
+[2/2] STEP 6/8: COPY atlas_engine atlas_engine
+--> f1e898754336
+[2/2] STEP 7/8: USER 10001
+--> 26caeb684bce
+[2/2] STEP 8/8: CMD [".venv/bin/uvicorn","atlas_engine.main:app","--host","0.0.0.0","--no-access-log","--log-level","warning"]
+[2/2] COMMIT localhost/atlas-engine:0.1.0-atlas_test_acf0038
+--> 89e82524583a
+Successfully tagged localhost/atlas-engine:0.1.0-atlas_test_acf0038
+89e82524583a75f1ad6b7fe4e0e71875bd9baf6e21f6b036bb895a40e6c84678
+make[1]: Leaving directory '<repo>/.local/clean-acf0038'
+scripts/compose up -d
+a1a706404a1d8225623311ec504377a8e46b1e791b29ea29a2735bf760fde29a
+6192f0326b84965afdc6d1854a0678c1d031ec7da99d57510f626d701d6bc1e3
+48ee77eb641636607ce344798fc03fd4c12fcd3c8237aa9f58f4b1eae8acb196
+e97039c7fa0a279f246d6a150c8d9f3a0c0ed3f50eae27fdf0199ad65f6dcf87
+186dbf1ee2fb94bc51198f9d6ff2c48ab4d295d60a004598c99d67b39fc2bde0
+5099eb85f6695566a3ddec4b5c54779bc21c1680ceb6840bce96c27a232f711f
+b6f36b69b903262f9bd71cd3b9237e1971a24cfa7216b7fc0ca720870aa40d27
+atlas_test_acf0038_db_1
+atlas_test_acf0038_broker_1
+atlas_test_acf0038_core_1
+atlas_test_acf0038_auth_1
+atlas_test_acf0038_engine_1
+atlas_test_acf0038_web_1
+scripts/wait
+atlas_test_acf0038_db_1 healthy
+atlas_test_acf0038_broker_1 healthy
+atlas_test_acf0038_core_1 healthy
+atlas_test_acf0038_auth_1 healthy
+atlas_test_acf0038_engine_1 healthy
+atlas_test_acf0038_web_1 healthy
+fixture=micro seed=42
+BEGIN
+INSERT 0 2
+INSERT 0 6
+UPDATE 6
+COMMIT
+BEGIN
+SET
+INSERT 0 8
+INSERT 0 12
+INSERT 0 8
+INSERT 0 16
+INSERT 0 4
+INSERT 0 4
+INSERT 0 4
+INSERT 0 2
+COMMIT
+BEGIN
+SET
+INSERT 0 2
+INSERT 0 6
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+COMMIT
+BEGIN
+SET
+SELECT 3
+DO
+SELECT 3
+INSERT 0 3
+INSERT 0 3
+INSERT 0 3
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 2
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 3
+COMMIT
+BEGIN
+SET
+INSERT 0 2
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+COMMIT
+micro pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines 4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1|2
+fixture=micro seed=42
+BEGIN
+INSERT 0 0
+INSERT 0 0
+UPDATE 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+SELECT 3
+DO
+SELECT 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+micro pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines 4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1|2
+
+Running 1 test using 1 worker
+
+(node:1946265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+micro 48bb3cc7-b0b0-ae7e-f32a-c98032f62ff9 DOMESTIC KIT-A 12 CONFIRMED
+micro 2d272f51-d401-dfd1-fdf2-0cbf9abad679 EXPORT KIT-A 8 CONFIRMED
+micro 0807b5bf-34ed-e5b8-1810-cba7fab4834a DOMESTIC COMP-A 3 CANCELLED
+  ✓  1 e2e/micro.spec.ts:9:3 › G2 micro | 12 domésticos, 8 exportados e cancelamento pré-despacho (3.7s)
+
+  1 passed (4.5s)
+atlas_test_acf0038_db_1 healthy
+atlas_test_acf0038_broker_1 healthy
+atlas_test_acf0038_core_1 healthy
+atlas_test_acf0038_auth_1 healthy
+atlas_test_acf0038_engine_1 healthy
+atlas_test_acf0038_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+(17 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+         4 |        0 |        0 |       0
+(1 row)
+
+DO
+   event_type   | events | published | received
+----------------+--------+-----------+----------
+ GoodsReceived  |      4 |         4 |        4
+ OrderCancelled |      1 |         1 |        1
+ OrderConfirmed |      3 |         3 |        3
+ OrderCreated   |      3 |         3 |        3
+ StockReleased  |      1 |         1 |        1
+ StockReserved  |      1 |         1 |        1
+(6 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+         0 |           |
+(1 row)
+
+ released | linked
+----------+--------
+        0 |      0
+(1 row)
+
+ state | schedules | operations
+-------+-----------+------------
+(0 rows)
+
+DO
+fixture=demo seed=42
+BEGIN
+INSERT 0 0
+INSERT 0 0
+UPDATE 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+SELECT 1
+SELECT 35
+INSERT 0 35
+SELECT 35
+DO
+INSERT 0 35
+INSERT 0 70
+INSERT 0 32
+INSERT 0 35
+INSERT 0 72
+DO
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 3
+INSERT 0 6
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 1
+INSERT 0 2
+INSERT 0 100
+COMMIT
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines 39|80|3|30|38|2|15|0|0|1|3|6|COMP-A=2,COMP-B=1|12
+fixture=demo seed=42
+BEGIN
+INSERT 0 0
+INSERT 0 0
+UPDATE 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+SELECT 1
+SELECT 35
+INSERT 0 0
+SELECT 35
+DO
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+DO
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines 39|80|3|30|38|2|15|0|0|1|3|6|COMP-A=2,COMP-B=1|12
+scripts/maven spotless:check
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- spotless:2.46.1:check (default-cli) @ core ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 51 files clean - 0 needs changes to be clean, 51 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.626 s
+[INFO] Finished at: 2026-12-16T03:56:47-03:00
+[INFO] ------------------------------------------------------------------------
+cd services/engine && uv run --frozen ruff check && uv run --frozen ruff format --check && uv run --frozen mypy
+All checks passed!
+15 files already formatted
+Success: no issues found in 12 source files
+npm --prefix apps/web run lint
+
+> atlas-web@0.1.0 lint
+> eslint . && prettier --check src && tsc --noEmit
+
+Checking formatting...
+All matched files use Prettier code style!
+python3 -B scripts/test_browser_report.py
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+scripts/maven test
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 17 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] skip non existing resourceDirectory <repo>/.local/clean-acf0038/services/core/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.ArchitectureTest
+03:57:01.070 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.532 s -- in com.atlas.ArchitectureTest
+[INFO] Running com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.132 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Running com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Running com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Running com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.136 s
+[INFO] Finished at: 2026-12-16T03:57:04-03:00
+[INFO] ------------------------------------------------------------------------
+cd services/engine && uv run --frozen python -m pytest -q
+....................................                                     [100%]
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: Bitwise inversion '~' on bool is deprecated and will be removed in Python 3.16. This returns the bitwise inversion of the underlying int object and is usually not what you expect from negating a bool. Use the 'not' operator for boolean negation or ~int(x) if you really want the bitwise inversion of the underlying int.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+36 passed, 2 warnings in 2.46s
+npm --prefix apps/web test
+
+> atlas-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/.local/clean-acf0038/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  03:57:07
+   Duration  772ms (environment 60%, import 26%, transform 9%, worker 3%, tests 1%)
+
+scripts/test-ledger
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ core ---
+[INFO] argLine set to "-javaagent:<home>/.m2/repository/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14-runtime.jar=destfile=<repo>/.local/clean-acf0038/services/core/target/jacoco.exec"
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 17 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] skip non existing resourceDirectory <repo>/.local/clean-acf0038/services/core/src/test/resources
+[INFO]
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.ArchitectureTest
+03:57:12.531 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.168 s -- in com.atlas.ArchitectureTest
+[INFO] Running com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.284 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Running com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Running com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Running com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ core ---
+[INFO]
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ core ---
+[INFO] Replacing main artifact <repo>/.local/clean-acf0038/services/core/target/atlas.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/.local/clean-acf0038/services/core/target/atlas.jar.original
+[INFO]
+[INFO] --- failsafe:3.5.6:integration-test (default) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.manufacturing.FactoryIT
+03:57:18.035 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+03:57:18.043 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+03:57:18.070 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+time="2026-12-16T03:57:18-03:00" level=warning msg="IdleTracker: StateClosed transition by connection marked un-managed" X-Reference-Id=0x19245922390
+03:57:18.892 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with Environment variables, system properties and defaults. Resolved dockerHost=unix:///tmp/tmp.KwCtnrJa70/podman.sock
+03:57:18.895 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+03:57:18.988 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker:
+  Server Version: 6.2.1
+  API Version: 1.44
+  Operating System: fedora
+  Total Memory: 15679 MB
+03:57:18.991 [main] WARN org.testcontainers.utility.ResourceReaper --
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+03:57:19.249 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+03:57:19.256 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095, configFile: <home>/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: <home>/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+time="2026-12-16T03:57:19-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+03:57:19.498 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: 832d8e4a3590c4ff6b6b416aeecaef6b65e2bd5abfc7d8f4019ac67163a89537
+time="2026-12-16T03:57:19-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+03:57:22.868 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.618604765S
+03:57:23.523 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:43887/atlas (PostgreSQL 17.11)
+03:57:23.613 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+03:57:23.620 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 17 migrations (execution time 00:00.050s)
+03:57:23.642 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+03:57:23.728 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+03:57:23.742 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+03:57:23.797 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+03:57:23.867 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+03:57:23.889 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+03:57:23.910 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+03:57:23.938 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+03:57:23.952 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+03:57:23.964 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+03:57:23.983 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+03:57:24.022 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+03:57:24.040 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+03:57:24.065 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+03:57:24.075 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+03:57:24.090 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+03:57:24.107 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+03:57:24.127 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+03:57:24.145 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+03:57:24.174 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 17 migrations to schema "operations", now at version v17 (execution time 00:00.220s)
+03:57:24.612 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+time="2026-12-16T03:57:24-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+03:57:24.693 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: e777c7b7f982575aa7bb4bb3957ea98460f539fee4a7ec68fa975b77632465f1
+time="2026-12-16T03:57:24-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+03:57:27.926 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.314059646S
+03:57:27.948 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:34935/atlas (PostgreSQL 17.11)
+03:57:27.959 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+03:57:27.960 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 17 migrations (execution time 00:00.006s)
+03:57:27.966 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+03:57:27.985 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+03:57:27.987 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+03:57:28.011 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+03:57:28.041 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+03:57:28.051 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+03:57:28.061 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+03:57:28.076 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+03:57:28.086 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+03:57:28.094 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+03:57:28.103 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+03:57:28.130 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+03:57:28.142 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+03:57:28.164 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+03:57:28.174 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+03:57:28.187 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+03:57:28.200 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+03:57:28.212 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+03:57:28.227 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+03:57:28.249 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 17 migrations to schema "operations", now at version v17 (execution time 00:00.147s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.74 s -- in com.atlas.manufacturing.FactoryIT
+[INFO] Running com.atlas.manufacturing.MaterialsIT
+03:57:28.562 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+03:57:28.677 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: 8820ad8de7f1bdfce72770c8228902627eb2cc2f1b4dc68f4b854f48d49e9672
+time="2026-12-16T03:57:28-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+time="2026-12-16T03:57:28-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+03:57:31.819 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.257019181S
+03:57:31.835 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:36715/atlas (PostgreSQL 17.11)
+03:57:31.841 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+03:57:31.841 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 17 migrations (execution time 00:00.003s)
+03:57:31.844 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+03:57:31.856 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+03:57:31.857 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+03:57:31.871 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+03:57:31.904 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+03:57:31.916 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+03:57:31.925 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+03:57:31.936 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+03:57:31.941 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+03:57:31.947 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+03:57:31.955 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+03:57:31.976 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+03:57:31.985 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+03:57:32.003 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+03:57:32.012 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+03:57:32.022 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+03:57:32.033 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+03:57:32.043 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+03:57:32.056 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+03:57:32.075 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 17 migrations to schema "operations", now at version v17 (execution time 00:00.117s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.817 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Running com.atlas.procurement.SupplyDelayIT
+03:57:32.383 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+03:57:32.474 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: fe27d048f3cc53b184d1bd0c3ae2a102ef41c7d55c73cc5746e186b1f217a40b
+time="2026-12-16T03:57:32-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+time="2026-12-16T03:57:32-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+03:57:35.732 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.349346992S
+03:57:35.753 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:42105/atlas (PostgreSQL 17.11)
+03:57:35.766 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+03:57:35.766 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 17 migrations (execution time 00:00.008s)
+03:57:35.774 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+03:57:35.797 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+03:57:35.799 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+03:57:35.824 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+03:57:35.881 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+03:57:35.897 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+03:57:35.914 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+03:57:35.943 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+03:57:35.956 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+03:57:35.966 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+03:57:35.981 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+03:57:36.014 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+03:57:36.030 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+03:57:36.064 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+03:57:36.078 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+03:57:36.092 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+03:57:36.106 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+03:57:36.127 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+03:57:36.145 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+03:57:36.167 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 17 migrations to schema "operations", now at version v17 (execution time 00:00.216s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.581 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Running com.atlas.inventory.LedgerIT
+time="2026-12-16T03:57:37-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+03:57:36.993 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+03:57:37.072 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: b6802c480d8e02afca271c372fe471c11972eac5eab8f867727a9e7a73a2f383
+time="2026-12-16T03:57:37-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+03:57:40.186 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.19320848S
+03:57:40.203 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:45595/atlas (PostgreSQL 17.11)
+03:57:40.211 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+03:57:40.212 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 17 migrations (execution time 00:00.004s)
+03:57:40.217 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+03:57:40.229 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+03:57:40.230 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+03:57:40.243 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+03:57:40.271 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+03:57:40.278 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+03:57:40.284 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+03:57:40.295 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+03:57:40.299 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+03:57:40.304 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+03:57:40.309 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+03:57:40.325 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+03:57:40.333 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+03:57:40.349 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+03:57:40.357 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+03:57:40.368 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+03:57:40.380 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+03:57:40.394 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+03:57:40.405 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+03:57:40.423 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 17 migrations to schema "operations", now at version v17 (execution time 00:00.105s)
+timestamp = 2026-12-16T03:57:40.617745381, LedgerIT:rejectsExcessiveQuarantine =
+                              |-----------------------jqwik-----------------------
+tries = 20                    | # of calls to property
+checks = 20                   | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 4          | # of all combined edge cases
+edge-cases#tried = 1          | # of edge cases tried in current run
+seed = 42                     | random seed to reproduce generated values
+
+
+timestamp = 2026-12-16T03:57:40.679629717, LedgerIT:rollsBackShortage =
+                              |-----------------------jqwik-----------------------
+tries = 20                    | # of calls to property
+checks = 20                   | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 4          | # of all combined edge cases
+edge-cases#tried = 1          | # of edge cases tried in current run
+seed = 42                     | random seed to reproduce generated values
+
+
+timestamp = 2026-12-16T03:57:41.388700622, LedgerIT:conservesUnits =
+                              |-----------------------jqwik-----------------------
+tries = 75                    | # of calls to property
+checks = 75                   | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 80         | # of all combined edge cases
+edge-cases#tried = 11         | # of edge cases tried in current run
+seed = 42                     | random seed to reproduce generated values
+
+
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.633 s -- in com.atlas.inventory.LedgerIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jacoco:0.8.14:report (coverage) @ core ---
+[INFO] Loading execution data file <repo>/.local/clean-acf0038/services/core/target/jacoco.exec
+[INFO] Analyzed bundle 'core' with 178 classes
+[INFO]
+[INFO] --- failsafe:3.5.6:verify (default) @ core ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.503 s
+[INFO] Finished at: 2026-12-16T03:57:42-03:00
+[INFO] ------------------------------------------------------------------------
+scripts/integration
+atlas_test_acf0038_db_1 healthy
+atlas_test_acf0038_broker_1 healthy
+atlas_test_acf0038_core_1 healthy
+atlas_test_acf0038_auth_1 healthy
+atlas_test_acf0038_engine_1 healthy
+atlas_test_acf0038_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+(17 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+         4 |        0 |        0 |       0
+(1 row)
+
+DO
+   event_type   | events | published | received
+----------------+--------+-----------+----------
+ GoodsReceived  |      4 |         4 |        4
+ OrderCancelled |      1 |         1 |        1
+ OrderConfirmed |      3 |         3 |        3
+ OrderCreated   |      3 |         3 |        3
+ StockReleased  |      1 |         1 |        1
+ StockReserved  |      1 |         1 |        1
+(6 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+         0 |           |
+(1 row)
+
+ released | linked
+----------+--------
+        0 |      0
+(1 row)
+
+ state | schedules | operations
+-------+-----------+------------
+(0 rows)
+
+DO
+scripts/contracts
+../../.local/core.json: OK
+✨ openapi-typescript 7.13.0
+🚀 ../../.local/core.json → ../../.local/schema.d.ts [128.8ms]
+scripts/browser --grep-invert 'restart|G2 micro'
+
+Running 26 tests using 1 worker
+
+(node:1956491) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/audit.spec.ts:6:1 › IAM-04 | recusa sem corpo e cadeia de auditoria do job (2.8s)
+  ✓   2 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (2.8s)
+Compra 64cddc6c-e78a-4c8c-9e98-e81ab294aa02 incidente 018312e8-6bf0-4dc7-9111-71b56d8ca1db 10 previstas → 0, 8 em risco, contrato preservado, recebimento encerrou o risco.
+  ✓   3 e2e/delays.spec.ts:6:1 › PUR-03 | prazo revisado afeta a promessa e preserva o preço e a data contratados (4.1s)
+MAE 15, WAPE 75%, média 20. Faltas projetadas 20, 16, 8 e 5. Versão antiga 409, auditor 403, empresa B 404.
+  ✓   4 e2e/demand.spec.ts:6:1 › ORD-04 | revisão, previsão, consumo pelos pedidos e isolamento (3.8s)
+  ✓   5 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (2.2s)
+job 80e6e0e1-ed98-4307-9305-a027356b6424 SUCCEEDED 2300 g
+  ✓   6 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.1s)
+  ✓   7 e2e/foundation.spec.ts:44:1 › G0 | separação de empresas e auditor sem mutação (633ms)
+TEAD56458 accepted 10 conflicts 40
+partial 4 + 2 + 4 in transit; final 4 + 6; expired excluded; FEFO 2 + 1; tenant B 404
+  ✓   8 e2e/inventory.spec.ts:11:1 › G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento (1.3s)
+  ✓   9 e2e/inventory.spec.ts:199:1 › G1 | estoque no navegador confere com saldo persistido e liberação (1.4s)
+  ✓  10 e2e/inventory.spec.ts:243:1 › INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro papel (1.3s)
+  ✓  11 e2e/inventory.spec.ts:347:1 › IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor (2.6s)
+expiry ms 65123 available 4 to 5
+  ✓  12 e2e/inventory.spec.ts:446:1 › INV-04 | expiração no relógio operacional libera a reserva uma vez (1.1m)
+  ✓  13 e2e/inventory.spec.ts:492:1 › INV-03 | receber, inspecionar e transferir pelo navegador (1.3s)
+  ✓  14 e2e/issues.spec.ts:6:1 › INV-06 | consumo, devolução vinculada, filtros, cobertura e descarte (1.5s)
+MRP → compra 4581bc0b-cc9d-497f-bb3f-b4cbaf25a072 c8072f6f-1745-4d60-b928-116b2a3c76ff NB0ECD1DF 30 - 5 livres = 25 solicitados e emitidos. Nova falta 10, disputa 200 409 repetição idempotente e estado antigo recusado.
+  ✓  15 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (5.4s)
+BOM cd694061-ede7-48cc-a847-e8aa12487c6f ciclo futuro 422, períodos disjuntos aceitos, corrida 200/422, planejador 403, outra empresa 404
+  ✓  16 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (1.8s)
+Fábrica FAB-01 M6A4DE37E duas versões na mesma data, 100% e 95,25%, histórico conferido no perfil de leitura
+  ✓  17 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (3.1s)
+ALG-01 4f7ce745-63ec-487b-82c4-b201d7ae8a6a c1843f50fe3d33d8df37680c26f0d85f4c3783967a97f596dea56a36110bf908 KIT-A 12 + 8, previsão 20, COMP-A 40 - 10 = 30, COMP-B 20 - 5 = 15, bloqueados 100 fora do cálculo. Nova entrada de 5 reduz a sugestão para 25 e preserva a anterior.
+  ✓  18 e2e/mrp.spec.ts:8:1 › ALG-01 | dois pedidos, previsão, quarentena, material compartilhado e snapshot (4.9s)
+  ✓  19 e2e/network.spec.ts:6:1 › NET-01 e NET-02 | calendário, parceiros, versões e isolamento da rede (2.7s)
+ATP 6 de 10; falta 4; reposição 4; cancelamento liberou 10; integral 11 sem alocação parcial
+  ✓  20 e2e/orders.spec.ts:6:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (3.3s)
+  ✓  21 e2e/permissions.spec.ts:6:1 › IAM-03 | delegação limitada, revogação e troca de contexto (20.7s)
+PO f682f48d-828e-42ba-bbd7-798dede4a088 12 + 18 recebidos, 2 devolvidos, 28 bloqueados, 14000 centavos. Concorrência 200/409.
+  ✓  22 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.5s)
+PO na interface 645d8511-3cc6-40ad-9182-71783dcacf06 5 de 15 recebidas, 1 devolvida, 4000 centavos
+  ✓  23 e2e/purchases.spec.ts:203:1 › PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interface (3.2s)
+Revisões 600 → 550 centavos. Limite diário 10, duas emissões de 8, uma aceita e uma recusada.
+  ✓  24 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.4s)
+ALG-02 ff33ab8e-8796-4c5e-97e4-1f99bdad8852 SCH-6661F3D0 4 operações, 1920 s, duas paradas, versão anterior preservada, acesso externo 404
+  ✓  25 e2e/schedule.spec.ts:8:1 › MFG-02 | calendário, alternativas, conflito, versão e acesso por fábrica (6.9s)
+OIDC renewed ms 240122 previous credential denied ms 360296
+  ✓  26 e2e/session.spec.ts:3:1 › IAM-01 | renovação automática e rejeição da credencial expirada (6.0m)
+
+  Slow test file: e2e/session.spec.ts (6.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  26 passed (8.5m)
+scripts/integration
+atlas_test_acf0038_db_1 healthy
+atlas_test_acf0038_broker_1 healthy
+atlas_test_acf0038_core_1 healthy
+atlas_test_acf0038_auth_1 healthy
+atlas_test_acf0038_engine_1 healthy
+atlas_test_acf0038_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+(17 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+        25 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ BomPublished             |     10 |        10 |       10
+ DemandRevised            |      8 |         8 |        8
+ GoodsReceived            |     24 |        24 |       24
+ JobFailed                |      1 |         1 |        1
+ MachineCreated           |      4 |         4 |        4
+ MachineStopped           |      3 |         3 |        3
+ MaterialNeedReleased     |      3 |         3 |        3
+ MaterialRequested        |      6 |         6 |        6
+ OrderAllocationRequested |      1 |         1 |        1
+ OrderCancelled           |      3 |         3 |        3
+ OrderConfirmed           |     10 |        10 |       10
+ OrderCreated             |     10 |        10 |       10
+ PlanComputed             |      8 |         8 |        8
+ PurchaseApproved         |      6 |         6 |        6
+ PurchaseCancelled        |      1 |         1 |        1
+ PurchaseOrdered          |      5 |         5 |        5
+ PurchaseReceived         |      4 |         4 |        4
+ PurchaseRequested        |      8 |         8 |        8
+ PurchaseReturned         |      2 |         2 |        2
+ ScheduleRequested        |      3 |         3 |        3
+ StockMoved               |     14 |        14 |       14
+ StockReleased            |     18 |        18 |       18
+ StockReserved            |     20 |        20 |       20
+ SupplierDelayed          |      1 |         1 |        1
+ WorkOrderCreated         |      3 |         3 |        3
+(25 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+         6 |        42 |     25000
+(1 row)
+
+ released | linked
+----------+--------
+        3 |      2
+(1 row)
+
+   state    | schedules | operations
+------------+-----------+------------
+ INFEASIBLE |         1 |          0
+ SUCCEEDED  |         2 |          5
+(2 rows)
+
+DO
+scripts/restart-test
+
+Running 5 tests using 1 worker
+
+(node:2007097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (2.6s)
+job f1c8ae32-0409-46dd-b46c-4c56bd7ce501 SUCCEEDED 2300 g
+  ✓  2 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.2s)
+MRP → compra df7249e8-e288-48a2-bc3d-c5a3f8f51c07 edc86870-87fa-44cd-a85b-b14a0705b641 NF22FDC43 30 - 5 livres = 25 solicitados e emitidos. Nova falta 10, disputa 200 409 repetição idempotente e estado antigo recusado.
+  ✓  3 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (5.9s)
+PO 4973d8b9-9acc-47ef-ba36-59a071e583fd 12 + 18 recebidos, 2 devolvidos, 28 bloqueados, 14000 centavos. Concorrência 200/409.
+  ✓  4 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.4s)
+Revisões 600 → 550 centavos. Limite diário 10, duas emissões de 8, uma aceita e uma recusada.
+  ✓  5 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.6s)
+
+  5 passed (15.2s)
+atlas_test_acf0038_auth_1
+atlas_test_acf0038_web_1
+atlas_test_acf0038_engine_1
+atlas_test_acf0038_core_1
+atlas_test_acf0038_db_1
+atlas_test_acf0038_broker_1
+atlas_test_acf0038_web_1
+atlas_test_acf0038_engine_1
+atlas_test_acf0038_auth_1
+atlas_test_acf0038_core_1
+atlas_test_acf0038_broker_1
+atlas_test_acf0038_db_1
+a1a706404a1d8225623311ec504377a8e46b1e791b29ea29a2735bf760fde29a
+atlas_test_acf0038_default
+f602256ad29cd1ca9f2530d780c21f437e2455cb57b1c392828ecf248d31fd00
+6835acc0a368bc5506b9d8604da2d6023690578b3bf0436f9c2d8fe946da7cb5
+fe15dae7a0dde1c6cbb3eed470189262b0ce589efde169aedcc3a746d72b0394
+32c85914544c9419f8bb59d2e9b8283725fd7e613ad80e8776ba2708ad29be66
+2129ff163fe6059a401db0fc87418e5e826607e2d91ad340987713cab8377f47
+2fc74e598addc293fa95537fd2231e142b8c82583062a270a29a0356652c3fa2
+c185519cf6de48387079e87beb3f8f3e2b92ee55318b6617d052b61138d8a5a1
+atlas_test_acf0038_db_1
+atlas_test_acf0038_broker_1
+atlas_test_acf0038_core_1
+atlas_test_acf0038_auth_1
+atlas_test_acf0038_engine_1
+atlas_test_acf0038_web_1
+atlas_test_acf0038_db_1 healthy
+atlas_test_acf0038_broker_1 healthy
+atlas_test_acf0038_core_1 healthy
+atlas_test_acf0038_auth_1 healthy
+atlas_test_acf0038_engine_1 healthy
+atlas_test_acf0038_web_1 healthy
+
+Running 4 tests using 1 worker
+
+(node:2012503) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+restored export 68798637-7498-406e-bfe7-cea07a1eed13 ccc0e89384193bbdc0323d5957c5848f232dd4e75b20837fbe347ad7ffdc8f56
+  ✓  1 e2e/files.spec.ts:73:1 › restart | arquivo preserva conteúdo e checksum (1.3s)
+restored job f1c8ae32-0409-46dd-b46c-4c56bd7ce501
+  ✓  2 e2e/foundation.spec.ts:78:1 › restart | resultado permanece após reinício (421ms)
+Históricos preservados 3
+  ✓  3 e2e/micro.spec.ts:91:3 › restart | micro mantém eventos, quantidades e estado dos três pedidos (476ms)
+PO restaurada 4973d8b9-9acc-47ef-ba36-59a071e583fd
+  ✓  4 e2e/purchases.spec.ts:190:1 › restart | custos, situação e movimentos de compra persistem (395ms)
+
+  4 passed (3.0s)
+atlas_test_acf0038_db_1 healthy
+atlas_test_acf0038_broker_1 healthy
+atlas_test_acf0038_core_1 healthy
+atlas_test_acf0038_auth_1 healthy
+atlas_test_acf0038_engine_1 healthy
+atlas_test_acf0038_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+(17 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+        27 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ BomPublished             |     10 |        10 |       10
+ DemandRevised            |     10 |        10 |       10
+ GoodsReceived            |     27 |        27 |       27
+ JobFailed                |      1 |         1 |        1
+ MachineCreated           |      4 |         4 |        4
+ MachineStopped           |      3 |         3 |        3
+ MaterialNeedReleased     |      6 |         6 |        6
+ MaterialRequested        |     10 |        10 |       10
+ OrderAllocationRequested |      1 |         1 |        1
+ OrderCancelled           |      3 |         3 |        3
+ OrderConfirmed           |     10 |        10 |       10
+ OrderCreated             |     10 |        10 |       10
+ PlanComputed             |     12 |        12 |       12
+ PurchaseApproved         |     10 |        10 |       10
+ PurchaseCancelled        |      2 |         2 |        2
+ PurchaseOrdered          |      8 |         8 |        8
+ PurchaseReceived         |      6 |         6 |        6
+ PurchaseRequested        |     14 |        14 |       14
+ PurchaseReturned         |      3 |         3 |        3
+ ScheduleRequested        |      3 |         3 |        3
+ StockMoved               |     15 |        15 |       15
+ StockReleased            |     18 |        18 |       18
+ StockReserved            |     20 |        20 |       20
+ SupplierDelayed          |      1 |         1 |        1
+ WorkOrderCreated         |      3 |         3 |        3
+(25 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+         9 |        70 |     39000
+(1 row)
+
+ released | linked
+----------+--------
+        6 |      4
+(1 row)
+
+   state    | schedules | operations
+------------+-----------+------------
+ INFEASIBLE |         1 |          0
+ SUCCEEDED  |         2 |          5
+(2 rows)
+
+DO
+atlas_test_acf0038_auth_1
+atlas_test_acf0038_web_1
+atlas_test_acf0038_broker_1
+atlas_test_acf0038_engine_1
+atlas_test_acf0038_core_1
+atlas_test_acf0038_db_1
+atlas_test_acf0038_web_1
+atlas_test_acf0038_engine_1
+atlas_test_acf0038_auth_1
+atlas_test_acf0038_core_1
+atlas_test_acf0038_broker_1
+atlas_test_acf0038_db_1
+atlas_test_acf0038_database
+atlas_test_acf0038_messages
+atlas_test_acf0038_exports
+f602256ad29cd1ca9f2530d780c21f437e2455cb57b1c392828ecf248d31fd00
+atlas_test_acf0038_default
+exit 0
