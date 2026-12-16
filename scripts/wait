@@ -8,6 +8,22 @@ for i in {1..90}; do
   if [[ -n $ids ]]; then
     state=$("$runtime" inspect --format '{{.Name}} {{.State.Health.Status}}' $ids)
     if [[ $(grep -c ' healthy$' <<< "$state") == 6 ]] && curl --max-time 5 -fsS "http://localhost:$ATLAS_PORT/auth/realms/atlas/.well-known/openid-configuration" >/dev/null && [[ $(curl -sS --max-time 5 -o /dev/null -w "%{http_code}" "http://localhost:$ATLAS_PORT/api/v1/memberships") == 401 ]]; then
+      # Um serviço saudável pode continuar na imagem antiga após falha de recriação.
+      images=$("$runtime" inspect --format '{{.Image}} {{.Config.Image}}' $ids)
+      checked=0
+      while read -r running tag; do
+        case "$tag" in
+          localhost/atlas-core:*|localhost/atlas-engine:*|localhost/atlas-web:*)
+            built=$("$runtime" image inspect --format '{{.Id}}' "$tag")
+            if [[ "${running#sha256:}" != "${built#sha256:}" ]]; then
+              echo "Imagem desatualizada em $tag. Recrie a pilha com make migrate." >&2
+              exit 1
+            fi
+            checked=$((checked + 1))
+            ;;
+        esac
+      done <<< "$images"
+      [[ $checked == 3 ]] || { echo "Não foi possível conferir as três imagens do Atlas." >&2; exit 1; }
       echo "$state"
       exit 0
     fi
