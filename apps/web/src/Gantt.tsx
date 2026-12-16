@@ -76,12 +76,14 @@ function Chart({ data }: { data: Detail }) {
       <header>
         <div>
           <p className="eyebrow">
-            Proposta V{job.revision} · {status}
+            {job.repairId ? "Replanejamento" : "Proposta"} V{job.revision} ·{" "}
+            {status}
           </p>
           <h2>Ocupação das máquinas</h2>
           <p>
-            {timestamp(start)} – {timestamp(end)} UTC · {orders.length} ordens ·{" "}
-            {slots.length} operações
+            {timestamp(start)} – {timestamp(end)} UTC · {orders.length}{" "}
+            {orders.length === 1 ? "ordem" : "ordens"} · {slots.length}{" "}
+            {slots.length === 1 ? "operação" : "operações"}
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -348,9 +350,15 @@ export default function Gantt({
           <label>
             Versão do plano
             <select value={id ?? ""} onChange={(e) => choose(e.target.value)}>
+              {id && detail.data && !list.data?.some((j) => j.id === id) && (
+                <option value={id}>
+                  V{detail.data.job.revision} · {state[detail.data.job.state]}
+                </option>
+              )}
               {list.data?.map((j) => (
                 <option key={j.id} value={j.id}>
                   V{j.revision} · {state[j.state]}
+                  {j.repairId ? " · Revisão" : ""}
                 </option>
               ))}
             </select>
