@@ -1,0 +1,251 @@
+{
+  "$defs": {
+    "Choice": {
+      "additionalProperties": false,
+      "properties": {
+        "machine": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Machine",
+          "type": "string"
+        },
+        "setupS": {
+          "maximum": 86400,
+          "minimum": 0,
+          "title": "Setups",
+          "type": "integer"
+        },
+        "unitS": {
+          "maximum": 86400,
+          "minimum": 1,
+          "title": "Units",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "machine",
+        "unitS",
+        "setupS"
+      ],
+      "title": "Choice",
+      "type": "object"
+    },
+    "Machine": {
+      "additionalProperties": false,
+      "properties": {
+        "capacity": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Capacity",
+          "type": "integer"
+        },
+        "family": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Family"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "shifts": {
+          "items": {
+            "$ref": "#/$defs/Window"
+          },
+          "maxItems": 100,
+          "title": "Shifts",
+          "type": "array"
+        },
+        "unavailable": {
+          "items": {
+            "$ref": "#/$defs/Window"
+          },
+          "maxItems": 100,
+          "title": "Unavailable",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "capacity",
+        "shifts",
+        "unavailable"
+      ],
+      "title": "Machine",
+      "type": "object"
+    },
+    "Operation": {
+      "additionalProperties": false,
+      "properties": {
+        "alternatives": {
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "alternatives"
+      ],
+      "title": "Operation",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "start": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "Window",
+      "type": "object"
+    },
+    "Work": {
+      "additionalProperties": false,
+      "properties": {
+        "due": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Due",
+          "type": "integer"
+        },
+        "family": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Family",
+          "type": "string"
+        },
+        "hardDue": {
+          "title": "Harddue",
+          "type": "boolean"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "operations": {
+          "items": {
+            "$ref": "#/$defs/Operation"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Operations",
+          "type": "array"
+        },
+        "quantity": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "release": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Release",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "quantity",
+        "release",
+        "due",
+        "hardDue",
+        "operations"
+      ],
+      "title": "Work",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "horizon": {
+      "maximum": 2678400,
+      "minimum": 1,
+      "title": "Horizon",
+      "type": "integer"
+    },
+    "machines": {
+      "items": {
+        "$ref": "#/$defs/Machine"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Machines",
+      "type": "array"
+    },
+    "orders": {
+      "items": {
+        "$ref": "#/$defs/Work"
+      },
+      "maxItems": 150,
+      "minItems": 1,
+      "title": "Orders",
+      "type": "array"
+    },
+    "seed": {
+      "maximum": 999999999,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "timeLimitMs": {
+      "maximum": 30000,
+      "minimum": 1,
+      "title": "Timelimitms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "horizon",
+    "seed",
+    "timeLimitMs",
+    "machines",
+    "orders"
+  ],
+  "title": "Shop",
+  "type": "object"
+}
