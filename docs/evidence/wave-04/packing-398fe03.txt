@@ -1,0 +1,268 @@
+packing-398fe03 · pilha lite · extratos sanitizados
+scripts/maven spotless:apply && timeout 230 scripts/test-ledger && scripts/compose build core && make migrate seed && scripts/contracts generate
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+DO
+DO
+../../.local/core.json: OK
+exit 0
+
+make migrate, verificação de imagens, scripts/contracts e sha256sum do artefato
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+imagem core verificada 39aa7cbe96ab9683e8115c31a4937982a5a14248d9d6d3ba9b2bf4595aeb4ea8
+imagem web verificada c912281839e1988397f8b0edde4569a4c85ef9ac9b5beb6e30e8c2518e8f04b2
+../../.local/core.json: OK
+2c458bd4b76ec315d45090802f68f9038238a30fc275f8d76a46afdca4c83fdd  services/core/target/atlas.jar
+2c458bd4b76ec315d45090802f68f9038238a30fc275f8d76a46afdca4c83fdd  /app.jar
+exit 0
+
+make doctor smoke lint test-unit test-contract test-integration
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.2s)
+  1 passed (2.7s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 16 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+48 passed in 0.89s
+ Test Files  4 passed (4)
+      Tests  17 passed (17)
+../../.local/core.json: OK
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.116 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+       384 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ BomPublished             |    147 |       147 |      147
+ CapacityChanged          |    385 |       385 |      385
+ DemandRevised            |     63 |        63 |       63
+ GoodsReceived            |    317 |       317 |      317
+ JobFailed                |     13 |        13 |       13
+ MachineCreated           |     92 |        92 |       92
+ MachineStopped           |     49 |        49 |       49
+ MaterialNeedReleased     |     27 |        27 |       27
+ MaterialRequested        |     60 |        60 |       60
+ OperationFinished        |     25 |        25 |       25
+ OperationPaused          |     25 |        25 |       25
+ OperationResumed         |     25 |        25 |       25
+ OperationStarted         |     25 |        25 |       25
+ OrderAllocationRequested |      6 |         6 |        6
+ OrderCancelled           |     18 |        18 |       18
+ OrderConfirmed           |     62 |        62 |       62
+ OrderCreated             |     62 |        62 |       62
+ PackageReopened          |      6 |         6 |        6
+ PackageSealed            |      8 |         8 |        8
+ PackageVoided            |      2 |         2 |        2
+ PickingRequested         |     33 |        33 |       33
+ PickStaged               |     15 |        15 |       15
+ PickWaveStarted          |     10 |        10 |       10
+ PlanComputed             |    145 |       145 |      145
+ ProductionApplied        |     16 |        16 |       16
+ ProductionApproved       |     23 |        23 |       23
+ ProductionCompleted      |     17 |        17 |       17
+ PurchaseApproved         |     67 |        67 |       67
+ PurchaseCancelled        |     13 |        13 |       13
+ PurchaseOrdered          |     50 |        50 |       50
+ PurchaseReceived         |     38 |        38 |       38
+ PurchaseRequested        |     89 |        89 |       89
+ PurchaseReturned         |     20 |        20 |       20
+ PutawayDecided           |     18 |        18 |       18
+ QualityFailed            |      9 |         9 |        9
+ QualityPassed            |      8 |         8 |        8
+ QualityScrapped          |      1 |         1 |        1
+ ReinspectionFailed       |      1 |         1 |        1
+ ReinspectionPassed       |      1 |         1 |        1
+ ReworkFinished           |      2 |         2 |        2
+ ReworkStarted            |      2 |         2 |        2
+ ScheduleRequested        |     65 |        65 |       65
+ ShortPickReported        |      5 |         5 |        5
+ StockMoved               |    180 |       180 |      180
+ StockReleased            |    167 |       167 |      167
+ StockReserved            |    200 |       200 |      200
+ SupplierDelayed          |      5 |         5 |        5
+ WarehouseLayoutChanged   |    226 |       226 |      226
+ WorkOrderCancelled       |      8 |         8 |        8
+ WorkOrderCreated         |     73 |        73 |       73
+ WorkOrderReleased        |     32 |        32 |       32
+ WorkOrderRescheduled     |      1 |         1 |        1
+   state    | schedules | operations
+ INFEASIBLE |        13 |          0
+ SUCCEEDED  |        52 |        113
+ FAILED  |       9 |    9 |     9 |          36000 |            90000
+ PASSED  |       8 |  160 |     0 |         320000 |            80000
+DO
+ bins | occupied | mass_g | volume_mm3
+  330 |      114 | 484420 | 3484625000
+DO
+ action | decisions | units
+ ACCEPT |         9 |    36
+ REJECT |         6 |    24
+ RESET  |         3 |     0
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ PARTIAL   |    6 |    24 |               0 |           0
+ SUCCEEDED |   27 |    88 |          331200 |      275200
+DO
+   state   | tasks | transfers | units
+ CANCELLED |    14 |         9 |    46
+ STAGED    |     6 |         6 |    36
+   state    | shortages | missing
+ RECONCILED |         3 |       3
+ STALE      |         2 |       2
+DO
+  state   | packages | gross_g
+ REOPENED |        6 |    4560
+ VOID     |        2 |    2520
+DO
+exit 0
+
+npm run lint, npm run build, build web, scripts/wait antes e depois da recriação
+All matched files use Prettier code style!
+✓ 2967 modules transformed.
+✓ built in 984ms
+Imagem desatualizada em localhost/atlas-web:0.1.0-atlas_lite. Recrie a pilha com make migrate.
+exit esperado 1
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+exit 0
+
+timeout 200 scripts/browser -g 'WMS-0[1-4]|TWIN-03|ALG-06' && scripts/integration
+WMS-04 5f9535c7-c846-4040-8fcf-cdcbc4d6ec79 03c0b1f4-8090-4ffe-97d4-42ae149bdd20 12 un., 2 lotes, 1260 g, corrida 200/409, cancelamento invalidou QR e liberou reservas.
+  ✓  1 e2e/packing.spec.ts:8:1 › WMS-04 | coleta comercial, lacre, etiqueta, reabertura e invalidação (3.8s)
+TWIN-03 picking e9f58f19-17b5-415f-b8b0-0af7676b86d2 471 475 5b9621c8-df9b-4b39-96b8-756162def876 a5208bf5-69f8-4e19-a27e-98cd4c1d807b
+WMS-03 e9f58f19-17b5-415f-b8b0-0af7676b86d2 PK-6392BA12 2 confirmações concorrentes, 1 transferência de 3, falta de 1, saldo da origem 4/3 → 3/0 e staging 3/3 → 3/0.
+  ✓  2 e2e/pick-execution.spec.ts:9:1 › WMS-03 | confirmação concorrente, falta, revisão e cancelamento (9.6s)
+WMS-03 pedidos 8e23be0a-ff25-4e91-8391-e4a1f0997a66 2 pedidos, início idempotente, edição bloqueada e cancelamentos antes e depois da coleta.
+ALG-06 13cd8304-fc1f-4f23-918b-4f0de4e7b9b7 fe32a635-2444-49c3-9a95-717954b77874 6911b0558e689877b244913e947122d991a596d2355d9523c9f96958bf20e814 4 reservas, 12000 → 8000 mm, duas viagens com limite de 3000 g, quatro omissões a 1400 g. Revisão antiga e reserva liberada 409.
+  ✓  3 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (7.5s)
+WMS-02 b926b523-566c-41c0-b43c-1d3df04c1fb7 2546e54b-7f21-46f4-947c-7e5840e10dca 20bd44a7-381d-4e68-9f97-47231f7fcc44 24 bloqueados, inspeção, consumo 12, reserva 2, alocações 6+4+2. Destino refrigerado excluído, repetição 200/200, versão antiga 409 e saldo final 12.
+  ✓  4 e2e/putaway.spec.ts:9:1 › WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idempotente (3.0s)
+TWIN-03 1431d3f9-40d3-4858-b8a5-464670b32340 d1b4013d-5460-471b-bb83-4742afe1c517 a63b8d12-720a-4ce4-ba81-93850dadb67b 36 elementos, cursor 19 → 20 8/10 kg e 80% após reload e perda do contexto
+  ✓  5 e2e/warehouse-twin.spec.ts:6:1 › TWIN-03 | seleção espacial, evento de entrada, saldo, recarga e perda do WebGL (5.0s)
+WMS-01 cb0ef0d4-c679-4287-bf7d-5ee73f3ae8f3 2752686a-1d26-4da5-b0ad-4b4fc04d9cbe 324b5bff-1c7f-4ea2-896b-af79e90b8ced dois lotes, 3000 g, 10000000 mm³. Disputa 200/409, isolamento 404, edição da doca na revisão 5.
+  ✓  6 e2e/warehouse.spec.ts:7:1 › WMS-01 | geometria, concorrência entre lotes, capacidade e isolamento (3.1s)
+  ✓  7 e2e/warehouse-fallback.spec.ts:5:1 › TWIN-03 | WebGL desabilitado desde o início mantém a planta operável (1.8s)
+  7 passed (34.8s)
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+       421 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ BomPublished             |    147 |       147 |      147
+ CapacityChanged          |    385 |       385 |      385
+ DemandRevised            |     63 |        63 |       63
+ GoodsReceived            |    348 |       348 |      348
+ JobFailed                |     13 |        13 |       13
+ MachineCreated           |     92 |        92 |       92
+ MachineStopped           |     49 |        49 |       49
+ MaterialNeedReleased     |     27 |        27 |       27
+ MaterialRequested        |     60 |        60 |       60
+ OperationFinished        |     25 |        25 |       25
+ OperationPaused          |     25 |        25 |       25
+ OperationResumed         |     25 |        25 |       25
+ OperationStarted         |     25 |        25 |       25
+ OrderAllocationRequested |      6 |         6 |        6
+ OrderCancelled           |     21 |        21 |       21
+ OrderConfirmed           |     65 |        65 |       65
+ OrderCreated             |     65 |        65 |       65
+ PackageReopened          |      8 |         8 |        8
+ PackageSealed            |     11 |        11 |       11
+ PackageVoided            |      3 |         3 |        3
+ PickingRequested         |     40 |        40 |       40
+ PickStaged               |     19 |        19 |       19
+ PickWaveStarted          |     13 |        13 |       13
+ PlanComputed             |    152 |       152 |      152
+ ProductionApplied        |     16 |        16 |       16
+ ProductionApproved       |     23 |        23 |       23
+ ProductionCompleted      |     17 |        17 |       17
+ PurchaseApproved         |     67 |        67 |       67
+ PurchaseCancelled        |     13 |        13 |       13
+ PurchaseOrdered          |     50 |        50 |       50
+ PurchaseReceived         |     38 |        38 |       38
+ PurchaseRequested        |     89 |        89 |       89
+ PurchaseReturned         |     20 |        20 |       20
+ PutawayDecided           |     24 |        24 |       24
+ QualityFailed            |      9 |         9 |        9
+ QualityPassed            |      8 |         8 |        8
+ QualityScrapped          |      1 |         1 |        1
+ ReinspectionFailed       |      1 |         1 |        1
+ ReinspectionPassed       |      1 |         1 |        1
+ ReworkFinished           |      2 |         2 |        2
+ ReworkStarted            |      2 |         2 |        2
+ ScheduleRequested        |     65 |        65 |       65
+ ShortPickReported        |      7 |         7 |        7
+ StockMoved               |    197 |       197 |      197
+ StockReleased            |    180 |       180 |      180
+ StockReserved            |    216 |       216 |      216
+ SupplierDelayed          |      5 |         5 |        5
+ WarehouseLayoutChanged   |    284 |       284 |      284
+ WorkOrderCancelled       |      8 |         8 |        8
+ WorkOrderCreated         |     73 |        73 |       73
+ WorkOrderReleased        |     32 |        32 |       32
+ WorkOrderRescheduled     |      1 |         1 |        1
+   state    | schedules | operations
+ INFEASIBLE |        13 |          0
+ SUCCEEDED  |        52 |        113
+ FAILED  |       9 |    9 |     9 |          36000 |            90000
+ PASSED  |       8 |  160 |     0 |         320000 |            80000
+DO
+ bins | occupied | mass_g | volume_mm3
+  371 |      144 | 632160 | 4607500000
+DO
+ action | decisions | units
+ ACCEPT |        12 |    48
+ REJECT |         8 |    32
+ RESET  |         4 |     0
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ PARTIAL   |    7 |    28 |               0 |           0
+ SUCCEEDED |   33 |   106 |          407600 |      341600
+DO
+   state   | tasks | transfers | units
+ CANCELLED |    20 |        13 |    66
+ STAGED    |     6 |         6 |    36
+   state    | shortages | missing
+ RECONCILED |         4 |       4
+ STALE      |         3 |       3
+DO
+  state   | packages | gross_g
+ REOPENED |        8 |    6480
+ VOID     |        3 |    3780
+DO
+exit 0
