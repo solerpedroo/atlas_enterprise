@@ -6,6 +6,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import {
+  Truck,
   Layers,
   Factory,
   LogOut,
@@ -24,6 +25,7 @@ import { Jobs, type Membership } from "./Jobs";
 import "@fontsource-variable/inter/index.css";
 import "./theme.css";
 
+const Fleet = lazy(() => import("./Fleet"));
 const Materials = lazy(() => import("./Materials"));
 const Permissions = lazy(() => import("./Permissions"));
 const Purchases = lazy(() => import("./Purchases"));
@@ -89,6 +91,9 @@ function Shell() {
   const canBuild =
     !!member &&
     ["ADMIN", "PLANNER", "AUDITOR", "SUPERVISOR"].includes(member.role);
+  const canTransport =
+    !!member &&
+    ["ADMIN", "TRANSPORT", "PLANNER", "AUDITOR"].includes(member.role);
   const canBuy =
     !!member && ["ADMIN", "BUYER", "AUDITOR"].includes(member.role);
   const scope = member?.tenantId + "-" + member?.version;
@@ -139,6 +144,15 @@ function Shell() {
             >
               <Factory />
               Produção
+            </button>
+          )}
+          {canTransport && (
+            <button
+              aria-pressed={section === "transport"}
+              onClick={() => navigate("transport")}
+            >
+              <Truck />
+              Transporte
             </button>
           )}
           {canBuy && (
@@ -205,6 +219,10 @@ function Shell() {
             <Suspense fallback={<p>Carregando pedidos…</p>}>
               <Orders member={member} />
             </Suspense>
+          ) : section === "transport" && canTransport ? (
+            <Suspense fallback={<p>Carregando frota…</p>}>
+              <Fleet key={scope} member={member} />
+            </Suspense>
           ) : section === "manufacturing" && canBuild ? (
             <Suspense fallback={<p>Carregando produção…</p>}>
               <Materials key={scope} member={member} />
@@ -248,11 +266,13 @@ function Shell() {
                           ? "Planejador"
                           : member.role === "SUPERVISOR"
                             ? "Supervisor de fábrica"
-                            : member.role === "BUYER"
-                              ? "Comprador"
-                              : portal
-                                ? "Cliente"
-                                : "Auditor"}
+                            : member.role === "TRANSPORT"
+                              ? "Gestor de transporte"
+                              : member.role === "BUYER"
+                                ? "Comprador"
+                                : portal
+                                  ? "Cliente"
+                                  : "Auditor"}
                   </p>
                 </div>
               </section>
