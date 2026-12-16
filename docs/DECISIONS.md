@@ -25,3 +25,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [019](adr/019-material-purchasing.md) | Encaminhamento ao comprador e integridade do vínculo |
 | [020](adr/020-scheduling.md) | CP-SAT, referência EDD e validação de capacidade |
 | [021](adr/021-factory.md) | Recursos, turnos locais, ordens e revisão de cronogramas |
+| [022](adr/022-production-release.md) | Aprovação independente, liberação e reservas por lote |
