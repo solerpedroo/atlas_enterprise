@@ -66,7 +66,8 @@ class ShopCalendarTest {
   @Test
   void calendarUsesLocalShiftAcrossClockChange() {
     var origin = Instant.parse("2026-03-08T05:00:00Z");
-    var resource = new Factory.Resource("M", "WC", 2, null, List.of(new Factory.Shift(7, 60, 240)));
+    var resource =
+        new Factory.Resource("M", "WC", 2, null, List.of(new Factory.Shift(7, 60, 240)), 1);
     var ticket =
         new Factory.Ticket(
             UUID.randomUUID(),
