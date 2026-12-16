@@ -36,3 +36,11 @@ Ver os [perfis de acesso](../architecture/security.md), as [regras de compras](.
 GET /api/v1/manufacturing/boms recebe siteId, productId e page a partir de zero. Devolve hoje no fuso da fábrica, última versão e linhas de até dez versões em ordem decrescente. O campo currentVersion identifica a revisão vigente, que pode diferir da última. ADMIN, PLANNER e AUDITOR precisam de escopo na fábrica.
 
 POST na mesma rota exige ADMIN, X-Tenant-ID e Idempotency-Key. Enviar siteId, productId, uom, version observada (zero na criação), effectiveFrom, yieldBps, reason e lines com componentId, quantity e uom. Resposta com o id da versão. Tipos inválidos retornam 400, escopo ausente 404, versão obsoleta 409 e ciclo ou unidade divergente 422. [Política de vigência](../adr/017-materials.md).
+
+## MRP e suprimentos
+
+POST /api/v1/manufacturing/runs recebe siteId, productId, horizon e reason. Retorna 202 com o identificador e o hash do cálculo. GET na mesma rota filtra por siteId e productId com paginação a partir de zero. GET /api/v1/manufacturing/runs/{id} devolve o estado e, ao concluir, a projeção detalhada por período. Só o solicitante autorizado acessa a execução. Ver [ADR 018](../adr/018-mrp.md).
+
+POST /api/v1/manufacturing/runs/{id}/needs recebe sku, day contado a partir de zero e reason. GET na mesma rota recupera os itens encaminhados. GET /api/v1/purchases/needs?page=0 retorna até 20 necessidades com permissão na fábrica e indicador stale. POST /api/v1/purchases/from-need recebe needId, offerId, dueOn e reason. A resposta traz o ID da compra em DRAFT. GET /api/v1/purchases/{id} apresenta runId e needId na compra vinculada.
+
+Todos os comandos exigem X-Tenant-ID, autenticação e Idempotency-Key. O Core recusa projeção obsoleta com 409, data posterior ao limite ou produto divergente com 422, item já retirado da fila ou fora do escopo com 404 e papel sem autorização com 403. A repetição da chave original com o mesmo conteúdo pelo mesmo usuário retorna a compra criada. Ver [ADR 019](../adr/019-material-purchasing.md).
