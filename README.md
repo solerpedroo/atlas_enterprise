@@ -51,3 +51,9 @@ Em Cadastros, um administrador pode abrir Arquivos CSV e arquivar a página atua
 Use sessões privadas distintas para alternar papéis. Em Compras, compras.demo compara ofertas, publica cotações e solicita material para uma data válida. Em outra sessão, admin.demo aprova. Ao atualizar, o comprador emite, registra documentos parciais ou devoluções e informa atrasos. Toda entrada fica bloqueada até inspeção em Estoque. O portal cliente.demo permite consultar apenas pedidos do cliente vinculado. Em Pedidos, planejamento.demo acessa Demanda e previsão, seleciona unidade, SKU e períodos, registra volumes passados e ajusta os totais futuros.
 
 Para reproduzir o gate comercial, execute `scripts/accept-g2` na raiz de um clone novo sem .env e sem .local. O script usa 28180 em loopback, dados sintéticos, projeto de teste exclusivo e volumes descartáveis. Inclui duas cargas de cada escala, pedidos micro antes de expandir a rede, testes de compras, demanda, autorização, concorrência, contratos, reconciliação e reinício. A execução completa de CI também cobre a expiração real de sessão.
+
+### Produção e preparação da expedição
+
+Em um clone novo da revisão que deseja testar, sem `.env` ou `.local`, execute `timeout 1200 scripts/accept-production` para o G3 na porta 28180 ou `timeout 1200 scripts/accept-warehouse` para o G4 na porta 38180. Use um clone por execução. Ambos criam projetos de teste isolados, usam dados sintéticos e preservam volumes ao parar os serviços. O G4 produz o lote, armazena os 20 kits aprovados, aloca 12 e 8 e prepara o pedido doméstico em duas caixas. O roteiro inclui reinício e conferência de saldos e eventos.
+
+Na pilha local, abra **Estoque → Planta do armazém** em uma fábrica ou CD. Veja o [roteiro do armazém](docs/runbooks/warehouse.md) para operar endereçamento, coleta, embalagem, doca e indicadores. A preparação mantém as reservas. O despacho depende da verificação de carga e viagem na Onda 5.
