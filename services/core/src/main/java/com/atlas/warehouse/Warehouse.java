@@ -52,7 +52,15 @@ class Warehouse {
       LocalDate nearestExpiry,
       boolean matches) {}
 
-  record WarehouseLayout(UUID siteId, Dimensions floor, long cursor, List<WarehousePlace> places) {}
+  record WarehouseLayout(
+      UUID siteId,
+      Dimensions floor,
+      long cursor,
+      java.time.Instant time,
+      LocalDate siteDate,
+      List<WarehousePlace> places) {}
+
+  private record Reading(java.time.Instant time, LocalDate siteDate) {}
 
   record StoredLot(
       UUID stockId,
@@ -106,7 +114,13 @@ class Warehouse {
             .params(sku.trim(), tenant, siteId)
             .query(WarehousePlace.class)
             .list();
-    return new WarehouseLayout(siteId, floor, cursor, places);
+    var reading =
+        db.sql(
+                "select now() as time,(now() at time zone zone)::date as site_date from site where tenant_id=? and id=?")
+            .params(tenant, siteId)
+            .query(Reading.class)
+            .single();
+    return new WarehouseLayout(siteId, floor, cursor, reading.time, reading.siteDate, places);
   }
 
   @GetMapping("/places/{id}")
