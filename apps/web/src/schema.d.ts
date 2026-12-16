@@ -452,6 +452,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturing/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["execution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/orders/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["closeWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/orders/{id}/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["inspectWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/orders/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportOperation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manufacturing/runs": {
         parameters: {
             query?: never;
@@ -1153,6 +1217,24 @@ export interface components {
             /** Format: int32 */
             unitS?: number;
         };
+        CloseOrder: {
+            /** Format: int64 */
+            conversionCents: number;
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: int32 */
+            good: number;
+            /** Format: uuid */
+            locationId?: string;
+            lot?: string;
+            reason: string;
+            /** Format: int32 */
+            scrap: number;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
+        };
         DebitNote: {
             document: string;
             /** Format: uuid */
@@ -1288,6 +1370,14 @@ export interface components {
             remaining?: number;
             sku?: string;
             uom?: string;
+        };
+        InspectOrder: {
+            passed: boolean;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
         };
         Inspection: {
             block?: boolean;
@@ -1672,6 +1762,23 @@ export interface components {
             /** Format: int32 */
             widthMm?: number;
         };
+        ProductionBatch: {
+            /** Format: int64 */
+            conversionCents?: number;
+            /** Format: int32 */
+            good?: number;
+            /** Format: uuid */
+            incidentId?: string;
+            lot?: string;
+            /** Format: int64 */
+            materialCents?: number;
+            reason?: string;
+            /** Format: int32 */
+            scrap?: number;
+            /** Format: uuid */
+            stockId?: string;
+            verdict?: string;
+        };
         Projection: {
             buckets?: components["schemas"]["Bucket"][];
             /** Format: int32 */
@@ -1864,6 +1971,17 @@ export interface components {
             issues?: components["schemas"]["Issue"][];
             /** Format: int32 */
             rows?: number;
+        };
+        ReportStep: {
+            /** @enum {string} */
+            action: "START" | "PAUSE" | "RESUME" | "FINISH" | "CANCEL";
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            stepId?: string;
+            /** Format: int32 */
+            version?: number;
         };
         Requisition: {
             /** Format: date */
@@ -2085,6 +2203,18 @@ export interface components {
             page?: number;
             sha256?: string;
         };
+        SourceLot: {
+            /** Format: uuid */
+            consumeId?: string;
+            lot?: string;
+            /** Format: int64 */
+            quantity?: number;
+            sku?: string;
+            /** Format: uuid */
+            stockId?: string;
+            /** Format: int64 */
+            unitCents?: number;
+        };
         Span: {
             /** Format: int32 */
             end?: number;
@@ -2159,6 +2289,26 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        Task: {
+            center?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            machine?: string;
+            /** Format: date-time */
+            pausedAt?: string;
+            /** Format: int64 */
+            pausedMs?: number;
+            /** Format: int32 */
+            position?: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+        };
         Ticket: {
             /** Format: uuid */
             bomId?: string;
@@ -2225,6 +2375,25 @@ export interface components {
             quantity?: number;
             /** Format: int32 */
             release?: number;
+        };
+        WorkDetail: {
+            inputs?: components["schemas"]["SourceLot"][];
+            order?: components["schemas"]["WorkState"];
+            output?: components["schemas"]["ProductionBatch"];
+            tasks?: components["schemas"]["Task"][];
+        };
+        WorkState: {
+            /** Format: int32 */
+            bomVersion?: number;
+            code?: string;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int32 */
+            quantity?: number;
+            sku?: string;
+            stage?: string;
+            /** Format: int32 */
+            version?: number;
         };
     };
     responses: never;
@@ -3072,6 +3241,119 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["StopMachine"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    execution: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkDetail"];
+                };
+            };
+        };
+    };
+    closeWork: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    inspectWork: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectOrder"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    reportOperation: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportStep"];
             };
         };
         responses: {
