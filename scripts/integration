@@ -28,3 +28,20 @@ END $$;
 SQL
 
 scripts/check-events
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT count(*) FILTER(WHERE kind='BIN') bins,count(*) FILTER(WHERE l.lots>0) occupied,
+ coalesce(sum(mass_g),0) mass_g,coalesce(sum(volume_mm3),0) volume_mm3
+ FROM warehouse_place p CROSS JOIN LATERAL (SELECT count(*) lots,sum(mass_g) mass_g,sum(volume_mm3) volume_mm3
+ FROM warehouse_load WHERE tenant_id=p.tenant_id AND location_id=p.id) l;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM warehouse_place p JOIN warehouse_floor f USING(tenant_id,site_id)
+ WHERE p.x_mm+p.width_mm>f.width_mm OR p.y_mm+p.height_mm>f.height_mm OR p.z_mm+p.depth_mm>f.depth_mm)
+ OR EXISTS(SELECT FROM warehouse_place p JOIN warehouse_load l ON p.tenant_id=l.tenant_id AND p.id=l.location_id
+ GROUP BY p.tenant_id,p.id HAVING sum(l.mass_g)>p.max_mass_g OR sum(l.volume_mm3)>p.width_mm::bigint*p.depth_mm*p.height_mm
+ OR bool_or(l.temperature<>p.temperature OR l.product_id<>p.product_id OR l.width_mm>p.width_mm OR l.depth_mm>p.depth_mm OR l.height_mm>p.height_mm))
+ THEN RAISE EXCEPTION 'warehouse capacity mismatch'; END IF;
+END $$;
+SQL
