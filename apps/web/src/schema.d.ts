@@ -6145,6 +6145,8 @@ export interface operations {
             query: {
                 siteId: string;
                 kind: "VEHICLE" | "DRIVER";
+                startsAt?: string;
+                endsAt?: string;
                 page?: number;
             };
             header: {
