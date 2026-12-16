@@ -32,7 +32,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ORD-02 | 2 | orders, demand, inventory | orders, demand, micro | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | ATP físico e projeção separados. Falta promessa sobre plano viável |
 | ORD-03 | 2 | orders, integration | orders, micro | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Portal, filtros e eventos comerciais. Faltam eventos posteriores |
 | ORD-04 | 2 | demand, Demand.tsx | DemandProjectionTest, demand | scripts/accept-g2 | PASS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Histórico](evidence/wave-02/demand-history.png) e [projeção](evidence/wave-02/demand-plan.png) |
-| PUR-01 | 2 | procurement, Quotation.tsx | purchases, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Cotação](evidence/wave-02/quote.png) e compra manual. Falta gerar por MRP |
+| PUR-01 | 2 | procurement, manufacturing, PurchaseNeeds | purchases, quotations, material-needs | scripts/browser -g PUR-01 e scripts/integration | PASS | [ensaios](evidence/wave-03/needs-778c6ec.txt), [fila](evidence/wave-03/material-purchase.png), [cotação](evidence/wave-02/quote.png) | 778c6ec | Manual e por MRP, alçada, emissão, limites, oferta errada, repetição e saldo alterado |
 | PUR-02 | 2 | procurement, inventory, Purchases.tsx | purchases, inventory | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Recebimento e devolução](evidence/wave-02/po-ui.png). Falta ensaio integrado de inspeção do lote comprado |
 | PUR-03 | 2 | procurement, orders, demand | SupplyDelayIT, delays, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Ranking](evidence/wave-02/ranking.png) e [risco](evidence/wave-02/delay.png) do mesmo SKU. Propagação por BOM pendente |
 | MFG-01 | 3 | Materials.java, V14, Materials.tsx | materials.spec.ts | scripts/browser -g MFG-01 | IN_PROGRESS | [ensaio](evidence/wave-03/materials-fa7fbfc.txt), [kit](evidence/wave-03/bom-kit.png), [editor](evidence/wave-03/bom-editor.png), [móvel](evidence/wave-03/bom-mobile.png) | fa7fbfc | Versões, unidades, ciclos e concorrência. MRP em fea4ef6. Falta congelamento na ordem |
@@ -79,7 +79,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | REP-01 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | REP-02 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | REP-03 | 9 | — | — | — | NOT_STARTED | — | — | — |
-| ALG-01 | 3 | materials.py, material_check.py, MaterialRuns, MaterialPlan | test_materials, MaterialsIT, mrp.spec.ts | make test-unit test-integration e scripts/browser -g ALG-01 | IN_PROGRESS | [testes](evidence/wave-03/mrp-fea4ef6.txt), [tela](evidence/wave-03/mrp-kit.png) | fea4ef6 | 30 A e 15 B. Limites de horizonte na ADR 018. Falta conversão em compras |
+| ALG-01 | 3 | materials.py, material_check.py, MaterialRuns, MaterialPlan | test_materials, MaterialsIT, mrp.spec.ts | make test-unit test-integration e scripts/browser -g ALG-01 | IN_PROGRESS | [testes](evidence/wave-03/mrp-fea4ef6.txt), [tela](evidence/wave-03/mrp-kit.png) | fea4ef6 | 30 A e 15 B. Limites de horizonte na ADR 018. [Conversão](evidence/wave-03/needs-778c6ec.txt) em 778c6ec |
 | ALG-02 | 3 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-03 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
