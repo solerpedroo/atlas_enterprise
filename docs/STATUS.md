@@ -1,6 +1,6 @@
-# 16/12/2026 · PARTIAL · Onda 4
+# 16/12/2026 · PARTIAL · Onda 5
 
-Base cead8b6, main. G0 PASS em 924316c, regressão no [clone f530bb3](evidence/wave-01/ci-f530bb3.txt), scripts/ci (0). [Ambiente](evidence/wave-00/initial.txt), [versões](architecture/dependencies.md). [G1 PASS](evidence/wave-01/gate-bb7c74c.txt) no recorte de aceite da seção 7, bb7c74c, scripts/browser e scripts/integration (0). [G2 PASS](evidence/wave-02/ci-b2e0781.txt) em b2e0781, scripts/accept-g2 (0). [G3 PASS](evidence/wave-03/production-118755e.txt) em 118755e, scripts/accept-production (0). G4 em desenvolvimento, G5–G10 NOT_RUN. Sem deploy.
+Base cead8b6, main. G0 PASS em 924316c, regressão no [clone f530bb3](evidence/wave-01/ci-f530bb3.txt), scripts/ci (0). [Ambiente](evidence/wave-00/initial.txt), [versões](architecture/dependencies.md). [G1 PASS](evidence/wave-01/gate-bb7c74c.txt) no recorte de aceite da seção 7, bb7c74c, scripts/browser e scripts/integration (0). [G2 PASS](evidence/wave-02/ci-b2e0781.txt) em b2e0781, scripts/accept-g2 (0). [G3 PASS](evidence/wave-03/production-118755e.txt) em 118755e, scripts/accept-production (0). [G4 PASS](evidence/wave-04/g4-57f2c38.txt) em 57f2c38, scripts/accept-warehouse (0). G5–G10 NOT_RUN. Sem deploy.
 
 V1–V8 aplicadas. 50 reservas, 10 aceites, 40 conflitos. 33 posições sem divergência. Leitura, gravação, exportação, arquivo, job e stream isolados nos casos de teste. [Propriedades do ledger](evidence/wave-01/ledger-properties.txt), scripts/test-ledger (0), 115 casos. [Renovação e expiração OIDC](evidence/wave-01/session.txt), scripts/browser -g IAM-01 (0). Aprovação do gate não certifica cobertura global, outros papéis, eventos ou domínio de produção. Consulte [matriz](TRACEABILITY.md) e [limites](KNOWN_LIMITATIONS.md).
 
@@ -32,4 +32,8 @@ V27 aplicada. [WMS-04](evidence/wave-04/packing-398fe03.txt) em 398fe03 e [ADR 0
 
 V28 aplicada. [Docas em dccf8e5](evidence/wave-04/docks-dccf8e5.txt), [ADR 034](adr/034-dock-preparation.md). Abrir Docas e fila de carregamento na planta. [Clone 17d499a](evidence/wave-04/ci-17d499a.txt) concluído (0). Preparação mantém reserva e saldo. A baixa única aguarda a validação da carga na Onda 5. Próximos passos em WMS-06 e aceite isolado de G4.
 
-[WMS-06 em 8347fcc](evidence/wave-04/metrics-8347fcc.txt) e [ADR 035](adr/035-warehouse-report.md). Indicadores do armazém disponíveis na planta. [Roteiro de operação](runbooks/warehouse.md). Aceite G4 em execução em clone de 57f2c38. Conferir .local/g4-57f2c38.exit e o log sanitizado antes de avançar.
+[WMS-06 em 8347fcc](evidence/wave-04/metrics-8347fcc.txt) e [ADR 035](adr/035-warehouse-report.md). Indicadores do armazém disponíveis na planta. [Roteiro de operação](runbooks/warehouse.md).
+
+G4 aprovado no recorte da seção 7. Em clone novo executar `timeout 1200 scripts/accept-warehouse`. [Amostra de KIT-A](evidence/wave-04/g4-57f2c38.json) e [pré-expedição em 3D](evidence/wave-04/g4-57f2c38.png). A preparação na doca preservou o estado ALLOCATED e as reservas de 12 e 8 kits após o reinício. G4 não inclui despacho, entrega nem o E2E-04 completo.
+
+Retomar a Onda 5 por TMS-01. Rodar git status e make doctor smoke na pilha ativa. Backup pré-V29 guardado localmente. Integrar o despacho de WMS-05 somente após as verificações de carga, rota e agenda.
