@@ -2,26 +2,18 @@ package com.atlas.inventory;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.github.dockerjava.api.model.*;
-import java.nio.file.*;
-import java.sql.*;
 import java.util.*;
 import net.jqwik.api.*;
 import net.jqwik.api.constraints.IntRange;
 import net.jqwik.api.lifecycle.*;
-import org.flywaydb.core.Flyway;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.utility.MountableFile;
 
 class LedgerIT {
   static final UUID tenant = UUID.fromString("20000000-0000-4000-8000-000000000001");
-  static final String password = UUID.randomUUID().toString();
-  static GenericContainer<?> postgres;
+  static final com.atlas.OperationalDatabase database = new com.atlas.OperationalDatabase();
   static SingleConnectionDataSource source;
   static JdbcClient sql;
   static Ledger ledger;
@@ -30,44 +22,7 @@ class LedgerIT {
 
   @BeforeContainer
   static void start() throws Exception {
-    var root = Path.of("../..").toAbsolutePath().normalize();
-    String image =
-        Files.readAllLines(root.resolve("compose.yaml")).stream()
-            .map(String::trim)
-            .filter(s -> s.startsWith("image: docker.io/postgis/postgis@sha256:"))
-            .findFirst()
-            .orElseThrow()
-            .substring(7);
-    postgres =
-        new GenericContainer<>(image)
-            .withEnv("POSTGRES_DB", "atlas")
-            .withExposedPorts(5432)
-            .withCreateContainerCmdModifier(
-                cmd ->
-                    Objects.requireNonNull(cmd.getHostConfig())
-                        .withPortBindings(
-                            new PortBinding(
-                                Ports.Binding.bindIp("127.0.0.1"), ExposedPort.tcp(5432))))
-            .withCopyFileToContainer(
-                MountableFile.forHostPath(root.resolve("infra/db/init.sh"), 0755),
-                "/docker-entrypoint-initdb.d/20-atlas.sh")
-            .waitingFor(Wait.forListeningPort());
-    for (String key : List.of("POSTGRES", "MIGRATION", "RUNTIME", "ENGINE", "AUTH"))
-      postgres.withEnv(key + "_PASSWORD", password);
-    postgres.start();
-    var url =
-        "jdbc:postgresql://" + postgres.getHost() + ":" + postgres.getMappedPort(5432) + "/atlas";
-    Flyway.configure()
-        .dataSource(url, "migrator", password)
-        .defaultSchema("operations")
-        .load()
-        .migrate();
-    try (var conn = DriverManager.getConnection(url, "postgres", password);
-        var stmt = conn.createStatement()) {
-      for (String name : List.of("identity", "stock", "network"))
-        stmt.execute(Files.readString(root.resolve("data/seed/" + name + ".sql")));
-    }
-    source = new SingleConnectionDataSource(url, "atlas_app", password, true);
+    source = database.open("identity", "stock", "network");
     sql = JdbcClient.create(source);
     tx = new TransactionTemplate(new DataSourceTransactionManager(source));
     ledger = new Ledger(sql);
@@ -93,8 +48,7 @@ class LedgerIT {
 
   @AfterContainer
   static void stop() {
-    if (source != null) source.destroy();
-    if (postgres != null) postgres.close();
+    database.close();
   }
 
   @Property(tries = 75, seed = "42")
