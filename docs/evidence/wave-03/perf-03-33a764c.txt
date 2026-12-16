@@ -1,0 +1,11 @@
+SHA 33a764c · services/engine
+uv run --frozen ruff check && uv run --frozen ruff format --check && uv run --frozen mypy && uv run --frozen python -m pytest -q
+All checks passed!
+14 files already formatted
+Success: no issues found in 11 source files
+....................................                                     [100%]
+36 passed in 0.55s
+exit 0
+timeout 45 uv run --frozen python -m atlas_engine.schedule_benchmark
+PERF-03 python=3.12.15 ortools=9.15.6755 operations=100 machines=12 seed=42 elapsedMs=30005.01
+exit 0
