@@ -36,7 +36,7 @@ class DomainDelivery {
         .build();
   }
 
-  record Pending(UUID tenantId, UUID eventId, String body, int attempts) {}
+  record Pending(UUID tenantId, UUID eventId, String body, String eventType, int attempts) {}
 
   @Transactional
   @Scheduled(fixedDelay = 400)
@@ -44,7 +44,7 @@ class DomainDelivery {
     var batch =
         db.sql(
                 """
- select o.tenant_id,o.event_id,m.body::text body,o.attempts
+ select o.tenant_id,o.event_id,m.body::text body,o.event_type,o.attempts
  from domain_outbox o join domain_message m using(tenant_id,event_id)
  where published_at is null and dead_at is null and retry_at<=now()
  order by retry_at,occurred_at,event_id limit 20 for update of o skip locked
@@ -61,7 +61,11 @@ class DomainDelivery {
                 .setDeliveryMode(MessageDeliveryMode.PERSISTENT)
                 .setContentType(MessageProperties.CONTENT_TYPE_JSON)
                 .build();
-        rabbit.send("", "atlas.domain", message, confirmation);
+        rabbit.send(
+            "",
+            event.eventType.equals("MaterialRequested") ? "atlas.request" : "atlas.domain",
+            message,
+            confirmation);
         success =
             confirmation.getFuture().get(3, TimeUnit.SECONDS).isAck()
                 && confirmation.getReturned() == null;
