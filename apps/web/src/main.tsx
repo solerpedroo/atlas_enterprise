@@ -87,7 +87,8 @@ function Shell() {
   const member = members.data?.find((m) => m.tenantId === tenant);
   const portal = member?.role === "CUSTOMER";
   const canBuild =
-    !!member && ["ADMIN", "PLANNER", "AUDITOR"].includes(member.role);
+    !!member &&
+    ["ADMIN", "PLANNER", "AUDITOR", "SUPERVISOR"].includes(member.role);
   const canBuy =
     !!member && ["ADMIN", "BUYER", "AUDITOR"].includes(member.role);
   const scope = member?.tenantId + "-" + member?.version;
@@ -206,7 +207,7 @@ function Shell() {
             </Suspense>
           ) : section === "manufacturing" && canBuild ? (
             <Suspense fallback={<p>Carregando produção…</p>}>
-              <Materials member={member} />
+              <Materials key={scope} member={member} />
             </Suspense>
           ) : section === "purchases" && canBuy ? (
             <Suspense fallback={<p>Carregando compras…</p>}>
@@ -245,11 +246,13 @@ function Shell() {
                         ? "Operador de armazém"
                         : member.role === "PLANNER"
                           ? "Planejador"
-                          : member.role === "BUYER"
-                            ? "Comprador"
-                            : portal
-                              ? "Cliente"
-                              : "Auditor"}
+                          : member.role === "SUPERVISOR"
+                            ? "Supervisor de fábrica"
+                            : member.role === "BUYER"
+                              ? "Comprador"
+                              : portal
+                                ? "Cliente"
+                                : "Auditor"}
                   </p>
                 </div>
               </section>
