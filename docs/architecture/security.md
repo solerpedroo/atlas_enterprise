@@ -39,3 +39,18 @@ Não expor serviços internos, consoles, OpenAPI ou métricas na internet. Apena
 O operador estoque.demo tem grant apenas na FAB-01. O seed concede ao administrador e ao auditor Demo acesso às unidades da fixture. A conta multi.demo começa sem unidade na Demo e com acesso à FAB-01 na Lab. Somente o administrador pode alterar vínculos e escopos, conforme [ADR 012](../adr/012-delegation.md). Uma unidade adicional criada pelo administrador não herda concessões amplas. O filtro de unidade não se aplica ao catálogo de produtos da empresa. A segregação foi testada com sessões distintas. Proteção adicional contra comprometimento do banco, revisão de acesso extremo a extremo e política de retenção permanecem fora da validação atual.
 
 Arquivamento CSV exige administrador e o download persistido exige também autoria dentro da empresa. Recusas 4xx autenticadas com vínculo guardam método, modelo da rota, status e correlação. Sem vínculo, não há registro no diário da organização alheia. O agendador de expiração e as conclusões assíncronas usam ator de sistema sem login. Ver [ADR 013](../adr/013-export-storage.md).
+
+## Onda 2
+
+As operações internas de leitura de produtos, unidades e posições também estão disponíveis para BUYER e PLANNER no seu escopo. Nenhum desses dois papéis altera estoque diretamente. O comando de recebimento de compra afeta o ledger somente por um documento autorizado.
+
+| Recurso | ADMIN | BUYER | PLANNER | AUDITOR | WAREHOUSE | CUSTOMER |
+|---|---|---|---|---|---|---|
+| Pedidos | leitura e comandos | leitura | leitura | leitura | leitura | apenas próprios |
+| Ofertas e histórico | leitura e publicação | leitura e publicação | negado | leitura | negado | negado |
+| Solicitar compra | negado | permitido | negado | negado | negado | negado |
+| Aprovar compra | permitido, outro ator | negado | negado | negado | negado | negado |
+| Emitir, cancelar, receber, devolver e informar atraso | permitido | permitido | negado | somente leitura | negado | negado |
+| Observar demanda e ajustar plano diário | leitura e escrita | negado | leitura e escrita | leitura | negado | negado |
+
+Pedidos internos exigem concessão de origem e destino. Compras exigem concessão de fornecedor e destino. A demanda é consultada por unidade. Uma ocorrência mostra somente pedidos com destino autorizado. O cliente não recebe dados de saldo livre, compras previstas ou risco de fornecimento. Um vínculo com o cliente DEST-01 não equivale a uma concessão de unidade.
