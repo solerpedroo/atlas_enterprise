@@ -46,7 +46,11 @@ export function Counts({
         "inventory/counts" +
         (waiting || open ? "/" + latest?.id + "/" + action : "");
       const body = waiting
-        ? { siteId, reason }
+        ? {
+            siteId,
+            reason,
+            reservationId: latest.pickingReservation ?? undefined,
+          }
         : open
           ? { siteId, counted: Number(amount), reason }
           : { siteId, stockId: balance.id };
@@ -88,6 +92,13 @@ export function Counts({
                 {latest.reason}
               </p>
             )}
+            {waiting && latest.pickingReservation && (
+              <p role="alert">
+                A falta de separação libera a reserva inteira{" "}
+                {latest.pickingReservation}, inclusive parcelas já separadas, ao
+                aprovar o ajuste.
+              </p>
+            )}
             {((operator && !waiting) || (admin && waiting)) && (
               <form
                 className="m-0 border-0"
@@ -100,7 +111,11 @@ export function Counts({
                         (latest.counted - latest.expected) +
                         " " +
                         balance.uom +
-                        " no saldo físico?",
+                        " no saldo físico" +
+                        (latest.pickingReservation
+                          ? " e liberar a reserva inteira"
+                          : "") +
+                        "?",
                     )
                   )
                     save.mutate();
