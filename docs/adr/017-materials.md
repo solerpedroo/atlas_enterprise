@@ -1,0 +1,9 @@
+# 017 · Composição de produto por fábrica
+
+O Core publica uma lista de materiais por organização, fábrica, produto e versão. O administrador publica e o planejador e o auditor consultam nas fábricas autorizadas. Quantidades são inteiras por uma unidade base de saída antes de perdas. O rendimento usa pontos-base entre 1 e 10.000. A unidade de cada item é conferida contra o catálogo ativo sob bloqueio compartilhado e protegida por chave estrangeira composta. Frações e coerções de strings em campos inteiros são rejeitadas na entrada JSON.
+
+A data segue o fuso da fábrica. A vigência começa na data indicada e termina na data inicial da revisão seguinte, exclusiva. O início pode coincidir com o da última revisão. Nesse caso prevalece a última publicação para planos novos e a anterior continua identificável. A publicação não pode anteceder hoje ou a última revisão nem avançar mais de cinco anos. Cada versão admite de 1 a 100 componentes distintos. A aplicação só tem SELECT e INSERT nas duas tabelas. A futura ordem deve referenciar o UUID congelado da versão.
+
+A chave idempotente serializa repetições do mesmo comando. Uma segunda trava transacional por organização e fábrica serializa alterações em produtos diferentes do mesmo grafo. Sem ela duas operações poderiam aprovar A → B e B → A simultaneamente. A busca recursiva parte da composição nova e conserva a interseção das vigências ao longo de cada caminho. Só há ciclo quando o próprio produto é alcançável em um intervalo não vazio. UNION remove pares repetidos de nó e vigência. A consulta tem limite local de cinco segundos por instrução. Uma falha reverte a versão, os componentes, a auditoria de sucesso e o evento.
+
+O seed instala KIT-A em FAB-01 uma vez se a fábrica estiver sem composições. A revisão 1 tem rendimento de 100%, 2 COMP-A e 1 COMP-B. Ver V14, Materials.java e materials.spec.ts.
