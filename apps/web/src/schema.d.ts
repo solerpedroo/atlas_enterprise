@@ -603,7 +603,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["read"];
+        get: operations["read_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1204,6 +1204,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/warehouse/putaway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/putaway/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["read"];
+        put?: never;
+        post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{type}": {
         parameters: {
             query?: never;
@@ -1283,6 +1315,17 @@ export interface components {
         };
         Batch: {
             csv: string;
+        };
+        BinOption: {
+            code?: string;
+            /** Format: uuid */
+            destination?: string;
+            /** Format: int64 */
+            distanceMm?: number;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: int32 */
+            tier?: number;
         };
         BomHistory: {
             /** Format: int32 */
@@ -2168,6 +2211,57 @@ export interface components {
             atRisk?: components["schemas"]["Exposure"][];
             entries?: components["schemas"]["Posting"][];
             purchase?: components["schemas"]["Purchase"];
+        };
+        PutawayCommand: {
+            /** @enum {string} */
+            action: "ACCEPT" | "REJECT" | "RESET";
+            /** Format: uuid */
+            destination?: string;
+            /** Format: int32 */
+            layoutRevision?: number;
+            /** Format: int64 */
+            quantity?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int64 */
+            stockVersion?: number;
+            /** Format: int32 */
+            version?: number;
+        };
+        PutawayProposal: {
+            options?: components["schemas"]["BinOption"][];
+            /** Format: int64 */
+            outflow30d?: number;
+            /** Format: int32 */
+            rejected?: number;
+            task?: components["schemas"]["PutawayTask"];
+        };
+        PutawayTask: {
+            /** Format: int64 */
+            available?: number;
+            /** Format: int64 */
+            blocked?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            layoutRevision?: number;
+            lot?: string;
+            /** Format: int64 */
+            physical?: number;
+            /** Format: int64 */
+            reserved?: number;
+            sku?: string;
+            /** Format: uuid */
+            stockId?: string;
+            /** Format: int64 */
+            stockVersion?: number;
+            /** Format: int32 */
+            version?: number;
         };
         QualityStep: {
             /** @enum {string} */
@@ -3984,7 +4078,7 @@ export interface operations {
             };
         };
     };
-    read: {
+    read_1: {
         parameters: {
             query: {
                 siteId: string;
@@ -5205,6 +5299,86 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["StoredLot"][];
+                };
+            };
+        };
+    };
+    tasks: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PutawayTask"][];
+                };
+            };
+        };
+    };
+    read: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PutawayProposal"];
+                };
+            };
+        };
+    };
+    decide: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutawayCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
