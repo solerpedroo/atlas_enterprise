@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, GitBranch, RefreshCw } from "lucide-react";
+import Factory from "./Factory";
 import MaterialPlan from "./MaterialPlan";
 import { api } from "./session";
 import { useLocations } from "./Network";
@@ -415,7 +416,8 @@ function History({
 export default function Materials({ member }: { member: Membership }) {
   const tenant = member.tenantId;
   const sites = useLocations(tenant);
-  const [plan, showPlan] = useState(false);
+  const [tab, selectTab] = useState<"bom" | "plan" | "floor">("bom");
+  const plan = tab === "plan";
   const catalog = useQuery({
     queryKey: ["catalog", tenant, "all-active"],
     queryFn: async () => {
@@ -442,12 +444,26 @@ export default function Materials({ member }: { member: Membership }) {
       <div className="heading">
         <div>
           <p className="eyebrow">Produção · Engenharia</p>
-          <h1>{plan ? "Planejamento de materiais" : "Lista de materiais"}</h1>
+          <h1>
+            {tab === "floor"
+              ? "Programação da fábrica"
+              : plan
+                ? "Planejamento de materiais"
+                : "Lista de materiais"}
+          </h1>
         </div>
-        <div>
-          {member.role !== "AUDITOR" && (
-            <button onClick={() => showPlan(!plan)}>
-              {plan ? "Lista de materiais" : "Planejar materiais"}
+        <div className="flex gap-2 flex-wrap">
+          {tab !== "bom" && (
+            <button onClick={() => selectTab("bom")}>Lista de materiais</button>
+          )}
+          {["ADMIN", "PLANNER"].includes(member.role) && !plan && (
+            <button onClick={() => selectTab("plan")}>
+              Planejar materiais
+            </button>
+          )}
+          {tab !== "floor" && (
+            <button onClick={() => selectTab("floor")}>
+              Programar fábrica
             </button>
           )}
         </div>
@@ -496,7 +512,15 @@ export default function Materials({ member }: { member: Membership }) {
               </select>
             </label>
           </div>
-          {plan ? (
+          {tab === "floor" ? (
+            <Factory
+              key={factory.id}
+              member={member}
+              siteId={factory.id}
+              productId={product.id}
+              sku={product.sku}
+            />
+          ) : plan ? (
             <MaterialPlan
               key={factory.id + product.id}
               tenant={tenant}
