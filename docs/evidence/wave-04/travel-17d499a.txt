@@ -1,0 +1,30 @@
+TWIN-03 em 17d499a, V26 na pilha lite
+npm run build, npm run lint, build e recriação da web, scripts/wait
+✓ 2966 modules transformed.
+✓ built in 601ms
+All matched files use Prettier code style!
+exit 0
+
+timeout 185 scripts/browser -g 'TWIN-03|WMS-03|ALG-06'
+TWIN-03 picking 4c0c502a-e903-4a55-ba66-e24836922ea1 458 462 b149d585-ac51-4f43-9278-4e0242bad8d9 ee1b5c83-a4be-48fe-8683-877db5876a02
+WMS-03 4c0c502a-e903-4a55-ba66-e24836922ea1 PK-B3E2CD56 2 confirmações concorrentes, 1 transferência de 3, falta de 1, saldo da origem 4/3 → 3/0 e staging 3/3 → 3/0.
+  ✓  1 e2e/pick-execution.spec.ts:9:1 › WMS-03 | confirmação concorrente, falta, revisão e cancelamento (9.6s)
+WMS-03 pedidos d17c0bf8-29b2-4188-921f-231048b9b6ec 2 pedidos, início idempotente, edição bloqueada e cancelamentos antes e depois da coleta.
+ALG-06 b8a70c62-94f7-4315-9cea-e2f8d4b5f34f 36c9577f-a5b3-4ee5-a006-17e43565e51a 1a28a2b00716447dafa80a809db818dabb474b5496a9e74f948d448f91bf8070 4 reservas, 12000 → 8000 mm, duas viagens com limite de 3000 g, quatro omissões a 1400 g. Revisão antiga e reserva liberada 409.
+  ✓  2 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (8.3s)
+TWIN-03 014e6aa8-227d-4881-bf4d-001f734b3ad8 327005ac-eb0f-4974-a402-b46f84cbeb49 914c4a17-9756-4de0-8aeb-d6e77a31ad22 36 elementos, cursor 19 → 20 8/10 kg e 80% após reload e perda do contexto
+  ✓  3 e2e/warehouse-twin.spec.ts:6:1 › TWIN-03 | seleção espacial, evento de entrada, saldo, recarga e perda do WebGL (4.9s)
+  ✓  4 e2e/warehouse-fallback.spec.ts:5:1 › TWIN-03 | WebGL desabilitado desde o início mantém a planta operável (1.8s)
+  4 passed (25.6s)
+exit 0
+
+npm run lint && npm test && scripts/integration
+All matched files use Prettier code style!
+ Test Files  4 passed (4)
+      Tests  17 passed (17)
+ positions | physical | reserved | blocked
+       364 |        0 |        0 |       0
+ PickStaged               |      5 |         5 |        5
+ PickWaveStarted          |      5 |         5 |        5
+ ShortPickReported        |      5 |         5 |        5
+exit 0
