@@ -40,7 +40,8 @@ class Counts {
       @NotNull @PositiveOrZero Long counted,
       @NotBlank @Size(max = 200) String reason) {}
 
-  record Approval(@NotNull UUID siteId, @NotBlank @Size(max = 200) String reason) {}
+  record Approval(
+      @NotNull UUID siteId, UUID reservationId, @NotBlank @Size(max = 200) String reason) {}
 
   record Session(
       UUID id,
@@ -51,12 +52,15 @@ class Counts {
       Long counted,
       String reason,
       String state,
-      Instant openedAt) {}
+      Instant openedAt,
+      UUID pickingReservation) {}
 
   private static final String QUERY =
       """
- select c.id,c.stock_id,c.opened_by,c.expected,c.stock_version,c.counted,c.reason,c.state,c.opened_at
+ select c.id,c.stock_id,c.opened_by,c.expected,c.stock_version,c.counted,c.reason,c.state,c.opened_at,t.reservation_id picking_reservation
  from count_session c join stock s on s.id=c.stock_id and s.tenant_id=c.tenant_id
+ left join short_pick e on e.tenant_id=c.tenant_id and e.count_id=c.id
+ left join pick_task t on t.tenant_id=e.tenant_id and t.id=e.task_id and t.state='SHORT'
  where c.tenant_id=? and s.site_id=?
  """;
 
@@ -158,9 +162,27 @@ class Counts {
               var c = get(tenant, r.siteId, id);
               if (c.openedBy.equals(actor)) throw new ResponseStatusException(FORBIDDEN);
               if (!c.state.equals("COUNTED")) throw new ResponseStatusException(CONFLICT);
+              var shortage =
+                  db.sql(
+                          """
+               select t.reservation_id from short_pick e join pick_task t on t.tenant_id=e.tenant_id and t.id=e.task_id
+               join reservation r on r.tenant_id=t.tenant_id and r.id=t.reservation_id
+               where e.tenant_id=? and e.count_id=? and t.state='SHORT' and r.released_at is null for update of r,t
+               """)
+                      .params(tenant, id)
+                      .query(UUID.class)
+                      .optional();
+              if (!Objects.equals(r.reservationId, shortage.orElse(null)))
+                throw new ResponseStatusException(CONFLICT);
               var stock = ledger.lock(tenant, r.siteId, c.stockId);
-              if (stock.version() != c.stockVersion
-                  || c.counted < stock.reserved() + stock.blocked()) {
+              boolean stale = stock.version() != c.stockVersion;
+              if (shortage.isPresent() && !stale) {
+                ledger.release(tenant, r.siteId, shortage.get(), r.reason);
+                stock = ledger.lock(tenant, r.siteId, c.stockId);
+                if (c.counted < stock.reserved() + stock.blocked())
+                  throw new ResponseStatusException(CONFLICT);
+              }
+              if (stale || c.counted < stock.reserved() + stock.blocked()) {
                 db.sql(
                         "update count_session set state='STALE',closed_at=now() where tenant_id=? and id=?")
                     .params(tenant, id)
