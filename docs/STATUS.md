@@ -29,3 +29,5 @@ V26 aplicada. [WMS-03](evidence/wave-04/execution-d03734d.txt) em d03734d, [conf
 [TWIN-03](evidence/wave-04/travel-17d499a.txt) em 17d499a, [prévia do trajeto](evidence/wave-04/travel-17d499a.png). Ver trajeto na separação e abrir 3D. A reprodução é ilustrativa. A coleta real atualiza as posições pelos eventos de inventário. Próximo incremento em WMS-04. Conferir .local/ci-17d499a.exit. G4 permanece em aberto.
 
 V27 aplicada. [WMS-04](evidence/wave-04/packing-398fe03.txt) em 398fe03 e [ADR 033](adr/033-handling-units.md). Abrir Embalagem e etiquetas na planta. O ensaio de 12 unidades de dois SKUs é independente do futuro aceite de 12 kits de G4. Prosseguir em WMS-05 com preparação nas docas. A baixa de despacho exige a verificação de carga de G5. Conferir o clone 17d499a.
+
+V28 aplicada. [Docas em dccf8e5](evidence/wave-04/docks-dccf8e5.txt), [ADR 034](adr/034-dock-preparation.md). Abrir Docas e fila de carregamento na planta. [Clone 17d499a](evidence/wave-04/ci-17d499a.txt) concluído (0). Preparação mantém reserva e saldo. A baixa única aguarda a validação da carga na Onda 5. Próximos passos em WMS-06 e aceite isolado de G4.
