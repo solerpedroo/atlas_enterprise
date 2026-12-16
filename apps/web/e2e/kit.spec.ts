@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { login } from "./login";
+import { normalize } from "../src/factoryScene";
 import { client } from "./client";
 import type { components } from "../src/schema";
 type Model = components["schemas"];
@@ -204,6 +205,35 @@ if (
     expect(Date.parse(tasks[0]!.endsAt)).toBeLessThanOrEqual(
       Date.parse(tasks[1]!.startsAt),
     );
+    const scenePath = "manufacturing/scene?siteId=" + siteId;
+    const scene = async () => normalize(await read(scenePath), siteId);
+    const booking = await scene();
+    for (const t of tasks) {
+      const m = [...booking.byId.values()].find(
+        (m) => m.metadataRef === t.machine,
+      );
+      expect(m).toMatchObject({
+        pending: 1,
+        queuedUnits: 20,
+        queue: [{ orderId: id, quantity: 20 }],
+      });
+    }
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true }).click();
+    await button("Produção");
+    await page
+      .getByRole("combobox", { name: "Fábrica", exact: true })
+      .selectOption(siteId);
+    await button("Fábrica 3D");
+    await expect(page.getByText("Ao vivo", { exact: true })).toBeVisible();
+    await expect(
+      page.getByTestId("factory-canvas").locator("canvas"),
+    ).toBeVisible();
+    const detail = page.getByRole("complementary", {
+      name: "Detalhe da máquina",
+    });
+    const checkRevision = async (rev: number) =>
+      expect(page.getByTestId("frame-number")).toHaveText("Revisão " + rev);
     let version = 2;
     for (const task of tasks) {
       await expect
@@ -216,6 +246,23 @@ if (
         version: version++,
         reason,
       });
+      const inProgress = await scene();
+      const machine = [...inProgress.byId.values()].find(
+        (m) => m.metadataRef === task.machine,
+      );
+      expect(machine).toMatchObject({
+        state: "running",
+        pending: 0,
+        queue: [{ orderId: id, quantity: 20 }],
+      });
+      await checkRevision(inProgress.revision);
+      await button(task.machine);
+      await expect(detail).toContainText("Em produção");
+      await expect(detail).toContainText("OP-KIT-A");
+      if (task.position === 1)
+        await page
+          .locator(".twin")
+          .screenshot({ path: "../../.local/kit-progress.png" });
       await expect
         .poll(() => Date.now(), { timeout: 35000, intervals: [250, 500] })
         .toBeGreaterThanOrEqual(Date.parse(task.endsAt));
@@ -238,6 +285,15 @@ if (
       conversionCents: 10000,
       reason,
     });
+    const pending = await scene();
+    expect(pending.totals).toEqual({
+      pending: 20,
+      passed: 0,
+      failed: 0,
+      scrap: 0,
+    });
+    await checkRevision(pending.revision);
+    await expect(detail).toContainText("Nenhuma operação alocada");
     const trace = await status();
     expect(trace.output).toMatchObject({
       good: 20,
@@ -280,6 +336,29 @@ if (
     expect(await balances("KIT-A")).toMatchObject([
       { lot, physical: 20, blocked: 0, available: 20 },
     ]);
+    const inspected = await scene();
+    expect(inspected.totals).toEqual({
+      pending: 0,
+      passed: 20,
+      failed: 0,
+      scrap: 0,
+    });
+    await checkRevision(inspected.revision);
+    expect(
+      normalize(
+        await read(scenePath + "&revision=" + booking.revision),
+        siteId,
+      ),
+    ).toEqual(booking);
+    console.log(
+      "TWIN-02 KIT-A",
+      booking.revision,
+      "fila de 20 por etapa,",
+      pending.revision,
+      "quarentena 20,",
+      inspected.revision,
+      "aprovadas 20. Cena e inspeção conferidas.",
+    );
     for (const order of orders) {
       await admin.create("orders/" + order.id + "/allocate", {
         version: 2,
@@ -298,6 +377,8 @@ if (
       JSON.stringify({
         path: path + "?siteId=" + siteId,
         detail: await status(),
+        scenePath: scenePath + "&revision=" + inspected.revision,
+        scene: await read(scenePath + "&revision=" + inspected.revision),
         orders,
       }),
     );
@@ -317,6 +398,7 @@ if (
     const saved = JSON.parse(readFileSync(archive, "utf8"));
     expect(await (await api.get(saved.path)).json()).toEqual(saved.detail);
     expect(saved.detail.output.verdict).toBe("PASSED");
+    expect(await (await api.get(saved.scenePath)).json()).toEqual(saved.scene);
     for (const o of saved.orders)
       expect(
         (await (await api.get("orders/" + o.id)).json()).lines[0],
