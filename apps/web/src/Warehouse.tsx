@@ -1,35 +1,20 @@
 import { Putaway } from "./Putaway";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw, Plus, PenLine } from "lucide-react";
 import type { Membership } from "./Jobs";
 import type { components } from "./schema";
 import { api } from "./session";
 import { useStockStream } from "./useStockStream";
-import {
-  WarehouseEditor,
-  kinds,
-  climates,
-  type Place,
-} from "./WarehouseEditor";
+import { WarehouseEditor, kinds, climates } from "./WarehouseEditor";
 import "./warehouse.css";
 
 type Model = components["schemas"];
-type Layout = {
-  siteId: string;
-  floor?: Required<Model["Dimensions"]>;
-  cursor: number;
-  places: Place[];
-};
+import { cube, load, warehouseScene, type Place } from "./warehouseScene";
+const WarehouseTwin = lazy(() => import("./WarehouseTwin"));
 const fmt = (value: number) =>
   value.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 const kg = (g: number) => fmt(g / 1000) + " kg";
-const cube = (b: Place) => b.widthMm * b.heightMm * b.depthMm;
-function load(b: Place) {
-  return b.maxMassG
-    ? Math.max(b.usedMassG / b.maxMassG, b.usedVolumeMm3 / cube(b))
-    : 0;
-}
 function tint(b: Place) {
   if (b.kind === "AISLE") return "aisle";
   if (b.kind === "DOCK") return "dock";
@@ -102,7 +87,8 @@ function Inspector({
               </dd>
               <dt>Condições</dt>
               <dd>
-                {climates[b.temperature]} · {b.allowedSku ?? "SKU compatível"}
+                {climates[b.temperature ?? ""]} ·{" "}
+                {b.allowedSku ?? "SKU compatível"}
               </dd>
             </>
           )}
@@ -173,17 +159,18 @@ export default function Warehouse({
   const [sku, search] = useState("");
   const [level, change] = useState(1);
   const [editor, edit] = useState<"floor" | "new" | "edit">();
-  const [table, toggle] = useState(false);
+  const [mode, display] = useState<"map" | "table" | "3d">("map");
+  const table = mode === "table";
   const layout = useQuery({
     queryKey: ["stock", tenant, site.id, "warehouse", sku],
     queryFn: () =>
-      api<Layout>(
+      api<unknown>(
         "warehouse/layout?siteId=" +
           site.id +
           "&sku=" +
           encodeURIComponent(sku.trim()),
         tenant,
-      ),
+      ).then((raw) => warehouseScene(raw, site.id)),
     refetchInterval: 15000,
     placeholderData: (previous) => previous,
   });
@@ -194,7 +181,7 @@ export default function Warehouse({
 
   const writable = site.active && ["ADMIN", "WAREHOUSE"].includes(member.role);
   const levels = [
-    ...new Set(places.filter((b) => b.kind === "BIN").map((b) => b.tier)),
+    ...new Set(places.filter((b) => b.kind === "BIN").map((b) => b.tier!)),
   ].sort((a, b) => a - b);
   const currentLevel = levels.includes(level) ? level : (levels[0] ?? 1);
   const visible = places.filter((b) => !b.tier || b.tier === currentLevel);
@@ -307,10 +294,19 @@ export default function Warehouse({
           <section>
             <header>
               <div className="flex gap-2">
-                <button aria-pressed={!table} onClick={() => toggle(false)}>
+                <button
+                  aria-pressed={mode === "map"}
+                  onClick={() => display("map")}
+                >
                   Planta
                 </button>
-                <button aria-pressed={table} onClick={() => toggle(true)}>
+                <button
+                  aria-pressed={mode === "3d"}
+                  onClick={() => display("3d")}
+                >
+                  3D
+                </button>
+                <button aria-pressed={table} onClick={() => display("table")}>
                   Tabela
                 </button>
               </div>
@@ -357,7 +353,17 @@ export default function Warehouse({
                 ))}
               </div>
             )}
-            {table ? (
+            {mode === "3d" ? (
+              <Suspense fallback={<p>Preparando armazém 3D…</p>}>
+                <WarehouseTwin
+                  scene={layout.data}
+                  selected={active?.id ?? ""}
+                  choose={choose}
+                  query={sku.trim()}
+                  level={currentLevel}
+                />
+              </Suspense>
+            ) : table ? (
               <div className="wh-table">
                 <table>
                   <thead>
