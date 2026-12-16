@@ -93,7 +93,7 @@ export interface paths {
         };
         get: operations["list_2"];
         put?: never;
-        post: operations["start"];
+        post: operations["start_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -829,7 +829,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["confirm"];
+        post: operations["confirm_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1220,6 +1220,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/warehouse/picking/{run}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/picking/{run}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tasks_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/picking/{run}/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/places": {
         parameters: {
             query?: never;
@@ -1338,6 +1386,8 @@ export interface components {
         };
         Approval: {
             reason: string;
+            /** Format: uuid */
+            reservationId?: string;
             /** Format: uuid */
             siteId: string;
         };
@@ -2134,6 +2184,21 @@ export interface components {
             timeLimitMs?: number;
             version?: string;
         };
+        PickScan: {
+            /** Format: int64 */
+            counted?: number;
+            lot: string;
+            /** Format: int64 */
+            quantity: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            sku: string;
+            /** Format: int64 */
+            stockVersion?: number;
+            /** Format: int32 */
+            version?: number;
+        };
         PickSource: {
             /** Format: date-time */
             expiresAt?: string;
@@ -2154,6 +2219,41 @@ export interface components {
             /** Format: uuid */
             stockId?: string;
             volumeMm3?: string;
+        };
+        PickStep: {
+            /** Format: uuid */
+            countId?: string;
+            countState?: string;
+            /** Format: int64 */
+            counted?: number;
+            /** Format: int64 */
+            expected?: number;
+            /** Format: int64 */
+            found?: number;
+            /** Format: uuid */
+            id?: string;
+            location?: string;
+            lot?: string;
+            /** Format: uuid */
+            movementId?: string;
+            /** Format: int32 */
+            position?: number;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: uuid */
+            reservationId?: string;
+            sku?: string;
+            /** Format: uuid */
+            stagedStock?: string;
+            state?: string;
+            /** Format: uuid */
+            stockId?: string;
+            /** Format: int64 */
+            stockVersion?: number;
+            /** Format: int32 */
+            tour?: number;
+            /** Format: int32 */
+            version?: number;
         };
         PickTask: {
             /** Format: uuid */
@@ -2733,6 +2833,8 @@ export interface components {
             openedAt?: string;
             /** Format: uuid */
             openedBy?: string;
+            /** Format: uuid */
+            pickingReservation?: string;
             reason?: string;
             state?: string;
             /** Format: uuid */
@@ -2836,6 +2938,12 @@ export interface components {
             siteId: string;
             /** Format: uuid */
             stockId: string;
+        };
+        StartWave: {
+            inputHash: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
         };
         Station: {
             /** Format: int32 */
@@ -3306,7 +3414,7 @@ export interface operations {
             };
         };
     };
-    start: {
+    start_1: {
         parameters: {
             query?: never;
             header: {
@@ -4745,7 +4853,7 @@ export interface operations {
             };
         };
     };
-    confirm: {
+    confirm_1: {
         parameters: {
             query?: never;
             header: {
@@ -5543,6 +5651,91 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PickDetail"];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                run: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartWave"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    tasks_1: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                run: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickStep"][];
+                };
+            };
+        };
+    };
+    confirm: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                run: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickScan"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
