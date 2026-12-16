@@ -122,7 +122,9 @@ class Orders {
  join site w on w.tenant_id=x.tenant_id and w.id=x.site_id
  where x.tenant_id=l.tenant_id and x.site_id=l.site_id and x.product_id=l.product_id
  and x.status in ('ORDERED','PARTIAL_RECEIPT') and x.expected_on between (now() at time zone w.zone)::date and ?::date),0)::bigint end planned,
- case when ? then null else exists(select from supply_risk r where r.tenant_id=l.tenant_id and r.line_id=l.id) end supply_risk
+ case when ? then null else l.backorder>0 and exists(select from purchase_schedule r
+  where r.tenant_id=l.tenant_id and r.site_id=l.site_id and r.product_id=l.product_id and r.delayed
+   and (r.expected_on is null or r.expected_on>?::date)) end supply_risk
  from order_position l where l.tenant_id=? and l.order_id=? order by l.sku
  """)
         .params(
@@ -131,6 +133,7 @@ class Orders {
             who.portal,
             order.promisedOn,
             who.portal,
+            order.promisedOn,
             who.tenant,
             order.id)
         .query(Line.class)
