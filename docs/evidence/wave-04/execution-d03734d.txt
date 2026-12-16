@@ -1,0 +1,178 @@
+WMS-03 em d03734d, lite, V26. Extratos das execuções locais.
+scripts/maven spotless:apply && timeout 230 scripts/test-ledger && scripts/compose build core && make migrate seed && scripts/contracts generate
+[INFO] BUILD SUCCESS
+[INFO] BUILD SUCCESS
+../../.local/core.json: OK
+exit 0
+
+scripts/maven spotless:apply package && scripts/compose build core && scripts/compose up --no-deps --force-recreate -d core && scripts/wait && scripts/contracts generate
+[INFO] BUILD SUCCESS
+../../.local/core.json: OK
+exit 0
+
+build, lint, recriação web e scripts/wait
+✓ built in 370ms
+All matched files use Prettier code style!
+atlas_lite_web_1 healthy
+exit 0
+
+timeout 180 scripts/browser -g 'WMS-03|ALG-06|INV-05'
+  ✓  1 e2e/inventory.spec.ts:243:1 › INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro papel (1.7s)
+WMS-03 0b28b7d9-c949-4619-a332-10b90d42d7c4 PK-249BD766 2 confirmações concorrentes, 1 transferência de 3, falta de 1, saldo da origem 4/3 → 3/0 e staging 3/3 → 3/0.
+  ✓  2 e2e/pick-execution.spec.ts:9:1 › WMS-03 | confirmação concorrente, falta, revisão e cancelamento (9.8s)
+ALG-06 c1b88452-48df-4c23-8b7c-43363336d863 61778a83-46a4-4ab5-a8ac-8e3823924eef 80a604e073a8b15d30d35c94f2b932acf2d2bc474f66ef08f61241250a427be5 4 reservas, 12000 → 8000 mm, duas viagens com limite de 3000 g, quatro omissões a 1400 g. Revisão antiga e reserva liberada 409.
+  ✓  3 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (6.8s)
+  3 passed (18.8s)
+exit 0
+
+timeout 105 scripts/browser -g ALG-06
+WMS-03 pedidos 613c6bb1-3d62-4574-8181-a9ebcfc97c5a 2 pedidos, início idempotente, edição bloqueada e cancelamentos antes e depois da coleta.
+ALG-06 66dd1ea9-2aa9-41f5-8aa2-0ba836d36046 ed44c0ff-20a3-4aad-9f5c-fbad9f845c0c 4ef9207fd83423678a28149b882086cc88801f4af7e00b1f143d18d20e3cf370 4 reservas, 12000 → 8000 mm, duas viagens com limite de 3000 g, quatro omissões a 1400 g. Revisão antiga e reserva liberada 409.
+  ✓  1 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (8.0s)
+  1 passed (8.7s)
+exit 0
+
+make doctor smoke lint test-unit test-contract test-integration
+  1 passed (2.9s)
+[INFO] BUILD SUCCESS
+All checks passed!
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+48 passed in 0.66s
+      Tests  14 passed (14)
+../../.local/core.json: OK
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+       336 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ BomPublished             |    147 |       147 |      147
+ CapacityChanged          |    385 |       385 |      385
+ DemandRevised            |     63 |        63 |       63
+ GoodsReceived            |    281 |       281 |      281
+ JobFailed                |     13 |        13 |       13
+ MachineCreated           |     92 |        92 |       92
+ MachineStopped           |     49 |        49 |       49
+ MaterialNeedReleased     |     27 |        27 |       27
+ MaterialRequested        |     60 |        60 |       60
+ OperationFinished        |     25 |        25 |       25
+ OperationPaused          |     25 |        25 |       25
+ OperationResumed         |     25 |        25 |       25
+ OperationStarted         |     25 |        25 |       25
+ OrderAllocationRequested |      6 |         6 |        6
+ OrderCancelled           |     14 |        14 |       14
+ OrderConfirmed           |     55 |        55 |       55
+ OrderCreated             |     55 |        55 |       55
+ PickingRequested         |     22 |        22 |       22
+ PickStaged               |      3 |         3 |        3
+ PickWaveStarted          |      3 |         3 |        3
+ PlanComputed             |    134 |       134 |      134
+ ProductionApplied        |     16 |        16 |       16
+ ProductionApproved       |     23 |        23 |       23
+ ProductionCompleted      |     17 |        17 |       17
+ PurchaseApproved         |     67 |        67 |       67
+ PurchaseCancelled        |     13 |        13 |       13
+ PurchaseOrdered          |     50 |        50 |       50
+ PurchaseReceived         |     38 |        38 |       38
+ PurchaseRequested        |     89 |        89 |       89
+ PurchaseReturned         |     20 |        20 |       20
+ PutawayDecided           |     18 |        18 |       18
+ QualityFailed            |      9 |         9 |        9
+ QualityPassed            |      8 |         8 |        8
+ QualityScrapped          |      1 |         1 |        1
+ ReinspectionFailed       |      1 |         1 |        1
+ ReinspectionPassed       |      1 |         1 |        1
+ ReworkFinished           |      2 |         2 |        2
+ ReworkStarted            |      2 |         2 |        2
+ ScheduleRequested        |     65 |        65 |       65
+ ShortPickReported        |      3 |         3 |        3
+ StockMoved               |    155 |       155 |      155
+ StockReleased            |    126 |       126 |      126
+ StockReserved            |    169 |       169 |      169
+ SupplierDelayed          |      5 |         5 |        5
+ WarehouseLayoutChanged   |    157 |       157 |      157
+ WorkOrderCancelled       |      8 |         8 |        8
+ WorkOrderCreated         |     73 |        73 |       73
+ WorkOrderReleased        |     32 |        32 |       32
+ WorkOrderRescheduled     |      1 |         1 |        1
+(49 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+        58 |       442 |    245000
+(1 row)
+
+ released | linked
+----------+--------
+       27 |     18
+(1 row)
+
+   state    | schedules | operations
+------------+-----------+------------
+ INFEASIBLE |        13 |          0
+ SUCCEEDED  |        52 |        113
+(2 rows)
+
+ released_orders | holds | allocated
+-----------------+-------+-----------
+              32 |    78 |      1002
+(1 row)
+
+ verdict | batches | good | scrap | material_cents | conversion_cents
+---------+---------+------+-------+----------------+------------------
+ FAILED  |       9 |    9 |     9 |          36000 |            90000
+ PASSED  |       8 |  160 |     0 |         320000 |            80000
+(2 rows)
+
+  status  |    cause    | incidents | affected | frozen
+----------+-------------+-----------+----------+--------
+ APPLIED  | MAINTENANCE |         1 |        1 |      0
+ PROPOSED | CAPACITY    |         1 |        1 |      0
+ REVIEW   | FAULT       |         1 |        0 |      1
+(3 rows)
+
+DO
+SET
+ bins | occupied | mass_g | volume_mm3
+------+----------+--------+------------
+  286 |       79 | 345280 | 2403750000
+(1 row)
+
+DO
+SET
+ action | decisions | units
+--------+-----------+-------
+ ACCEPT |         9 |    36
+ REJECT |         6 |    24
+ RESET  |         3 |     0
+(3 rows)
+
+DO
+SET
+   state   | runs | tasks | registration_mm | proposed_mm
+-----------+------+-------+-----------------+-------------
+ PARTIAL   |    5 |    20 |               0 |           0
+ SUCCEEDED |   17 |    62 |          238800 |      192800
+(2 rows)
+
+DO
+SET
+   state   | tasks | transfers | units
+-----------+-------+-----------+-------
+ CANCELLED |     6 |         3 |    14
+(1 row)
+
+   state    | shortages | missing
+------------+-----------+---------
+ RECONCILED |         2 |       2
+ STALE      |         1 |       1
+(2 rows)
+
+DO
+exit 0
