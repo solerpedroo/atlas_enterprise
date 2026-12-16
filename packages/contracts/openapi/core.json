@@ -330,6 +330,40 @@
                 },
                 "type": "object"
             },
+            "CapacityChange": {
+                "properties": {
+                    "capacity": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "machine": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "machine",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "Choice": {
                 "properties": {
                     "machine": {
@@ -620,6 +654,43 @@
                             "$ref": "#/components/schemas/Event"
                         },
                         "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "Disruption": {
+                "properties": {
+                    "affected": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "cause": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "frozen": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "machine": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "runId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -2755,6 +2826,10 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "capacityVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "center": {
                         "type": "string"
                     },
@@ -3089,6 +3164,10 @@
                     },
                     "origin": {
                         "format": "date-time",
+                        "type": "string"
+                    },
+                    "repairId": {
+                        "format": "uuid",
                         "type": "string"
                     },
                     "revision": {
@@ -5521,6 +5600,56 @@
                 ]
             }
         },
+        "/api/v1/manufacturing/factory/capacity": {
+            "post": {
+                "operationId": "changeCapacity",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CapacityChange"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "factory"
+                ]
+            }
+        },
         "/api/v1/manufacturing/factory/machines": {
             "post": {
                 "operationId": "addMachine",
@@ -6398,6 +6527,59 @@
                             }
                         },
                         "description": "Accepted"
+                    }
+                },
+                "tags": [
+                    "schedules"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/schedules/disruptions": {
+            "get": {
+                "operationId": "disruptions",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Disruption"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
                     }
                 },
                 "tags": [
