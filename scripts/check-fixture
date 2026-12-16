@@ -3,10 +3,10 @@ set -euo pipefail
 source .env
 [[ $ATLAS_ENV == test && ${COMPOSE_PROJECT_NAME:-} == atlas_test_* ]]
 case ${1:-} in
-  micro) expected='4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1|2' ;;
+  micro) expected='4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1|2|60' ;;
   demo) expected_orders=0
         if [[ ${ATLAS_MICRO_GATE:-} == 1 ]]; then expected_orders=3; fi
-        expected="39|80|3|30|38|2|15|0|0|1|$expected_orders|6|COMP-A=2,COMP-B=1|12" ;;
+        expected="39|80|3|30|38|2|15|0|0|1|$expected_orders|6|COMP-A=2,COMP-B=1|12|120" ;;
   *) exit 2 ;;
 esac
 snapshot() {
@@ -31,7 +31,8 @@ SELECT (SELECT count(*) FROM site JOIN org USING(tenant_id)),
     JOIN product c ON c.tenant_id=b.tenant_id AND c.id=l.component_id
     WHERE p.sku='KIT-A' AND f.code='FAB-01' AND b.version=1 AND b.yield_bps=10000
     AND b.validity @> CURRENT_DATE AND l.uom='UN'),
- (SELECT count(*) FROM machine JOIN org USING(tenant_id))
+ (SELECT count(*) FROM machine JOIN org USING(tenant_id)),
+ (SELECT count(*) FROM warehouse_place JOIN org USING(tenant_id) WHERE kind='BIN')
  FROM stock JOIN org USING(tenant_id);
 SQL
 }
@@ -39,6 +40,6 @@ scripts/seed --fixture "$1" --seed 42
 for pass in 1 2; do
   if [[ $pass == 2 ]]; then scripts/seed --fixture "$1" --seed 42; fi
   actual=$(snapshot | tail -1)
-  echo "$1 pass=$pass sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines $actual"
+  echo "$1 pass=$pass sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins $actual"
   [[ $actual == "$expected" ]]
 done
