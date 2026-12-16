@@ -779,7 +779,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["detail_1"];
+        get: operations["detail_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1003,7 +1003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["detail"];
+        get: operations["detail_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1172,6 +1172,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/warehouse/picking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["jobs"];
+        put?: never;
+        post: operations["plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/picking/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/picking/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/places": {
         parameters: {
             query?: never;
@@ -1265,6 +1313,16 @@ export interface components {
             subject?: string;
             /** Format: int64 */
             version?: number;
+        };
+        Aisle: {
+            /** Format: int32 */
+            front?: number;
+            /** Format: int32 */
+            right?: number;
+            /** Format: int32 */
+            x?: number;
+            /** Format: int32 */
+            z?: number;
         };
         Allocation: {
             /** Format: date-time */
@@ -1532,6 +1590,14 @@ export interface components {
             siteId: string;
             terms: string;
         };
+        Edge: {
+            /** Format: int32 */
+            a?: number;
+            /** Format: int32 */
+            aisle?: number;
+            /** Format: int32 */
+            b?: number;
+        };
         Entry: {
             action?: string;
             /** Format: uuid */
@@ -1594,6 +1660,22 @@ export interface components {
             /** Format: uuid */
             offerId: string;
             reason: string;
+        };
+        Graph: {
+            aisles?: components["schemas"]["Aisle"][];
+            /** Format: int32 */
+            depot?: number;
+            edges?: components["schemas"]["Edge"][];
+            /** Format: int64 */
+            maxMassG?: number;
+            /** Format: int64 */
+            maxVolumeMm3?: number;
+            nodes?: components["schemas"]["Point"][];
+            /** Format: int32 */
+            seed?: number;
+            tasks?: components["schemas"]["PickTask"][];
+            /** Format: int32 */
+            timeLimitMs?: number;
         };
         History: {
             /** Format: date */
@@ -1976,6 +2058,11 @@ export interface components {
             unitCents?: number;
             weekdays?: string;
         };
+        Omission: {
+            reason?: string;
+            /** Format: uuid */
+            task?: string;
+        };
         Operation: {
             alternatives?: components["schemas"]["Choice"][];
             /** Format: uuid */
@@ -1989,6 +2076,94 @@ export interface components {
             name?: string;
             /** Format: uuid */
             siteId?: string;
+        };
+        PickCommand: {
+            /** Format: int32 */
+            layoutRevision?: number;
+            /** Format: int64 */
+            maxMassG?: number;
+            /** Format: int64 */
+            maxVolumeMm3?: number;
+            movements: string[];
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            staging: string;
+        };
+        PickDetail: {
+            graph?: components["schemas"]["Graph"];
+            job?: components["schemas"]["PickJob"];
+            result?: components["schemas"]["PickResult"];
+            sources?: components["schemas"]["PickSource"][];
+        };
+        PickJob: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            /** Format: int32 */
+            layoutRevision?: number;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: uuid */
+            staging?: string;
+            state?: string;
+        };
+        PickPlan: {
+            /** Format: int64 */
+            distanceMm?: number;
+            omitted?: components["schemas"]["Omission"][];
+            tours?: components["schemas"]["Tour"][];
+        };
+        PickResult: {
+            algorithmId?: string;
+            baseline?: components["schemas"]["PickPlan"];
+            checks?: string[];
+            inputHash?: string;
+            proposal?: components["schemas"]["PickPlan"];
+            /** Format: int32 */
+            seed?: number;
+            selected?: string;
+            status?: string;
+            termination?: string;
+            /** Format: int32 */
+            timeLimitMs?: number;
+            version?: string;
+        };
+        PickSource: {
+            /** Format: date-time */
+            expiresAt?: string;
+            location?: string;
+            /** Format: uuid */
+            locationId?: string;
+            lot?: string;
+            massG?: string;
+            /** Format: uuid */
+            movementId?: string;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: int64 */
+            quantity?: number;
+            /** Format: uuid */
+            reservationId?: string;
+            sku?: string;
+            /** Format: uuid */
+            stockId?: string;
+            volumeMm3?: string;
+        };
+        PickTask: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            massG?: number;
+            /** Format: int32 */
+            node?: number;
+            /** Format: int64 */
+            volumeMm3?: number;
         };
         PlaceCommand: {
             allowedSku?: string;
@@ -2020,6 +2195,12 @@ export interface components {
             yMm?: number;
             /** Format: int32 */
             zMm?: number;
+        };
+        Point: {
+            /** Format: int32 */
+            x?: number;
+            /** Format: int32 */
+            z?: number;
         };
         Posting: {
             /** Format: int64 */
@@ -2809,6 +2990,16 @@ export interface components {
             pending?: number;
             /** Format: int64 */
             scrap?: number;
+        };
+        Tour: {
+            /** Format: int64 */
+            distanceMm?: number;
+            /** Format: int64 */
+            massG?: number;
+            path?: number[];
+            tasks?: string[];
+            /** Format: int64 */
+            volumeMm3?: number;
         };
         Transfer: {
             /** Format: uuid */
@@ -4472,7 +4663,7 @@ export interface operations {
             };
         };
     };
-    detail_1: {
+    detail_2: {
         parameters: {
             query?: never;
             header: {
@@ -4899,7 +5090,7 @@ export interface operations {
             };
         };
     };
-    detail: {
+    detail_1: {
         parameters: {
             query?: never;
             header: {
@@ -5249,6 +5440,109 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WarehouseLayout"];
+                };
+            };
+        };
+    };
+    jobs: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickJob"][];
+                };
+            };
+        };
+    };
+    plan: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickCommand"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickJob"];
+                };
+            };
+        };
+    };
+    sources: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickSource"][];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PickDetail"];
                 };
             };
         };
