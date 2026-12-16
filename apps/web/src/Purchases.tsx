@@ -13,6 +13,7 @@ import { api } from "./session";
 import { useLocations } from "./Network";
 
 type Model = components["schemas"];
+type Exposure = Required<Model["Exposure"]>;
 type Purchase = Required<Model["Purchase"]>;
 type Posting = Required<Model["Posting"]>;
 type Offer = Required<Model["Offer"]>;
@@ -46,12 +47,14 @@ function Reason() {
 function Review({
   purchase: p,
   entries,
+  atRisk,
   member,
   submit,
   busy,
 }: {
   purchase: Purchase;
   entries: Posting[];
+  atRisk: Exposure[];
   member: Membership;
   submit: Submit;
   busy: boolean;
@@ -93,7 +96,7 @@ function Review({
           </h2>
         </div>
         <p>
-          {p.supplier} → {p.destination} · Prevista para {date(p.dueOn)}
+          {p.supplier} → {p.destination} · Prazo contratado em {date(p.dueOn)}
         </p>
       </header>
       <div className="detail grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -128,6 +131,33 @@ function Review({
           <p>Recebimentos menos devoluções</p>
         </div>
       </div>
+      {p.incidentId && (
+        <div className="px-6 pb-5">
+          <h2 className={p.delayed ? "text-[var(--bad)]" : ""}>
+            {p.delayed ? "Atraso de fornecedor" : "Atraso encerrado"} ·{" "}
+            {p.incidentId.slice(0, 8)}
+          </h2>
+          <p>
+            {p.delayReason} ·{" "}
+            {p.expectedOn
+              ? "Previsão revisada para " + date(p.expectedOn)
+              : "Sem nova data confirmada"}
+          </p>
+          {p.delayed && (
+            <p>
+              Atenção aos pedidos com falta do mesmo SKU nesta unidade. A lista
+              mostra até 100 pedidos do seu escopo e não vincula automaticamente
+              o material.
+            </p>
+          )}
+          {atRisk.map((o) => (
+            <p key={o.orderId}>
+              Pedido {o.orderId} · {o.backorder} pendentes até{" "}
+              {date(o.promisedOn)}
+            </p>
+          ))}
+        </div>
+      )}
       {editable && (
         <div className="px-6 pb-5 flex flex-wrap gap-2">
           {p.status === "DRAFT" &&
@@ -136,6 +166,8 @@ function Review({
           {p.status === "APPROVED" && action("order", "Emitir compra")}
           {["ORDERED", "PARTIAL_RECEIPT"].includes(p.status) &&
             action("receipts", "Receber material")}
+          {["ORDERED", "PARTIAL_RECEIPT"].includes(p.status) &&
+            action("delays", "Informar atraso")}
           {!!originals.length && action("returns", "Devolver ao fornecedor")}
           {["DRAFT", "APPROVED", "ORDERED"].includes(p.status) &&
             action("cancel", "Cancelar compra")}
@@ -158,7 +190,12 @@ function Review({
               quantity: Number(f.get("quantity")),
             };
             let body: object = decision;
-            if (mode === "receipts") {
+            if (mode === "delays")
+              body = {
+                ...decision,
+                expectedOn: text(f, "expectedOn"),
+              } satisfies Model["Delay"];
+            else if (mode === "receipts") {
               if (!location) return;
               const expiresOn = text(f, "expiresOn");
               body = {
@@ -244,6 +281,17 @@ function Review({
               </label>
             </>
           )}
+          {mode === "delays" && (
+            <label>
+              Nova previsão de chegada
+              <input
+                required
+                name="expectedOn"
+                type="date"
+                min={p.expectedOn ?? p.dueOn}
+              />
+            </label>
+          )}
           <Reason />
           <button
             className="primary"
@@ -252,6 +300,7 @@ function Review({
             {
               (
                 {
+                  delays: "Registrar atraso",
                   approve: "Confirmar aprovação",
                   order: "Confirmar emissão",
                   cancel: "Confirmar cancelamento",
@@ -551,7 +600,7 @@ export default function Purchases({ member }: { member: Membership }) {
     queryKey: ["purchases", tenant, "detail", id],
     enabled: !!id && !ranking,
     queryFn: () =>
-      api<{ purchase: Purchase; entries: Posting[] }>(
+      api<{ purchase: Purchase; entries: Posting[]; atRisk: Exposure[] }>(
         "purchases/" + id,
         tenant,
       ),
@@ -664,7 +713,14 @@ export default function Purchases({ member }: { member: Membership }) {
                         <td>
                           {p.received} / {p.quantity}
                         </td>
-                        <td>{date(p.dueOn)}</td>
+                        <td>
+                          {p.expectedOn ? date(p.expectedOn) : "A confirmar"}
+                          {p.delayed && (
+                            <small className="block text-[var(--bad)]">
+                              Em atraso
+                            </small>
+                          )}
+                        </td>
                         <td>{states[p.status]}</td>
                       </tr>
                     ))}
@@ -702,6 +758,7 @@ export default function Purchases({ member }: { member: Membership }) {
               member={member}
               purchase={data.purchase}
               entries={data.entries}
+              atRisk={data.atRisk}
               busy={save.isPending}
               submit={save.mutate}
             />
