@@ -16,7 +16,8 @@ trap 'scripts/compose down' EXIT
 make up
 scripts/check-fixture demo
 make smoke test-contract
-scripts/browser -g 'KIT-A integrado|MFG-02|TWIN-02'
+scripts/browser -g 'KIT-A integrado'
+scripts/browser -g 'MFG-0|TWIN-02|ALG-01'
 scripts/integration
 scripts/compose down
 make up
