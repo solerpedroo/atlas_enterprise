@@ -218,3 +218,21 @@
   overflow: hidden;
   isolation: isolate;
 }
+.wh-tasks .wh-check {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wh-tasks .wh-check input {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.wh-tasks ol {
+  font-size: 0.9rem;
+  color: var(--sub);
+  margin: 0.6rem 0;
+}
