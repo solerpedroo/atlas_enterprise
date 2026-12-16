@@ -1,3 +1,4 @@
+import { Packing } from "./Packing";
 import { Picking, type PickRoute } from "./Picking";
 import { Putaway } from "./Putaway";
 import { lazy, Suspense, useState } from "react";
@@ -289,6 +290,7 @@ export default function Warehouse({
           }}
         />
       )}
+      {floor && <Packing tenant={tenant} site={site.id} writable={writable} />}
       {shown && (
         <section>
           <header>
