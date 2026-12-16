@@ -410,6 +410,32 @@ if (
       inspected.revision,
       "aprovadas 20. Cena e inspeção conferidas.",
     );
+    const warehouse = process.env.ATLAS_WAREHOUSE_GATE === "1";
+    if (warehouse) {
+      const path = "warehouse/putaway",
+        query = "?siteId=" + siteId;
+      const tasks: Required<Model["PutawayTask"]>[] = await read(path + query);
+      const t = tasks.find((x) => x.sku === "KIT-A" && x.lot === lot)!;
+      expect(t).toMatchObject({ available: 20, blocked: 0, reserved: 0 });
+      const proposal: Required<Model["PutawayProposal"]> = await read(
+        path + "/" + t.id + query,
+      );
+      const bin = proposal.options.find(
+        (b) => b.tier === 1 && b.quantity === 20,
+      )!;
+      expect(bin.destination).toBeTruthy();
+      await admin.create(path + "/" + t.id, {
+        siteId,
+        stockVersion: t.stockVersion,
+        version: t.version,
+        layoutRevision: t.layoutRevision,
+        reason,
+        action: "ACCEPT",
+        destination: bin.destination,
+        quantity: 20,
+      });
+      console.log("G4 armazenagem de 20 KIT-A em", bin.code);
+    }
     for (const order of orders) {
       await admin.create("orders/" + order.id + "/allocate", {
         version: 2,
@@ -420,9 +446,16 @@ if (
         backorder: 0,
       });
     }
-    expect(await balances("KIT-A")).toMatchObject([
-      { physical: 20, reserved: 20, blocked: 0, available: 0 },
-    ]);
+    const allocated = await balances("KIT-A");
+    if (warehouse)
+      expect(allocated.find((b) => b.location === "MAIN")).toMatchObject({
+        physical: 0,
+        reserved: 0,
+        blocked: 0,
+      });
+    expect(
+      warehouse ? allocated.filter((b) => b.location !== "MAIN") : allocated,
+    ).toMatchObject([{ physical: 20, reserved: 20, blocked: 0, available: 0 }]);
     writeFileSync(
       archive,
       JSON.stringify({
