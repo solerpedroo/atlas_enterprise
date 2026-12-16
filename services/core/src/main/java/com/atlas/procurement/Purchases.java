@@ -54,6 +54,10 @@ class Purchases {
       long returned,
       long totalCents,
       LocalDate dueOn,
+      LocalDate expectedOn,
+      UUID incidentId,
+      String delayReason,
+      boolean delayed,
       String status,
       long version) {}
 
@@ -70,7 +74,14 @@ class Purchases {
       String reason,
       Instant createdAt) {}
 
-  record PurchaseDetail(Purchase purchase, List<Posting> entries) {}
+  record Exposure(UUID orderId, LocalDate promisedOn, long backorder) {}
+
+  record PurchaseDetail(Purchase purchase, List<Posting> entries, List<Exposure> atRisk) {}
+
+  record Delay(
+      @Positive long version,
+      @NotNull LocalDate expectedOn,
+      @NotBlank @Size(max = 200) String reason) {}
 
   record Requisition(
       @NotNull UUID offerId,
@@ -108,7 +119,7 @@ class Purchases {
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
     return db.sql(
             """
-   select p.* from purchase_position p
+   select p.* from purchase_schedule p
    join site_grant a on a.tenant_id=p.tenant_id and a.site_id=p.site_id and a.subject=?
    join site_grant b on b.tenant_id=p.tenant_id and b.site_id=p.supplier_site_id and b.subject=a.subject
    where p.tenant_id=? and p.id=coalesce(?::uuid,p.id) order by p.created_at desc,p.id limit 50 offset ?
@@ -152,7 +163,18 @@ class Purchases {
             .params(tenant, id)
             .query(Posting.class)
             .list();
-    return new PurchaseDetail(p, entries);
+    var risks =
+        db.sql(
+                """
+    select r.order_id,r.promised_on,r.backorder from supply_risk r
+    join order_summary o on r.tenant_id=o.tenant_id and o.id=r.order_id
+    join site_grant g on g.tenant_id=o.tenant_id and g.site_id=o.destination_id and g.subject=?
+    where r.tenant_id=? and r.purchase_id=? order by r.promised_on,r.order_id limit 100
+    """)
+            .params(UUID.fromString(jwt.getSubject()), tenant, id)
+            .query(Exposure.class)
+            .list();
+    return new PurchaseDetail(p, entries, risks);
   }
 
   private void event(UUID tenant, UUID id, UUID key, String action) {
@@ -161,14 +183,19 @@ class Purchases {
    insert into domain_outbox(tenant_id,aggregate_id,aggregate_version,event_type,correlation_id,causation_id,payload)
    select tenant_id,id,version,?,current_setting('atlas.correlation_id')::uuid,?,
    jsonb_build_object('siteId',site_id,'productId',product_id,'status',status,'dueOn',due_on,
-   'received',received,'returned',returned,'totalCents',total_cents)
-   from purchase_position where tenant_id=? and id=?
+   'received',received,'returned',returned,'totalCents',total_cents,'incidentId',incident_id,'expectedOn',expected_on)
+   from purchase_schedule where tenant_id=? and id=?
    """)
         .params(action, key, tenant, id)
         .update();
   }
 
   private void validate(UUID tenant, Purchase p) {
+    validateDate(tenant, p, p.dueOn, false);
+  }
+
+  private void validateDate(UUID tenant, Purchase p, LocalDate date, boolean rescheduling) {
+    long units = p.quantity - p.received;
     // Serialize capacity commitments for the two sites, then read the committed load.
     if (db.sql(
                 "select id from site where tenant_id=? and id in (?,?) and active order by id for update")
@@ -180,37 +207,42 @@ class Purchases {
     boolean ok =
         db.sql(
                 """
-   select ? between f.minimum and f.daily_limit and mod(?::bigint,f.multiple)=0
-   and ?::date >= (now() at time zone s.zone)::date+f.lead_days
+   select (? or (? between f.minimum and f.daily_limit and mod(?::bigint,f.multiple)=0))
+   and ?::date >= (now() at time zone s.zone)::date+case when ? then 0 else f.lead_days end
    and strpos(s.weekdays,extract(isodow from ?::date)::int::text)>0
    and strpos(w.weekdays,extract(isodow from ?::date)::int::text)>0
    and x.ordered+?<=f.daily_limit and x.outgoing+?*m.mass_g::bigint<=s.capacity_kg::bigint*1000
    and x.incoming+?*m.mass_g::bigint<=w.capacity_kg::bigint*1000
-   from current_offer f join product m on m.tenant_id=f.tenant_id and m.id=f.product_id and m.active
+   from supplier_offer f join product m on m.tenant_id=f.tenant_id and m.id=f.product_id and m.active
    join site s on s.tenant_id=f.tenant_id and s.id=? join site w on w.tenant_id=f.tenant_id and w.id=? and w.kind in ('FACTORY','DC')
    cross join lateral (
     select coalesce(sum(o.quantity) filter(where a.supplier_id=f.supplier_id and a.product_id=f.product_id),0) ordered,
     coalesce(sum(o.quantity*b.mass_g) filter(where a.supplier_id=f.supplier_id),0) outgoing,
     coalesce(sum(o.quantity*b.mass_g) filter(where o.site_id=w.id),0) incoming
-    from purchase_order o join supplier_offer a on o.tenant_id=a.tenant_id and o.offer_id=a.id
+    from purchase_schedule o join supplier_offer a on o.tenant_id=a.tenant_id and o.offer_id=a.id
     join product b on b.tenant_id=a.tenant_id and b.id=a.product_id
-    where o.tenant_id=f.tenant_id and o.stage='ORDERED' and o.due_on=?
+    where o.tenant_id=f.tenant_id and o.stage='ORDERED' and o.expected_on=? and o.id<>?
    ) x where f.tenant_id=? and f.id=?
+   and (? or exists(select from current_offer c where c.tenant_id=f.tenant_id and c.id=f.id))
    """)
             .params(
-                p.quantity,
-                p.quantity,
-                p.dueOn,
-                p.dueOn,
-                p.dueOn,
-                p.quantity,
-                p.quantity,
-                p.quantity,
+                rescheduling,
+                units,
+                units,
+                date,
+                rescheduling,
+                date,
+                date,
+                units,
+                units,
+                units,
                 p.supplierSiteId,
                 p.siteId,
-                p.dueOn,
+                date,
+                p.id,
                 tenant,
-                p.offerId)
+                p.offerId,
+                rescheduling)
             .query(Boolean.class)
             .optional()
             .orElse(false);
@@ -281,6 +313,45 @@ class Purchases {
               .update();
           event(tenant, id, key, action);
           return new Change(id, before, one(tenant, actor, id));
+        });
+  }
+
+  @PostMapping("/{id}/delays")
+  Receipt delay(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody Delay r) {
+    return change(
+        tenant,
+        actor(jwt, tenant, "ADMIN", "BUYER"),
+        key,
+        id,
+        r.version,
+        "SupplierDelayed",
+        r.reason,
+        r,
+        p -> {
+          if (!Set.of("ORDERED", "PARTIAL_RECEIPT").contains(p.status))
+            throw new ResponseStatusException(CONFLICT);
+          LocalDate previous =
+              p.expectedOn != null
+                  ? p.expectedOn
+                  : db.sql("select deadline from supply_delay where tenant_id=? and id=?")
+                      .params(tenant, p.incidentId)
+                      .query(LocalDate.class)
+                      .single();
+          if (!r.expectedOn.isAfter(previous))
+            throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
+          validateDate(tenant, p, r.expectedOn, true);
+          db.sql(
+                  """
+      insert into supply_delay(tenant_id,purchase_id,purchase_version,deadline,expected_on,reason)
+      values(?,?,?,?,?,?)
+      """)
+              .params(tenant, id, p.version + 1, previous, r.expectedOn, r.reason)
+              .update();
         });
   }
 
