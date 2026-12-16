@@ -5,7 +5,7 @@ import type { components } from "../src/schema";
 type M = components["schemas"];
 type Pick = Required<M["PickStep"]>;
 type Source = Required<M["PackSource"]>;
-test("WMS-04 WMS-05 | coleta comercial, lacre, etiqueta, reabertura e invalidação", async ({
+test("WMS-04 WMS-05 WMS-06 | coleta comercial, lacre, etiqueta, reabertura e invalidação", async ({
   page,
   browser,
   request,
@@ -424,6 +424,12 @@ test("WMS-04 WMS-05 | coleta comercial, lacre, etiqueta, reabertura e invalidaç
   });
   expect(final.items).toHaveLength(2);
   expect(await ready()).toEqual([]);
+  const soon = Date.now() + 6000;
+  booking.slotId = await api.create(slots, {
+    ...window,
+    startsAt: stamp(-1),
+    endsAt: new Date(soon).toISOString(),
+  });
   const enqueueKey = crypto.randomUUID();
   const visit = await api.create(visits, booking, enqueueKey);
   expect(await api.create(visits, booking, enqueueKey)).toBe(visit);
@@ -455,11 +461,26 @@ test("WMS-04 WMS-05 | coleta comercial, lacre, etiqueta, reabertura e invalidaç
       .map((x: { allocated: number }) => x.allocated)
       .sort(),
   ).toEqual([4, 8]);
+  const report = async () =>
+    (await (await api.get("warehouse/report" + query)).json()) as Required<
+      M["WarehouseMetrics"]
+    >;
+  expect((await report()).totals).toMatchObject({
+    staged: 2,
+    approvedShort: 0,
+    packages: 3,
+    checks: 2,
+  });
+  await expect
+    .poll(async () => (await report()).overdue, { timeout: 12000 })
+    .toMatchObject([{ kind: "DOCK", id: visit, location: "D-01" }]);
+  console.log("WMS-06 duas coletas, três lacres, dois QR e uma doca vencida.");
   await api.create("orders/" + order + "/cancel", { version: 2, reason });
   expect((await queue()).find((x) => x.id === visit)).toMatchObject({
     state: "INVALID",
     version: 3,
   });
+  expect((await report()).overdue).toEqual([]);
   await api.create(slots + "/" + slotId + "/cancel", {
     siteId,
     version: 1,
