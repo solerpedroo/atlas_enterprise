@@ -235,6 +235,7 @@ test("WMS-04 WMS-05 WMS-06 | coleta comercial, lacre, etiqueta, reabertura e inv
   expect((await outsider.get(packages + "/" + first + query)).status()).toBe(
     404,
   );
+  expect((await outsider.get("warehouse/report" + query)).status()).toBe(404);
   await other.close();
   const docks = "warehouse/docks",
     slots = docks + "/slots",
@@ -309,6 +310,27 @@ test("WMS-04 WMS-05 WMS-06 | coleta comercial, lacre, etiqueta, reabertura e inv
   await click("Estoque");
   await page.getByLabel("Unidade de estoque").selectOption(siteId);
   await click("Planta do armazém");
+  const metrics = page.getByText("Indicadores do armazém", { exact: true });
+  await metrics.click();
+  const panel = page.locator(".wh-report");
+  await expect(panel.locator("dl")).toContainText("100%");
+  for (const [label, ratio] of [
+    ["Massa em A", 1600 / 300000],
+    ["Volume em A", 16000000 / 3000000000],
+  ] as const) {
+    const value = await panel
+      .getByLabel(label, { exact: true })
+      .getAttribute("value");
+    expect(Number(value)).toBeCloseTo(ratio, 10);
+  }
+  await panel.getByLabel("Período").selectOption("1");
+  await expect(
+    panel
+      .locator("dl div")
+      .filter({ hasText: "Coletas por hora" })
+      .locator("dd"),
+  ).toHaveText("2");
+  await metrics.click();
   await page.getByText("Embalagem e etiquetas", { exact: true }).click();
   for (const s of tasks)
     await page
