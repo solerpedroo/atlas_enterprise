@@ -223,13 +223,51 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
       );
       version++;
       expect((await close(id, version, qty, 0, lot)).status()).toBe(409);
+      if (pass) {
+        const now = Math.floor(Date.now() / 1000);
+        const active = await read(id);
+        const fault = await supervisor.create("manufacturing/factory/stops", {
+          siteId,
+          machine: task.machine,
+          kind: "FAULT",
+          startsAt: new Date((now - 1) * 1000).toISOString(),
+          endsAt: new Date((now + 5) * 1000).toISOString(),
+          reason,
+        });
+        const impacts: Required<Model["Disruption"]>[] = await (
+          await api.get("manufacturing/schedules/disruptions?siteId=" + siteId)
+        ).json();
+        expect(
+          impacts.find((d) => d.id === fault)?.frozen,
+        ).toBeGreaterThanOrEqual(1);
+        expect((await report(id, version, "FINISH", task.id)).status()).toBe(
+          409,
+        );
+        expect(await read(id)).toEqual(active);
+        const shown = await (
+          await api.get("manufacturing/scene?siteId=" + siteId)
+        ).json();
+        expect(
+          shown.entities.find(
+            (s: Model["Station"]) => s.metadataRef === task.machine,
+          ),
+        ).toMatchObject({ state: "fault", stopReason: reason });
+      }
       expect((await report(id, version++, "PAUSE", task.id)).status()).toBe(
         200,
       );
       expect((await report(id, version, "FINISH", task.id)).status()).toBe(409);
-      expect((await report(id, version++, "RESUME", task.id)).status()).toBe(
-        200,
-      );
+      if (pass)
+        expect((await report(id, version, "RESUME", task.id)).status()).toBe(
+          409,
+        );
+      await expect
+        .poll(
+          async () => (await report(id, version, "RESUME", task.id)).status(),
+          { timeout: 12000, intervals: [500] },
+        )
+        .toBe(200);
+      version++;
       expect((await report(id, version++, "FINISH", task.id)).status()).toBe(
         200,
       );
@@ -319,7 +357,7 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
       accepted: pass ? qty : 0,
       scrap: pass ? 0 : 1,
       oee: null,
-      issue: "INVALID_RATE",
+      issue: pass ? "CALENDAR_OR_TIME" : "INVALID_RATE",
     });
     expect(result.output.verdict).toBe(pass ? "PASSED" : "FAILED");
     if (!pass) {
