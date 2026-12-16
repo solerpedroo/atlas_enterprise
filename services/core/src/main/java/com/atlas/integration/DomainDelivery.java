@@ -63,7 +63,9 @@ class DomainDelivery {
                 .build();
         rabbit.send(
             "",
-            event.eventType.equals("MaterialRequested") ? "atlas.request" : "atlas.domain",
+            java.util.Set.of("MaterialRequested", "ScheduleRequested").contains(event.eventType)
+                ? "atlas.request"
+                : "atlas.domain",
             message,
             confirmation);
         success =
