@@ -54,3 +54,7 @@ As operações internas de leitura de produtos, unidades e posições também es
 | Observar demanda e ajustar plano diário | leitura e escrita | negado | leitura e escrita | leitura | negado | negado |
 
 Pedidos internos exigem concessão de origem e destino. Compras exigem concessão de fornecedor e destino. A demanda é consultada por unidade. Uma ocorrência mostra somente pedidos com destino autorizado. O cliente não recebe dados de saldo livre, compras previstas ou risco de fornecimento. Um vínculo com o cliente DEST-01 não equivale a uma concessão de unidade.
+
+## Materiais e compras
+
+ADMIN e PLANNER podem calcular o MRP e liberar suas próprias necessidades. AUDITOR consulta as composições autorizadas. BUYER consulta a fila das fábricas sob seu escopo e solicita uma compra usando uma oferta acessível. A ação não dá acesso ao restante do cálculo do planejador. ADMIN aprova a compra em identidade distinta. A relação entre necessidade e compra não pode ser modificada ou excluída pelo papel do Core. O consumidor valida períodos contra o snapshot original antes de aceitar o resultado.
