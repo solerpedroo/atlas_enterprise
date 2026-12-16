@@ -10625,6 +10625,24 @@
                     },
                     {
                         "in": "query",
+                        "name": "startsAt",
+                        "required": false,
+                        "schema": {
+                            "format": "date-time",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "endsAt",
+                        "required": false,
+                        "schema": {
+                            "format": "date-time",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
                         "name": "page",
                         "required": false,
                         "schema": {
