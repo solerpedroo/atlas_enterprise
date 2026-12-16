@@ -35,11 +35,11 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | PUR-01 | 2 | procurement, manufacturing, PurchaseNeeds | purchases, quotations, material-needs | scripts/browser -g PUR-01 e scripts/integration | PASS | [ensaios](evidence/wave-03/needs-778c6ec.txt), [fila](evidence/wave-03/material-purchase.png), [cotação](evidence/wave-02/quote.png) | 778c6ec | Manual e por MRP, alçada, emissão, limites, oferta errada, repetição e saldo alterado |
 | PUR-02 | 2 | procurement, inventory, Purchases.tsx | purchases, inventory | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Recebimento e devolução](evidence/wave-02/po-ui.png). Falta ensaio integrado de inspeção do lote comprado |
 | PUR-03 | 2 | procurement, orders, demand | SupplyDelayIT, delays, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Ranking](evidence/wave-02/ranking.png) e [risco](evidence/wave-02/delay.png) do mesmo SKU. Propagação por BOM pendente |
-| MFG-01 | 3 | Materials.java, V14, Materials.tsx | materials.spec.ts | scripts/browser -g MFG-01 | IN_PROGRESS | [ensaio](evidence/wave-03/materials-fa7fbfc.txt), [kit](evidence/wave-03/bom-kit.png), [editor](evidence/wave-03/bom-editor.png), [móvel](evidence/wave-03/bom-mobile.png) | fa7fbfc | Versões, unidades, ciclos e concorrência. MRP em fea4ef6. Falta congelamento na ordem |
-| MFG-02 | 3 | — | — | — | NOT_STARTED | — | — | — |
-| MFG-03 | 3 | — | — | — | NOT_STARTED | — | — | — |
+| MFG-01 | 3 | Materials.java, V14, Materials.tsx | materials.spec.ts | scripts/browser -g MFG-01 | IN_PROGRESS | [ensaio](evidence/wave-03/materials-fa7fbfc.txt), [kit](evidence/wave-03/bom-kit.png), [editor](evidence/wave-03/bom-editor.png), [móvel](evidence/wave-03/bom-mobile.png) | fa7fbfc | Versões, unidades, ciclos e concorrência. MRP em fea4ef6. Ordem com receita congelada em [acf0038](evidence/wave-03/factory-acf0038.txt) |
+| MFG-02 | 3 | V17, Factory, Schedules, ShopCalendar, Gantt | FactoryIT, ShopCalendarTest, schedule.spec.ts | scripts/browser -g MFG-02 | IN_PROGRESS | [ensaio](evidence/wave-03/factory-acf0038.txt) | acf0038 | Turnos, capacidade, operações, setup, alternativas, paradas, versões e [Gantt](evidence/wave-03/factory-gantt.png) |
+| MFG-03 | 3 | V17, Factory, Schedules, ShopCalendar, Gantt | FactoryIT, ShopCalendarTest, schedule.spec.ts | scripts/browser -g MFG-02 | IN_PROGRESS | [ensaio](evidence/wave-03/factory-acf0038.txt) | acf0038 | Rascunho com versão congelada. Execução pendente |
 | MFG-04 | 3 | — | — | — | NOT_STARTED | — | — | — |
-| MFG-05 | 3 | — | — | — | NOT_STARTED | — | — | — |
+| MFG-05 | 3 | V17, Factory, Schedules, ShopCalendar, Gantt | FactoryIT, ShopCalendarTest, schedule.spec.ts | scripts/browser -g MFG-02 | IN_PROGRESS | [ensaio](evidence/wave-03/factory-acf0038.txt) | acf0038 | Indisponibilidade e recálculo manual. Replanejamento por incidente pendente |
 | MFG-06 | 3 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-01 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-02 | 4 | — | — | — | NOT_STARTED | — | — | — |
@@ -80,7 +80,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | REP-02 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | REP-03 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-01 | 3 | materials.py, material_check.py, MaterialRuns, MaterialPlan | test_materials, MaterialsIT, mrp.spec.ts | make test-unit test-integration e scripts/browser -g ALG-01 | IN_PROGRESS | [testes](evidence/wave-03/mrp-fea4ef6.txt), [tela](evidence/wave-03/mrp-kit.png) | fea4ef6 | 30 A e 15 B. Limites de horizonte na ADR 018. [Conversão](evidence/wave-03/needs-778c6ec.txt) em 778c6ec |
-| ALG-02 | 3 | schedule_solver, schedule_check | test_scheduling e schedule_benchmark | uv run --frozen python -m atlas_engine.schedule_benchmark | IN_PROGRESS | [tempo](evidence/wave-03/perf-03-33a764c.txt), [resultado](evidence/wave-03/schedule-33a764c.json) | 33a764c | Solver e validador executados. Integração operacional em andamento |
+| ALG-02 | 3 | schedule_solver, schedule_check | test_scheduling e schedule_benchmark | uv run --frozen python -m atlas_engine.schedule_benchmark | IN_PROGRESS | [tempo](evidence/wave-03/perf-03-33a764c.txt), [resultado](evidence/wave-03/schedule-33a764c.json) | 33a764c | Solver, referência e validação no Core em [acf0038](evidence/wave-03/factory-acf0038.txt) |
 | ALG-03 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-05 | 5 | — | — | — | NOT_STARTED | — | — | — |
