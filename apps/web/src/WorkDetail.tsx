@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { RefreshCw, X } from "lucide-react";
+import { ProductionMetrics } from "./ProductionMetrics";
 import { api } from "./session";
 import type { components } from "./schema";
 
@@ -10,6 +11,7 @@ type Detail = {
   order: Required<Model["WorkState"]>;
   tasks: Step[];
   inputs: Required<Model["SourceLot"]>[];
+  indicators: Model["Indicators"] | null;
   output: Required<Model["ProductionBatch"]> | null;
 };
 type Report = Model["ReportStep"];
@@ -320,6 +322,9 @@ export default function WorkDetail({
             </p>
           </div>
         </div>
+      )}
+      {query.data.indicators && (
+        <ProductionMetrics data={query.data.indicators} />
       )}
       {inputs.length > 0 && (
         <>
