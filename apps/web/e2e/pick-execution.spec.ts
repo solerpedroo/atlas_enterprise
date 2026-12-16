@@ -6,7 +6,7 @@ type Model = components["schemas"];
 type Task = Required<Model["PickStep"]>;
 type Source = Required<Model["PickSource"]>;
 
-test("WMS-03 | confirmação concorrente, falta, revisão e cancelamento", async ({
+test("WMS-03 WMS-06 | confirmação concorrente, falta, revisão e cancelamento", async ({
   page,
   request,
   browser,
@@ -25,6 +25,23 @@ test("WMS-03 | confirmação concorrente, falta, revisão e cancelamento", async
   ).json();
   const place = (name: string) =>
     layout.places!.find((p) => p.code === name)!.id!;
+  const metrics = "warehouse/report" + query;
+  const report = async () => {
+    const r = await api.get(metrics);
+    expect(r.status(), await r.text()).toBe(200);
+    return (await r.json()) as {
+      totals: Required<Model["FlowTotals"]>;
+      differences: Required<Model["Variance"]>[];
+    };
+  };
+  for (const bad of [
+    "hours=0",
+    "hours=745",
+    "differencesPage=-1",
+    "overduePage=10001",
+  ])
+    expect((await api.get(metrics + "&" + bad)).status()).toBe(400);
+  const initial = (await report()).totals;
   const pending = new Set<string>();
   const release = (id: string) =>
     api.create("reservations/" + id + "/release", { siteId, reason });
@@ -279,6 +296,7 @@ test("WMS-03 | confirmação concorrente, falta, revisão e cancelamento", async
       countState: "COUNTED",
     });
     expect(await balances(last)).toEqual([[last.location, 4, 3]]);
+    expect((await report()).totals.pending).toEqual(initial.pending + 1);
     const approve = "inventory/counts/" + reported.countId + "/reconcile";
     expect((await worker.post(approve, { siteId, reason })).status()).toBe(403);
     expect((await api.post(approve, { siteId, reason })).status()).toBe(409);
@@ -305,6 +323,53 @@ test("WMS-03 | confirmação concorrente, falta, revisão e cancelamento", async
     pending.delete(last.reservationId);
     expect((await api.post(approve, { siteId, reason })).status()).toBe(409);
     expect(await balances(last)).toEqual([[last.location, 3, 0]]);
+    const after = await report();
+    expect(after.totals).toMatchObject({
+      staged: initial.staged + 1,
+      approvedShort: initial.approvedShort + 1,
+      pending: initial.pending,
+      stale: initial.stale + 1,
+    });
+    expect(after.differences.filter((v) => v.taskId === last.id)).toMatchObject(
+      [
+        {
+          sku: last.sku,
+          expected: 4,
+          counted: 3,
+          found: 2,
+          requested: 3,
+          state: "RECONCILED",
+        },
+        { state: "STALE" },
+      ],
+    );
+    await page.getByText("Indicadores do armazém", { exact: true }).click();
+    const panel = page.locator(".wh-report");
+    await expect(
+      panel.getByRole("table", { name: "Ocupação por zona" }),
+    ).toBeVisible();
+    await expect(
+      panel.getByRole("table", { name: "Divergências de separação" }),
+    ).toContainText(last.sku);
+    const accuracy =
+      after.totals.staged / (after.totals.staged + after.totals.approvedShort);
+    await expect(panel.locator("dl")).toContainText(
+      accuracy.toLocaleString("pt-BR", {
+        style: "percent",
+        maximumFractionDigits: 2,
+      }),
+    );
+    await panel.screenshot({ path: "../../.local/metrics28.png" });
+    console.log(
+      "WMS-06",
+      after.totals.staged,
+      "coletas,",
+      after.totals.approvedShort,
+      "faltas aprovadas,",
+      after.totals.stale,
+      "invalidadas, acurácia",
+      accuracy,
+    );
     await release(first.reservationId);
     pending.delete(first.reservationId);
     expect(await balances(first)).toEqual([
