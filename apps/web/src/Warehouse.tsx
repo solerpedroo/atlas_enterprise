@@ -1,3 +1,4 @@
+import { Picking, type PickRoute } from "./Picking";
 import { Putaway } from "./Putaway";
 import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -156,6 +157,7 @@ export default function Warehouse({
   const tenant = member.tenantId;
   const status = useStockStream(tenant, site.id);
   const [selected, select] = useState("");
+  const [route, trace] = useState<PickRoute>();
   const [sku, search] = useState("");
   const [level, change] = useState(1);
   const [editor, edit] = useState<"floor" | "new" | "edit">();
@@ -183,6 +185,7 @@ export default function Warehouse({
   const levels = [
     ...new Set(places.filter((b) => b.kind === "BIN").map((b) => b.tier!)),
   ].sort((a, b) => a - b);
+  const shown = route && route.revision === floor?.revision ? route : undefined;
   const currentLevel = levels.includes(level) ? level : (levels[0] ?? 1);
   const visible = places.filter((b) => !b.tier || b.tier === currentLevel);
   const active =
@@ -272,6 +275,30 @@ export default function Warehouse({
           }}
         />
       )}
+      {floor && (
+        <Picking
+          tenant={tenant}
+          site={site.id}
+          revision={floor.revision}
+          stages={places.filter((p) => p.kind === "STAGING")}
+          writable={writable}
+          display={(r) => {
+            trace(r);
+            if (r) display("map");
+          }}
+        />
+      )}
+      {shown && (
+        <section>
+          <header>
+            <h2>
+              Trajeto proposto {shown.number} · {shown.distanceMm / 1000} m ·{" "}
+              {shown.job.slice(0, 8)}
+            </h2>
+            <button onClick={() => trace(undefined)}>Ocultar percurso</button>
+          </header>
+        </section>
+      )}
       {editor && writable && (
         <WarehouseEditor
           key={editor}
@@ -356,6 +383,7 @@ export default function Warehouse({
             {mode === "3d" ? (
               <Suspense fallback={<p>Preparando armazém 3D…</p>}>
                 <WarehouseTwin
+                  route={shown}
                   scene={layout.data}
                   selected={active?.id ?? ""}
                   choose={choose}
@@ -447,6 +475,20 @@ export default function Warehouse({
                         </text>
                       </g>
                     ))}
+                    {shown && (
+                      <polyline
+                        data-testid="pick-path"
+                        pointerEvents="none"
+                        fill="none"
+                        stroke="#ffbf4b"
+                        strokeWidth={font * 0.42}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        points={shown.points
+                          .map((p) => p.x + "," + p.z)
+                          .join(" ")}
+                      />
+                    )}
                   </svg>
                 </div>
                 <div className="wh-strip">
