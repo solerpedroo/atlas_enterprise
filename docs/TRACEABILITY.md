@@ -80,7 +80,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | REP-02 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | REP-03 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-01 | 3 | materials.py, material_check.py, MaterialRuns, MaterialPlan | test_materials, MaterialsIT, mrp.spec.ts | make test-unit test-integration e scripts/browser -g ALG-01 | IN_PROGRESS | [testes](evidence/wave-03/mrp-fea4ef6.txt), [tela](evidence/wave-03/mrp-kit.png) | fea4ef6 | 30 A e 15 B. Limites de horizonte na ADR 018. [Conversão](evidence/wave-03/needs-778c6ec.txt) em 778c6ec |
-| ALG-02 | 3 | — | — | — | NOT_STARTED | — | — | — |
+| ALG-02 | 3 | schedule_solver, schedule_check | test_scheduling e schedule_benchmark | uv run --frozen python -m atlas_engine.schedule_benchmark | IN_PROGRESS | [tempo](evidence/wave-03/perf-03-33a764c.txt), [resultado](evidence/wave-03/schedule-33a764c.json) | 33a764c | Solver e validador executados. Integração operacional em andamento |
 | ALG-03 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-05 | 5 | — | — | — | NOT_STARTED | — | — | — |
@@ -106,7 +106,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | REL-04 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | PERF-01 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-02 | 10 | — | — | — | NOT_RUN | — | — | — |
-| PERF-03 | 10 | — | — | — | NOT_RUN | — | — | — |
+| PERF-03 | 10 | schedule_solver, schedule_check | test_scheduling e schedule_benchmark | uv run --frozen python -m atlas_engine.schedule_benchmark | PASS | [tempo](evidence/wave-03/perf-03-33a764c.txt), [resultado](evidence/wave-03/schedule-33a764c.json) | 33a764c | Host, 30.005,01 ms com 100 operações em 12 máquinas. Empate com EDD |
 | PERF-04 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-05 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-06 | 10 | — | — | — | NOT_RUN | — | — | — |
