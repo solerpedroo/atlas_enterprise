@@ -90,7 +90,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ALG-09 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-01 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-02 | 3 | V20, FactoryScene, ShopFloor, FactoryTwin | FactoryIT, factoryScene.test, scene.spec, kit.spec | scripts/accept-production | IN_PROGRESS | [3D](evidence/wave-03/factory-scene.png), [tabela](evidence/wave-03/factory-fallback.png), [fila](evidence/wave-03/kit-progress.png) | 118755e | Calendário, SSE, seleção, histórico e recarga. Pendentes transferências e desempenho da cena |
-| TWIN-03 | 4 | Warehouse, WarehouseEditor, WarehouseTwin, warehouseScene | warehouse-twin, warehouse-fallback, warehouseScene.test | scripts/browser -g TWIN-03 e npm --prefix apps/web test | IN_PROGRESS | [ensaio](evidence/wave-04/twin-90888a5.txt), [3D](evidence/wave-04/warehouse-3d.png) | 90888a5 | Seleção, níveis, ocupação, validade, atualização e fallback. Trajetos em 8248a5f. Faltam movimentos de coleta |
+| TWIN-03 | 4 | Warehouse, WarehouseTwin, warehouseScene, pickTrack, Forklift | warehouse-twin, warehouse-fallback, picking, pick-execution, pickTrack.test | scripts/browser -g 'TWIN-03|WMS-03|ALG-06' e npm --prefix apps/web test | PASS | [inspeção](evidence/wave-04/twin-90888a5.txt), [movimentos](evidence/wave-04/travel-17d499a.txt), [trajeto](evidence/wave-04/travel-17d499a.png) | 17d499a | Reprodução do grafo validado. Saldos de origem e destino reconciliados após coleta. Métricas globais de GPU pendentes |
 | TWIN-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-05 | 6 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-06 | 8 | — | — | — | NOT_STARTED | — | — | — |
