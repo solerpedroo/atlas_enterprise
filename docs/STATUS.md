@@ -17,3 +17,5 @@ V20 aplicada na pilha lite. [Aceite do KIT-A, Gantt, fábrica 3D e indicadores](
 Retomada da Onda 4 em WMS-01. Antes da V23 foi feito backup local. Preservar os saldos e as reservas anteriores. Rodar git status, make doctor smoke e conferir a matriz antes de avançar. Para reproduzir G3 usar timeout 900 scripts/accept-production em clone limpo.
 
 V23 aplicada na lite. [WMS-01](evidence/wave-04/layout-9d45d4b.txt) em 9d45d4b, [ADR 028](adr/028-warehouse.md). Em Estoque, selecionar uma fábrica ou CD e abrir Planta do armazém. Testes de capacidade, edição e eventos executados. Próximo incremento em WMS-02. Conferir o resultado da regressão em .local/ci-9d45d4b.exit. G4 ainda sem aceite integrado.
+
+V24 aplicada. [WMS-02](evidence/wave-04/putaway-aacbbec.txt) em aacbbec, [ADR 029](adr/029-putaway.md). Para operar, abrir Endereçar recebimentos na planta da unidade. Seguir com TWIN-03 e depois WMS-03 e ALG-06. Os percursos de coleta, packing, docas e G4 continuam pendentes.
