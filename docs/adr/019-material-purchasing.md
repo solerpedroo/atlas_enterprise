@@ -1,0 +1,11 @@
+# 019 · Da necessidade planejada à solicitação de compra
+
+Uma sugestão isolada não autoriza o motor a emitir uma compra. A V16 introduz uma necessidade imutável por execução, produto e data, liberada pelo próprio solicitante do cálculo com papel ADMIN ou PLANNER e permissão na fábrica. A tela envia SKU e período. Quantidade, produto, data limite e unidade são derivados do cálculo no Core.
+
+O Core reconstrói o balanço dos períodos ao receber o resultado e ao liberar a sugestão. A verificação inclui dias omitidos, soma dos componentes compartilhados, revisão e rendimento, lote mínimo e múltiplo, antecedência, recebimentos, segurança, vencimentos e saldo por validade. Somente linhas BUY de resultado CALCULATED com até um milhão de unidades podem ser encaminhadas. Os resultados com alertas permanecem para revisão. A leitura atual pelo mesmo escopo deve coincidir com o snapshot na liberação e na conversão em compra. A virada do dia local também requer recálculo.
+
+A fila de compras apresenta 20 itens por página no escopo do comprador. Mudanças na projeção tornam a sugestão obsoleta. A linha fica visível com indicação de recálculo. O comprador escolhe a oferta e uma chegada até a data limite. A quantidade precisa caber na oferta, no calendário e nas capacidades da compra. Não há arredondamento adicional. Uma oferta diferente da referência pode ser usada se cumprir essas condições. O vínculo com a necessidade, o rascunho, a auditoria e o evento são gravados na mesma transação. A origem é exibida no detalhe.
+
+Uma restrição única protege a conversão de cada necessidade. O bloqueio ordenado das unidades antecede a nova leitura de saldo e a busca por rascunho ou compra aprovada do mesmo material na mesma fábrica e data de necessidade. A mesma chave e entrada devolvem o documento anterior. A aprovação e a emissão mantêm as alçadas da ADR 015. O cancelamento preserva a origem. Um novo encaminhamento exige outra execução. Uma proposta não reserva capacidade. Quando a compra é emitida, a entrada prevista aparece no próximo cálculo.
+
+O controle cobre a geração do rascunho por MRP. Compras manuais continuam possíveis. A aprovação do plano integrado, a revalidação cruzada de todos os recursos e o tratamento consolidado de múltiplos produtos raiz permanecem na Onda 7.
