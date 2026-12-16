@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Isolated production through warehouse preparation acceptance.
+set -euo pipefail
+if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
+ echo "Use um clone limpo, sem .env nem .local" >&2
+ exit 2
+fi
+rev=$(git rev-parse --short HEAD)
+export COMPOSE_PROJECT_NAME=atlas_test_factory_wh_${rev}_$(python3 -c 'import secrets;print(secrets.token_hex(5))')
+export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1
+echo "Armazém $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
+scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=38180/' .env
+make doctor bootstrap
+trap 'scripts/compose down' EXIT
+make up
+scripts/check-fixture demo
+make smoke lint test-unit test-contract test-integration
+scripts/browser -g 'KIT-A integrado'
+scripts/browser -g 'G4 integrado'
+scripts/integration
+scripts/compose down
+make up
+scripts/browser -g 'KIT-A persistido|G4 persistido'
+scripts/integration
+scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
+scripts/integration
