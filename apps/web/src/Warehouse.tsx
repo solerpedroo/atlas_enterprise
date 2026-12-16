@@ -1,3 +1,4 @@
+import { WarehouseReport } from "./WarehouseReport";
 import { Docks } from "./Docks";
 import { Packing } from "./Packing";
 import { Picking, type PickRoute } from "./Picking";
@@ -21,7 +22,16 @@ const kg = (g: number) => fmt(g / 1000) + " kg";
 function tint(b: Place) {
   if (b.kind === "AISLE") return "aisle";
   if (b.kind === "DOCK") return "dock";
-  return load(b) >= 0.9 ? "full" : b.lots ? "used" : "wh-vacant";
+  const ratio = load(b);
+  return ratio >= 0.9
+    ? "full"
+    : ratio >= 0.75
+      ? "wh-high"
+      : ratio >= 0.5
+        ? "wh-mid"
+        : b.lots
+          ? "used"
+          : "wh-vacant";
 }
 function Inspector({
   tenant,
@@ -301,6 +311,14 @@ export default function Warehouse({
           docks={places.filter((p) => p.kind === "DOCK")}
         />
       )}
+      {floor && (
+        <WarehouseReport
+          tenant={tenant}
+          site={site.id}
+          zone={site.zone}
+          places={places}
+        />
+      )}
       {shown && (
         <section>
           <header>
@@ -507,7 +525,9 @@ export default function Warehouse({
                 <div className="wh-strip">
                   {[
                     ["wh-vacant", "Livre"],
-                    ["used", "Em uso"],
+                    ["used", "Em uso < 50%"],
+                    ["wh-mid", "50 a < 75%"],
+                    ["wh-high", "75 a < 90%"],
                     ["full", "≥ 90%"],
                     ["aisle", "Corredor"],
                     ["dock", "Doca"],
