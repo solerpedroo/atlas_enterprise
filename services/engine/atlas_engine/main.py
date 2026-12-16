@@ -15,15 +15,28 @@ from pydantic import ValidationError
 
 from .jobs import Request, compute
 from .material_events import MaterialRequest, plan
+from .schedule_events import ScheduleRequest, program
 
 ready = threading.Event()
 completed = Counter("atlas_engine_published", "Confirmed results")
 
 
-def persist(db: psycopg.Connection[Any], request: Request | MaterialRequest) -> bytes:
+def persist(
+    db: psycopg.Connection[Any], request: Request | MaterialRequest | ScheduleRequest
+) -> bytes:
     with db.transaction():
+        existing = db.execute(
+            "select response::text from engine_inbox where event_id=%s and tenant_id=%s and job_id=%s",
+            (request.eventId, request.tenantId, request.aggregateId),
+        ).fetchone()
+        if existing:
+            return str(existing[0]).encode()
         result = (
-            plan(request) if isinstance(request, MaterialRequest) else compute(request)
+            program(request)
+            if isinstance(request, ScheduleRequest)
+            else plan(request)
+            if isinstance(request, MaterialRequest)
+            else compute(request)
         )
         db.execute(
             "insert into engine_inbox(event_id,tenant_id,job_id,response) values(%s,%s,%s,%s) on conflict do nothing",
@@ -51,7 +64,7 @@ def consume(stop: threading.Event) -> None:
                 credentials=pika.PlainCredentials(
                     "atlas", os.environ["BROKER_PASSWORD"]
                 ),
-                heartbeat=30,
+                heartbeat=90,
                 blocked_connection_timeout=8,
             )
             with (
@@ -79,13 +92,18 @@ def consume(stop: threading.Event) -> None:
                     try:
                         if body is None or len(body) > 2_200_000:
                             raise ValueError("oversize")
-                        request: Request | MaterialRequest
+                        request: Request | MaterialRequest | ScheduleRequest
                         raw = json.loads(body)
                         if (
                             isinstance(raw, dict)
                             and raw.get("type") == "MaterialRequested"
                         ):
                             request = MaterialRequest.model_validate_json(body)
+                        elif (
+                            isinstance(raw, dict)
+                            and raw.get("type") == "ScheduleRequested"
+                        ):
+                            request = ScheduleRequest.model_validate_json(body)
                         elif len(body) <= 16384:
                             request = Request.model_validate_json(body)
                         else:
@@ -99,6 +117,8 @@ def consume(stop: threading.Event) -> None:
                         exchange="",
                         routing_key="atlas.material.result"
                         if isinstance(request, MaterialRequest)
+                        else "atlas.schedule.result"
+                        if isinstance(request, ScheduleRequest)
                         else "atlas.result",
                         body=response,
                         mandatory=True,
