@@ -395,7 +395,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["floor"];
+        get: operations["floor_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1140,6 +1140,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/warehouse/floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["floor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["layout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{type}": {
         parameters: {
             query?: never;
@@ -1385,6 +1449,16 @@ export interface components {
             order?: components["schemas"]["Summary"];
             timeline?: components["schemas"]["Event"][];
         };
+        Dimensions: {
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: int32 */
+            widthMm?: number;
+        };
         Disruption: {
             /** Format: int32 */
             affected?: number;
@@ -1455,6 +1529,19 @@ export interface components {
             orders?: components["schemas"]["Ticket"][];
             stops?: components["schemas"]["Stop"][];
             zone?: string;
+        };
+        FloorCommand: {
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            reason: string;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            widthMm?: number;
         };
         FromNeed: {
             /** Format: date */
@@ -1859,6 +1946,37 @@ export interface components {
             name?: string;
             /** Format: uuid */
             siteId?: string;
+        };
+        PlaceCommand: {
+            allowedSku?: string;
+            area: string;
+            code: string;
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            kind: string;
+            /** Format: int64 */
+            maxMassG?: number;
+            rack?: string;
+            reason: string;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: uuid */
+            siteId: string;
+            temperature?: string;
+            /** Format: int32 */
+            tier?: number;
+            /** Format: int32 */
+            widthMm?: number;
+            /** Format: int32 */
+            xMm?: number;
+            /** Format: int32 */
+            yMm?: number;
+            /** Format: int32 */
+            zMm?: number;
         };
         Posting: {
             /** Format: int64 */
@@ -2501,6 +2619,26 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
         };
+        StoredLot: {
+            /** Format: int64 */
+            blocked?: number;
+            /** Format: date */
+            expiresOn?: string;
+            lot?: string;
+            /** Format: uuid */
+            lotId?: string;
+            /** Format: int64 */
+            massG?: number;
+            /** Format: int64 */
+            physical?: number;
+            /** Format: int64 */
+            reserved?: number;
+            sku?: string;
+            /** Format: uuid */
+            stockId?: string;
+            /** Format: int64 */
+            volumeMm3?: number;
+        };
         Summary: {
             /** Format: date-time */
             createdAt?: string;
@@ -2609,6 +2747,49 @@ export interface components {
             reason: string;
             /** Format: int64 */
             version?: number;
+        };
+        WarehouseLayout: {
+            /** Format: int64 */
+            cursor?: number;
+            floor?: components["schemas"]["Dimensions"];
+            places?: components["schemas"]["WarehousePlace"][];
+            /** Format: uuid */
+            siteId?: string;
+        };
+        WarehousePlace: {
+            allowedSku?: string;
+            area?: string;
+            code?: string;
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: int64 */
+            lots?: number;
+            matches?: boolean;
+            /** Format: int64 */
+            maxMassG?: number;
+            /** Format: date */
+            nearestExpiry?: string;
+            rack?: string;
+            temperature?: string;
+            /** Format: int32 */
+            tier?: number;
+            /** Format: int64 */
+            usedMassG?: number;
+            /** Format: int64 */
+            usedVolumeMm3?: number;
+            /** Format: int32 */
+            widthMm?: number;
+            /** Format: int32 */
+            xMm?: number;
+            /** Format: int32 */
+            yMm?: number;
+            /** Format: int32 */
+            zMm?: number;
         };
         Work: {
             /** Format: int32 */
@@ -3398,7 +3579,7 @@ export interface operations {
             };
         };
     };
-    floor: {
+    floor_1: {
         parameters: {
             query: {
                 siteId: string;
@@ -4918,6 +5099,112 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    floor: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloorCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    layout: {
+        parameters: {
+            query: {
+                siteId: string;
+                sku?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WarehouseLayout"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    contents: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StoredLot"][];
                 };
             };
         };
