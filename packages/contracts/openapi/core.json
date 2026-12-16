@@ -4288,8 +4288,16 @@
                         },
                         "type": "array"
                     },
+                    "siteDate": {
+                        "format": "date",
+                        "type": "string"
+                    },
                     "siteId": {
                         "format": "uuid",
+                        "type": "string"
+                    },
+                    "time": {
+                        "format": "date-time",
                         "type": "string"
                     }
                 },
