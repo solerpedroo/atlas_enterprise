@@ -22,6 +22,8 @@ SELECT coalesce(i.verdict,'PENDING') AS verdict,count(*) batches,sum(o.good) goo
  sum(o.material_cents) material_cents,sum(o.conversion_cents) conversion_cents
  FROM operations.production_output o LEFT JOIN operations.production_inspection i USING(tenant_id,order_id)
  WHERE o.good>0 GROUP BY i.verdict ORDER BY i.verdict;
+SELECT f.status,f.cause,count(*) incidents,sum(cardinality(f.affected)) affected,sum(cardinality(f.frozen)) frozen
+ FROM operations.factory_replan f GROUP BY f.status,f.cause ORDER BY f.status,f.cause;
 DO $$
 BEGIN
  IF EXISTS(SELECT FROM operations.order_position WHERE allocated>quantity OR backorder<0)
@@ -70,6 +72,18 @@ BEGIN
       AND c.causation_id=r.response_event AND c.correlation_id=q.correlation_id))))
  OR EXISTS(SELECT FROM operations.schedule_approval a JOIN operations.schedule_run r
   ON r.tenant_id=a.tenant_id AND r.id=a.run_id WHERE a.approver=r.actor OR r.state<>'SUCCEEDED')
+ OR EXISTS(SELECT FROM operations.factory_replan f LEFT JOIN operations.schedule_approval a
+   ON a.tenant_id=f.tenant_id AND a.run_id=f.run_id
+   WHERE (f.status='APPLIED' AND (a.run_id IS NULL OR a.approver=f.actor OR
+      (SELECT count(*) FROM operations.booking_revision v WHERE v.tenant_id=f.tenant_id AND v.run_id=f.run_id)
+      <> (SELECT count(*) FROM operations.work_step p WHERE p.tenant_id=f.tenant_id AND p.site_id=f.site_id AND p.order_id=ANY(f.affected))))
+     OR f.affected && f.frozen)
+ OR EXISTS(SELECT FROM operations.booking_revision v JOIN operations.factory_replan f
+   ON f.tenant_id=v.tenant_id AND f.run_id=v.run_id JOIN operations.machine_booking b
+   ON b.tenant_id=v.tenant_id AND b.step_id=v.step_id
+   WHERE f.status<>'APPLIED' OR NOT b.order_id=ANY(f.affected) OR b.site_id<>v.site_id)
+ OR EXISTS(SELECT FROM operations.factory_frame f GROUP BY f.tenant_id,f.site_id
+    HAVING min(revision)<>1 OR count(*)<>max(revision))
  OR EXISTS(SELECT FROM operations.machine_booking b JOIN operations.machine_booking c
   ON b.tenant_id=c.tenant_id AND b.site_id=c.site_id AND b.machine=c.machine AND b.step_id<c.step_id
   JOIN operations.work_order x ON x.tenant_id=b.tenant_id AND x.id=b.order_id
