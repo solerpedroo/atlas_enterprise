@@ -1,0 +1,93 @@
+SHA 778c6ec · lite · extrato de testes e reconciliação
++ make doctor smoke lint test-unit test-integration test-contract
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.1s)
+  1 passed (2.6s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 7 source files
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.268 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+25 passed in 0.32s
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.199 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.604 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.197 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.084 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.835 s -- in com.atlas.inventory.LedgerIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ positions | physical | reserved | blocked
+        89 |        0 |        0 |       0
+ MaterialNeedReleased     |      6 |         6 |        6
+ MaterialRequested        |     18 |        18 |       18
+ PlanComputed             |     18 |        18 |       18
+        31 |       218 |    125000
+ released | linked
+        6 |      4
+../../.local/core.json: OK
++ scripts/browser -g 'PUR-0|ORD-0|MFG-01|ALG-01'
+  ✓   1 e2e/delays.spec.ts:6:1 › PUR-03 | prazo revisado afeta a promessa e preserva o preço e a data contratados (4.4s)
+  ✓   2 e2e/demand.spec.ts:6:1 › ORD-04 | revisão, previsão, consumo pelos pedidos e isolamento (3.8s)
+MRP → compra e5ec9d86-b778-4101-b798-601dda934dff 85c264ff-d8fa-41eb-bb22-19adceca0926 N8CB0A2DF 30 - 5 livres = 25 solicitados e emitidos. Nova falta 10, disputa 200 409 repetição idempotente e estado antigo recusado.
+  ✓   3 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (6.1s)
+BOM 8875aff4-e147-4285-92b4-26b0692355d4 ciclo futuro 422, períodos disjuntos aceitos, corrida 200/422, planejador 403, outra empresa 404
+  ✓   4 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (1.4s)
+Fábrica FAB-01 MC9CFAA14 duas versões na mesma data, 100% e 95,25%, histórico conferido no perfil de leitura
+  ✓   5 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (2.9s)
+ALG-01 cfa77914-5e55-4b38-ab1f-ccc13a262cd4 8a025d3a3fc150ec34c897b5ef90d3dd77ddebd52a8495d8c95cf292b427cd64 KIT-A 12 + 8, previsão 20, COMP-A 40 - 10 = 30, COMP-B 20 - 5 = 15, bloqueados 100 fora do cálculo. Nova entrada de 5 reduz a sugestão para 25 e preserva a anterior.
+  ✓   6 e2e/mrp.spec.ts:8:1 › ALG-01 | dois pedidos, previsão, quarentena, material compartilhado e snapshot (4.2s)
+  ✓   7 e2e/orders.spec.ts:6:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (3.5s)
+  ✓   8 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.5s)
+  ✓   9 e2e/purchases.spec.ts:203:1 › PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interface (3.5s)
+  ✓  10 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.6s)
+  10 passed (34.3s)
++ scripts/integration
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ positions | physical | reserved | blocked
+       101 |        0 |        0 |       0
+ MaterialNeedReleased     |      9 |         9 |        9
+ MaterialRequested        |     24 |        24 |       24
+ PlanComputed             |     24 |        24 |       24
+        37 |       260 |    150000
+ released | linked
+        9 |      6
+exit 0
