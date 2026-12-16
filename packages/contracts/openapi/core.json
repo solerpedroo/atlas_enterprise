@@ -1143,6 +1143,39 @@
                 },
                 "type": "object"
             },
+            "PriceRevision": {
+                "properties": {
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "dailyLimit": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "leadDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "minimum": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "multiple": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "unitCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Product": {
                 "properties": {
                     "active": {
@@ -3695,6 +3728,68 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "offers"
+                ]
+            }
+        },
+        "/api/v1/offers/history": {
+            "get": {
+                "operationId": "history",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "productId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "supplierId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PriceRevision"
+                                    },
+                                    "type": "array"
                                 }
                             }
                         },
