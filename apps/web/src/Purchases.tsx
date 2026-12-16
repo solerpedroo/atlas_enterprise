@@ -10,6 +10,7 @@ import {
 import type { components } from "./schema";
 import type { Membership } from "./Jobs";
 import { api } from "./session";
+import Quotation from "./Quotation";
 import { useLocations } from "./Network";
 
 type Model = components["schemas"];
@@ -372,6 +373,7 @@ function Ranking({
   const tenant = member.tenantId;
   const [weights, adjust] = useState("price=50&lead=30&quality=20");
   const [selection, select] = useState("");
+  const [quote, editQuote] = useState<Offer | "new">();
   const sites = useLocations(tenant);
   const offers = useQuery({
     queryKey: ["purchases", tenant, "offers", weights],
@@ -388,6 +390,17 @@ function Ranking({
     },
   });
   const chosen = offers.data?.find((o) => o.id === selection);
+  if (quote)
+    return (
+      <Quotation
+        member={member}
+        initial={quote === "new" ? undefined : quote}
+        close={() => {
+          editQuote(undefined);
+          select("");
+        }}
+      />
+    );
   return (
     <>
       <form
@@ -428,6 +441,15 @@ function Ranking({
           Recalcular ranking
         </button>
       </form>
+      {member.role !== "AUDITOR" && (
+        <button
+          className="mb-4"
+          disabled={busy}
+          onClick={() => editQuote("new")}
+        >
+          Nova cotação
+        </button>
+      )}
       <p className="mb-5">
         Comparação por produto. O OTIF só entra na nota quando cada fornecedor
         tem ao menos três compras vencidas. Sem histórico suficiente, a nota
@@ -536,7 +558,14 @@ function Ranking({
                     >
                       <td>{o.sku}</td>
                       <td>
-                        {o.name}
+                        <button
+                          disabled={busy}
+                          className="link"
+                          onClick={() => editQuote(o)}
+                          aria-label={"Histórico " + o.supplier + " " + o.sku}
+                        >
+                          {o.name}
+                        </button>
                         <small className="block">
                           {o.supplier} · rev. {o.revision}
                         </small>
