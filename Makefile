@@ -33,6 +33,7 @@ format:
 	cd services/engine && uv run --frozen ruff check --fix && uv run --frozen ruff format
 	cd apps/web && ./node_modules/.bin/prettier --write src e2e
 test-unit:
+	python3 -B scripts/test_browser_report.py
 	scripts/maven test
 	cd services/engine && uv run --frozen python -m pytest -q
 	npm --prefix apps/web test
