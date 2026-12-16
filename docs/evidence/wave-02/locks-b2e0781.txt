@@ -1,0 +1,93 @@
+git clone --no-local . <clone> · 4627299 · timeout 1200 scripts/accept-g2
+  ✓  1 e2e/micro.spec.ts:9:3 › G2 micro | 12 domésticos, 8 exportados e cancelamento pré-despacho (2.2s)
+  1 passed (2.8s)
+  ✓  1 e2e/delays.spec.ts:6:1 › PUR-03 | prazo revisado afeta a promessa e preserva o preço e a data contratados (4.8s)
+  ✓  2 e2e/demand.spec.ts:6:1 › ORD-04 | revisão, previsão, consumo pelos pedidos e isolamento (4.3s)
+  ✓  3 e2e/inventory.spec.ts:11:1 › G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento (1.5s)
+  ✓  4 e2e/inventory.spec.ts:199:1 › G1 | estoque no navegador confere com saldo persistido e liberação (1.2s)
+  ✓  5 e2e/inventory.spec.ts:347:1 › IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor (2.7s)
+  ✓  6 e2e/orders.spec.ts:6:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (3.2s)
+  ✓  7 e2e/purchases.spec.ts:7:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.6s)
+  ✓  8 e2e/purchases.spec.ts:203:1 › PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interface (3.2s)
+  ✘  9 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (3.0s)
+    Expected: 200
+    Received: 403
+  1 failed
+  8 passed (26.1s)
+exit 1
+b2e0781 · scripts/browser -g "cotação versionada" --repeat-each 5
+Revisões 600 → 550 centavos. Limite diário 10, duas emissões de 8, uma aceita e uma recusada.
+  ✓  1 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (4.6s)
+Revisões 600 → 550 centavos. Limite diário 10, duas emissões de 8, uma aceita e uma recusada.
+  ✓  2 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (3.3s)
+Revisões 600 → 550 centavos. Limite diário 10, duas emissões de 8, uma aceita e uma recusada.
+  ✓  3 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (3.0s)
+Revisões 600 → 550 centavos. Limite diário 10, duas emissões de 8, uma aceita e uma recusada.
+  ✓  4 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.9s)
+Revisões 600 → 550 centavos. Limite diário 10, duas emissões de 8, uma aceita e uma recusada.
+  ✓  5 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.9s)
+  5 passed (18.9s)
+exit 0
+scripts/integration
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ version | success
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+(13 rows)
+
+            postgis_version
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked
+-----------+----------+----------+---------
+        63 |        0 |        0 |       0
+(1 row)
+
+DO
+        event_type        | events | published | received
+--------------------------+--------+-----------+----------
+ DemandRevised            |     13 |        13 |       13
+ GoodsReceived            |     30 |        30 |       30
+ OrderAllocationRequested |      4 |         4 |        4
+ OrderCancelled           |      6 |         6 |        6
+ OrderConfirmed           |     17 |        17 |       17
+ OrderCreated             |     17 |        17 |       17
+ PurchaseApproved         |     27 |        27 |       27
+ PurchaseCancelled        |      4 |         4 |        4
+ PurchaseOrdered          |     19 |        19 |       19
+ PurchaseReceived         |     16 |        16 |       16
+ PurchaseRequested        |     31 |        31 |       31
+ PurchaseReturned         |      9 |         9 |        9
+ StockMoved               |     13 |        13 |       13
+ StockReleased            |     26 |        26 |       26
+ StockReserved            |     22 |        22 |       22
+ SupplierDelayed          |      3 |         3 |        3
+(16 rows)
+
+ documents | net_units | net_cents
+-----------+-----------+-----------
+        25 |       162 |     97000
+(1 row)
+
+DO
+exit 0
