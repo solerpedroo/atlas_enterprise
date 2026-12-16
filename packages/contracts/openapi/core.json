@@ -2230,6 +2230,34 @@
                 ],
                 "type": "object"
             },
+            "ReleaseCommand": {
+                "properties": {
+                    "inputHash": {
+                        "pattern": "[0-9a-f]{64}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "revision": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "inputHash",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "ReleaseNeed": {
                 "properties": {
                     "day": {
@@ -2253,6 +2281,20 @@
                     "reason",
                     "sku"
                 ],
+                "type": "object"
+            },
+            "ReleaseState": {
+                "properties": {
+                    "applied": {
+                        "type": "boolean"
+                    },
+                    "approved": {
+                        "type": "boolean"
+                    },
+                    "author": {
+                        "type": "boolean"
+                    }
+                },
                 "type": "object"
             },
             "Report": {
@@ -5392,6 +5434,171 @@
                 },
                 "tags": [
                     "schedules"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/schedules/{id}/approve": {
+            "post": {
+                "operationId": "approveSchedule",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReleaseCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "releases"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/schedules/{id}/release": {
+            "get": {
+                "operationId": "releaseStatus",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReleaseState"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "releases"
+                ]
+            },
+            "post": {
+                "operationId": "releaseSchedule",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReleaseCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "releases"
                 ]
             }
         },
