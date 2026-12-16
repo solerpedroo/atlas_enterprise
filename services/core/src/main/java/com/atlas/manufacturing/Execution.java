@@ -261,6 +261,12 @@ class Execution {
           check(task.id.equals(r.stepId) && task.machine != null);
           if (r.action == Action.START || r.action == Action.RESUME)
             check(available(tenant, r.siteId, task));
+          if (r.action == Action.START)
+            check(
+                db.sql("select capacity>=? from machine where tenant_id=? and site_id=? and code=?")
+                    .params(order.quantity, tenant, r.siteId, task.machine)
+                    .query(Boolean.class)
+                    .single());
           String event;
           String stage = "IN_PROGRESS";
           switch (r.action) {
