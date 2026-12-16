@@ -41,6 +41,12 @@ export function load(b: Place) {
     ? Math.max(b.usedMassG / b.maxMassG, b.usedVolumeMm3 / cube(b))
     : 0;
 }
+export function occupancyBand(ratio: number) {
+  if (ratio >= 0.9) return "full";
+  if (ratio >= 0.75) return "wh-high";
+  if (ratio >= 0.5) return "wh-mid";
+  return ratio > 0 ? "used" : "wh-vacant";
+}
 export function transform(b: Place) {
   const pose: Vector = [
     (b.xMm + b.widthMm / 2) / 1000,
