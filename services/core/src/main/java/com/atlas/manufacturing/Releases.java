@@ -50,7 +50,8 @@ class Releases {
     return db.sql(
             """
   select r.actor=? as author, a.run_id is not null as approved,
-  exists(select from production_release p where p.tenant_id=r.tenant_id and p.run_id=r.id) as applied
+  (exists(select from production_release p where p.tenant_id=r.tenant_id and p.run_id=r.id)
+   or exists(select from factory_replan f where f.tenant_id=r.tenant_id and f.run_id=r.id and status='APPLIED')) as applied
   from schedule_run r left join schedule_approval a on a.tenant_id=r.tenant_id and a.run_id=r.id
   where r.tenant_id=? and r.site_id=? and r.id=?
   """)
@@ -121,13 +122,14 @@ class Releases {
               || !r.inputHash.equals(detail.proposal().inputHash()))
             throw new ResponseStatusException(CONFLICT);
           var ids = detail.input().orders().stream().map(Work::id).toList();
-          var orders = factory.orders(tenant, r.siteId, 0, ids);
+          boolean repair = job.repairId() != null;
+          var orders = factory.orders(tenant, r.siteId, 0, ids, repair);
           if (!orders.equals(detail.orders()))
             throw new ResponseStatusException(CONFLICT, "Ordens alteradas.");
           var command =
               new Schedules.ScheduleCommand(
                   r.siteId, job.origin(), detail.input().horizon(), ids, r.reason);
-          var current = schedules.calendar(tenant, zone, command, orders);
+          var current = schedules.calendar(tenant, zone, command, orders, repair);
           if (!current.equals(detail.input()))
             throw new ResponseStatusException(
                 CONFLICT, "Calendário alterado. Recalcule a proposta.");
@@ -140,7 +142,8 @@ class Releases {
               .param(start.atOffset(ZoneOffset.UTC))
               .query(Boolean.class)
               .single()) throw new ResponseStatusException(CONFLICT, "A janela de início expirou.");
-          if (apply) commitOrders(tenant, key, detail, zone, r.reason);
+          if (apply && repair) moveBookings(tenant, key, detail, zone);
+          else if (apply) commitOrders(tenant, key, detail, zone, r.reason);
           else
             db.sql(
                     "insert into schedule_approval(tenant_id,run_id,site_id,approver) values(?,?,?,?)")
@@ -218,5 +221,75 @@ class Releases {
       db.sql("insert into work_hold(tenant_id,movement_id,site_id,order_id) values(?,?,?,?)")
           .params(tenant, hold.movementId(), site, hold.orderId())
           .update();
+  }
+
+  private void moveBookings(UUID tenant, UUID key, Schedules.ScheduleDetail detail, ZoneId zone) {
+    var job = detail.job();
+    Map<UUID, Slot> slots = new HashMap<>();
+    for (var slot : detail.proposal().slots()) slots.put(slot.operation(), slot);
+    for (var order : detail.orders()) {
+      var through =
+          job.origin()
+              .plusSeconds(slots.get(order.steps().getFirst().id()).start())
+              .atZone(zone)
+              .toLocalDate();
+      if (db.sql(
+              """
+     select exists(select from work_hold h join stock_movement m on m.tenant_id=h.tenant_id and m.id=h.movement_id
+      join stock s on s.tenant_id=m.tenant_id and s.id=m.stock_id
+      join inventory_lot l on l.tenant_id=s.tenant_id and l.id=s.lot_id
+      join product p on p.tenant_id=l.tenant_id and p.id=l.product_id
+      where h.tenant_id=? and h.order_id=? and (not p.active or l.expires_on<? or s.reserved<m.reserved_delta))
+     """)
+          .params(tenant, order.id(), through)
+          .query(Boolean.class)
+          .single()) throw new ResponseStatusException(CONFLICT);
+      for (var step : order.steps()) {
+        var slot = slots.get(step.id());
+        db.sql(
+                """
+      insert into booking_revision(tenant_id,run_id,site_id,step_id,prior_machine,prior_start,prior_end,prior_setup)
+      select tenant_id,?,site_id,step_id,machine,starts_at,ends_at,setup_s from machine_booking
+      where tenant_id=? and site_id=? and order_id=? and step_id=?
+      """)
+            .params(job.id(), tenant, job.siteId(), order.id(), step.id())
+            .update();
+        int updated =
+            db.sql(
+                    """
+      update machine_booking set machine=?,starts_at=?,ends_at=?,setup_s=?
+      where tenant_id=? and site_id=? and order_id=? and step_id=?
+      """)
+                .params(
+                    slot.machine(),
+                    job.origin().plusSeconds(slot.start()).atOffset(ZoneOffset.UTC),
+                    job.origin().plusSeconds(slot.end()).atOffset(ZoneOffset.UTC),
+                    slot.setupS(),
+                    tenant,
+                    job.siteId(),
+                    order.id(),
+                    step.id())
+                .update();
+        if (updated != 1) throw new ResponseStatusException(CONFLICT);
+      }
+      if (db.sql(
+                  "update work_order set version=version+1 where tenant_id=? and site_id=? and id=? and stage='RELEASED' and version=?")
+              .params(tenant, job.siteId(), order.id(), order.version())
+              .update()
+          != 1) throw new ResponseStatusException(CONFLICT);
+      signal(
+          tenant,
+          key,
+          order.id(),
+          order.version() + 1,
+          "WorkOrderRescheduled",
+          job.siteId(),
+          job.id());
+    }
+    if (db.sql(
+                "update factory_replan set status='APPLIED' where tenant_id=? and site_id=? and run_id=? and status='PROPOSED'")
+            .params(tenant, job.siteId(), job.id())
+            .update()
+        != 1) throw new ResponseStatusException(CONFLICT);
   }
 }
