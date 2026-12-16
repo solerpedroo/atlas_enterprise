@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import {
   Layers,
+  Factory,
   LogOut,
   ArrowRight,
   Building2,
@@ -23,6 +24,7 @@ import { Jobs, type Membership } from "./Jobs";
 import "@fontsource-variable/inter/index.css";
 import "./theme.css";
 
+const Materials = lazy(() => import("./Materials"));
 const Permissions = lazy(() => import("./Permissions"));
 const Purchases = lazy(() => import("./Purchases"));
 const Orders = lazy(() => import("./Orders"));
@@ -84,6 +86,8 @@ function Shell() {
   if (!tenant && members.data?.[0]) setTenant(members.data[0].tenantId);
   const member = members.data?.find((m) => m.tenantId === tenant);
   const portal = member?.role === "CUSTOMER";
+  const canBuild =
+    !!member && ["ADMIN", "PLANNER", "AUDITOR"].includes(member.role);
   const canBuy =
     !!member && ["ADMIN", "BUYER", "AUDITOR"].includes(member.role);
   const scope = member?.tenantId + "-" + member?.version;
@@ -127,6 +131,15 @@ function Shell() {
             <ClipboardList />
             Pedidos
           </button>
+          {canBuild && (
+            <button
+              aria-pressed={section === "manufacturing"}
+              onClick={() => navigate("manufacturing")}
+            >
+              <Factory />
+              Produção
+            </button>
+          )}
           {canBuy && (
             <button
               aria-pressed={section === "purchases"}
@@ -191,6 +204,10 @@ function Shell() {
             <Suspense fallback={<p>Carregando pedidos…</p>}>
               <Orders member={member} />
             </Suspense>
+          ) : section === "manufacturing" && canBuild ? (
+            <Suspense fallback={<p>Carregando produção…</p>}>
+              <Materials member={member} />
+            </Suspense>
           ) : section === "purchases" && canBuy ? (
             <Suspense fallback={<p>Carregando compras…</p>}>
               <Purchases member={member} />
@@ -226,9 +243,13 @@ function Shell() {
                       ? "Administrador"
                       : member.role === "WAREHOUSE"
                         ? "Operador de armazém"
-                        : portal
-                          ? "Cliente"
-                          : "Auditor"}
+                        : member.role === "PLANNER"
+                          ? "Planejador"
+                          : member.role === "BUYER"
+                            ? "Comprador"
+                            : portal
+                              ? "Cliente"
+                              : "Auditor"}
                   </p>
                 </div>
               </section>
