@@ -526,10 +526,15 @@ test("INV-03 | receber, inspecionar e transferir pelo navegador", async ({
     await expect(page.getByText(/Movimento registrado/)).toBeVisible();
   };
   await click("Estoque");
+  const filterSku = async () => {
+    await page.getByLabel("Prefixo do SKU").fill(sku);
+    await click("Filtrar");
+  };
   await click("Receber lote");
   await page.getByLabel("Produto recebido").selectOption(productId);
   await page.getByLabel("Código do lote").fill(sku + "-L1");
   await confirmMove("8");
+  await filterSku();
   await click(sku);
   await expect(page.getByRole("heading", { name: "0 UN" })).toBeVisible();
   await click("Quarentena");
@@ -541,10 +546,22 @@ test("INV-03 | receber, inspecionar e transferir pelo navegador", async ({
   await confirmMove("6", true);
   await expect(page.getByRole("heading", { name: "2 UN" })).toBeVisible();
   await click("Validade e segurança");
-  await expect(
-    page.getByRole("row").filter({ hasText: sku + " (UN)" }),
-  ).toContainText("0 dias");
+  const panel = page
+    .locator("section")
+    .filter({
+      has: page.getByRole("heading", { name: /Validade e segurança/ }),
+    });
+  const row = panel.getByRole("row").filter({ hasText: sku + " (UN)" });
+  const next = panel.getByRole("button", { name: "Próxima" });
+  for (let i = 0; i < 100; i++) {
+    await expect(panel.locator("tbody tr").first()).toBeVisible();
+    if ((await row.count()) || !(await next.isEnabled())) break;
+    await next.click();
+    await expect(panel.locator("footer")).toContainText("Página " + (i + 2));
+  }
+  await expect(row).toContainText("0 dias");
   await page.getByLabel("Unidade de estoque").selectOption(dest.id);
+  await filterSku();
   for (const n of ["2", "4"]) {
     await click("Chegadas");
     const option = page
