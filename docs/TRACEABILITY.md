@@ -42,7 +42,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | MFG-05 | 3 | V17–22, Factory, Schedules, ShopCalendar, Gantt | schedule, execution, release | scripts/accept-production | PASS | [ensaio](evidence/wave-03/production-118755e.txt), [realocação](evidence/wave-03/replanning.png) | 118755e | Falha com operação fixa, manutenção com alternativa e capacidade inviável |
 | MFG-06 | 3 | ProductionMetrics.java, ProductionMetrics.tsx | ProductionMetricsTest, kit, execution | scripts/accept-production | IN_PROGRESS | [indicadores](evidence/wave-03/kit-metrics.png), [clone](evidence/wave-03/production-118755e.txt) | 118755e | Por ordem, com utilização ponderada por janela líquida e OEE de primeira passagem |
 | WMS-01 | 4 | V23, Warehouse, WarehouseEditor | WarehouseIT, warehouse.spec | scripts/test-ledger e scripts/browser -g WMS-01 | PASS | [ensaio](evidence/wave-04/layout-9d45d4b.txt), [planta](evidence/wave-04/warehouse-layout.png), [lotes](evidence/wave-04/warehouse-stock.png) | 9d45d4b | Geometria, massa, volume, SKU e capacidade entre lotes concorrentes |
-| WMS-02 | 4 | — | — | — | NOT_STARTED | — | — | — |
+| WMS-02 | 4 | V24, Putaway, Ledger | putaway.spec | scripts/browser -g WMS-02 e scripts/integration | PASS | [ensaio](evidence/wave-04/putaway-aacbbec.txt), [decisão](evidence/wave-04/putaway.png) | aacbbec | Quarentena, giro, rejeição, temperatura, divisão e conservação do lote |
 | WMS-03 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-04 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-05 | 4 | — | — | — | NOT_STARTED | — | — | — |
