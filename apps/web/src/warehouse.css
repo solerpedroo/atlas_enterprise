@@ -293,3 +293,64 @@
   flex-basis: 100%;
   font-size: 0.8rem;
 }
+.wh-pack td input[type="number"] {
+  width: 7rem;
+}
+.wh-pack form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.2rem;
+  align-items: end;
+}
+.wh-pack form input:not([type="checkbox"]),
+.wh-pack form select {
+  width: 100%;
+}
+.wh-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  padding: 1.4rem;
+  border-radius: 10px;
+  background: white;
+  color: #132330;
+  max-width: 48rem;
+  line-height: 1.6;
+}
+.wh-label svg {
+  width: 10.75rem;
+  height: 10.75rem;
+}
+.wh-label > div {
+  flex: 1 1 19rem;
+  min-width: 0;
+}
+.wh-label h2,
+.wh-label small,
+.wh-label p {
+  color: #132330;
+}
+.wh-label code {
+  display: block;
+  font-weight: bold;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+@media print {
+  body:has(.wh-label) *:not(:has(.wh-label), .wh-label, .wh-label *) {
+    display: none !important;
+  }
+  body:has(.wh-label) *:has(.wh-label) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    border: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  .wh-label {
+    break-inside: avoid;
+  }
+}
