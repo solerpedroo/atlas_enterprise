@@ -140,4 +140,12 @@ public class ProductionStock {
       throw new ResponseStatusException(CONFLICT);
     ledger.move(tenant, stock, order, "UNBLOCK", 0, 0, -quantity, reason);
   }
+
+  public void scrapRejected(
+      UUID tenant, UUID site, UUID stock, UUID order, int quantity, String reason) {
+    var p = ledger.lock(tenant, site, stock);
+    if (p.blocked() != quantity || p.physical() != quantity || p.reserved() != 0)
+      throw new ResponseStatusException(CONFLICT);
+    ledger.move(tenant, stock, order, "SCRAP", -quantity, 0, -quantity, reason);
+  }
 }
