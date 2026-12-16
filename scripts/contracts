@@ -7,7 +7,9 @@ import json
 from pathlib import Path
 from jsonschema import Draft202012Validator
 from atlas_engine.jobs import Request,Result
-for model in Request,Result:
+from atlas_engine.material_events import MaterialRequest,MaterialResponse
+from atlas_engine.materials import Snapshot
+for model in Request,Result,MaterialRequest,MaterialResponse,Snapshot:
     schema=model.model_json_schema()
     Draft202012Validator.check_schema(schema)
     Path('../../.local/'+model.__name__+'.json').write_text(json.dumps(schema,indent=2,sort_keys=True)+'\n')
@@ -19,4 +21,4 @@ sync_file(){
 }
 sync_file "${1:-check}" core.json packages/contracts/openapi/core.json
 sync_file "${1:-check}" schema.d.ts apps/web/src/schema.d.ts
-for name in Request Result; do sync_file "${1:-check}" "$name.json" "packages/contracts/events/$name.json"; done
+for name in Request Result MaterialRequest MaterialResponse Snapshot; do sync_file "${1:-check}" "$name.json" "packages/contracts/events/$name.json"; done
