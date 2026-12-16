@@ -35,7 +35,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | PUR-01 | 2 | procurement, Quotation.tsx | purchases, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Cotação](evidence/wave-02/quote.png) e compra manual. Falta gerar por MRP |
 | PUR-02 | 2 | procurement, inventory, Purchases.tsx | purchases, inventory | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Recebimento e devolução](evidence/wave-02/po-ui.png). Falta ensaio integrado de inspeção do lote comprado |
 | PUR-03 | 2 | procurement, orders, demand | SupplyDelayIT, delays, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | [Ranking](evidence/wave-02/ranking.png) e [risco](evidence/wave-02/delay.png) do mesmo SKU. Propagação por BOM pendente |
-| MFG-01 | 3 | — | — | — | NOT_STARTED | — | — | — |
+| MFG-01 | 3 | Materials.java, V14, Materials.tsx | materials.spec.ts | scripts/browser -g MFG-01 | IN_PROGRESS | [ensaio](evidence/wave-03/materials-fa7fbfc.txt), [kit](evidence/wave-03/bom-kit.png), [editor](evidence/wave-03/bom-editor.png), [móvel](evidence/wave-03/bom-mobile.png) | fa7fbfc | Versões, unidades, ciclos e concorrência. Faltam congelamento na ordem e MRP |
 | MFG-02 | 3 | — | — | — | NOT_STARTED | — | — | — |
 | MFG-03 | 3 | — | — | — | NOT_STARTED | — | — | — |
 | MFG-04 | 3 | — | — | — | NOT_STARTED | — | — | — |
