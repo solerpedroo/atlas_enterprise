@@ -658,6 +658,27 @@
                 },
                 "type": "object"
             },
+            "Dimensions": {
+                "properties": {
+                    "depthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "widthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Disruption": {
                 "properties": {
                     "affected": {
@@ -854,6 +875,47 @@
                         "type": "string"
                     }
                 },
+                "type": "object"
+            },
+            "FloorCommand": {
+                "properties": {
+                    "depthMm": {
+                        "format": "int32",
+                        "maximum": 200000,
+                        "minimum": 1000,
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "maximum": 30000,
+                        "minimum": 1000,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "widthMm": {
+                        "format": "int32",
+                        "maximum": 200000,
+                        "minimum": 1000,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "siteId"
+                ],
                 "type": "object"
             },
             "FromNeed": {
@@ -1911,6 +1973,108 @@
                         "type": "string"
                     }
                 },
+                "type": "object"
+            },
+            "PlaceCommand": {
+                "properties": {
+                    "allowedSku": {
+                        "pattern": "[A-Z0-9_-]{1,40}",
+                        "type": "string"
+                    },
+                    "area": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "code": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "depthMm": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "maximum": 200000,
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "maximum": 30000,
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "pattern": "BIN|STAGING|DOCK|AISLE",
+                        "type": "string"
+                    },
+                    "maxMassG": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "maximum": 1000000000000,
+                        "type": "integer"
+                    },
+                    "rack": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "revision": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "temperature": {
+                        "pattern": "AMBIENT|CHILLED|FROZEN",
+                        "type": "string"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "widthMm": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "maximum": 200000,
+                        "type": "integer"
+                    },
+                    "xMm": {
+                        "format": "int32",
+                        "maximum": 200000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "yMm": {
+                        "format": "int32",
+                        "maximum": 30000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "zMm": {
+                        "format": "int32",
+                        "maximum": 200000,
+                        "minimum": 0,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "area",
+                    "code",
+                    "kind",
+                    "reason",
+                    "siteId"
+                ],
                 "type": "object"
             },
             "Posting": {
@@ -3641,6 +3805,49 @@
                 ],
                 "type": "object"
             },
+            "StoredLot": {
+                "properties": {
+                    "blocked": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "expiresOn": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "lot": {
+                        "type": "string"
+                    },
+                    "lotId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "massG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "physical": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reserved": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "volumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Summary": {
                 "properties": {
                     "createdAt": {
@@ -3912,6 +4119,106 @@
                 "required": [
                     "reason"
                 ],
+                "type": "object"
+            },
+            "WarehouseLayout": {
+                "properties": {
+                    "cursor": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "floor": {
+                        "$ref": "#/components/schemas/Dimensions"
+                    },
+                    "places": {
+                        "items": {
+                            "$ref": "#/components/schemas/WarehousePlace"
+                        },
+                        "type": "array"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "WarehousePlace": {
+                "properties": {
+                    "allowedSku": {
+                        "type": "string"
+                    },
+                    "area": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "depthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "lots": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "matches": {
+                        "type": "boolean"
+                    },
+                    "maxMassG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "nearestExpiry": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "rack": {
+                        "type": "string"
+                    },
+                    "temperature": {
+                        "type": "string"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "usedMassG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "usedVolumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "widthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "xMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "yMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "zMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             },
             "Work": {
@@ -5552,7 +5859,7 @@
         },
         "/api/v1/manufacturing/factory": {
             "get": {
-                "operationId": "floor",
+                "operationId": "floor_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -8531,6 +8838,217 @@
                 },
                 "tags": [
                     "network"
+                ]
+            }
+        },
+        "/api/v1/warehouse/floor": {
+            "post": {
+                "operationId": "floor",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FloorCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "warehouse"
+                ]
+            }
+        },
+        "/api/v1/warehouse/layout": {
+            "get": {
+                "operationId": "layout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sku",
+                        "required": false,
+                        "schema": {
+                            "default": "",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WarehouseLayout"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "warehouse"
+                ]
+            }
+        },
+        "/api/v1/warehouse/places": {
+            "post": {
+                "operationId": "save",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlaceCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "warehouse"
+                ]
+            }
+        },
+        "/api/v1/warehouse/places/{id}": {
+            "get": {
+                "operationId": "contents",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/StoredLot"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "warehouse"
                 ]
             }
         },
