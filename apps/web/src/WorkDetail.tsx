@@ -11,13 +11,21 @@ type Detail = {
   order: Required<Model["WorkState"]>;
   tasks: Step[];
   inputs: Required<Model["SourceLot"]>[];
+  qualityHistory: Required<Model["QualityStep"]>[];
   indicators: Model["Indicators"] | null;
   output: Required<Model["ProductionBatch"]> | null;
 };
 type Report = Model["ReportStep"];
-type Action = Report["action"] | "CLOSE" | "APPROVE" | "REJECT";
-type Command = Report | Model["CloseOrder"] | Model["InspectOrder"];
+type Quality = NonNullable<Model["DecideQuality"]["action"]>;
+type Action = Quality | Report["action"] | "CLOSE" | "APPROVE" | "REJECT";
+type Command =
+  Model["DecideQuality"] | Report | Model["CloseOrder"] | Model["InspectOrder"];
 const labels: Record<Action, string> = {
+  REWORK: "Iniciar retrabalho",
+  FINISH_REWORK: "Finalizar retrabalho",
+  ACCEPT: "Aprovar reinspeção",
+  REJECT_AGAIN: "Reprovar reinspeção",
+  SCRAP: "Descartar lote",
   START: "Iniciar operação",
   PAUSE: "Pausar",
   RESUME: "Retomar",
@@ -52,6 +60,19 @@ function options(data: Detail, task?: Step): Action[] {
   if (stage === "PAUSED") return ["RESUME"];
   if (stage === "IN_PROGRESS")
     return !task ? ["CLOSE"] : task.startedAt ? ["PAUSE", "FINISH"] : ["START"];
+  if (data.output?.verdict === "FAILED") {
+    switch (data.qualityHistory.at(-1)?.action) {
+      case "ACCEPT":
+      case "SCRAP":
+        return [];
+      case "FINISH_REWORK":
+        return ["ACCEPT", "REJECT_AGAIN"];
+      case "REWORK":
+        return ["FINISH_REWORK"];
+      default:
+        return ["REWORK", "SCRAP"];
+    }
+  }
   return data.output?.verdict === "PENDING" ? ["APPROVE", "REJECT"] : [];
 }
 type Props = {
@@ -101,7 +122,16 @@ export default function WorkDetail({
       </p>
     );
   if (!query.data) return <p>Carregando ordem…</p>;
-  const { order, tasks, inputs, output } = query.data;
+  const { order, tasks, inputs, output, qualityHistory } = query.data;
+  const extraCost = qualityHistory.reduce((sum, q) => sum + q.costCents, 0);
+  const currentQuality = qualityHistory.at(-1)?.action;
+  const resolution = {
+    REWORK: "Em retrabalho",
+    FINISH_REWORK: "Aguardando reinspeção",
+    ACCEPT: "Liberado após retrabalho",
+    REJECT_AGAIN: "Reprovado na reinspeção",
+    SCRAP: "Descartado por qualidade",
+  };
   const task = tasks.find((t) => !t.finishedAt);
   const action = choice?.version === order.version ? choice.action : undefined;
   return (
@@ -189,7 +219,22 @@ export default function WorkDetail({
               version: order.version,
               reason: String(f.get("reason")).trim(),
             };
-            if (action === "CLOSE") {
+            if (
+              action === "REWORK" ||
+              action === "FINISH_REWORK" ||
+              action === "ACCEPT" ||
+              action === "REJECT_AGAIN" ||
+              action === "SCRAP"
+            ) {
+              send.mutate({
+                route: "quality",
+                command: {
+                  ...common,
+                  action,
+                  costCents: Number(f.get("extra") ?? 0),
+                },
+              });
+            } else if (action === "CLOSE") {
               const good = Number(f.get("good"));
               send.mutate({
                 route: "close",
@@ -231,6 +276,27 @@ export default function WorkDetail({
           )}
           {action === "REJECT" && (
             <p>A reprovação abre uma ocorrência e mantém o lote bloqueado.</p>
+          )}
+          {action === "REWORK" && (
+            <p>O retrabalho manual mantém o lote bloqueado até a reinspeção.</p>
+          )}
+          {action === "FINISH_REWORK" && (
+            <label>
+              Custo do retrabalho (centavos)
+              <input type="number" name="extra" required min={0} max={1e12} />
+            </label>
+          )}
+          {action === "SCRAP" && (
+            <p role="alert">
+              Confirme a baixa definitiva de {output?.good} unidades do lote{" "}
+              {output?.lot}. O saldo bloqueado será descartado.
+            </p>
+          )}
+          {action === "ACCEPT" && (
+            <p>
+              A reinspeção libera as {output?.good} unidades do lote{" "}
+              {output?.lot}.
+            </p>
           )}
           {action === "CLOSE" && (
             <>
@@ -300,7 +366,10 @@ export default function WorkDetail({
         <div className="operation">
           <div>
             <h2>
-              {output.lot ?? "Sem lote"} · {verdicts[output.verdict]}
+              {output.lot ?? "Sem lote"} ·{" "}
+              {currentQuality
+                ? resolution[currentQuality]
+                : verdicts[output.verdict]}
             </h2>
             <p>
               {output.good} boas · {output.scrap} de refugo
@@ -314,13 +383,45 @@ export default function WorkDetail({
           <div>
             <b>
               Total gerencial{" "}
-              {currency(output.materialCents + output.conversionCents)}
+              {currency(
+                output.materialCents + output.conversionCents + extraCost,
+              )}
             </b>
             <p>
               Materiais a custo padrão {currency(output.materialCents)} ·
               Transformação {currency(output.conversionCents)}
+              {extraCost > 0 && <> · Retrabalho {currency(extraCost)}</>}
             </p>
           </div>
+        </div>
+      )}
+      {qualityHistory.length > 0 && (
+        <div className="overflow-x-auto">
+          <table aria-label="Histórico da ocorrência">
+            <thead>
+              <tr>
+                <th>Revisão</th>
+                <th>Resultado</th>
+                <th>Hora UTC</th>
+                <th>Motivo</th>
+                <th>Custo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {qualityHistory.map((q) => (
+                <tr key={q.version}>
+                  <td>{q.version}</td>
+                  <td>{resolution[q.action]}</td>
+                  <td>{instant(q.occurredAt)}</td>
+                  <td>{q.reason}</td>
+                  <td>{currency(q.costCents)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="px-6 py-3 text-sm">
+            Os indicadores preservam o resultado da primeira inspeção.
+          </p>
         </div>
       )}
       {query.data.indicators && (
