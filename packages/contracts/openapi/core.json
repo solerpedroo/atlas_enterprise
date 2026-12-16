@@ -83,6 +83,10 @@
                         "minLength": 0,
                         "type": "string"
                     },
+                    "reservationId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "siteId": {
                         "format": "uuid",
                         "type": "string"
@@ -2267,6 +2271,57 @@
                 },
                 "type": "object"
             },
+            "PickScan": {
+                "properties": {
+                    "counted": {
+                        "format": "int64",
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "lot": {
+                        "maxLength": 64,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "sku": {
+                        "maxLength": 40,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "stockVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "lot",
+                    "quantity",
+                    "reason",
+                    "siteId",
+                    "sku"
+                ],
+                "type": "object"
+            },
             "PickSource": {
                 "properties": {
                     "expiresAt": {
@@ -2311,6 +2366,82 @@
                     },
                     "volumeMm3": {
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PickStep": {
+                "properties": {
+                    "countId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "countState": {
+                        "type": "string"
+                    },
+                    "counted": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "expected": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "found": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "lot": {
+                        "type": "string"
+                    },
+                    "movementId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "position": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reservationId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stagedStock": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "stockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "stockVersion": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "tour": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -3885,6 +4016,10 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "pickingReservation": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "reason": {
                         "type": "string"
                     },
@@ -4146,6 +4281,29 @@
                 "required": [
                     "siteId",
                     "stockId"
+                ],
+                "type": "object"
+            },
+            "StartWave": {
+                "properties": {
+                    "inputHash": {
+                        "pattern": "[a-f0-9]{64}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "inputHash",
+                    "reason",
+                    "siteId"
                 ],
                 "type": "object"
             },
@@ -5287,7 +5445,7 @@
                 ]
             },
             "post": {
-                "operationId": "start",
+                "operationId": "start_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -8126,7 +8284,7 @@
         },
         "/api/v1/orders/{id}/confirm": {
             "post": {
-                "operationId": "confirm",
+                "operationId": "confirm_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -9681,6 +9839,185 @@
                 },
                 "tags": [
                     "picking"
+                ]
+            }
+        },
+        "/api/v1/warehouse/picking/{run}/start": {
+            "post": {
+                "operationId": "start",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "run",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartWave"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "pick-execution"
+                ]
+            }
+        },
+        "/api/v1/warehouse/picking/{run}/tasks": {
+            "get": {
+                "operationId": "tasks_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "run",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PickStep"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "pick-execution"
+                ]
+            }
+        },
+        "/api/v1/warehouse/picking/{run}/tasks/{id}": {
+            "post": {
+                "operationId": "confirm",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "run",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PickScan"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "pick-execution"
                 ]
             }
         },
