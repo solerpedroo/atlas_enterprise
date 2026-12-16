@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { CalendarClock, Plus, RefreshCw } from "lucide-react";
+import WorkDetail from "./WorkDetail";
 import Gantt from "./Gantt";
 import { api } from "./session";
 import type { Membership } from "./Jobs";
@@ -41,6 +42,7 @@ type Command =
 type Context = {
   member: Membership;
   siteId: string;
+  locationId: string;
   productId: string;
   sku: string;
 };
@@ -413,6 +415,7 @@ export default function Factory(props: Context) {
   const [page, turn] = useState(0);
   const [action, edit] = useState<Action>();
   const [orders, choose] = useState<string[]>([]);
+  const [detail, inspect] = useState("");
   const [requested, show] = useState("");
   const [message, setMessage] = useState("");
   const floor = useQuery({
@@ -515,6 +518,21 @@ export default function Factory(props: Context) {
           void floor.refetch();
         }}
       />
+      {detail && (
+        <WorkDetail
+          key={detail}
+          id={detail}
+          tenant={tenant}
+          siteId={siteId}
+          canOperate={canOperate}
+          locationId={props.locationId}
+          close={() => inspect("")}
+          refresh={() => {
+            choose((old) => old.filter((id) => id !== detail));
+            void floor.refetch();
+          }}
+        />
+      )}
       <section>
         <header>
           <h2>Ordens da fábrica</h2>
@@ -542,6 +560,7 @@ export default function Factory(props: Context) {
                     "Roteiro",
                     "Entrega UTC",
                     "Estado",
+                    "Execução",
                   ].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
@@ -585,7 +604,23 @@ export default function Factory(props: Context) {
                         ? "Rascunho"
                         : o.stage === "RELEASED"
                           ? "Liberada"
-                          : o.stage}
+                          : ((
+                              {
+                                IN_PROGRESS: "Em produção",
+                                PAUSED: "Pausada",
+                                COMPLETED: "Concluída",
+                                CANCELLED: "Cancelada",
+                              } as Record<string, string>
+                            )[o.stage] ?? o.stage)}
+                    </td>
+                    <td>
+                      <button
+                        className="link"
+                        aria-label={"Consultar " + o.code}
+                        onClick={() => inspect(o.id)}
+                      >
+                        Consultar
+                      </button>
                     </td>
                   </tr>
                 ))}
