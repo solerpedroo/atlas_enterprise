@@ -14,7 +14,10 @@ test("G0 | autenticação, cálculo persistido, atualização e saída", async (
   const post = await response;
   expect(post.status()).toBe(202);
   const job = await post.json();
-  await expect(page.getByText("2.300 g", { exact: true })).toBeVisible();
+  const result = page
+    .locator("section")
+    .filter({ has: page.getByText(job.id, { exact: true }) });
+  await expect(result.getByText("2.300 g", { exact: true })).toBeVisible();
   const current = await request.get("/api/v1/jobs/" + job.id, { headers });
   expect(await current.json()).toMatchObject({
     id: job.id,
