@@ -160,3 +160,9 @@
 - A primeira execução da interface (1) expirou esperando a opção de embalagem pelo texto exato do rótulo. Corrigida para combobox com nome acessível e limite de 8,5 s por ação. Repetição (0), 5 s. Captura em modo impressão conferida. A etiqueta de evidência pertence a um volume reaberto pelo próprio ensaio e perdeu a validade.
 - make doctor smoke lint test-unit test-contract test-integration (0). 19 unitários Java, 48 Python, 17 web e sete integrações Java. Após revalidação antes da impressão, nova compilação, lint, sete casos no navegador em 34,8 s e scripts/integration (0). 421 posições sem desvios, onze lacres, oito reaberturas, três invalidações na lite. [Evidência](evidence/wave-04/packing-398fe03.txt).
 - Backup pg_dump -Fc (0) antes da V28, SHA-256 4fbf3b9c48c13f533fa84f41a8b99e21d1d02be5955c7d6df611c6e3700e5021.
+
+## V28 · Docas
+
+- [Regressão 17d499a](evidence/wave-04/ci-17d499a.txt) em clone limpo (0), scripts/ci com volumes preservados. 36 testes em 9,9 min, seis preparações e cinco conferências após reinício.
+- V28 em Testcontainers e lite (0). Identificada colisão de nome entre dois tipos Slot, de produção e doca. Renomeado o segundo para DockSlot. Recompilação, make migrate e regeneração dos contratos (0). Teste somente pela API (0), 7 s. Web, lint e teste [pela interface](evidence/wave-04/docks-dccf8e5.txt) (0), 7,2 s. Concorrência sobre uma janela com um sucesso e um conflito, intervalos contíguos aceitos. Recusadas janelas um grama e um mm³ abaixo do necessário. Etiqueta de outro lacre recusada. Repetição idempotente. Reabertura e cancelamento invalidaram a fila.
+- Um delimitador de heredoc ausente deixou duas linhas de comandos ao fim da edição de scripts/integration. Removidas antes de executar. bash -n, git diff --check e make doctor smoke lint test-unit test-contract test-integration (0). 429 posições sem divergência.
