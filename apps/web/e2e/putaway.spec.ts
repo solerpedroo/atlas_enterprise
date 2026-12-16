@@ -1,3 +1,4 @@
+import { writeFileSync, readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { login } from "./login";
 import { client } from "./client";
@@ -230,11 +231,62 @@ test("WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idemp
   expect(
     (await balances()).filter((b) => b.physical).map((b) => b.physical),
   ).toEqual([6, 6]);
+  const paths = [
+    "inventory/balances?siteId=" + siteId,
+    queue + "?siteId=" + siteId,
+    ...[near, far].map((id) => "warehouse/places/" + id + "?siteId=" + siteId),
+  ];
+  const state = await Promise.all(
+    paths.map(async (path) => (await api.get(path)).json()),
+  );
+  const { cursor, floor, places } = await (
+    await api.get("warehouse/layout?siteId=" + siteId)
+  ).json();
+  writeFileSync(
+    "../../.local/putaway-state.json",
+    JSON.stringify({ paths, state, siteId, cursor, floor, places }),
+  );
   console.log(
     "WMS-02",
     siteId,
     t!.id,
     stockId,
     "24 bloqueados, inspeção, consumo 12, reserva 2, alocações 6+4+2. Destino refrigerado excluído, repetição 200/200, versão antiga 409 e saldo final 12.",
+  );
+});
+
+test("restart | planta, fila e saldos dos lotes endereçados", async ({
+  page,
+  request,
+}) => {
+  const api = client(request, await login(page));
+  const saved = JSON.parse(
+    readFileSync("../../.local/putaway-state.json", "utf8"),
+  ) as {
+    paths: string[];
+    state: unknown[];
+    siteId: string;
+    cursor: number;
+    floor: unknown;
+    places: unknown[];
+  };
+  for (const [i, path] of saved.paths.entries()) {
+    const res = await api.get(path);
+    expect(res.status()).toBe(200);
+    expect(await res.json()).toEqual(saved.state[i]);
+  }
+  const res = await api.get("warehouse/layout?siteId=" + saved.siteId);
+  expect(await res.json()).toMatchObject({
+    cursor: saved.cursor,
+    floor: saved.floor,
+    places: saved.places,
+  });
+  console.log(
+    "Endereçamento restaurado",
+    saved.siteId,
+    "cursor",
+    saved.cursor,
+    "posições",
+    saved.places.length,
   );
 });
