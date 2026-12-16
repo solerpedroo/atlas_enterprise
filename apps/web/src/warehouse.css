@@ -135,3 +135,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.wh-tasks summary {
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 620;
+  padding: 1rem 1.6rem;
+}
+.wh-tasks summary:hover {
+  color: var(--accent);
+}
+.wh-tasks .wh-info {
+  padding-top: 0;
+}
+.wh-tasks form {
+  margin: 0;
+  padding: 1rem;
+}
+.wh-info article strong {
+  font-size: 1rem;
+}
+.wh-tasks select,
+.wh-tasks input {
+  width: min(310px, 65vw);
+}
