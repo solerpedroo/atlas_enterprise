@@ -12,6 +12,8 @@ sql <<'SQL'
 SELECT event_type,count(*) events,count(published_at) published,count(received_at) received
  FROM operations.domain_outbox LEFT JOIN operations.domain_inbox USING(tenant_id,event_id) GROUP BY event_type ORDER BY event_type;
 SELECT count(*) documents,sum(e.quantity) net_units,sum(e.amount_cents) net_cents FROM operations.purchase_entry e;
+SELECT count(*) released,count(x.need_id) linked FROM operations.material_need n
+ LEFT JOIN operations.purchase_origin x ON x.tenant_id=n.tenant_id AND x.need_id=n.id;
 DO $$
 BEGIN
  IF EXISTS(SELECT FROM operations.order_position WHERE allocated>quantity OR backorder<0)
@@ -29,6 +31,16 @@ BEGIN
   OR (e.quantity<0 AND (m.kind<>'SUPPLIER_RETURN' OR b.quantity<0 OR m.reference<>b.movement_id)))
  OR EXISTS(SELECT FROM operations.purchase_entry a JOIN operations.purchase_entry b ON a.tenant_id=b.tenant_id AND a.id=b.reverses
   GROUP BY a.tenant_id,a.id HAVING a.quantity+sum(b.quantity)<0)
+ OR EXISTS(SELECT FROM operations.material_need n JOIN operations.material_run r ON r.tenant_id=n.tenant_id AND r.id=n.run_id
+  JOIN operations.domain_outbox q ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
+  JOIN operations.product m ON m.tenant_id=n.tenant_id AND m.id=n.product_id
+  LEFT JOIN operations.purchase_origin x ON x.tenant_id=n.tenant_id AND x.need_id=n.id
+  LEFT JOIN operations.purchase_position p ON p.tenant_id=x.tenant_id AND p.id=x.purchase_id
+  WHERE r.state<>'SUCCEEDED' OR r.result->>'status'<>'CALCULATED' OR NOT EXISTS(
+    SELECT FROM jsonb_array_elements(r.result->'periods') t WHERE t->>'sku'=m.sku AND t->>'kind'='BUY'
+    AND (t->>'planned')::bigint=n.quantity AND ((q.payload->>'snapshot')::jsonb->>'start')::date+(t->>'day')::int=n.due_on)
+  OR (x.need_id IS NOT NULL AND (p.id IS NULL OR p.site_id<>r.site_id OR p.product_id<>n.product_id
+     OR p.quantity<>n.quantity OR p.due_on>n.due_on)))
  OR EXISTS(SELECT FROM operations.material_run r JOIN operations.domain_outbox q
   ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
   WHERE q.aggregate_id<>r.id OR q.event_type<>'MaterialRequested' OR r.input_hash<>q.payload->>'inputHash'
