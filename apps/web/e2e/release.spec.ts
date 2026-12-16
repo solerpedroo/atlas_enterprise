@@ -6,11 +6,12 @@ import type { components } from "../src/schema";
 type Model = components["schemas"];
 const base = "manufacturing/",
   path = base + "schedules";
-test("MFG-03 | duas alçadas, calendário obsoleto e reserva FEFO atômica", async ({
+test("MFG-03 MFG-05 | duas alçadas, calendário obsoleto e reserva FEFO atômica", async ({
   browser,
   request,
   page,
 }) => {
+  test.setTimeout(85000);
   const admin = client(request, await login(page));
   const supervisorPage = await browser.newPage();
   const supervisor = client(
@@ -228,6 +229,141 @@ test("MFG-03 | duas alçadas, calendário obsoleto e reserva FEFO atômica", asy
   });
   const later = await submit(next);
   expect((await later.read()).proposal.slots[0].start).toBe(330);
+  const alternative = "ALT-" + suffix;
+  await supervisor.create(base + "factory/machines", {
+    siteId,
+    code: alternative,
+    center: machine,
+    capacity: 25,
+    shifts: Array.from({ length: 7 }, (_, i) => ({
+      weekday: i + 1,
+      startMin: 360,
+      endMin: 900,
+    })),
+    reason,
+  });
+  const order = async () =>
+    await (await admin.get(base + "orders/" + id + "?siteId=" + siteId)).json();
+  const before = await order();
+  const stopped = await supervisor.create(base + "factory/stops", {
+    siteId,
+    machine,
+    kind: "MAINTENANCE",
+    startsAt: at(70),
+    endsAt: at(3600),
+    reason,
+  });
+  const disruptions = async (): Promise<Required<Model["Disruption"]>[]> =>
+    await (await admin.get(path + "/disruptions?siteId=" + siteId)).json();
+  const find = async (incident: string) => {
+    const issue = async () =>
+      (await disruptions()).find((d) => d.id === incident);
+    await expect
+      .poll(async () => (await issue())?.status, { timeout: 14000 })
+      .toBe("PROPOSED");
+    const outcome = (await issue())!;
+    expect(outcome.affected).toBe(1);
+    expect(outcome.frozen).toBe(0);
+    const address = path + "/" + outcome.runId;
+    const detail = async () =>
+      await (await admin.get(address + "?siteId=" + siteId)).json();
+    await expect
+      .poll(async () => (await detail()).job.state)
+      .not.toBe("QUEUED");
+    return { address, proposal: await detail(), outcome };
+  };
+  const repair = await find(stopped);
+  expect(repair.proposal.job).toMatchObject({
+    state: "SUCCEEDED",
+    repairId: stopped,
+  });
+  expect(repair.proposal.proposal.slots[0].machine).toBe(alternative);
+  expect(await order()).toEqual(before);
+  const decision = {
+    siteId,
+    revision: repair.proposal.job.revision,
+    inputHash: repair.proposal.job.inputHash,
+    reason,
+  };
+  expect(
+    (await supervisor.post(repair.address + "/approve", decision)).status(),
+  ).toBe(403);
+  expect(
+    (await admin.post(repair.address + "/release", decision)).status(),
+  ).toBe(409);
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Produção");
+  await page
+    .getByRole("combobox", { name: "Fábrica", exact: true })
+    .selectOption(siteId);
+  await click("Programar fábrica");
+  const row = page
+    .getByRole("row")
+    .filter({ hasText: reason })
+    .filter({ has: page.getByRole("button", { name: "Abrir proposta" }) });
+  await row.getByRole("button").click();
+  await expect(
+    page.getByText("Replanejamento V" + decision.revision + " ·", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await page.getByLabel("Motivo da decisão").fill(reason);
+  await click("Aprovar cronograma");
+  await expect(
+    page.getByRole("button", { name: "Aplicar replanejamento" }),
+  ).toBeVisible();
+  expect(await order()).toEqual(before);
+  await page.getByLabel("Motivo da decisão").fill(reason);
+  await click("Aplicar replanejamento");
+  await expect(page.getByText(/Replanejamento aplicado/)).toBeVisible();
+  await page
+    .locator("section")
+    .filter({
+      has: page.getByRole("heading", { name: "Histórico de programação" }),
+    })
+    .screenshot({ path: "../../.local/replanning.png" });
+  const changed = await order();
+  expect(changed.order.version).toBe(before.order.version + 1);
+  expect(changed.tasks[0].machine).toBe(alternative);
+  expect(changed.inputs).toEqual(before.inputs);
+  expect(await balance(a)).toEqual(raw);
+  expect((await read()).proposal.slots[0].machine).toBe(machine);
+  expect(
+    (await admin.post(repair.address + "/release", decision)).status(),
+  ).toBe(409);
+  await click("Alterar capacidade de " + alternative);
+  await page.getByLabel("Capacidade por lote").fill("10");
+  await page.getByLabel("Motivo da alteração").fill(reason);
+  const created = page.waitForResponse((r) =>
+    r.url().endsWith("/factory/capacity"),
+  );
+  await click("Salvar capacidade");
+  const response = await created;
+  expect(response.status()).toBe(200);
+  const capacity = await find((await response.json()).id);
+  expect(capacity.proposal.job.state).toBe("INFEASIBLE");
+  expect(await order()).toEqual(changed);
+  expect(
+    (
+      await admin.post(base + "factory/capacity", {
+        siteId,
+        machine: alternative,
+        version: 1,
+        capacity: 50,
+        reason,
+      })
+    ).status(),
+  ).toBe(409);
+  console.log(
+    "MFG-05",
+    stopped,
+    "troca de",
+    machine,
+    "para",
+    alternative,
+    "aplicada sem nova reserva. Capacidade 10 para 20 unidades resultou em proposta inviável.",
+  );
   await supervisorPage.close();
   console.log(
     "MFG-03",
