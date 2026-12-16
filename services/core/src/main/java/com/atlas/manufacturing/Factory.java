@@ -326,7 +326,14 @@ class Factory {
     insert into machine_stop(tenant_id,site_id,machine,kind,starts_at,ends_at,reason)
     select tenant_id,site_id,code,?,?,?,? from machine where tenant_id=? and site_id=? and code=? returning id
     """)
-                  .params(r.kind, r.startsAt, r.endsAt, r.reason, tenant, r.siteId, r.machine)
+                  .params(
+                      r.kind,
+                      r.startsAt.atOffset(ZoneOffset.UTC),
+                      r.endsAt.atOffset(ZoneOffset.UTC),
+                      r.reason,
+                      tenant,
+                      r.siteId,
+                      r.machine)
                   .query(UUID.class)
                   .optional()
                   .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
@@ -366,8 +373,8 @@ class Factory {
                       r.code,
                       r.family,
                       r.quantity,
-                      r.releaseAt,
-                      r.dueAt,
+                      r.releaseAt.atOffset(ZoneOffset.UTC),
+                      r.dueAt.atOffset(ZoneOffset.UTC),
                       r.hardDue,
                       tenant,
                       r.siteId,
