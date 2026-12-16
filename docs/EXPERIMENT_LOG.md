@@ -105,3 +105,10 @@
 ## V21 · Tratamento de reprovações
 
 - Backup por pg_dump -Fc (0) com SHA-256 f833efdce4a3021185f75ce21e3536c6bdd32e602901df44fec4bc2adaaca90c. Build, scripts/test-ledger, make bootstrap, make up, scripts/check-fixture demo, scripts/contracts generate e lint no ambiente de teste isolado (0). O primeiro teste de navegador e scripts/integration (0) exerceram duas reinspeções, uma aprovação e um descarte com repetição concorrente da mesma chave. O custo do lote recuperado passou de 14.000 para 14.500 centavos. Ajustado o fuso dos indicadores para UTC e incluída a conciliação da cena em 1ef3c44.
+
+## V22 · Replanejamento da fábrica
+
+- A regressão em b3d0fec, make doctor smoke verify, saiu com 2. Playwright concluiu 29 de 30 casos em 9,9 min. Houve uma falha de seleção de fábrica em MFG-01 corrigida em 320935c.
+- pg_dump -Fc antes da V22 no projeto de teste V21 (0), SHA-256 b1121f41d512282ee8f2973ff5032a2e4d425df6d183e0f68f0e7dedbab4b9a7. Antes de V21 e V22 na lite (0), SHA-256 46aa5a536b953559e91c54e59206b63ef9a35b674b2a6bac749dc4ca44068480. Arquivos locais privados.
+- scripts/maven spotless:apply package, timeout 230 scripts/test-ledger, scripts/compose build core, make migrate seed, scripts/contracts generate, build e lint web (0). scripts/browser -g MFG-05 (0, 10,3 s). Lote de 20 realocado após manutenção, aprovação e aplicação. Capacidade reduzida de 25 para 10 tornou a proposta inviável. Atualização com versão antiga devolveu 409.
+- timeout 140 scripts/browser -g 'MFG-03 MFG-04' e scripts/integration (0). Durante falha, concluir ou retomar devolveu 409. A alocação iniciada permaneceu fixa. No banco, manutenção em APPLIED, capacidade em PROPOSED e falha em REVIEW. Corrigida a concordância do singular no Gantt e repetido lint (0).
