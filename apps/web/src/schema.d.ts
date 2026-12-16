@@ -1508,6 +1508,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/warehouse/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{type}": {
         parameters: {
             query?: never;
@@ -1970,6 +1986,22 @@ export interface components {
             /** Format: int32 */
             widthMm?: number;
         };
+        FlowTotals: {
+            /** Format: int64 */
+            approvedShort?: number;
+            /** Format: date-time */
+            asOf?: string;
+            /** Format: int64 */
+            checks?: number;
+            /** Format: int64 */
+            packages?: number;
+            /** Format: int64 */
+            pending?: number;
+            /** Format: int64 */
+            staged?: number;
+            /** Format: int64 */
+            stale?: number;
+        };
         FromNeed: {
             /** Format: date */
             dueOn: string;
@@ -2385,6 +2417,14 @@ export interface components {
             alternatives?: components["schemas"]["Choice"][];
             /** Format: uuid */
             id?: string;
+        };
+        Overdue: {
+            /** Format: date-time */
+            dueAt?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            location?: string;
         };
         PackCommand: {
             /** Format: int32 */
@@ -3558,6 +3598,24 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        Variance: {
+            /** Format: int64 */
+            counted?: number;
+            /** Format: int64 */
+            expected?: number;
+            /** Format: int64 */
+            found?: number;
+            location?: string;
+            lot?: string;
+            /** Format: date-time */
+            openedAt?: string;
+            /** Format: int64 */
+            requested?: number;
+            sku?: string;
+            state?: string;
+            /** Format: uuid */
+            taskId?: string;
+        };
         VerifyUnit: {
             code: string;
             reason: string;
@@ -3577,6 +3635,13 @@ export interface components {
             siteId?: string;
             /** Format: date-time */
             time?: string;
+        };
+        WarehouseMetrics: {
+            differences?: components["schemas"]["Variance"][];
+            /** Format: int32 */
+            hours?: number;
+            overdue?: components["schemas"]["Overdue"][];
+            totals?: components["schemas"]["FlowTotals"];
         };
         WarehousePlace: {
             allowedSku?: string;
@@ -6669,6 +6734,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query: {
+                siteId: string;
+                hours?: number;
+                differencesPage?: number;
+                overduePage?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WarehouseMetrics"];
                 };
             };
         };
