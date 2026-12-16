@@ -404,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/offers/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders": {
         parameters: {
             query?: never;
@@ -1201,6 +1217,22 @@ export interface components {
             reverses?: string;
             /** Format: uuid */
             stockId?: string;
+        };
+        PriceRevision: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int64 */
+            dailyLimit?: number;
+            /** Format: int32 */
+            leadDays?: number;
+            /** Format: int64 */
+            minimum?: number;
+            /** Format: int64 */
+            multiple?: number;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: int64 */
+            unitCents?: number;
         };
         Product: {
             active?: boolean;
@@ -2336,6 +2368,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    history: {
+        parameters: {
+            query: {
+                productId: string;
+                supplierId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PriceRevision"][];
                 };
             };
         };
