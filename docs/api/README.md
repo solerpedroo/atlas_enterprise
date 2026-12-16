@@ -19,3 +19,14 @@ Todas as rotas abaixo usam /api/v1, bearer e X-Tenant-ID. Incluir Idempotency-Ke
 - GET /inventory/balances?siteId=UUID e /inventory/movements?siteId=UUID&stockId=UUID. GET /inventory/stream?siteId=UUID exige os mesmos cabeçalhos. Não colocar tokens na URL. A conexão é renovada a cada 55 segundos, ou antes se o JWT expirar. Acesso revalidado durante a leitura.
 - POST /inventory/receipts cria novo lote, /inventory/inspections bloqueia ou libera, /reservations reserva por SKU, /reservations/{id}/release libera com motivo, /inventory/transfers registra saída e /inventory/transfers/{id}/arrive registra uma parcela recebida. Inspeção e saída exigem version atual.
 - POST /inventory/counts congela saldo e versão, /inventory/counts/{id}/observe registra medição e /inventory/counts/{id}/reconcile decide a reconciliação. GET /audit lista os eventos administrativos por organização.
+
+## Operação comercial
+
+A mesma autenticação e chave de comando se aplicam. Ações sobre um documento recebem a versão lida no detalhe e o motivo. Listas paginadas começam em page=0 e devolvem até 50 itens.
+
+- GET e POST /orders consultam e criam rascunhos. GET /orders/{id} devolve order, lines e timeline em uma leitura. POST nos sufixos /confirm, /allocate e /cancel confirma, tenta alocar uma falta e cancela antes do despacho. O portal recebe campos internos nulos.
+- GET /offers permite filtros productId, price, lead e quality. Os três pesos são inteiros de 0 a 100 e precisam somar mais de zero. POST /offers acrescenta uma revisão a partir de previousRevision. GET /offers/history exige supplierId e productId.
+- POST /purchases solicita a compra. GET /purchases e /purchases/{id} mostram situação, documentos e risco. POST nos sufixos /approve, /order e /cancel indica a transição. /receipts exige documento, quantidade, lote, local e validade quando aplicável. /returns referencia entryId e informa se a origem está bloqueada. /delays informa expectedOn posterior. GET /orders e /purchases aceitam id opcional.
+- GET /demand exige siteId e productId. Janela, histórico e horizonte em dias usam window, history e horizon. POST /demand acrescenta uma medição OBSERVED ou um plano PLAN com day, quantity, reason, version e os mesmos identificadores. Primeira versão enviada igual a zero. Um WAPE de 0,75 equivale a 75%.
+
+Ver os [perfis de acesso](../architecture/security.md), as [regras de compras](../adr/015-procurement.md) e a [política de previsão](../adr/016-demand.md).
