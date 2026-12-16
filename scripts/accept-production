@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Production slice of G3. The factory twin has a separate acceptance criterion.
+# Isolated production, machine calendar, Gantt and factory scene acceptance.
 set -euo pipefail
 if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
@@ -16,7 +16,7 @@ trap 'scripts/compose down' EXIT
 make up
 scripts/check-fixture demo
 make smoke test-contract
-scripts/browser -g 'KIT-A integrado'
+scripts/browser -g 'KIT-A integrado|MFG-02|TWIN-02'
 scripts/integration
 scripts/compose down
 make up
