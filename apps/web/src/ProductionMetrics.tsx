@@ -42,8 +42,14 @@ export function ProductionMetrics({ data }: { data: Model["Indicators"] }) {
       <header>
         <h2>Desempenho da ordem</h2>
         <small>
-          {new Date(data.releasedAt!).toLocaleString("pt-BR")} até{" "}
-          {new Date(data.closedAt!).toLocaleString("pt-BR")}
+          {new Date(data.releasedAt!).toLocaleString("pt-BR", {
+            timeZone: "UTC",
+          })}{" "}
+          até{" "}
+          {new Date(data.closedAt!).toLocaleString("pt-BR", {
+            timeZone: "UTC",
+          })}{" "}
+          UTC
         </small>
       </header>
       <div className="operation">
