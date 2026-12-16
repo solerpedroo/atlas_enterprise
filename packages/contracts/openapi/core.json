@@ -330,6 +330,22 @@
                 },
                 "type": "object"
             },
+            "Choice": {
+                "properties": {
+                    "machine": {
+                        "type": "string"
+                    },
+                    "setupS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "unitS": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "DebitNote": {
                 "properties": {
                     "document": {
@@ -646,6 +662,32 @@
                 },
                 "type": "object"
             },
+            "Floor": {
+                "properties": {
+                    "machines": {
+                        "items": {
+                            "$ref": "#/components/schemas/Resource"
+                        },
+                        "type": "array"
+                    },
+                    "orders": {
+                        "items": {
+                            "$ref": "#/components/schemas/Ticket"
+                        },
+                        "type": "array"
+                    },
+                    "stops": {
+                        "items": {
+                            "$ref": "#/components/schemas/Stop"
+                        },
+                        "type": "array"
+                    },
+                    "zone": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "FromNeed": {
                 "properties": {
                     "dueOn": {
@@ -945,6 +987,33 @@
                 ],
                 "type": "object"
             },
+            "Machine": {
+                "properties": {
+                    "capacity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "family": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "shifts": {
+                        "items": {
+                            "$ref": "#/components/schemas/Span"
+                        },
+                        "type": "array"
+                    },
+                    "unavailable": {
+                        "items": {
+                            "$ref": "#/components/schemas/Span"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
             "MaterialCommand": {
                 "properties": {
                     "horizon": {
@@ -1188,6 +1257,49 @@
                 },
                 "type": "object"
             },
+            "NewMachine": {
+                "properties": {
+                    "capacity": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "center": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "code": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "shifts": {
+                        "items": {
+                            "$ref": "#/components/schemas/Shift"
+                        },
+                        "maxItems": 21,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "center",
+                    "code",
+                    "reason",
+                    "shifts",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "NewProduct": {
                 "properties": {
                     "costCents": {
@@ -1307,6 +1419,73 @@
                 ],
                 "type": "object"
             },
+            "NewWorkOrder": {
+                "properties": {
+                    "bomId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "code": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "dueAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "family": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "hardDue": {
+                        "type": "boolean"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "releaseAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "steps": {
+                        "items": {
+                            "$ref": "#/components/schemas/RoutingStep"
+                        },
+                        "maxItems": 32,
+                        "minItems": 0,
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "bomId",
+                    "code",
+                    "dueAt",
+                    "family",
+                    "hardDue",
+                    "productId",
+                    "reason",
+                    "releaseAt",
+                    "siteId",
+                    "steps"
+                ],
+                "type": "object"
+            },
             "Observation": {
                 "properties": {
                     "counted": {
@@ -1395,6 +1574,21 @@
                         "type": "integer"
                     },
                     "weekdays": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Operation": {
+                "properties": {
+                    "alternatives": {
+                        "items": {
+                            "$ref": "#/components/schemas/Choice"
+                        },
+                        "type": "array"
+                    },
+                    "id": {
+                        "format": "uuid",
                         "type": "string"
                     }
                 },
@@ -1602,6 +1796,63 @@
                         "type": "number"
                     },
                     "window": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Proposal": {
+                "properties": {
+                    "algorithmId": {
+                        "type": "string"
+                    },
+                    "baseline": {
+                        "$ref": "#/components/schemas/Score"
+                    },
+                    "baselineSlots": {
+                        "items": {
+                            "$ref": "#/components/schemas/Slot"
+                        },
+                        "type": "array"
+                    },
+                    "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "missing": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "objectiveBound": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "score": {
+                        "$ref": "#/components/schemas/Score"
+                    },
+                    "selected": {
+                        "type": "string"
+                    },
+                    "slots": {
+                        "items": {
+                            "$ref": "#/components/schemas/Slot"
+                        },
+                        "type": "array"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "version": {
                         "format": "int32",
                         "type": "integer"
                     }
@@ -2088,6 +2339,30 @@
                 ],
                 "type": "object"
             },
+            "Resource": {
+                "properties": {
+                    "capacity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "center": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "family": {
+                        "type": "string"
+                    },
+                    "shifts": {
+                        "items": {
+                            "$ref": "#/components/schemas/Shift"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
             "ReturnInput": {
                 "properties": {
                     "quantity": {
@@ -2193,6 +2468,30 @@
                 },
                 "type": "object"
             },
+            "RoutingStep": {
+                "properties": {
+                    "center": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "setupS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "unitS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "center"
+                ],
+                "type": "object"
+            },
             "Schedule": {
                 "properties": {
                     "active": {
@@ -2259,6 +2558,113 @@
                 ],
                 "type": "object"
             },
+            "ScheduleCommand": {
+                "properties": {
+                    "horizon": {
+                        "format": "int32",
+                        "maximum": 2678400,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "orders": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "maxItems": 150,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "origin": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "orders",
+                    "origin",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "ScheduleDetail": {
+                "properties": {
+                    "input": {
+                        "$ref": "#/components/schemas/Shop"
+                    },
+                    "job": {
+                        "$ref": "#/components/schemas/ScheduleJob"
+                    },
+                    "orders": {
+                        "items": {
+                            "$ref": "#/components/schemas/Ticket"
+                        },
+                        "type": "array"
+                    },
+                    "proposal": {
+                        "$ref": "#/components/schemas/Proposal"
+                    }
+                },
+                "type": "object"
+            },
+            "ScheduleJob": {
+                "properties": {
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "origin": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Score": {
+                "properties": {
+                    "makespanS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tardinessS": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Session": {
                 "properties": {
                     "counted": {
@@ -2293,6 +2699,58 @@
                     },
                     "stockVersion": {
                         "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Shift": {
+                "properties": {
+                    "endMin": {
+                        "format": "int32",
+                        "maximum": 1440,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "startMin": {
+                        "format": "int32",
+                        "maximum": 1439,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "weekday": {
+                        "format": "int32",
+                        "maximum": 7,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Shop": {
+                "properties": {
+                    "horizon": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "machines": {
+                        "items": {
+                            "$ref": "#/components/schemas/Machine"
+                        },
+                        "type": "array"
+                    },
+                    "orders": {
+                        "items": {
+                            "$ref": "#/components/schemas/Work"
+                        },
+                        "type": "array"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
                         "type": "integer"
                     }
                 },
@@ -2353,6 +2811,30 @@
                 },
                 "type": "object"
             },
+            "Slot": {
+                "properties": {
+                    "end": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "machine": {
+                        "type": "string"
+                    },
+                    "operation": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "setupS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "start": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Smoke": {
                 "properties": {
                     "massesG": {
@@ -2400,6 +2882,19 @@
                 },
                 "type": "object"
             },
+            "Span": {
+                "properties": {
+                    "end": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "start": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "SseEmitter": {
                 "properties": {
                     "timeout": {
@@ -2426,6 +2921,94 @@
                 "required": [
                     "siteId",
                     "stockId"
+                ],
+                "type": "object"
+            },
+            "Step": {
+                "properties": {
+                    "center": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "position": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "setupS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "unitS": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Stop": {
+                "properties": {
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "machine": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "StopMachine": {
+                "properties": {
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "pattern": "FAULT|MAINTENANCE",
+                        "type": "string"
+                    },
+                    "machine": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "endsAt",
+                    "kind",
+                    "machine",
+                    "reason",
+                    "siteId",
+                    "startsAt"
                 ],
                 "type": "object"
             },
@@ -2482,6 +3065,60 @@
                     },
                     "version": {
                         "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Ticket": {
+                "properties": {
+                    "bomId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "bomVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "dueAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "family": {
+                        "type": "string"
+                    },
+                    "hardDue": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "releaseAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "steps": {
+                        "items": {
+                            "$ref": "#/components/schemas/Step"
+                        },
+                        "type": "array"
+                    },
+                    "version": {
+                        "format": "int32",
                         "type": "integer"
                     }
                 },
@@ -2582,6 +3219,39 @@
                 "required": [
                     "reason"
                 ],
+                "type": "object"
+            },
+            "Work": {
+                "properties": {
+                    "due": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "family": {
+                        "type": "string"
+                    },
+                    "hardDue": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "operations": {
+                        "items": {
+                            "$ref": "#/components/schemas/Operation"
+                        },
+                        "type": "array"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "release": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             }
         },
@@ -4125,6 +4795,206 @@
                 ]
             }
         },
+        "/api/v1/manufacturing/factory": {
+            "get": {
+                "operationId": "floor",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Floor"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "factory"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/factory/machines": {
+            "post": {
+                "operationId": "addMachine",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewMachine"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "factory"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/factory/orders": {
+            "post": {
+                "operationId": "draftWork",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewWorkOrder"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "factory"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/factory/stops": {
+            "post": {
+                "operationId": "stopMachine",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StopMachine"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "factory"
+                ]
+            }
+        },
         "/api/v1/manufacturing/runs": {
             "get": {
                 "operationId": "recentRuns",
@@ -4372,6 +5242,156 @@
                 },
                 "tags": [
                     "material-needs"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/schedules": {
+            "get": {
+                "operationId": "schedules",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ScheduleJob"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "schedules"
+                ]
+            },
+            "post": {
+                "operationId": "schedule",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScheduleCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScheduleJob"
+                                }
+                            }
+                        },
+                        "description": "Accepted"
+                    }
+                },
+                "tags": [
+                    "schedules"
+                ]
+            }
+        },
+        "/api/v1/manufacturing/schedules/{id}": {
+            "get": {
+                "operationId": "scheduleDetail",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ScheduleDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "schedules"
                 ]
             }
         },
