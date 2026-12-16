@@ -39,3 +39,5 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [033](adr/033-handling-units.md) | Validação de volumes, QR local e reabertura com novo lacre |
 | [034](adr/034-dock-preparation.md) | Capacidade da doca, janelas exclusivas e fronteira de despacho |
 | [035](adr/035-warehouse-report.md) | Acurácia, produtividade, prazos e ocupação por zona |
+| [036](adr/036-fleet.md) | Cadastro da frota, agenda e disponibilidade de recursos por intervalo |
+| [037](adr/037-road-matrix.md) | Rede micro direcionada, bloqueios, cache e verificação de caminhos |
