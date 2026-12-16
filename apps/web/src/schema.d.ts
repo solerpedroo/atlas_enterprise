@@ -564,6 +564,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturing/scene": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/scene/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["watch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manufacturing/schedules": {
         parameters: {
             query?: never;
@@ -1887,6 +1919,21 @@ export interface components {
             entries?: components["schemas"]["Posting"][];
             purchase?: components["schemas"]["Purchase"];
         };
+        QueueEntry: {
+            orderCode?: string;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: date-time */
+            paused?: string;
+            /** Format: date-time */
+            planned?: string;
+            /** Format: int32 */
+            position?: number;
+            /** Format: int32 */
+            quantity?: number;
+            /** Format: date-time */
+            started?: string;
+        };
         Quotation: {
             /** Format: int64 */
             dailyLimit?: number;
@@ -2058,6 +2105,23 @@ export interface components {
             setupS?: number;
             /** Format: int32 */
             unitS?: number;
+        };
+        SceneSnapshot: {
+            cause?: string;
+            context?: string;
+            /** Format: int64 */
+            cursor?: number;
+            entities?: components["schemas"]["Station"][];
+            /** Format: int64 */
+            revision?: number;
+            sceneId?: string;
+            /** Format: int32 */
+            schemaVersion?: number;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: date-time */
+            time?: string;
+            totals?: components["schemas"]["Totals"];
         };
         Schedule: {
             active?: boolean;
@@ -2231,6 +2295,30 @@ export interface components {
             /** Format: uuid */
             stockId: string;
         };
+        Station: {
+            /** Format: int32 */
+            capacity?: number;
+            center?: string;
+            dimensions?: number[];
+            domainType?: string;
+            /** Format: uuid */
+            entityId?: string;
+            geometryRef?: string;
+            metadataRef?: string;
+            onShift?: boolean;
+            /** Format: int32 */
+            pending?: number;
+            pose?: number[];
+            queue?: components["schemas"]["QueueEntry"][];
+            /** Format: int64 */
+            queuedUnits?: number;
+            state?: string;
+            /** Format: date-time */
+            stopEnd?: string;
+            stopReason?: string;
+            /** Format: date-time */
+            stopStart?: string;
+        };
         Step: {
             center?: string;
             /** Format: uuid */
@@ -2330,6 +2418,16 @@ export interface components {
             steps?: components["schemas"]["Step"][];
             /** Format: int32 */
             version?: number;
+        };
+        Totals: {
+            /** Format: int64 */
+            failed?: number;
+            /** Format: int64 */
+            passed?: number;
+            /** Format: int64 */
+            pending?: number;
+            /** Format: int64 */
+            scrap?: number;
         };
         Transfer: {
             /** Format: uuid */
@@ -3494,6 +3592,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    read: {
+        parameters: {
+            query: {
+                siteId: string;
+                revision?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SceneSnapshot"];
+                };
+            };
+        };
+    };
+    watch: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+                "Last-Event-ID"?: number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
                 };
             };
         };
