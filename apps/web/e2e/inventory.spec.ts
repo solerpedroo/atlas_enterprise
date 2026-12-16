@@ -546,11 +546,9 @@ test("INV-03 | receber, inspecionar e transferir pelo navegador", async ({
   await confirmMove("6", true);
   await expect(page.getByRole("heading", { name: "2 UN" })).toBeVisible();
   await click("Validade e segurança");
-  const panel = page
-    .locator("section")
-    .filter({
-      has: page.getByRole("heading", { name: /Validade e segurança/ }),
-    });
+  const panel = page.locator("section").filter({
+    has: page.getByRole("heading", { name: /Validade e segurança/ }),
+  });
   const row = panel.getByRole("row").filter({ hasText: sku + " (UN)" });
   const next = panel.getByRole("button", { name: "Próxima" });
   for (let i = 0; i < 100; i++) {
