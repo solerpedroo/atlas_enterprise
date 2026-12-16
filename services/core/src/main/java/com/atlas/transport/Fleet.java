@@ -3,8 +3,6 @@ package com.atlas.transport;
 import static org.springframework.http.HttpStatus.*;
 
 import com.atlas.audit.Journal;
-import com.atlas.identity.Access;
-import com.atlas.identity.SiteAccess;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.*;
@@ -20,14 +18,12 @@ import org.springframework.web.server.ResponseStatusException;
 class Fleet {
   private final JdbcClient db;
   private final Journal journal;
-  private final Access access;
-  private final SiteAccess sites;
+  private final TransportAccess access;
 
-  Fleet(JdbcClient db, Journal journal, Access access, SiteAccess sites) {
+  Fleet(JdbcClient db, Journal journal, TransportAccess access) {
     this.db = db;
     this.journal = journal;
     this.access = access;
-    this.sites = sites;
   }
 
   enum ResourceKind {
@@ -120,14 +116,6 @@ class Fleet {
   record CancelInterval(
       @NotNull UUID siteId, @Positive int version, @NotBlank @Size(max = 200) String reason) {}
 
-  private UUID authorize(Jwt jwt, UUID tenant, UUID site, boolean write) {
-    String role = access.require(jwt, tenant, false).role();
-    if (!Set.of("ADMIN", "TRANSPORT").contains(role)
-        && (write || !Set.of("AUDITOR", "PLANNER").contains(role)))
-      throw new ResponseStatusException(FORBIDDEN);
-    return sites.require(jwt, tenant, site, false);
-  }
-
   private int offset(int page) {
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
     return page * 50;
@@ -192,7 +180,7 @@ class Fleet {
       @RequestParam(required = false) Instant startsAt,
       @RequestParam(required = false) Instant endsAt,
       @RequestParam(defaultValue = "0") int page) {
-    authorize(jwt, tenant, siteId, false);
+    access.require(jwt, tenant, siteId, false);
     String order = " and kind=? order by code limit 50 offset ?";
     if (startsAt != null || endsAt != null) {
       if (startsAt == null
@@ -220,7 +208,7 @@ class Fleet {
       @PathVariable UUID id,
       @RequestParam UUID siteId,
       @RequestParam(defaultValue = "0") int page) {
-    authorize(jwt, tenant, siteId, false);
+    access.require(jwt, tenant, siteId, false);
     resource(tenant, siteId, id);
     return db.sql(CALENDAR + " order by starts_at desc,id limit 50 offset ?")
         .params(tenant, siteId, id, offset(page))
@@ -245,7 +233,7 @@ class Fleet {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @RequestHeader("Idempotency-Key") UUID key,
       @Valid @RequestBody RegisterResource r) {
-    var actor = authorize(jwt, tenant, r.siteId, true);
+    var actor = access.require(jwt, tenant, r.siteId, true);
     var v = r.vehicle;
     if ((r.kind == ResourceKind.VEHICLE) != (v != null))
       throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
@@ -338,7 +326,7 @@ class Fleet {
       @RequestHeader("Idempotency-Key") UUID key,
       @PathVariable UUID id,
       @Valid @RequestBody BookInterval r) {
-    var actor = authorize(jwt, tenant, r.siteId, true);
+    var actor = access.require(jwt, tenant, r.siteId, true);
     return journal.run(
         tenant,
         actor,
@@ -399,7 +387,7 @@ class Fleet {
       @PathVariable UUID id,
       @PathVariable UUID entry,
       @Valid @RequestBody CancelInterval r) {
-    var actor = authorize(jwt, tenant, r.siteId, true);
+    var actor = access.require(jwt, tenant, r.siteId, true);
     return journal.run(
         tenant,
         actor,
