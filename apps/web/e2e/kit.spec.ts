@@ -246,6 +246,7 @@ if (
         version: version++,
         reason,
       });
+      const minimumCycleEnd = Date.now() + 20000;
       const inProgress = await scene();
       const machine = [...inProgress.byId.values()].find(
         (m) => m.metadataRef === task.machine,
@@ -265,7 +266,9 @@ if (
           .screenshot({ path: "../../.local/kit-progress.png" });
       await expect
         .poll(() => Date.now(), { timeout: 35000, intervals: [250, 500] })
-        .toBeGreaterThanOrEqual(Date.parse(task.endsAt));
+        .toBeGreaterThanOrEqual(
+          Math.max(minimumCycleEnd, Date.parse(task.endsAt)),
+        );
       await supervisor.create(path + "/report", {
         action: "FINISH",
         stepId: task.id,
@@ -295,6 +298,14 @@ if (
     await checkRevision(pending.revision);
     await expect(detail).toContainText("Nenhuma operação alocada");
     const trace = await status();
+    expect(trace.indicators).toMatchObject({
+      oee: null,
+      quality: null,
+      issue: "PENDING_QUALITY",
+      plannedUnits: 20,
+      idealMs: 40000,
+      pausedMs: 0,
+    });
     expect(trace.output).toMatchObject({
       good: 20,
       verdict: "PENDING",
@@ -336,6 +347,46 @@ if (
     expect(await balances("KIT-A")).toMatchObject([
       { lot, physical: 20, blocked: 0, available: 20 },
     ]);
+    const indicators = (await status()).indicators;
+    expect(indicators).toMatchObject({
+      availability: 1,
+      quality: 1,
+      accepted: 20,
+      scrap: 0,
+      issue: null,
+    });
+    expect(indicators.oee).toBeGreaterThan(0);
+    expect(indicators.oee).toBeCloseTo(40000 / indicators.runMs, 10);
+    expect(indicators.machines).toHaveLength(2);
+    const net = indicators.machines.reduce(
+      (sum: number, m: Required<Model["MachineUse"]>) =>
+        sum + m.calendarMs - m.downtimeMs,
+      0,
+    );
+    expect(indicators.utilization).toBeCloseTo(indicators.runMs / net, 10);
+    expect(indicators.leadMs).toBeGreaterThanOrEqual(indicators.elapsedMs);
+    console.log(
+      "MFG-06 KIT-A",
+      indicators.runMs,
+      "ms ativos",
+      net,
+      "ms líquidos, utilização",
+      indicators.utilization,
+      "OEE",
+      indicators.oee,
+    );
+    await checkRevision((await scene()).revision);
+    await button("Programar fábrica");
+    await button("Consultar OP-KIT-A");
+    const metrics = page.getByRole("region", { name: "Indicadores da ordem" });
+    await expect(metrics).toContainText(
+      indicators.oee.toLocaleString("pt-BR", {
+        style: "percent",
+        maximumFractionDigits: 2,
+      }),
+    );
+    await metrics.getByText(/Origem, perdas/).click();
+    await metrics.screenshot({ path: "../../.local/kit-metrics.png" });
     const inspected = await scene();
     expect(inspected.totals).toEqual({
       pending: 0,
@@ -343,7 +394,7 @@ if (
       failed: 0,
       scrap: 0,
     });
-    await checkRevision(inspected.revision);
+
     expect(
       normalize(
         await read(scenePath + "&revision=" + booking.revision),
