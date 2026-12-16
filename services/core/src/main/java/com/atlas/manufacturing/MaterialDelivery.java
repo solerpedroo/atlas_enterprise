@@ -44,7 +44,7 @@ class MaterialDelivery {
       UUID causationId,
       Calculation payload) {}
 
-  record RequestState(String state, int horizon, UUID responseEvent, UUID actor) {}
+  record RequestState(String state, int horizon, UUID responseEvent, UUID actor, String snapshot) {}
 
   @RabbitListener(queues = "atlas.material.result")
   @Transactional
@@ -71,7 +71,7 @@ class MaterialDelivery {
     var run =
         db.sql(
                 """
-     select r.state,r.horizon,r.response_event,r.actor from material_run r join domain_outbox o
+     select r.state,r.horizon,r.response_event,r.actor,o.payload->>'snapshot' snapshot from material_run r join domain_outbox o
      on o.tenant_id=r.tenant_id and r.request_event=o.event_id
      where r.tenant_id=? and r.id=? and r.input_hash=? and r.request_event=? and o.correlation_id=?
      for update of r
@@ -82,6 +82,7 @@ class MaterialDelivery {
     if (e.eventId.equals(run.responseEvent) || run.state.equals("TIMED_OUT")) return;
     if (!run.state.equals("QUEUED")) throw new IllegalArgumentException("terminal job");
     validate(payload, run.horizon);
+    MaterialBalance.verify(json.readValue(run.snapshot, MaterialBalance.Snapshot.class), payload);
     String state =
         payload.reason() == null
             ? "SUCCEEDED"
