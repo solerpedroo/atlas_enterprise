@@ -45,3 +45,24 @@ BEGIN
  THEN RAISE EXCEPTION 'warehouse capacity mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT action,count(*) decisions,sum(quantity) units FROM putaway_choice GROUP BY action ORDER BY action;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM receiving_balance b LEFT JOIN putaway_task t USING(tenant_id,site_id,stock_id) WHERE t.id IS NULL)
+ OR EXISTS(SELECT FROM putaway_task t WHERE t.version<>1+(SELECT count(*) FROM putaway_choice a WHERE a.tenant_id=t.tenant_id AND a.task_id=t.id))
+ OR EXISTS(SELECT FROM putaway_choice a JOIN putaway_task t ON t.tenant_id=a.tenant_id AND t.id=a.task_id
+  JOIN transfer x ON x.tenant_id=a.tenant_id AND x.id=a.transfer_id
+  JOIN stock s ON s.tenant_id=x.tenant_id AND s.id=x.source
+  WHERE x.source<>t.stock_id OR x.destination<>a.destination OR x.quantity<>a.quantity OR x.arrived<>a.quantity
+  OR (SELECT count(*) FROM stock_movement m WHERE m.tenant_id=a.tenant_id AND m.reference=x.id)<>2
+  OR NOT EXISTS(SELECT FROM stock_movement m WHERE m.tenant_id=a.tenant_id AND m.reference=x.id AND m.stock_id=x.source
+    AND m.kind='TRANSFER_OUT' AND m.physical_delta=-a.quantity)
+  OR NOT EXISTS(SELECT FROM stock_movement m JOIN stock d ON d.tenant_id=m.tenant_id AND d.id=m.stock_id
+    WHERE m.tenant_id=a.tenant_id AND m.reference=x.id AND d.location_id=a.destination AND d.site_id=t.site_id
+    AND d.lot_id=s.lot_id AND m.kind='TRANSFER_IN' AND m.physical_delta=a.quantity))
+ THEN RAISE EXCEPTION 'putaway conservation failure'; END IF;
+END $$;
+SQL
