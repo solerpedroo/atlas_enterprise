@@ -71,7 +71,13 @@ class Factory {
       @NotEmpty @Size(max = 32) List<@NotNull @Valid RoutingStep> steps,
       @NotBlank @Size(max = 200) String reason) {}
 
-  record Resource(String code, String center, int capacity, String family, List<Shift> shifts) {}
+  record Resource(
+      String code,
+      String center,
+      int capacity,
+      String family,
+      List<Shift> shifts,
+      int capacityVersion) {}
 
   record Stop(
       UUID id, String machine, String kind, Instant startsAt, Instant endsAt, String reason) {}
@@ -163,7 +169,7 @@ class Factory {
               return true;
             });
     return db.sql(
-            "select code,center,capacity,family from machine where tenant_id=? and site_id=? order by code")
+            "select code,center,capacity,family,capacity_version from machine where tenant_id=? and site_id=? order by code")
         .params(tenant, site)
         .query(
             (rs, n) ->
@@ -172,11 +178,16 @@ class Factory {
                     rs.getString(2),
                     rs.getInt(3),
                     rs.getString(4),
-                    shifts.getOrDefault(rs.getString(1), List.of())))
+                    shifts.getOrDefault(rs.getString(1), List.of()),
+                    rs.getInt(5)))
         .list();
   }
 
   List<Ticket> orders(UUID tenant, UUID site, int page, List<UUID> selected) {
+    return orders(tenant, site, page, selected, false);
+  }
+
+  List<Ticket> orders(UUID tenant, UUID site, int page, List<UUID> selected, boolean released) {
     var query =
         db.sql(
                 """
@@ -187,11 +198,11 @@ class Factory {
   """
                     + (selected == null
                         ? " order by w.due_at,w.code limit 50 offset :offset"
-                        : " and w.id in (:ids) and w.stage='DRAFT' and p.active order by w.code"))
+                        : " and w.id in (:ids) and w.stage=:stage and p.active order by w.code"))
             .param("tenant", tenant)
             .param("site", site);
     if (selected == null) query.param("offset", page * 50);
-    else query.param("ids", selected);
+    else query.param("ids", selected).param("stage", released ? "RELEASED" : "DRAFT");
     var rows =
         query
             .query(
@@ -337,6 +348,7 @@ class Factory {
                   .query(UUID.class)
                   .optional()
                   .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+          impact(tenant, r.siteId, id, actor, r.machine, r.kind, r.reason, r.startsAt, r.endsAt);
           return event(tenant, key, id, r.siteId, "MachineStopped", r.machine);
         });
   }
@@ -395,5 +407,89 @@ class Factory {
                 .update();
           return event(tenant, key, id, r.siteId, "WorkOrderCreated", r.code);
         });
+  }
+
+  record CapacityChange(
+      @NotNull UUID siteId,
+      @NotNull @Pattern(regexp = CODE) String machine,
+      @Positive int version,
+      @Min(1) @Max(1000000) int capacity,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  @PostMapping("/capacity")
+  Journal.Receipt changeCapacity(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @Valid @RequestBody CapacityChange r) {
+    var actor = authorize(jwt, tenant, r.siteId, Permission.OPERATE);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "CapacityChanged",
+        r.reason,
+        r,
+        () -> {
+          zone(tenant, r.siteId, true);
+          var before =
+              db.sql(
+                      "select capacity from machine where tenant_id=? and site_id=? and code=? and capacity_version=? for update")
+                  .params(tenant, r.siteId, r.machine, r.version)
+                  .query(Integer.class)
+                  .optional()
+                  .orElseThrow(() -> new ResponseStatusException(CONFLICT));
+          if (before == r.capacity) throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
+          db.sql(
+                  "update machine set capacity=?,capacity_version=capacity_version+1 where tenant_id=? and site_id=? and code=?")
+              .params(r.capacity, tenant, r.siteId, r.machine)
+              .update();
+          var id = UUID.randomUUID();
+          impact(tenant, r.siteId, id, actor, r.machine, "CAPACITY", r.reason, null, null);
+          event(tenant, key, id, r.siteId, "CapacityChanged", r.machine);
+          return new Journal.Change(id, before, r);
+        });
+  }
+
+  private void impact(
+      UUID tenant,
+      UUID site,
+      UUID id,
+      UUID actor,
+      String machine,
+      String cause,
+      String reason,
+      Instant start,
+      Instant end) {
+    db.sql(
+            """
+      with impacted as (
+       select distinct w.id,w.stage from machine_booking b join work_order w on w.tenant_id=b.tenant_id and w.id=b.order_id
+       left join operation_execution x on x.tenant_id=b.tenant_id and x.step_id=b.step_id
+       where b.tenant_id=? and b.site_id=? and b.machine=? and w.stage in ('RELEASED','PAUSED','IN_PROGRESS') and x.finished_at is null
+       and (tstzrange(b.starts_at,b.ends_at,'[)') && tstzrange(?::timestamptz,?::timestamptz,'[)')
+        or (x.started_at is not null and x.started_at<coalesce(?::timestamptz,'infinity')))
+      )
+      insert into factory_replan(tenant_id,id,site_id,machine,actor,cause,reason,affected,frozen,status)
+      select ?,?,?,?,?,?,?,array(select id from impacted where stage='RELEASED' order by id),
+       array(select id from impacted where stage<>'RELEASED' order by id),
+       case when exists(select from impacted where stage='RELEASED') then 'PENDING' else 'REVIEW' end
+       where exists(select from impacted)
+      """)
+        .params(
+            tenant,
+            site,
+            machine,
+            start == null ? null : start.atOffset(ZoneOffset.UTC),
+            end == null ? null : end.atOffset(ZoneOffset.UTC),
+            end == null ? null : end.atOffset(ZoneOffset.UTC),
+            tenant,
+            id,
+            site,
+            machine,
+            actor,
+            cause,
+            reason)
+        .update();
   }
 }
