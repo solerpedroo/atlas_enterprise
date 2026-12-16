@@ -41,12 +41,12 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | MFG-04 | 3 | V19, V21, Execution, WorkDetail | execution, kit | scripts/accept-production | PASS | [kit](evidence/wave-03/production-118755e.txt), [ocorrência](evidence/wave-03/production-failure.png), [reinspeção](evidence/wave-03/rework.png) | 118755e | Inspeção, genealogia, retrabalho, descarte e concorrência |
 | MFG-05 | 3 | V17–22, Factory, Schedules, ShopCalendar, Gantt | schedule, execution, release | scripts/accept-production | PASS | [ensaio](evidence/wave-03/production-118755e.txt), [realocação](evidence/wave-03/replanning.png) | 118755e | Falha com operação fixa, manutenção com alternativa e capacidade inviável |
 | MFG-06 | 3 | ProductionMetrics.java, ProductionMetrics.tsx | ProductionMetricsTest, kit, execution | scripts/accept-production | IN_PROGRESS | [indicadores](evidence/wave-03/kit-metrics.png), [clone](evidence/wave-03/production-118755e.txt) | 118755e | Por ordem, com utilização ponderada por janela líquida e OEE de primeira passagem |
-| WMS-01 | 4 | — | — | — | NOT_STARTED | — | — | — |
+| WMS-01 | 4 | V23, Warehouse, WarehouseEditor | WarehouseIT, warehouse.spec | scripts/test-ledger e scripts/browser -g WMS-01 | PASS | [ensaio](evidence/wave-04/layout-9d45d4b.txt), [planta](evidence/wave-04/warehouse-layout.png), [lotes](evidence/wave-04/warehouse-stock.png) | 9d45d4b | Geometria, massa, volume, SKU e capacidade entre lotes concorrentes |
 | WMS-02 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-03 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-04 | 4 | — | — | — | NOT_STARTED | — | — | — |
 | WMS-05 | 4 | — | — | — | NOT_STARTED | — | — | — |
-| WMS-06 | 4 | — | — | — | NOT_STARTED | — | — | — |
+| WMS-06 | 4 | Warehouse | warehouse.spec | scripts/browser -g WMS-01 | IN_PROGRESS | [ocupação](evidence/wave-04/warehouse-stock.png) | 9d45d4b | Por endereço com tabela e filtros. Faltam indicadores de tarefas e divergências |
 | TMS-01 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TMS-02 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TMS-03 | 5 | — | — | — | NOT_STARTED | — | — | — |
@@ -90,7 +90,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ALG-09 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-01 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-02 | 3 | V20, FactoryScene, ShopFloor, FactoryTwin | FactoryIT, factoryScene.test, scene.spec, kit.spec | scripts/accept-production | IN_PROGRESS | [3D](evidence/wave-03/factory-scene.png), [tabela](evidence/wave-03/factory-fallback.png), [fila](evidence/wave-03/kit-progress.png) | 118755e | Calendário, SSE, seleção, histórico e recarga. Pendentes transferências e desempenho da cena |
-| TWIN-03 | 4 | — | — | — | NOT_STARTED | — | — | — |
+| TWIN-03 | 4 | Warehouse, WarehouseEditor | warehouse.spec | scripts/browser -g WMS-01 | IN_PROGRESS | [planta](evidence/wave-04/warehouse-layout.png) | 9d45d4b | Planta 2D e tabela com níveis, seleção, busca e ocupação. Faltam cena 3D e trajetos |
 | TWIN-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-05 | 6 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-06 | 8 | — | — | — | NOT_STARTED | — | — | — |
