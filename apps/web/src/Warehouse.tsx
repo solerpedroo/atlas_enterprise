@@ -14,7 +14,13 @@ import { WarehouseEditor, kinds, climates } from "./WarehouseEditor";
 import "./warehouse.css";
 
 type Model = components["schemas"];
-import { cube, load, warehouseScene, type Place } from "./warehouseScene";
+import {
+  cube,
+  load,
+  occupancyBand,
+  warehouseScene,
+  type Place,
+} from "./warehouseScene";
 const WarehouseTwin = lazy(() => import("./WarehouseTwin"));
 const fmt = (value: number) =>
   value.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
@@ -22,16 +28,7 @@ const kg = (g: number) => fmt(g / 1000) + " kg";
 function tint(b: Place) {
   if (b.kind === "AISLE") return "aisle";
   if (b.kind === "DOCK") return "dock";
-  const ratio = load(b);
-  return ratio >= 0.9
-    ? "full"
-    : ratio >= 0.75
-      ? "wh-high"
-      : ratio >= 0.5
-        ? "wh-mid"
-        : b.lots
-          ? "used"
-          : "wh-vacant";
+  return occupancyBand(load(b));
 }
 function Inspector({
   tenant,
