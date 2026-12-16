@@ -161,6 +161,63 @@
                 ],
                 "type": "object"
             },
+            "Bucket": {
+                "properties": {
+                    "allocated": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "baseline": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "confirmed": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "day": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "independent": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "overdue": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "plan": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "plannedReceipts": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "remaining": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "requirement": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "shortage": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "usable": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "DebitNote": {
                 "properties": {
                     "document": {
@@ -435,6 +492,27 @@
                 "required": [
                     "page"
                 ],
+                "type": "object"
+            },
+            "History": {
+                "properties": {
+                    "day": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "forecast": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "observed": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             },
             "Incoming": {
@@ -1088,6 +1166,47 @@
                 },
                 "type": "object"
             },
+            "Projection": {
+                "properties": {
+                    "buckets": {
+                        "items": {
+                            "$ref": "#/components/schemas/Bucket"
+                        },
+                        "type": "array"
+                    },
+                    "comparisons": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "history": {
+                        "items": {
+                            "$ref": "#/components/schemas/History"
+                        },
+                        "type": "array"
+                    },
+                    "horizon": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "mae": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "today": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "wape": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "window": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Purchase": {
                 "properties": {
                     "destination": {
@@ -1233,6 +1352,54 @@
                     "productId",
                     "reason",
                     "supplierId"
+                ],
+                "type": "object"
+            },
+            "Reading": {
+                "properties": {
+                    "day": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "enum": [
+                            "OBSERVED",
+                            "PLAN"
+                        ],
+                        "type": "string"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "minimum": 0,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "day",
+                    "kind",
+                    "productId",
+                    "quantity",
+                    "reason",
+                    "siteId"
                 ],
                 "type": "object"
             },
@@ -1961,6 +2128,133 @@
                 },
                 "tags": [
                     "journal"
+                ]
+            }
+        },
+        "/api/v1/demand": {
+            "get": {
+                "operationId": "project",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "productId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "window",
+                        "required": false,
+                        "schema": {
+                            "default": 7,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "horizon",
+                        "required": false,
+                        "schema": {
+                            "default": 14,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "history",
+                        "required": false,
+                        "schema": {
+                            "default": 28,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Projection"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "demand"
+                ]
+            },
+            "post": {
+                "operationId": "record",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Reading"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "demand"
                 ]
             }
         },
