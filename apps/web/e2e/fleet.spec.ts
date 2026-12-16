@@ -20,9 +20,11 @@ test("TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente", asyn
   const reason = "Agenda logística de laboratório";
   const prefix = "A-" + crypto.randomUUID().slice(0, 8).toUpperCase();
   const query = "?siteId=" + siteId;
-  const list = async (kind: string, code: string) => {
+  const list = async (kind: string, code: string, period = "") => {
     for (let p = 0; p < 100; p++) {
-      const r = await api.get(path + query + "&kind=" + kind + "&page=" + p);
+      const r = await api.get(
+        path + query + "&kind=" + kind + "&page=" + p + period,
+      );
       expect(r.status(), await r.text()).toBe(200);
       const rows: Required<M["FleetResource"]>[] = await r.json();
       const found = rows.find((b) => b.code === code);
@@ -92,10 +94,26 @@ test("TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente", asyn
     breakEnd: at(20),
     reason,
   };
+  const during = (from: number, to: number) =>
+    "&" + new URLSearchParams({ startsAt: at(from), endsAt: at(to) });
+  const driverStatus = async (from: number, to: number) =>
+    (await list("DRIVER", driver.code, during(from, to))).availability;
+  for (const invalid of [
+    "&startsAt=" + at(1),
+    "&endsAt=" + at(1),
+    during(1, 1),
+    during(5, 4),
+    during(0, 1441),
+  ]) {
+    expect(
+      (await api.get(path + query + "&kind=DRIVER" + invalid)).status(),
+    ).toBe(400);
+  }
   for (const invalid of [
     { kind: "MAINTENANCE" },
     { breakEnd: null },
     { breakStart: at(-150) },
+    { breakEnd: at(20).replace("Z", "000001Z") },
     { endsAt: at(1441) },
   ]) {
     const r = await api.post(calendar, { ...shift, ...invalid });
@@ -110,6 +128,10 @@ test("TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente", asyn
     availability: "BREAK",
     version: 2,
   });
+  expect(await driverStatus(-120, -10)).toBe("AVAILABLE");
+  expect(await driverStatus(-11, 21)).toBe("BREAK");
+  expect(await driverStatus(20, 280)).toBe("AVAILABLE");
+  expect(await driverStatus(279, 281)).toBe("OFF_SHIFT");
   expect((await api.post(calendar, { ...shift, version: 2 })).status()).toBe(
     409,
   );
@@ -123,9 +145,12 @@ test("TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente", asyn
     reason,
   };
   const next = await api.create(calendar, future);
+  expect(await driverStatus(280, 400)).toBe("AVAILABLE");
+  expect(await driverStatus(279, 281)).toBe("OFF_SHIFT");
   const cancel = calendar + "/" + next + "/cancel";
   const revoke = { siteId, version: 3, reason };
   await api.create(cancel, revoke);
+  expect(await driverStatus(280, 400)).toBe("OFF_SHIFT");
   expect((await api.post(cancel, { ...revoke, version: 4 })).status()).toBe(
     409,
   );
@@ -141,6 +166,8 @@ test("TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente", asyn
     availability: "ABSENCE",
     version: 5,
   });
+  expect(await driverStatus(-5, 65)).toBe("ABSENCE");
+  expect(await driverStatus(60, 280)).toBe("AVAILABLE");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Transporte");
@@ -198,7 +225,24 @@ test("TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente", asyn
     version: 2,
   });
   await page.locator(".fleet").screenshot({ path: "../../.local/fleet29.png" });
+  const period = page.getByRole("region", { name: "Disponibilidade da frota" });
+  await period.getByLabel("De (").fill(await local(125));
+  await period.getByLabel("Até (").fill(await local(120));
+  await click("Consultar intervalo");
+  await expect(period.getByRole("alert")).toBeVisible();
+  await period.getByLabel("Até (").fill(await local(150));
+  await click("Consultar intervalo");
+  await expect(row).toContainText("Disponível");
+  expect(
+    (await list("VEHICLE", vehicle.code, during(-10, 130))).availability,
+  ).toBe("MAINTENANCE");
   await click("Motoristas");
+  const driverRow = page.getByRole("row").filter({ hasText: driver.code });
+  await expect(driverRow).toContainText("Disponível");
+  await expect(
+    page.getByRole("columnheader", { name: "No intervalo" }),
+  ).toBeVisible();
+  await click("Ver agora");
   await click("Agenda de " + driver.code);
   await expect(
     page.getByRole("row").filter({ hasText: driver.code }),
@@ -233,7 +277,7 @@ test("TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente", asyn
     "TMS-01",
     id,
     vehicleId,
-    "turno 200/409, pausa, ausência, cancelamento, manutenção, 8,1 m³, permissão 403, isolamento 404.",
+    "turno 200/409, pausa, ausência, cancelamento, manutenção, intervalo contínuo e limites, 8,1 m³, permissão 403, isolamento 404.",
   );
 });
 
