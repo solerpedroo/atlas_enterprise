@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useRef, useState, lazy, Suspense } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "./session";
 import { useLocations } from "./Network";
 import type { components } from "./schema";
 import type { Membership } from "./Jobs";
+const Demand = lazy(() => import("./Demand"));
 type Model = components["schemas"];
 type Summary = Required<Model["Summary"]>;
 type Detail = {
@@ -356,6 +357,8 @@ function Inspector({
 export default function Orders({ member }: { member: Membership }) {
   const tenant = member.tenantId;
   const admin = member.role === "ADMIN";
+  const [planning, showPlanning] = useState(false);
+  const canPlan = ["ADMIN", "PLANNER", "AUDITOR"].includes(member.role);
   const portal = member.role === "CUSTOMER";
   const [page, go] = useState(0);
   const [search, filter] = useState("");
@@ -406,6 +409,12 @@ export default function Orders({ member }: { member: Membership }) {
     },
   });
   const failure = list.error ?? detail.error;
+  if (planning && canPlan)
+    return (
+      <Suspense fallback={<p>Carregando demanda…</p>}>
+        <Demand member={member} back={() => showPlanning(false)} />
+      </Suspense>
+    );
   return (
     <>
       <div className="heading">
@@ -415,18 +424,25 @@ export default function Orders({ member }: { member: Membership }) {
           </p>
           <h1>{portal ? "Meus pedidos" : "Pedidos"}</h1>
         </div>
-        {admin && (
-          <button
-            className="primary"
-            disabled={save.isPending}
-            onClick={() => {
-              add(!adding);
-              save.reset();
-            }}
-          >
-            {adding ? "Fechar rascunho" : "Novo pedido"}
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {canPlan && !adding && (
+            <button onClick={() => showPlanning(true)}>
+              Demanda e previsão
+            </button>
+          )}
+          {admin && (
+            <button
+              className="primary"
+              disabled={save.isPending}
+              onClick={() => {
+                add(!adding);
+                save.reset();
+              }}
+            >
+              {adding ? "Fechar rascunho" : "Novo pedido"}
+            </button>
+          )}
+        </div>
       </div>
       {save.error && <p role="alert">{save.error.message}</p>}
       {adding ? (
