@@ -1,0 +1,9 @@
+# 025 · Indicadores da ordem encerrada
+
+A leitura da ordem inclui indicadores no mesmo snapshot transacional do detalhe. O período de fabricação vai da liberação ao fechamento. O tempo planejado soma janelas reservadas, incluindo preparação. O realizado soma os intervalos entre início e fim apontados. O tempo ativo desconta as pausas acumuladas em milissegundos. O tempo ideal soma segundos por unidade de cada operação multiplicados pela quantidade planejada. A quantidade encerrada é conciliada com a planejada.
+
+A utilização atribuída à ordem divide o tempo ativo em cada recurso pelo tempo de turno disponível entre o primeiro início e o último fim da rota. As janelas locais usam a zona da fábrica. Os intervalos sobrepostos são unidos antes de subtrair paradas. A agregação divide as somas dos numeradores e denominadores. Isso mede a parcela usada pela ordem. A utilização geral da fábrica exige combinar todas as ordens de um período.
+
+O OEE da ordem usa o produto de três razões. A disponibilidade divide o tempo ativo pelo realizado. O desempenho divide o tempo ideal pelo ativo. A qualidade divide unidades aprovadas na primeira inspeção pelas unidades produzidas. O tempo de preparação afeta o desempenho. A reprovação integral produz qualidade zero e uma inspeção pendente mantém o valor indefinido. Uma reinspeção posterior não apaga a perda inicial.
+
+A tela mostra N/A para OEE sem inspeção, sem denominador válido, com tempo ideal acima do registrado, intervalo de execução fora dos turnos ou sobreposto a uma parada, ou calendário de mais de 365 dias. O cálculo é conservador quando há pausas, pois a fonte acumula sua duração e não distingue o trecho exato de sobreposição com uma parada. Nenhuma taxa acima de 100% é truncada para aparentar consistência. Os resultados dependem dos apontamentos e dos calendários consultados. São recalculados na leitura.
