@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { components } from "./schema";
 import { api } from "./session";
 type Model = components["schemas"];
-export type Place = Required<Model["WarehousePlace"]>;
+import type { Place } from "./warehouseScene";
 type Dimensions = Required<Model["Dimensions"]>;
 export const kinds: Record<string, string> = {
   BIN: "Posição",
@@ -136,7 +136,7 @@ export function WarehouseEditor({
             <select
               value={kind}
               disabled={!!place}
-              onChange={(e) => choose(e.target.value)}
+              onChange={(e) => choose(e.target.value as Place["kind"])}
             >
               {Object.entries(kinds).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -148,7 +148,7 @@ export function WarehouseEditor({
           {text("area", "Zona do endereço", place?.area)}
           {kind === "BIN" && (
             <>
-              {text("rack", "Rack", place?.rack)}
+              {text("rack", "Rack", place?.rack ?? undefined)}
               {number("tier", "Nível", place?.tier ?? 1, 1, 100)}
             </>
           )}
