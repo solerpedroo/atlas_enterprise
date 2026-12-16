@@ -404,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturing/factory/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeCapacity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manufacturing/factory/machines": {
         parameters: {
             query?: never;
@@ -622,6 +638,22 @@ export interface paths {
         get: operations["schedules"];
         put?: never;
         post: operations["schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manufacturing/schedules/disruptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["disruptions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1258,6 +1290,16 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        CapacityChange: {
+            /** Format: int32 */
+            capacity?: number;
+            machine: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
+        };
         Choice: {
             machine?: string;
             /** Format: int32 */
@@ -1342,6 +1384,22 @@ export interface components {
             lines?: components["schemas"]["Line"][];
             order?: components["schemas"]["Summary"];
             timeline?: components["schemas"]["Event"][];
+        };
+        Disruption: {
+            /** Format: int32 */
+            affected?: number;
+            cause?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int32 */
+            frozen?: number;
+            /** Format: uuid */
+            id?: string;
+            machine?: string;
+            reason?: string;
+            /** Format: uuid */
+            runId?: string;
+            status?: string;
         };
         Draft: {
             /** Format: uuid */
@@ -2141,6 +2199,8 @@ export interface components {
         Resource: {
             /** Format: int32 */
             capacity?: number;
+            /** Format: int32 */
+            capacityVersion?: number;
             center?: string;
             code?: string;
             family?: string;
@@ -2255,6 +2315,8 @@ export interface components {
             inputHash?: string;
             /** Format: date-time */
             origin?: string;
+            /** Format: uuid */
+            repairId?: string;
             /** Format: int32 */
             revision?: number;
             /** Format: uuid */
@@ -3361,6 +3423,33 @@ export interface operations {
             };
         };
     };
+    changeCapacity: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapacityChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
     addMachine: {
         parameters: {
             query?: never;
@@ -3812,6 +3901,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ScheduleJob"];
+                };
+            };
+        };
+    };
+    disruptions: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Disruption"][];
                 };
             };
         };
