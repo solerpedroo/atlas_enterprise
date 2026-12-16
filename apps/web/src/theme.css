@@ -358,3 +358,19 @@ dd {
     grid-template-columns: 1fr;
   }
 }
+.demand-filters {
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+}
+.demand-table :is(th, td) {
+  padding: 0.8rem 0.9rem;
+  text-align: right;
+}
+.demand-table :is(th, td):first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+.demand-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
