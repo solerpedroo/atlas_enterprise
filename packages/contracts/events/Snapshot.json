@@ -1,0 +1,246 @@
+{
+  "$defs": {
+    "Demand": {
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "exclusiveMaximum": 366,
+          "minimum": 0,
+          "title": "Day",
+          "type": "integer"
+        },
+        "required": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Required",
+          "type": "integer"
+        },
+        "scheduled": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Scheduled",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "day",
+        "required",
+        "scheduled"
+      ],
+      "title": "Demand",
+      "type": "object"
+    },
+    "Lot": {
+      "additionalProperties": false,
+      "properties": {
+        "free": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Free",
+          "type": "integer"
+        },
+        "lastDay": {
+          "maximum": 366,
+          "minimum": 0,
+          "title": "Lastday",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "free",
+        "lastDay"
+      ],
+      "title": "Lot",
+      "type": "object"
+    },
+    "Material": {
+      "additionalProperties": false,
+      "properties": {
+        "demand": {
+          "items": {
+            "$ref": "#/$defs/Demand"
+          },
+          "maxItems": 366,
+          "title": "Demand",
+          "type": "array"
+        },
+        "leadDays": {
+          "maximum": 3650,
+          "minimum": 0,
+          "title": "Leaddays",
+          "type": "integer"
+        },
+        "lots": {
+          "items": {
+            "$ref": "#/$defs/Lot"
+          },
+          "maxItems": 367,
+          "title": "Lots",
+          "type": "array"
+        },
+        "minimum": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Minimum",
+          "type": "integer"
+        },
+        "multiple": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Multiple",
+          "type": "integer"
+        },
+        "offerId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Offerid"
+        },
+        "productId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Productid"
+        },
+        "recipes": {
+          "items": {
+            "$ref": "#/$defs/Recipe"
+          },
+          "maxItems": 366,
+          "title": "Recipes",
+          "type": "array"
+        },
+        "safety": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Safety",
+          "type": "integer"
+        },
+        "sku": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Sku",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku",
+        "leadDays",
+        "safety",
+        "minimum",
+        "multiple",
+        "lots",
+        "demand",
+        "recipes"
+      ],
+      "title": "Material",
+      "type": "object"
+    },
+    "Recipe": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "maxProperties": 100,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z0-9._-]+$": {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "title": "Components",
+          "type": "object"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "start": {
+          "exclusiveMaximum": 366,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "yieldBps": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Yieldbps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "yieldBps",
+        "components"
+      ],
+      "title": "Recipe",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "horizon": {
+      "maximum": 366,
+      "minimum": 1,
+      "title": "Horizon",
+      "type": "integer"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/Material"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    },
+    "seed": {
+      "maximum": 999999999,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "start": {
+      "format": "date",
+      "title": "Start",
+      "type": "string"
+    },
+    "timeLimitMs": {
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Timelimitms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "start",
+    "horizon",
+    "seed",
+    "timeLimitMs",
+    "items"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}
