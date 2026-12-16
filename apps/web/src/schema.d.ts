@@ -813,7 +813,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel"];
+        post: operations["cancel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1134,6 +1134,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["configure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/docks/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/docks/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["slots"];
+        put?: never;
+        post: operations["open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/docks/slots/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/docks/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["visits"];
+        put?: never;
+        post: operations["book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/docks/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/docks/visits/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/docks/visits/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["scan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1579,6 +1691,16 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        CheckItem: {
+            /** Format: int64 */
+            grossG?: number;
+            kind?: string;
+            location?: string;
+            /** Format: uuid */
+            unitId?: string;
+            /** Format: date-time */
+            verifiedAt?: string;
+        };
         Choice: {
             machine?: string;
             /** Format: int32 */
@@ -1690,6 +1812,75 @@ export interface components {
             runId?: string;
             status?: string;
         };
+        DockAction: {
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        DockOrder: {
+            destination?: string;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: int64 */
+            orderVersion?: number;
+            /** Format: int32 */
+            packages?: number;
+            /** Format: date */
+            promisedOn?: string;
+            /** Format: date-time */
+            validUntil?: string;
+            /** Format: int64 */
+            volumeMm3?: number;
+        };
+        DockSlot: {
+            cancelled?: boolean;
+            dock?: string;
+            /** Format: uuid */
+            dockId?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            maxGrossG?: number;
+            /** Format: int64 */
+            maxVolumeMm3?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: int32 */
+            version?: number;
+            /** Format: uuid */
+            visitId?: string;
+        };
+        DockVisit: {
+            destination?: string;
+            dock?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: int32 */
+            packages?: number;
+            /** Format: uuid */
+            slotId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            state?: string;
+            /** Format: int32 */
+            verified?: number;
+            /** Format: int32 */
+            version?: number;
+            /** Format: int64 */
+            volumeMm3?: number;
+        };
         Draft: {
             /** Format: uuid */
             customerId: string;
@@ -1711,6 +1902,19 @@ export interface components {
             aisle?: number;
             /** Format: int32 */
             b?: number;
+        };
+        Enqueue: {
+            /** Format: uuid */
+            orderId: string;
+            /** Format: int64 */
+            orderVersion?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            slotId: string;
+            /** Format: int32 */
+            slotVersion?: number;
         };
         Entry: {
             action?: string;
@@ -3093,6 +3297,21 @@ export interface components {
             /** Format: int32 */
             start?: number;
         };
+        SlotRequest: {
+            /** Format: uuid */
+            dockId: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int64 */
+            maxGrossG?: number;
+            /** Format: int64 */
+            maxVolumeMm3?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: date-time */
+            startsAt: string;
+        };
         Smoke: {
             massesG: number[];
         };
@@ -3337,6 +3556,14 @@ export interface components {
             durationS?: number;
             reason: string;
             /** Format: int64 */
+            version?: number;
+        };
+        VerifyUnit: {
+            code: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
             version?: number;
         };
         WarehouseLayout: {
@@ -5022,7 +5249,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancel_1: {
         parameters: {
             query?: never;
             header: {
@@ -5684,6 +5911,248 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Schedule"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    orders: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DockOrder"][];
+                };
+            };
+        };
+    };
+    slots: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DockSlot"][];
+                };
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlotRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    close: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DockAction"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    visits: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DockVisit"][];
+                };
+            };
+        };
+    };
+    book: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Enqueue"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    items: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckItem"][];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DockAction"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    scan: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyUnit"];
             };
         };
         responses: {
