@@ -1,0 +1,137 @@
+.warehouse,
+.wh-split,
+.wh-info {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.wh-split {
+  grid-template-columns: minmax(0, 1.85fr) minmax(325px, 1fr);
+  align-items: start;
+}
+.wh-info {
+  padding: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.wh-info dl {
+  display: grid;
+  gap: 0.3rem;
+}
+.wh-info dd {
+  margin-bottom: 0.55rem;
+}
+.wh-info article {
+  border-top: 1px solid var(--edge);
+  padding-top: 0.8rem;
+}
+.wh-info details {
+  font-size: 0.85rem;
+  color: var(--sub);
+}
+.wh-strip {
+  display: flex;
+  gap: 0.8rem 1.5rem;
+  padding: 1rem 1.6rem;
+  flex-wrap: wrap;
+  color: var(--sub);
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--edge);
+}
+.wh-strip b {
+  color: var(--text);
+}
+.wh-strip i {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.4rem;
+  border-radius: 3px;
+  vertical-align: middle;
+  background: var(--zone);
+  border: 1px solid var(--edge);
+}
+.wh-split header input {
+  width: min(180px, 64vw);
+}
+.wh-split header select {
+  width: 78px;
+}
+.wh-map {
+  background: var(--base);
+  padding: 1.5rem;
+}
+.wh-map svg {
+  display: block;
+  width: 100%;
+  max-height: 500px;
+  margin: auto;
+  overflow: visible;
+}
+.wh-map g {
+  cursor: pointer;
+  outline: none;
+}
+.wh-map rect {
+  stroke: var(--base);
+  fill: var(--zone);
+}
+.wh-map text {
+  fill: var(--text);
+  font-weight: 600;
+  pointer-events: none;
+}
+.wh-map g:is(:focus-visible, :hover, [aria-pressed="true"]) rect {
+  stroke: var(--accent);
+}
+.wh-map g.muted:not(:focus-visible, :hover) {
+  opacity: 0.36;
+}
+.warehouse .aisle {
+  --zone: color-mix(in srgb, var(--edge) 56%, var(--base));
+}
+.warehouse .wh-vacant {
+  --zone: color-mix(in srgb, var(--sub) 28%, var(--surface));
+}
+.warehouse .used {
+  --zone: color-mix(in srgb, var(--accent) 35%, var(--surface));
+}
+.warehouse .full {
+  --zone: color-mix(in srgb, var(--bad) 45%, var(--surface));
+}
+.warehouse .dock {
+  --zone: color-mix(in srgb, #947cfd 42%, var(--surface));
+}
+.wh-table {
+  overflow: auto;
+  max-height: 540px;
+}
+.wh-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.wh-editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  margin: 0;
+}
+.wh-editor h2,
+.wh-editor div,
+.wh-editor p {
+  grid-column: 1/-1;
+}
+.wh-editor input,
+.wh-editor select {
+  width: 100%;
+}
+@media (max-width: 900px) {
+  .wh-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wh-map {
+    padding: 0.75rem;
+  }
+  .warehouse {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
