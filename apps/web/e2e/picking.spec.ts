@@ -211,6 +211,22 @@ test("ALG-06 | grafo físico e propostas calculadas a partir de reservas", async
   await expect(
     page.getByTestId("warehouse-canvas").locator("canvas"),
   ).toBeVisible();
+  const progress = page.getByRole("slider", { name: "Posição no percurso" });
+  await expect(progress).toHaveValue("0");
+  await click("Reproduzir prévia");
+  await expect
+    .poll(async () => Number(await progress.inputValue()))
+    .toBeGreaterThan(80);
+  await click("Pausar prévia");
+  await click("Voltar à origem");
+  await click("Próxima parada");
+  await expect(progress).toHaveValue("1000");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(
+    page.getByRole("button", { name: "Reproduzir prévia" }),
+  ).toHaveCount(0);
+  await click("Próxima parada");
+  await expect(progress).toHaveValue("2000");
   await click("Vista superior");
   await expect(async () => {
     const canvas = page.getByTestId("warehouse-canvas").locator("canvas");
@@ -223,7 +239,13 @@ test("ALG-06 | grafo físico e propostas calculadas a partir de reservas", async
   await page
     .locator(".wh-split")
     .screenshot({ path: "../../.local/pick-route.png" });
+  await click("Próxima parada");
+  await click("Próxima parada");
+  await expect(progress).toHaveValue("4000");
+  await click("Retornar à origem");
+  await expect(progress).toHaveValue("8000");
   await page.getByLabel("Histórico de separação").selectOption(partial.job.id);
+  await expect(progress).toHaveCount(0);
   await expect(page.getByText(/Excede a capacidade/)).toHaveCount(4);
   await api.create("reservations/" + reservations[0] + "/release", {
     siteId,
