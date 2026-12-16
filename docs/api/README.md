@@ -44,3 +44,19 @@ POST /api/v1/manufacturing/runs recebe siteId, productId, horizon e reason. Reto
 POST /api/v1/manufacturing/runs/{id}/needs recebe sku, day contado a partir de zero e reason. GET na mesma rota recupera os itens encaminhados. GET /api/v1/purchases/needs?page=0 retorna até 20 necessidades com permissão na fábrica e indicador stale. POST /api/v1/purchases/from-need recebe needId, offerId, dueOn e reason. A resposta traz o ID da compra em DRAFT. GET /api/v1/purchases/{id} apresenta runId e needId na compra vinculada.
 
 Todos os comandos exigem X-Tenant-ID, autenticação e Idempotency-Key. O Core recusa projeção obsoleta com 409, data posterior ao limite ou produto divergente com 422, item já retirado da fila ou fora do escopo com 404 e papel sem autorização com 403. A repetição da chave original com o mesmo conteúdo pelo mesmo usuário retorna a compra criada. Ver [ADR 019](../adr/019-material-purchasing.md).
+
+## Armazém
+
+Todas as rotas abaixo são relativas a `/api/v1/warehouse/` e exigem autenticação, `X-Tenant-ID` e acesso à unidade. Informe `siteId` na consulta de leitura ou no corpo do comando. Envie `Idempotency-Key` como UUID por intenção e reutilize o valor ao repetir a mesma requisição. Confira os campos e limites do [OpenAPI](../../packages/contracts/openapi/core.json).
+
+| Etapa | Leitura GET | Comando POST |
+|---|---|---|
+| Planta e lotes | `layout`, `places/{id}` | `floor`, `places` |
+| Endereçamento | `putaway`, `putaway/{id}` | `putaway/{id}` com versão do saldo e da proposta e revisão da planta |
+| Separação | `picking/sources`, `picking`, `picking/{id}`, `picking/{run}/tasks` | `picking` responde 202. Após o cálculo, `picking/{run}/start` usa o hash da entrada. Confirme por `picking/{run}/tasks/{id}` |
+| Embalagem | `packages/sources`, `packages`, `packages/{id}` | `packages`, `packages/{id}/reopen` |
+| Docas | `docks/orders`, `docks/slots`, `docks/visits`, `docks/visits/{id}` | `docks/slots`, `docks/visits`, `docks/visits/{id}/verify` e sufixo `/{id}/cancel` em slots ou visits |
+
+O GET de `report` aceita `hours` de 1 a 744 (padrão 24) e `differencesPage` e `overduePage` de 0 a 10.000 (padrão 0). Cada lista retorna até 50 linhas. O instante `totals.asOf` identifica a referência do relatório. Calcule as razões conforme a [ADR 035](../adr/035-warehouse-report.md).
+
+Uma versão vencida ou disputa de recurso pode produzir 409. Releia o agregado e revise a intenção antes de emitir novo comando. O [ensaio integrado](../../apps/web/e2e/warehouse-gate.spec.ts) exemplifica coleta, repetição idempotente, genealogia, agenda e conferência de dois volumes.
