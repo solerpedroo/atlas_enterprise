@@ -507,7 +507,14 @@ export default function Factory(props: Context) {
           </p>
         )
       )}
-      <Gantt key={requested} {...{ tenant, siteId, requested }} />
+      <Gantt
+        key={requested}
+        {...{ tenant, siteId, requested, canOperate }}
+        onRelease={() => {
+          choose([]);
+          void floor.refetch();
+        }}
+      />
       <section>
         <header>
           <h2>Ordens da fábrica</h2>
@@ -573,7 +580,13 @@ export default function Factory(props: Context) {
                       {date(o.dueAt)}
                       {o.hardDue ? " · obrigatório" : ""}
                     </td>
-                    <td>{o.stage === "DRAFT" ? "Rascunho" : o.stage}</td>
+                    <td>
+                      {o.stage === "DRAFT"
+                        ? "Rascunho"
+                        : o.stage === "RELEASED"
+                          ? "Liberada"
+                          : o.stage}
+                    </td>
                   </tr>
                 ))}
               </tbody>
