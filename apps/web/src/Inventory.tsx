@@ -2,7 +2,7 @@ import { useLocations } from "./Network";
 import { StockActions } from "./StockActions";
 import { useStockStream } from "./useStockStream";
 import { Counts } from "./Counts";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Boxes,
@@ -14,6 +14,7 @@ import {
 import { api } from "./session";
 import type { components } from "./schema";
 import type { Membership } from "./Jobs";
+const Warehouse = lazy(() => import("./Warehouse"));
 type Model = components["schemas"];
 type Balance = Required<Model["Balance"]>;
 type Site = Required<Model["Site"]>;
@@ -67,6 +68,7 @@ function Pager({
   );
 }
 export function Inventory({ member }: { member: Membership }) {
+  const [warehouse, showWarehouse] = useState(false);
   const [choice, choose] = useState("");
   const tenant = member.tenantId;
   const sites = useLocations(tenant);
@@ -88,7 +90,11 @@ export function Inventory({ member }: { member: Membership }) {
       <div className="heading">
         <div>
           <p className="eyebrow">Armazém / Inventário</p>
-          <h1>Posição de estoque</h1>
+          <h1>
+            {warehouse && ["FACTORY", "DC"].includes(site.kind)
+              ? "Endereçamento"
+              : "Posição de estoque"}
+          </h1>
         </div>
         <label>
           Unidade de estoque
@@ -101,7 +107,31 @@ export function Inventory({ member }: { member: Membership }) {
           </select>
         </label>
       </div>
-      <Positions key={site.id} member={member} site={site} sites={sites.data} />
+      {["FACTORY", "DC"].includes(site.kind) && (
+        <div className="flex gap-2 flex-wrap my-5">
+          <button
+            aria-pressed={!warehouse}
+            onClick={() => showWarehouse(false)}
+          >
+            Saldos e movimentos
+          </button>
+          <button aria-pressed={warehouse} onClick={() => showWarehouse(true)}>
+            Planta do armazém
+          </button>
+        </div>
+      )}
+      {warehouse && ["FACTORY", "DC"].includes(site.kind) ? (
+        <Suspense fallback={<p>Carregando planta…</p>}>
+          <Warehouse key={site.id} site={site} member={member} />
+        </Suspense>
+      ) : (
+        <Positions
+          key={site.id}
+          member={member}
+          site={site}
+          sites={sites.data}
+        />
+      )}
     </>
   );
 }
