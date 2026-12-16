@@ -1,0 +1,22 @@
+16/12/2026 · 16c8fce · ALG-04 / subconjunto de matriz no host
+Rede sintética — não utilizar para navegação
+Em services/engine: timeout 60 uv run --frozen python -m pytest -q tests/test_road_matrix.py
+11 passed in 0.29s (exit 0). Hypothesis com seed 42 e max_examples=75:
+comparação com Floyd-Warshall sobre os nove nós, sob bloqueios direcionais.
+Uma interdição J2→J1 elevou CD-01→DEST-01 de 3600 s/30400 m para 3800 s/30700 m.
+Fechar J5→PORT-01 deixou o terminal sem acesso de ida; a volta continuou possível.
+O teste de timeout usa relógio controlado, não é uma medição de desempenho.
+
+RoadGraph.model_validate_json de data/road-graph/micro.json, versão micro-1.
+RoadMatrix sem bloqueios, input_hash bf3b5db5e72aa9c3384aebcb8983b6624bd20b67f033b23ec3e3172622e59295
+costs com limite de 100 ms, pares (segundos, metros), na ordem dos quatro primeiros nós:
+('FAB-01', 'CD-01', 'PORT-01', 'DEST-01')
+((0, 0), (2400, 12800), (15000, 160800), (2900, 26600))
+((2200, 12800), (0, 0), (12600, 148000), (3600, 30400))
+((13800, 160800), (11600, 148000), (0, 0), (15200, 178400))
+((3000, 26600), (3900, 30400), (16500, 178400), (0, 0))
+leg FAB-01 → J1 → J3 → DEST-01: 2900 s, 26600 m.
+
+Na raiz: timeout 300 make lint test-unit test-contract (exit 0).
+19 testes Java, 59 Python do engine, 18 web. OpenAPI e tipos conferidos.
+Sem solver VRPTW, despacho, mapa ou medição de PERF-02 neste ensaio.
