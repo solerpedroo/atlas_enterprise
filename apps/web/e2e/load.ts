@@ -124,7 +124,34 @@ export async function exerciseLoad(
     units: [{ unitId }],
   });
   expect(await candidates()).toHaveLength(1);
-  const draft = await api.create(path, body);
+  const ui = await browser.newPage();
+  await login(ui);
+  const click = (name: string) =>
+    ui.getByRole("button", { name, exact: true }).click();
+  await click("Transporte");
+  await ui.getByLabel("Base da frota").selectOption(siteId);
+  await click("Cargas");
+  await ui.getByLabel("Incluir visita " + visit).check();
+  await ui.getByLabel("Veículo da carga").selectOption(maintenance);
+  await expect(ui.getByRole("alert")).toContainText("Manutenção no intervalo");
+  await expect(
+    ui.getByRole("button", { name: "Reservar volumes" }),
+  ).toHaveCount(0);
+  await ui.getByLabel("Veículo da carga").selectOption(vehicleId);
+  await expect(ui.getByText("Pré-checagem aprovada")).toBeVisible();
+  await ui.getByLabel("Motivo da reserva").fill(reason);
+  await ui.locator(".fleet").screenshot({ path: "../../.local/loads30.png" });
+  const created = ui.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().endsWith("/" + path),
+  );
+  await click("Reservar volumes");
+  const result = await created;
+  expect(result.status(), await result.text()).toBe(200);
+  const draft = (await result.json()).id as string;
+  const selected = ui.getByRole("region", { name: "Detalhe da carga" });
+  await expect(selected).toContainText(draft);
+  await expect(selected).toContainText(unitId);
+  await expect(selected).toContainText("Reservada");
   expect(await read(draft)).toMatchObject({
     load: {
       state: "DRAFT",
@@ -138,6 +165,9 @@ export async function exerciseLoad(
       units: [{ unitId }],
     });
     expect(await candidates()).toEqual([]);
+    await click("Atualizar cargas");
+    await expect(selected).toContainText("Invalidada");
+    await ui.close();
     console.log(
       "TMS-02",
       draft,
