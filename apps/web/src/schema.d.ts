@@ -91,7 +91,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post: operations["start_1"];
         delete?: never;
@@ -763,9 +763,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
-        post: operations["draft"];
+        post: operations["draft_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -813,7 +813,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel_2"];
+        post: operations["cancel_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -843,7 +843,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -955,7 +955,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post: operations["request"];
         delete?: never;
@@ -1147,7 +1147,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post: operations["register"];
         delete?: never;
@@ -1173,6 +1173,86 @@ export interface paths {
         trace?: never;
     };
     "/api/v1/transport/fleet/{id}/calendar/{entry}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/loads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/loads/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["candidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/loads/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/loads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["one"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/loads/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -1785,6 +1865,13 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        CancelLoad: {
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
+        };
         CapacityChange: {
             /** Format: int32 */
             capacity?: number;
@@ -2300,6 +2387,104 @@ export interface components {
             mode: string;
             /** Format: uuid */
             source: string;
+        };
+        LoadCandidate: {
+            destination?: string;
+            dock?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: int64 */
+            grossG?: number;
+            mode?: string;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: int32 */
+            packages?: number;
+            /** Format: int32 */
+            priority?: number;
+            promisedOn?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: int32 */
+            version?: number;
+            /** Format: uuid */
+            visitId?: string;
+            /** Format: int64 */
+            volumeMm3?: number;
+        };
+        LoadCheck: {
+            /** Format: int64 */
+            capacityMm3?: number;
+            /** Format: int64 */
+            grossG?: number;
+            issues?: components["schemas"]["LoadIssue"][];
+            /** Format: int64 */
+            payloadG?: number;
+            units?: components["schemas"]["LoadUnit"][];
+            /** Format: int64 */
+            volumeMm3?: number;
+        };
+        LoadDetail: {
+            load?: components["schemas"]["LoadSummary"];
+            units?: components["schemas"]["LoadUnit"][];
+        };
+        LoadDraftRequest: {
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            vehicleId: string;
+            /** Format: int32 */
+            vehicleVersion?: number;
+            visitIds: string[];
+        };
+        LoadIssue: {
+            /** @enum {string} */
+            code?: "TEMPERATURE" | "DIMENSIONS" | "PAYLOAD" | "VOLUME" | "SERVICE" | "WINDOW" | "MAINTENANCE";
+            /** Format: uuid */
+            unitId?: string;
+        };
+        LoadSummary: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            packages?: number;
+            state?: string;
+            vehicleCode?: string;
+            /** Format: uuid */
+            vehicleId?: string;
+            /** Format: int32 */
+            vehicleVersion?: number;
+            /** Format: int32 */
+            version?: number;
+            /** Format: int64 */
+            volumeMm3?: number;
+        };
+        LoadUnit: {
+            /** Format: int32 */
+            depthMm?: number;
+            destination?: string;
+            fragile?: boolean;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: int64 */
+            maxStackG?: number;
+            /** Format: uuid */
+            orderId?: string;
+            orientation?: string;
+            temperature?: string;
+            /** Format: uuid */
+            unitId?: string;
+            /** Format: uuid */
+            visitId?: string;
+            /** Format: int32 */
+            widthMm?: number;
         };
         Machine: {
             /** Format: int32 */
@@ -4028,7 +4213,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query: {
                 siteId: string;
@@ -5359,7 +5544,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 id?: string;
@@ -5384,7 +5569,7 @@ export interface operations {
             };
         };
     };
-    draft: {
+    draft_1: {
         parameters: {
             query?: never;
             header: {
@@ -5464,7 +5649,7 @@ export interface operations {
             };
         };
     };
-    cancel_2: {
+    cancel_3: {
         parameters: {
             query?: never;
             header: {
@@ -5522,7 +5707,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 page?: number;
@@ -5735,7 +5920,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 page?: number;
@@ -6140,7 +6325,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query: {
                 siteId: string;
@@ -6251,7 +6436,7 @@ export interface operations {
             };
         };
     };
-    cancel_1: {
+    cancel_2: {
         parameters: {
             query?: never;
             header: {
@@ -6267,6 +6452,164 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CancelInterval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LoadSummary"][];
+                };
+            };
+        };
+    };
+    draft: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoadDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    candidates: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LoadCandidate"][];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoadDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LoadCheck"];
+                };
+            };
+        };
+    };
+    one: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LoadDetail"];
+                };
+            };
+        };
+    };
+    cancel_1: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelLoad"];
             };
         };
         responses: {
