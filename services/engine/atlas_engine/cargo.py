@@ -120,9 +120,12 @@ class CargoInput(Record):
                 raise ValueError("obstacle outside compartment")
             for a in self.obstacles[:index]:
                 if (
-                    a.x < b.x + b.widthMm and b.x < a.x + a.widthMm
-                    and a.y < b.y + b.heightMm and b.y < a.y + a.heightMm
-                    and a.z < b.z + b.depthMm and b.z < a.z + a.depthMm
+                    a.x < b.x + b.widthMm
+                    and b.x < a.x + a.widthMm
+                    and a.y < b.y + b.heightMm
+                    and b.y < a.y + a.heightMm
+                    and a.z < b.z + b.depthMm
+                    and b.z < a.z + a.depthMm
                 ):
                     raise ValueError("overlapping obstacles")
         return self
