@@ -1,6 +1,14 @@
+import { Loads } from "./Loads";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Plus, Truck, Users, RefreshCw } from "lucide-react";
+import {
+  PackageCheck,
+  CalendarDays,
+  Plus,
+  Truck,
+  Users,
+  RefreshCw,
+} from "lucide-react";
 import { useLocations } from "./Network";
 import { api } from "./session";
 import type { Membership } from "./Jobs";
@@ -590,7 +598,7 @@ function Directory(props: Props & { kind: Kind; period: Period | null }) {
 }
 export default function Fleet({ member }: { member: Membership }) {
   const [site, select] = useState(""),
-    [kind, change] = useState<Kind>("VEHICLE");
+    [kind, change] = useState<Kind | "LOADS">("VEHICLE");
   const [period, setPeriod] = useState<Period | null>(null);
   const sites = useLocations(member.tenantId);
   const depots =
@@ -601,7 +609,11 @@ export default function Fleet({ member }: { member: Membership }) {
       <div className="heading">
         <div>
           <p className="eyebrow">Transporte · Recursos</p>
-          <h1>Frota e disponibilidade</h1>
+          <h1>
+            {kind === "LOADS"
+              ? "Consolidação de cargas"
+              : "Frota e disponibilidade"}
+          </h1>
         </div>
         {active && (
           <label>
@@ -616,7 +628,9 @@ export default function Fleet({ member }: { member: Membership }) {
           </label>
         )}
       </div>
-      {active && <Availability period={period} apply={setPeriod} />}
+      {active && kind !== "LOADS" && (
+        <Availability period={period} apply={setPeriod} />
+      )}
       <div className="flex flex-wrap gap-2">
         <button
           aria-pressed={kind === "VEHICLE"}
@@ -632,6 +646,10 @@ export default function Fleet({ member }: { member: Membership }) {
           <Users />
           Motoristas
         </button>
+        <button aria-pressed={kind === "LOADS"} onClick={() => change("LOADS")}>
+          <PackageCheck />
+          Cargas
+        </button>
       </div>
       {sites.isError ? (
         <p role="alert">{sites.error.message}</p>
@@ -639,6 +657,14 @@ export default function Fleet({ member }: { member: Membership }) {
         <p>Consultando unidades…</p>
       ) : !active ? (
         <p>Sem fábrica ou centro de distribuição no escopo.</p>
+      ) : kind === "LOADS" ? (
+        <Loads
+          key={active.id}
+          siteId={active.id}
+          zone={active.zone}
+          tenant={member.tenantId}
+          write={active.active && ["ADMIN", "TRANSPORT"].includes(member.role)}
+        />
       ) : (
         <Directory
           key={active.id + kind}
