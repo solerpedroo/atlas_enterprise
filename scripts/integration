@@ -200,3 +200,27 @@ BEGIN
  THEN RAISE EXCEPTION 'fleet interval, state or event mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT l.state,count(distinct l.id) loads,count(*) units,count(*) FILTER(WHERE NOT u.released) claimed
+ FROM transport_load l JOIN transport_load_unit u ON u.tenant_id=l.tenant_id AND u.load_id=l.id GROUP BY l.state ORDER BY l.state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM transport_load_unit WHERE NOT released GROUP BY tenant_id,unit_id HAVING count(*)>1)
+ OR EXISTS(SELECT FROM transport_load l JOIN fleet_resource r ON r.tenant_id=l.tenant_id AND r.id=l.vehicle_id
+ LEFT JOIN transport_load_unit u ON u.tenant_id=l.tenant_id AND u.load_id=l.id
+ LEFT JOIN handling_unit h ON h.tenant_id=u.tenant_id AND h.id=u.unit_id
+ LEFT JOIN dock_visit v ON v.tenant_id=u.tenant_id AND v.id=u.visit_id
+ LEFT JOIN dock_check c ON c.tenant_id=u.tenant_id AND c.visit_id=u.visit_id AND c.unit_id=u.unit_id
+ GROUP BY l.tenant_id,l.id,r.tenant_id,r.id
+ HAVING count(u.unit_id) NOT BETWEEN 1 AND 200 OR r.kind<>'VEHICLE' OR sum(h.gross_g)>r.payload_g
+ OR sum(h.width_mm::bigint*h.depth_mm*h.height_mm)>r.width_mm::bigint*r.depth_mm*r.height_mm
+ OR bool_or((l.state='DRAFT')=u.released OR h.temperature<>r.temperature OR h.order_id IS DISTINCT FROM v.order_id
+ OR c.verified_at IS NULL OR (NOT u.released AND (h.state<>'SEALED' OR h.version<>c.unit_version OR v.state<>'READY' OR v.version<>u.visit_version))))
+ OR EXISTS(SELECT FROM transport_load l WHERE NOT EXISTS(SELECT FROM domain_outbox o WHERE o.tenant_id=l.tenant_id
+ AND o.aggregate_id=l.id AND o.aggregate_version=l.version AND o.event_type=CASE l.state WHEN 'DRAFT' THEN 'TransportLoadDrafted'
+ WHEN 'INVALID' THEN 'TransportLoadInvalidated' ELSE 'TransportLoadCancelled' END))
+ THEN RAISE EXCEPTION 'transport claim, capacity or event mismatch'; END IF;
+END $$;
+SQL
