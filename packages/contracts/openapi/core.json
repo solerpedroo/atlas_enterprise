@@ -487,6 +487,29 @@
                 ],
                 "type": "object"
             },
+            "CancelLoad": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "CapacityChange": {
                 "properties": {
                     "capacity": {
@@ -1863,6 +1886,257 @@
                     "mode",
                     "source"
                 ],
+                "type": "object"
+            },
+            "LoadCandidate": {
+                "properties": {
+                    "destination": {
+                        "type": "string"
+                    },
+                    "dock": {
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "grossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "mode": {
+                        "type": "string"
+                    },
+                    "orderId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "priority": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "promisedOn": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "visitId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "volumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "LoadCheck": {
+                "properties": {
+                    "capacityMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "issues": {
+                        "items": {
+                            "$ref": "#/components/schemas/LoadIssue"
+                        },
+                        "type": "array"
+                    },
+                    "payloadG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "units": {
+                        "items": {
+                            "$ref": "#/components/schemas/LoadUnit"
+                        },
+                        "type": "array"
+                    },
+                    "volumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "LoadDetail": {
+                "properties": {
+                    "load": {
+                        "$ref": "#/components/schemas/LoadSummary"
+                    },
+                    "units": {
+                        "items": {
+                            "$ref": "#/components/schemas/LoadUnit"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "LoadDraftRequest": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "vehicleId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "vehicleVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "visitIds": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "maxItems": 32,
+                        "minItems": 0,
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "siteId",
+                    "vehicleId",
+                    "visitIds"
+                ],
+                "type": "object"
+            },
+            "LoadIssue": {
+                "properties": {
+                    "code": {
+                        "enum": [
+                            "TEMPERATURE",
+                            "DIMENSIONS",
+                            "PAYLOAD",
+                            "VOLUME",
+                            "SERVICE",
+                            "WINDOW",
+                            "MAINTENANCE"
+                        ],
+                        "type": "string"
+                    },
+                    "unitId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "LoadSummary": {
+                "properties": {
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "grossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "vehicleCode": {
+                        "type": "string"
+                    },
+                    "vehicleId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "vehicleVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "volumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "LoadUnit": {
+                "properties": {
+                    "depthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "destination": {
+                        "type": "string"
+                    },
+                    "fragile": {
+                        "type": "boolean"
+                    },
+                    "grossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxStackG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "orderId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "orientation": {
+                        "type": "string"
+                    },
+                    "temperature": {
+                        "type": "string"
+                    },
+                    "unitId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "visitId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "widthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             },
             "Machine": {
@@ -6434,7 +6708,7 @@
         },
         "/api/v1/inventory/counts": {
             "get": {
-                "operationId": "list_4",
+                "operationId": "list_5",
                 "parameters": [
                     {
                         "in": "header",
@@ -9074,7 +9348,7 @@
         },
         "/api/v1/orders": {
             "get": {
-                "operationId": "list_3",
+                "operationId": "list_4",
                 "parameters": [
                     {
                         "in": "header",
@@ -9125,7 +9399,7 @@
                 ]
             },
             "post": {
-                "operationId": "draft",
+                "operationId": "draft_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -9274,7 +9548,7 @@
         },
         "/api/v1/orders/{id}/cancel": {
             "post": {
-                "operationId": "cancel_2",
+                "operationId": "cancel_3",
                 "parameters": [
                     {
                         "in": "header",
@@ -9392,7 +9666,7 @@
         },
         "/api/v1/permissions": {
             "get": {
-                "operationId": "list_5",
+                "operationId": "list_6",
                 "parameters": [
                     {
                         "in": "header",
@@ -9796,7 +10070,7 @@
         },
         "/api/v1/purchases": {
             "get": {
-                "operationId": "list_2",
+                "operationId": "list_3",
                 "parameters": [
                     {
                         "in": "header",
@@ -10591,7 +10865,7 @@
         },
         "/api/v1/transport/fleet": {
             "get": {
-                "operationId": "list_1",
+                "operationId": "list_2",
                 "parameters": [
                     {
                         "in": "header",
@@ -10841,7 +11115,7 @@
         },
         "/api/v1/transport/fleet/{id}/calendar/{entry}/cancel": {
             "post": {
-                "operationId": "cancel_1",
+                "operationId": "cancel_2",
                 "parameters": [
                     {
                         "in": "header",
@@ -10904,6 +11178,309 @@
                 },
                 "tags": [
                     "fleet"
+                ]
+            }
+        },
+        "/api/v1/transport/loads": {
+            "get": {
+                "operationId": "list_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/LoadSummary"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "loads"
+                ]
+            },
+            "post": {
+                "operationId": "draft",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoadDraftRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "loads"
+                ]
+            }
+        },
+        "/api/v1/transport/loads/candidates": {
+            "get": {
+                "operationId": "candidates",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/LoadCandidate"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "loads"
+                ]
+            }
+        },
+        "/api/v1/transport/loads/check": {
+            "post": {
+                "operationId": "check",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoadDraftRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoadCheck"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "loads"
+                ]
+            }
+        },
+        "/api/v1/transport/loads/{id}": {
+            "get": {
+                "operationId": "one",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoadDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "loads"
+                ]
+            }
+        },
+        "/api/v1/transport/loads/{id}/cancel": {
+            "post": {
+                "operationId": "cancel_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelLoad"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "loads"
                 ]
             }
         },
