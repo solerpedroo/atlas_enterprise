@@ -108,15 +108,22 @@ class RoutingProblem(Value):
         if len(self.sites()) > 128:
             raise ValueError("road matrix site limit")
         # Leave headroom for signed int64 search arithmetic.
-        if self.omission_cents() * (1 + sum(s.priority for s in self.shipments)) * SCALE >= 2**61:
+        if (
+            self.omission_cents()
+            * (1 + sum(s.priority for s in self.shipments))
+            * SCALE
+            >= 2**61
+        ):
             raise ValueError("routing objective overflow")
         return self
 
     def sites(self) -> tuple[str, ...]:
-        return tuple(sorted(
-            {v.depot for v in self.vehicles}
-            | {p.site for s in self.shipments for p in (s.pickup, s.dropoff)}
-        ))
+        return tuple(
+            sorted(
+                {v.depot for v in self.vehicles}
+                | {p.site for s in self.shipments for p in (s.pickup, s.dropoff)}
+            )
+        )
 
     def digest(self, road_hash: str) -> str:
         return sha256((road_hash + self.model_dump_json()).encode()).hexdigest()
@@ -125,12 +132,16 @@ class RoutingProblem(Value):
         """One missed priority point outweighs all possible operating and late costs."""
         bound = 1
         for v in self.vehicles:
-            bound += (v.fixedCents + (v.kmCents * v.maxMeters + 999) // 1000
-                      + (v.hourCents * v.maxTripS + 3599) // 3600)
+            bound += (
+                v.fixedCents
+                + (v.kmCents * v.maxMeters + 999) // 1000
+                + (v.hourCents * v.maxTripS + 3599) // 3600
+            )
         last = max(v.shift.endS for v in self.vehicles)
         return bound + sum(
             max(0, last - p.window.endS) * p.lateCentsPerS
-            for s in self.shipments for p in (s.pickup, s.dropoff)
+            for s in self.shipments
+            for p in (s.pickup, s.dropoff)
         )
 
 
