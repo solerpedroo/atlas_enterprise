@@ -1,3 +1,4 @@
+import { exerciseLoad } from "./load";
 import { test, expect } from "@playwright/test";
 import { client } from "./client";
 import { login } from "./login";
@@ -5,7 +6,7 @@ import type { components } from "../src/schema";
 type M = components["schemas"];
 type Pick = Required<M["PickStep"]>;
 type Source = Required<M["PackSource"]>;
-test("WMS-04 WMS-05 WMS-06 | coleta comercial, lacre, etiqueta, reabertura e invalidação", async ({
+test("WMS-04 WMS-05 WMS-06 TMS-02 | coleta comercial, lacre, etiqueta, reabertura e invalidação", async ({
   page,
   browser,
   request,
@@ -416,6 +417,14 @@ test("WMS-04 WMS-05 WMS-06 | coleta comercial, lacre, etiqueta, reabertura e inv
     ).status(),
   ).toBe(409);
   expect((await api.post(visits, booking)).status()).toBe(409);
+  const invalidated = await exerciseLoad(
+    browser,
+    request,
+    api,
+    siteId,
+    initialVisit,
+    fromUi,
+  );
   await page.getByLabel("Motivo da reabertura").fill(reason);
   await click("Reabrir volume");
   await expect(sticker).toContainText("Reaberto");
@@ -424,6 +433,7 @@ test("WMS-04 WMS-05 WMS-06 | coleta comercial, lacre, etiqueta, reabertura e inv
   expect(await queue()).toMatchObject([
     { id: initialVisit, state: "INVALID", version: 3 },
   ]);
+  await invalidated();
   const fresh = await ready();
   expect(fresh.every((s) => s.packed === 0)).toBe(true);
   const all = {
