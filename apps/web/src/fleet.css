@@ -96,3 +96,38 @@
 .fleet td:last-child button {
   min-width: 44px;
 }
+.loads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.load-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  align-items: center;
+  padding: 1rem 1.6rem;
+  border-bottom: 1px solid var(--edge);
+}
+.loads input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+.loads .load-error,
+.loads [role="alert"] {
+  color: var(--bad);
+}
+.loads .link {
+  white-space: nowrap;
+}
+.loads small {
+  overflow-wrap: anywhere;
+}
+.fleet .heading select,
+.load-tools select {
+  width: min(360px, 72vw);
+}
