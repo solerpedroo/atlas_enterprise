@@ -185,8 +185,8 @@ class Plan(Value):
     omissionCents: int
     objectiveScaled: int
 
-    def key(self) -> tuple[int, int]:
-        return self.objectiveScaled, self.costCents
+    def key(self) -> tuple[int, int, int]:
+        return self.omissionCents, self.lateCents, self.costCents
 
 
 class Proposal(Value):
