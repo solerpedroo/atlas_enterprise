@@ -1,0 +1,9 @@
+# 043 · Reserva de frota por viagem aprovada
+
+A V33 separa a decisão humana em duas operações. Primeiro, o Core associa uma carga a um trajeto de uma alternativa imutável e grava a sequência de paradas PENDING. O veículo do arranjo determina o trajeto da alternativa. As coletas devem ocorrer antes da primeira entrega. Cada destino deve ocorrer em um grupo contíguo de entregas na sequência usada pelo arranjo. Não é seguro aplicar um único arranjo a uma viagem que volta a coletar depois de descarregar.
+
+No planejamento e na aprovação o Core verifica novamente as propostas de rota e carga, o hash das entradas, a versão e a vigência da carga. Reconstrói o modelo físico dos volumes, exige arranjo completo, concilia IDs de visitas, massa e volume a cada parada, destino e promessa. A agenda e os recursos referenciados precisam estar nas revisões da proposta. Uma troca de revisão exige novo planejamento mesmo se a alteração na agenda for fora do período. A viagem mantém as referências às duas execuções. As versões da decisão aparecem no diário e no outbox.
+
+Uma carga tem no máximo uma viagem ativa. PLANNED não ocupa a frota. Ao aprovar, o banco bloqueia as linhas dos recursos em ordem de ID e verifica novamente a disponibilidade, inclusive reservas já confirmadas em transações concorrentes. A reserva inclui o retorno se configurado, no intervalo fechado no início e aberto no fim. Os escritores de agenda usam os mesmos bloqueios. Uma manutenção ou ausência sobreposta e o cancelamento do turno em uso são recusados. O solver recebe as viagens aprovadas como interrupções em novos pedidos.
+
+Cancelar a viagem libera a agenda e preserva a carga. Cancelar ou invalidar a carga cancela a viagem na mesma transação, com evento ligado à causa. Aprovação não altera saldos nem o estado do pedido. A V33 cobre apenas PLANNED, APPROVED, CANCELLED e paradas PENDING. Despacho, execução, replanejamento e incidentes exigem novas transições e validações.
