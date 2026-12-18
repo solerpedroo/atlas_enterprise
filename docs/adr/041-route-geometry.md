@@ -1,0 +1,7 @@
+# 041 · Geometria das alternativas de transporte
+
+Para TMS-03 e TMS-04, congelar o problema, o grafo sintético versionado e os bloqueios dirigidos juntos. O hash da mensagem cobre os bytes de entrada. O motor também identifica separadamente a rede e o problema normalizado. Referenciar os vértices por código mantém cada coordenada WGS84 em um só lugar. Cada par dirigido usado pela referência ou pelo solver aparece uma única vez na resposta, inclusive no retorno quando habilitado. Uma visita no próprio local contém um único vértice e deslocamento zero. Itens não atendidos não geram segmentos artificiais.
+
+O motor expande as árvores de caminhos da ADR 037 e reconta as arestas no grafo original. O Core recompõe os trechos e reconcilia o tempo de chegada e a distância cumulativa em cada visita. Recalcula janelas, duração e bloqueios de turno, compatibilidade, capacidade após cada coleta e entrega, quilômetros vazios, espera, serviço, penalidades e custo. Uma alternativa inválida invalida a mensagem inteira. A verificação de viabilidade não demonstra otimalidade.
+
+O limite de 64 remessas e 32 veículos admite até 160 trechos por alternativa, contando o retorno. Até 320 pares na união. Serialização do resultado limitada a 1 MiB. Geometria de via fictícia não é telemetria. A ligação ao cadastro, autorização operacional e persistência da viagem requerem o fluxo transacional do Core. Este incremento cobre o contrato, os cálculos e os verificadores. [Testes](../evidence/wave-05/routing-c99c16c.txt).
