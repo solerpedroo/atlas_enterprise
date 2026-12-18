@@ -1,13 +1,22 @@
 import {
   Component,
   useLayoutEffect,
+  useEffect,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Edges, Html, Line } from "@react-three/drei";
-import { Color, InstancedMesh, Matrix4, Object3D, Vector3 } from "three";
+import {
+  CanvasTexture,
+  SRGBColorSpace,
+  Color,
+  InstancedMesh,
+  Matrix4,
+  Object3D,
+  Vector3,
+} from "three";
 import type { CargoScene, Vector } from "./cargoScene";
 import { Focus, RotateCcw } from "lucide-react";
 
@@ -32,6 +41,31 @@ class Boundary extends Component<{ children: ReactNode }> {
     return this.state.failed ? fallback : this.props.children;
   }
 }
+// Reuse a single local texture for every instance. Face detail never changes its bounds.
+function carton() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#f7f8fa";
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = "#c7cbd2";
+  ctx.fillRect(112, 0, 32, 256);
+  ctx.fillStyle = "#788796";
+  ctx.fillRect(127, 0, 2, 256);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(21, 158, 71, 66);
+  ctx.fillStyle = "#344252";
+  ctx.font = "bold 27px sans-serif";
+  ctx.fillText("HU", 34, 187);
+  for (let i = 0; i < 14; i++)
+    ctx.fillRect(29 + i * 4, 195, i % 3 === 0 ? 3 : 1, 18);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#66778b";
+  ctx.strokeRect(0, 0, 256, 256);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
 function Instances({
   boxes,
   choose,
@@ -48,6 +82,10 @@ function Instances({
   fade: boolean;
 }) {
   const ref = useRef<InstancedMesh>(null);
+  const [texture] = useState(carton);
+  const [hover, tip] = useState("");
+  const pointed = boxes.find((b) => b.entityId === hover);
+  useEffect(() => () => texture.dispose(), [texture]);
   const { gl, invalidate } = useThree();
   useLayoutEffect(() => {
     const mesh = ref.current!,
@@ -85,6 +123,11 @@ function Instances({
     <instancedMesh
       ref={ref}
       args={[undefined, undefined, 200]}
+      onPointerMove={(e) => {
+        e.stopPropagation();
+        tip(boxes[e.instanceId ?? -1]?.entityId ?? "");
+      }}
+      onPointerOut={() => tip("")}
       onClick={(e) => {
         const b = boxes[e.instanceId ?? -1];
         if (b) {
@@ -95,12 +138,28 @@ function Instances({
     >
       <boxGeometry />
       <meshStandardMaterial
+        map={texture}
         wireframe={wire}
         transparent={fade}
         opacity={fade ? 0.43 : 1}
         depthWrite={!fade}
         roughness={0.72}
       />
+      {pointed && (
+        <Html
+          center
+          position={
+            pointed.pose.map((n) => n * (expanded ? 1.28 : 1)) as Vector
+          }
+          zIndexRange={[4, 3]}
+          style={{ pointerEvents: "none" }}
+        >
+          <span className="cargo-tip">
+            {pointed.destination} · {pointed.item.grossG} g ·{" "}
+            {pointed.entityId.slice(0, 8)}
+          </span>
+        </Html>
+      )}
     </instancedMesh>
   );
 }
@@ -254,7 +313,7 @@ export default function CargoTwin({ scene, boxes, active, choose }: Props) {
             />
             <Html
               center
-              position={[w / 2, 0, -span * 0.11]}
+              position={[w / 2, dy + span * 0.05, -span * 0.05]}
               zIndexRange={[2, 1]}
               style={{ pointerEvents: "none" }}
             >
@@ -299,7 +358,7 @@ export default function CargoTwin({ scene, boxes, active, choose }: Props) {
       <div className="cargo-key">
         {expanded ? "Vista explodida apenas para inspeção · " : ""}Grade{" "}
         {unit.toLocaleString("pt-BR")} m · X largura · Y altura · Z fundo · Cor
-        por parada · Turquesa indica seleção
+        por parada · Turquesa indica seleção · Laranja indica a porta
       </div>
     </div>
   );
