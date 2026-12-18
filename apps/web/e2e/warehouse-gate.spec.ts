@@ -256,8 +256,18 @@ if (
       grossG: 13000,
       volumeMm3: 12000000,
     });
+    // Use the next weekday at 10:00 in the demo destination for the routing gate.
+    let arrival = Date.now();
+    if (process.env.ATLAS_ROUTE_GATE === "1") {
+      const date = new Date();
+      date.setUTCHours(13, 0, 0, 0);
+      do {
+        date.setUTCDate(date.getUTCDate() + 1);
+      } while ([0, 6].includes(date.getUTCDay()));
+      arrival = date.getTime();
+    }
     const stamp = (min: number) =>
-      new Date(Date.now() + min * 60000).toISOString();
+      new Date(arrival + min * 60000).toISOString();
     const window = {
       siteId,
       dockId: place("D-01"),
