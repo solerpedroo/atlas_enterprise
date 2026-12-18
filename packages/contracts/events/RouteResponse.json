@@ -1,0 +1,485 @@
+{
+  "$defs": {
+    "Plan": {
+      "additionalProperties": false,
+      "properties": {
+        "costCents": {
+          "title": "Costcents",
+          "type": "integer"
+        },
+        "lateCents": {
+          "title": "Latecents",
+          "type": "integer"
+        },
+        "objectiveScaled": {
+          "title": "Objectivescaled",
+          "type": "integer"
+        },
+        "omissionCents": {
+          "title": "Omissioncents",
+          "type": "integer"
+        },
+        "trips": {
+          "items": {
+            "$ref": "#/$defs/Trip"
+          },
+          "maxItems": 32,
+          "title": "Trips",
+          "type": "array"
+        },
+        "unassigned": {
+          "items": {
+            "$ref": "#/$defs/Unassigned"
+          },
+          "maxItems": 64,
+          "title": "Unassigned",
+          "type": "array"
+        }
+      },
+      "required": [
+        "trips",
+        "unassigned",
+        "costCents",
+        "lateCents",
+        "omissionCents",
+        "objectiveScaled"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "Proposal": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmId": {
+          "const": "ALG-04",
+          "default": "ALG-04",
+          "title": "Algorithmid",
+          "type": "string"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Plan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durationMs": {
+          "title": "Durationms",
+          "type": "integer"
+        },
+        "inputHash": {
+          "title": "Inputhash",
+          "type": "string"
+        },
+        "notice": {
+          "const": "Rede sint\u00e9tica \u2014 n\u00e3o utilizar para navega\u00e7\u00e3o",
+          "default": "Rede sint\u00e9tica \u2014 n\u00e3o utilizar para navega\u00e7\u00e3o",
+          "title": "Notice",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "TIME_LIMIT",
+                "BASELINE_BETTER",
+                "NO_GAIN",
+                "NO_SOLUTION"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "roadHash": {
+          "title": "Roadhash",
+          "type": "string"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "selected": {
+          "anyOf": [
+            {
+              "enum": [
+                "BASELINE",
+                "OR_TOOLS"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected"
+        },
+        "solver": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Plan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "solverStatus": {
+          "title": "Solverstatus",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "FEASIBLE",
+            "PARTIAL",
+            "UNKNOWN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "timeLimitMs": {
+          "title": "Timelimitms",
+          "type": "integer"
+        },
+        "version": {
+          "const": 1,
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "inputHash",
+        "roadHash",
+        "seed",
+        "timeLimitMs",
+        "durationMs",
+        "status",
+        "solverStatus",
+        "selected",
+        "reason",
+        "baseline",
+        "solver"
+      ],
+      "title": "Proposal",
+      "type": "object"
+    },
+    "RoadPath": {
+      "additionalProperties": false,
+      "properties": {
+        "meters": {
+          "minimum": 0,
+          "title": "Meters",
+          "type": "integer"
+        },
+        "seconds": {
+          "minimum": 0,
+          "title": "Seconds",
+          "type": "integer"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "vertices": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "maxItems": 2048,
+          "minItems": 1,
+          "title": "Vertices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "vertices",
+        "seconds",
+        "meters"
+      ],
+      "title": "RoadPath",
+      "type": "object"
+    },
+    "RouteOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "geometry": {
+          "items": {
+            "$ref": "#/$defs/RoadPath"
+          },
+          "maxItems": 320,
+          "title": "Geometry",
+          "type": "array"
+        },
+        "inputHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inputhash",
+          "type": "string"
+        },
+        "solution": {
+          "$ref": "#/$defs/Proposal"
+        }
+      },
+      "required": [
+        "inputHash",
+        "solution",
+        "geometry"
+      ],
+      "title": "RouteOutput",
+      "type": "object"
+    },
+    "Trip": {
+      "additionalProperties": false,
+      "properties": {
+        "costCents": {
+          "title": "Costcents",
+          "type": "integer"
+        },
+        "departureS": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Departures",
+          "type": "integer"
+        },
+        "driveS": {
+          "title": "Drives",
+          "type": "integer"
+        },
+        "driverId": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Driverid",
+          "type": "string"
+        },
+        "emptyMeters": {
+          "title": "Emptymeters",
+          "type": "integer"
+        },
+        "endS": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Ends",
+          "type": "integer"
+        },
+        "lateCents": {
+          "title": "Latecents",
+          "type": "integer"
+        },
+        "meters": {
+          "title": "Meters",
+          "type": "integer"
+        },
+        "serviceS": {
+          "title": "Services",
+          "type": "integer"
+        },
+        "vehicleId": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Vehicleid",
+          "type": "string"
+        },
+        "visits": {
+          "items": {
+            "$ref": "#/$defs/Visit"
+          },
+          "maxItems": 128,
+          "minItems": 2,
+          "title": "Visits",
+          "type": "array"
+        },
+        "waitS": {
+          "title": "Waits",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "vehicleId",
+        "driverId",
+        "departureS",
+        "endS",
+        "visits",
+        "meters",
+        "emptyMeters",
+        "driveS",
+        "waitS",
+        "serviceS",
+        "costCents",
+        "lateCents"
+      ],
+      "title": "Trip",
+      "type": "object"
+    },
+    "Unassigned": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "NO_ELIGIBLE_VEHICLE",
+            "CAPACITY",
+            "NO_PATH",
+            "TIME_WINDOW",
+            "SHIFT_OR_TRIP_LIMIT",
+            "NOT_SELECTED"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "shipmentId": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Shipmentid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shipmentId",
+        "reason"
+      ],
+      "title": "Unassigned",
+      "type": "object"
+    },
+    "Visit": {
+      "additionalProperties": false,
+      "properties": {
+        "arrivalS": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Arrivals",
+          "type": "integer"
+        },
+        "endS": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Ends",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "PICKUP",
+            "DROPOFF"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "loadG": {
+          "title": "Loadg",
+          "type": "integer"
+        },
+        "loadMm3": {
+          "title": "Loadmm3",
+          "type": "integer"
+        },
+        "meters": {
+          "title": "Meters",
+          "type": "integer"
+        },
+        "shipmentId": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Shipmentid",
+          "type": "string"
+        },
+        "site": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Site",
+          "type": "string"
+        },
+        "startS": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Starts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "shipmentId",
+        "kind",
+        "site",
+        "arrivalS",
+        "startS",
+        "endS",
+        "meters",
+        "loadG",
+        "loadMm3"
+      ],
+      "title": "Visit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "aggregateId": {
+      "format": "uuid",
+      "title": "Aggregateid",
+      "type": "string"
+    },
+    "aggregateVersion": {
+      "const": 2,
+      "title": "Aggregateversion",
+      "type": "integer"
+    },
+    "causationId": {
+      "format": "uuid",
+      "title": "Causationid",
+      "type": "string"
+    },
+    "correlationId": {
+      "format": "uuid",
+      "title": "Correlationid",
+      "type": "string"
+    },
+    "eventId": {
+      "format": "uuid",
+      "title": "Eventid",
+      "type": "string"
+    },
+    "occurredAt": {
+      "format": "date-time",
+      "title": "Occurredat",
+      "type": "string"
+    },
+    "payload": {
+      "$ref": "#/$defs/RouteOutput"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "tenantId": {
+      "format": "uuid",
+      "title": "Tenantid",
+      "type": "string"
+    },
+    "type": {
+      "const": "RouteCalculated",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "schemaVersion",
+    "tenantId",
+    "aggregateId",
+    "occurredAt",
+    "correlationId",
+    "causationId",
+    "type",
+    "aggregateVersion",
+    "payload"
+  ],
+  "title": "RouteResponse",
+  "type": "object"
+}
