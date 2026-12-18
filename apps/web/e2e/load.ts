@@ -273,6 +273,13 @@ export async function exerciseLoad(
   await click("Etapa anterior");
   await expect.poll(matrices).toEqual([rendered]);
   await studio.screenshot({ path: "../../.local/cargo31.png" });
+  await ui.setViewportSize({ width: 390, height: 844 });
+  await expect(studio).toBeVisible();
+  await expect
+    .poll(() => studio.evaluate((el) => el.scrollWidth - el.clientWidth))
+    .toBeLessThanOrEqual(1);
+  await studio.screenshot({ path: "../../.local/cargo-mobile31.png" });
+  await ui.setViewportSize({ width: 1440, height: 900 });
   await studio.getByLabel("Alternativa").selectOption("baseline");
   await expect.poll(matrices).toEqual([rendered]);
   await canvas.evaluate((el) =>
