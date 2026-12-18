@@ -147,7 +147,7 @@ class CargoRuns {
         () -> request(tenant, loadId, actor, key, r));
   }
 
-  private CargoInput snapshot(UUID tenant, UUID loadId, CargoCommand r) {
+  CargoInput snapshot(UUID tenant, UUID loadId, CargoCommand r) {
     var version =
         db.sql(
                 "select version from transport_load where tenant_id=? and site_id=? and id=? for update")
