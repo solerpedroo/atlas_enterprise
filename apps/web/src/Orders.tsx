@@ -21,6 +21,7 @@ const states: Record<string, string> = {
   CONFIRMED: "Confirmado",
   PARTIALLY_ALLOCATED: "Reserva parcial",
   ALLOCATED: "Reservado",
+  FULFILLING: "Em atendimento",
   CANCELLED: "Cancelado",
 };
 const actions: Record<string, string> = {
@@ -28,6 +29,7 @@ const actions: Record<string, string> = {
   OrderConfirmed: "Pedido confirmado",
   OrderAllocationRequested: "Reserva atualizada",
   OrderCancelled: "Pedido cancelado",
+  OrderDispatched: "Pedido despachado",
 };
 const shortDate = (s: string) => s.split("-").reverse().join("/");
 async function all<T>(collection: string, tenant: string) {
@@ -298,50 +300,53 @@ function Inspector({
           Entradas futuras não compõem a reserva.
         </p>
       )}
-      {admin && o.status !== "CANCELLED" && (
-        <form
-          className="flex flex-wrap items-end"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const intent = (
-              e.nativeEvent as SubmitEvent
-            ).submitter?.getAttribute("value");
-            if (!intent) return;
-            const reason = String(
-              new FormData(e.currentTarget).get("reason"),
-            ).trim();
-            if (
-              intent === "cancel" &&
-              !confirm(
-                "Cancelar o pedido e liberar todas as reservas vinculadas?",
+      {admin &&
+        ["DRAFT", "CONFIRMED", "PARTIALLY_ALLOCATED", "ALLOCATED"].includes(
+          o.status,
+        ) && (
+          <form
+            className="flex flex-wrap items-end"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const intent = (
+                e.nativeEvent as SubmitEvent
+              ).submitter?.getAttribute("value");
+              if (!intent) return;
+              const reason = String(
+                new FormData(e.currentTarget).get("reason"),
+              ).trim();
+              if (
+                intent === "cancel" &&
+                !confirm(
+                  "Cancelar o pedido e liberar todas as reservas vinculadas?",
+                )
               )
-            )
-              return;
-            submit({
-              path: "orders/" + o.id + "/" + intent,
-              body: { version: o.version, reason },
-            });
-          }}
-        >
-          <label>
-            Motivo da operação
-            <input name="reason" required maxLength={200} pattern=".*\S.*" />
-          </label>
-          {o.status === "DRAFT" && (
-            <button disabled={busy} className="primary" value="confirm">
-              Confirmar pedido
+                return;
+              submit({
+                path: "orders/" + o.id + "/" + intent,
+                body: { version: o.version, reason },
+              });
+            }}
+          >
+            <label>
+              Motivo da operação
+              <input name="reason" required maxLength={200} pattern=".*\S.*" />
+            </label>
+            {o.status === "DRAFT" && (
+              <button disabled={busy} className="primary" value="confirm">
+                Confirmar pedido
+              </button>
+            )}
+            {actionable && (
+              <button disabled={busy} className="primary" value="allocate">
+                Tentar nova reserva
+              </button>
+            )}
+            <button disabled={busy} value="cancel">
+              Cancelar pedido
             </button>
-          )}
-          {actionable && (
-            <button disabled={busy} className="primary" value="allocate">
-              Tentar nova reserva
-            </button>
-          )}
-          <button disabled={busy} value="cancel">
-            Cancelar pedido
-          </button>
-        </form>
-      )}
+          </form>
+        )}
       <div className="detail">
         <h2>Histórico do pedido</h2>
         <ol className="mt-3 flex flex-wrap gap-6">
