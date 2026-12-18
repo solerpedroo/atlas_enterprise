@@ -80,3 +80,7 @@ Leitura também para PLANNER e AUDITOR da base. `GET /api/v1/transport/routes?si
 No mesmo escopo de autorização de rotas, `POST /api/v1/transport/trips` recebe siteId, runId de rota, alternative (BASELINE ou OR_TOOLS), loadId, cargoId do arranjo e reason. Cada comando usa Idempotency-Key UUID. O Core escolhe o trajeto do veículo da carga dentro da alternativa informada. Retorna o ID da viagem PLANNED na versão 1. Para consultar use `GET /api/v1/transport/trips?siteId=…&page=0` ou `GET /api/v1/transport/trips/{id}?siteId=…` para incluir as paradas na sequência.
 
 Use `POST /api/v1/transport/trips/{id}/approve` ou `POST /api/v1/transport/trips/{id}/cancel` com siteId, version e reason. A aprovação reserva os dois recursos. Consultas de disponibilidade da frota retornam ASSIGNED para sobreposição. Uma decisão obsoleta, um arranjo parcial, uma visita incompatível ou uma reserva conflitante gera 409. Leia a [ADR 043](../adr/043-trip-approval.md) antes de cancelar a carga associada.
+
+## Confirmar despacho doméstico
+
+Use `POST /api/v1/transport/trips/{id}/dispatch` com a mesma autorização de escrita, organização e chave de idempotência das decisões. Informe siteId, version da viagem APPROVED e reason. O Core rejeita a coleta antecipada, fora da janela, com cadastro incompatível, saldo divergente ou recurso indisponível (409). A resposta 200 identifica a viagem. Consulte o detalhe para ler o estado DISPATCHED e dispatchedAt. O pedido em FULFILLING e a carga SHIPPED não admitem cancelamento simples. [ADR 044](../adr/044-domestic-dispatch.md).
