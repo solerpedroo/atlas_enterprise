@@ -13,7 +13,9 @@ from atlas_engine.schedule_events import ScheduleRequest,ScheduleResponse
 from atlas_engine.scheduling import Shop
 from atlas_engine.picking_events import PickRequest,PickResponse
 from atlas_engine.picking import PickInput
-for model in Request,Result,MaterialRequest,MaterialResponse,Snapshot,ScheduleRequest,ScheduleResponse,Shop,PickInput,PickRequest,PickResponse:
+from atlas_engine.cargo_events import CargoRequest,CargoResponse
+from atlas_engine.cargo import CargoInput
+for model in Request,Result,MaterialRequest,MaterialResponse,Snapshot,ScheduleRequest,ScheduleResponse,Shop,PickInput,PickRequest,PickResponse,CargoInput,CargoRequest,CargoResponse:
     schema=model.model_json_schema()
     Draft202012Validator.check_schema(schema)
     Path('../../.local/'+model.__name__+'.json').write_text(json.dumps(schema,indent=2,sort_keys=True)+'\n')
@@ -25,4 +27,4 @@ sync_file(){
 }
 sync_file "${1:-check}" core.json packages/contracts/openapi/core.json
 sync_file "${1:-check}" schema.d.ts apps/web/src/schema.d.ts
-for name in Request Result MaterialRequest MaterialResponse Snapshot ScheduleRequest ScheduleResponse Shop PickInput PickRequest PickResponse; do sync_file "${1:-check}" "$name.json" "packages/contracts/events/$name.json"; done
+for name in Request Result MaterialRequest MaterialResponse Snapshot ScheduleRequest ScheduleResponse Shop PickInput PickRequest PickResponse CargoInput CargoRequest CargoResponse; do sync_file "${1:-check}" "$name.json" "packages/contracts/events/$name.json"; done
