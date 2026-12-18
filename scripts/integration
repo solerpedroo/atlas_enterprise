@@ -248,3 +248,31 @@ BEGIN
  THEN RAISE EXCEPTION 'cargo input, units or event mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT state,count(*) route_runs FROM route_run GROUP BY state ORDER BY state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM route_run r JOIN domain_outbox q ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
+ WHERE q.event_type<>'RouteRequested' OR q.aggregate_id<>r.id OR q.payload->>'inputHash'<>r.input_hash
+ OR r.input_hash<>encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
+ OR (r.result IS NOT NULL AND (
+ NOT EXISTS(SELECT FROM domain_inbox i WHERE i.tenant_id=r.tenant_id AND i.event_id=r.request_event)
+ OR NOT EXISTS(SELECT FROM domain_outbox e WHERE e.tenant_id=r.tenant_id AND e.aggregate_id=r.id
+ AND e.aggregate_version=2 AND e.causation_id=r.response_event AND e.payload->>'state'=r.state)
+ OR r.result#>>'{solution,algorithmId}' IS DISTINCT FROM 'ALG-04')))
+ OR EXISTS(SELECT FROM route_pair p JOIN fleet_resource v ON p.tenant_id=v.tenant_id AND p.vehicle_id=v.id
+ JOIN fleet_resource d ON p.tenant_id=d.tenant_id AND p.driver_id=d.id
+ JOIN fleet_calendar w ON w.tenant_id=p.tenant_id AND w.id=p.shift_id
+ WHERE v.kind<>'VEHICLE' OR d.kind<>'DRIVER' OR v.vehicle_class<>d.vehicle_class OR w.kind<>'SHIFT'
+ OR w.resource_id<>p.driver_id OR v.version<p.vehicle_version OR d.version<p.driver_version)
+ OR EXISTS(SELECT FROM route_run r JOIN domain_outbox q ON r.tenant_id=q.tenant_id AND q.event_id=r.request_event
+ WHERE (SELECT array_agg(v.visit_id ORDER BY v.visit_id) FROM route_visit v WHERE v.tenant_id=r.tenant_id AND v.run_id=r.id)
+ IS DISTINCT FROM (SELECT array_agg((s->>'id')::uuid ORDER BY (s->>'id')::uuid)
+ FROM jsonb_array_elements((q.payload->>'snapshot')::jsonb#>'{problem,shipments}') s)
+ OR (SELECT count(*) FROM route_pair p WHERE p.tenant_id=r.tenant_id AND p.run_id=r.id)
+ <>jsonb_array_length((q.payload->>'snapshot')::jsonb#>'{problem,vehicles}'))
+ THEN RAISE EXCEPTION 'route request, response or resource mismatch'; END IF;
+END $$;
+SQL
