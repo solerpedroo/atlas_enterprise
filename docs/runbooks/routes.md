@@ -16,3 +16,9 @@ Para reproduzir em clone limpo, sem .env nem .local, use `ATLAS_ROUTE_GATE=1 ATL
 4. Se precisar liberar a agenda, use Cancelar viagem. Para liberar também as visitas antes de propor outra rota, cancele a carga em Cargas. O histórico permanece consultável. O pedido continua alocado nesta etapa.
 
 Para o ensaio de viagem use `ATLAS_TRIP_GATE=1 timeout 1200 scripts/accept-warehouse` em clone novo. O script ativa também as verificações de carga e rota.
+
+## Expedir os volumes do pedido doméstico
+
+Abra Transporte, selecione a base e abra Rotas. Em Viagens da base, escolha a viagem aprovada e confira a carga, os volumes, as visitas e as janelas de coleta. No momento da entrega física dos volumes à viagem, registre o motivo, marque a confirmação de baixa e clique em Confirmar despacho. A operação só é aceita dentro da [janela da ADR 044](../adr/044-domestic-dispatch.md). Após a confirmação, consulte o horário da saída, o histórico do pedido e os movimentos de estoque. A entrega ao destinatário ainda está pendente.
+
+Em clone limpo execute `ATLAS_DISPATCH_GATE=1 timeout 1200 scripts/accept-warehouse`. O ensaio usa a porta 38180 e configura pelo Core o expediente do cliente sintético para aceitar a entrega do laboratório no dia do teste. Reagenda as caixas para uma janela próxima do relógio real e aguarda o início do turno. Requer disponibilidade do grafo micro e das credenciais de teste criadas pelo bootstrap. Pode ser combinado com ATLAS_TRIP_GATE=1 para incluir a disputa de motorista antes de reagendar a visita.
