@@ -1,0 +1,421 @@
+{
+  "partial": {
+    "url": "transport/loads/d4a7fd21-d80d-49a1-86d7-e9ec8b58cab9/packing/11ae054f-20f7-4f4b-be0e-40b37457f398?siteId=f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+    "detail": {
+      "run": {
+        "id": "11ae054f-20f7-4f4b-be0e-40b37457f398",
+        "loadVersion": 1,
+        "state": "PARTIAL",
+        "createdAt": "2026-12-18T17:43:38.533919Z",
+        "finishedAt": "2026-12-18T17:43:38.857143Z",
+        "inputHash": "2f8f6894b315a20e24b46d3e35e2a1cfbaa2ee0315bd22e71e3be26cb85f7d4c",
+        "current": true
+      },
+      "destinations": [
+        "DEST-01"
+      ],
+      "input": {
+        "vehicle": {
+          "id": "8ca07952-885b-45a3-9617-1043dcd12328",
+          "widthMm": 300,
+          "heightMm": 100,
+          "depthMm": 400,
+          "payloadG": 13000,
+          "temperature": "AMBIENT"
+        },
+        "items": [
+          {
+            "id": "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae",
+            "widthMm": 300,
+            "heightMm": 100,
+            "depthMm": 200,
+            "grossG": 6500,
+            "fragile": false,
+            "orientation": "UPRIGHT",
+            "maxStackG": 3000,
+            "temperature": "AMBIENT",
+            "stop": 1,
+            "priority": 5
+          },
+          {
+            "id": "caa5058f-aa13-478c-9671-c44206efa3e2",
+            "widthMm": 300,
+            "heightMm": 100,
+            "depthMm": 200,
+            "grossG": 6500,
+            "fragile": false,
+            "orientation": "UPRIGHT",
+            "maxStackG": 3000,
+            "temperature": "AMBIENT",
+            "stop": 1,
+            "priority": 5
+          }
+        ],
+        "door": {
+          "x": 0,
+          "widthMm": 299,
+          "heightMm": 100
+        },
+        "zones": [
+          {
+            "endMm": 200,
+            "maxMassG": 13000
+          },
+          {
+            "endMm": 400,
+            "maxMassG": 13000
+          }
+        ],
+        "requireAccess": true,
+        "seed": 42,
+        "timeLimitMs": 10000
+      },
+      "result": {
+        "algorithmId": "ALG-05",
+        "version": "1.0",
+        "inputHash": "2f8f6894b315a20e24b46d3e35e2a1cfbaa2ee0315bd22e71e3be26cb85f7d4c",
+        "seed": 42,
+        "timeLimitMs": 10000,
+        "status": "PARTIAL",
+        "termination": "COMPLETED",
+        "selected": "FIRST_FIT",
+        "baseline": {
+          "placements": [
+            {
+              "id": "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae",
+              "x": 0,
+              "y": 0,
+              "z": 100,
+              "widthMm": 200,
+              "heightMm": 100,
+              "depthMm": 300,
+              "rotation": "ZYX",
+              "supportIds": [],
+              "supportAreaMm2": 60000,
+              "topLoadG": 0
+            }
+          ],
+          "unloadOrder": [
+            "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae"
+          ],
+          "omitted": [
+            {
+              "id": "caa5058f-aa13-478c-9671-c44206efa3e2",
+              "reason": "NO_POSITION"
+            }
+          ],
+          "massG": 6500,
+          "volumeMm3": 6000000,
+          "usableVolumeMm3": 12000000,
+          "massFillPpm": 500000,
+          "volumeFillPpm": 500000,
+          "centerMm": {
+            "x": 100,
+            "y": 50,
+            "z": 250
+          },
+          "zoneMassG": [
+            6500,
+            6500
+          ],
+          "objective": {
+            "missedPriority": 5,
+            "missingCount": 1,
+            "missingVolumeMm3": 6000000
+          }
+        },
+        "proposal": {
+          "placements": [
+            {
+              "id": "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae",
+              "x": 0,
+              "y": 0,
+              "z": 100,
+              "widthMm": 200,
+              "heightMm": 100,
+              "depthMm": 300,
+              "rotation": "ZYX",
+              "supportIds": [],
+              "supportAreaMm2": 60000,
+              "topLoadG": 0
+            }
+          ],
+          "unloadOrder": [
+            "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae"
+          ],
+          "omitted": [
+            {
+              "id": "caa5058f-aa13-478c-9671-c44206efa3e2",
+              "reason": "NO_POSITION"
+            }
+          ],
+          "massG": 6500,
+          "volumeMm3": 6000000,
+          "usableVolumeMm3": 12000000,
+          "massFillPpm": 500000,
+          "volumeFillPpm": 500000,
+          "centerMm": {
+            "x": 100,
+            "y": 50,
+            "z": 250
+          },
+          "zoneMassG": [
+            6500,
+            6500
+          ],
+          "objective": {
+            "missedPriority": 5,
+            "missingCount": 1,
+            "missingVolumeMm3": 6000000
+          }
+        },
+        "checks": [
+          "CONSERVATION",
+          "AABB",
+          "COLLISION",
+          "SUPPORT",
+          "ORIENTATION",
+          "TEMPERATURE",
+          "PAYLOAD",
+          "ZONES",
+          "ACCESS",
+          "METRICS"
+        ]
+      }
+    },
+    "actual": [
+      [
+        "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae",
+        0.10000000149011612,
+        0.05000000074505806,
+        0.25,
+        0.20000000298023224,
+        0.10000000149011612,
+        0.30000001192092896
+      ]
+    ]
+  },
+  "full": {
+    "url": "transport/loads/d4a7fd21-d80d-49a1-86d7-e9ec8b58cab9/packing/b8066291-eabd-415c-a8c3-dc8b2b1c9293?siteId=f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+    "detail": {
+      "run": {
+        "id": "b8066291-eabd-415c-a8c3-dc8b2b1c9293",
+        "loadVersion": 1,
+        "state": "SUCCEEDED",
+        "createdAt": "2026-12-18T17:43:40.583600Z",
+        "finishedAt": "2026-12-18T17:43:40.851062Z",
+        "inputHash": "57f81db3f8428f59d446779b8b0a342e3c8b061b2817956189369ee87a838e88",
+        "current": true
+      },
+      "destinations": [
+        "DEST-01"
+      ],
+      "input": {
+        "vehicle": {
+          "id": "8ca07952-885b-45a3-9617-1043dcd12328",
+          "widthMm": 300,
+          "heightMm": 100,
+          "depthMm": 400,
+          "payloadG": 13000,
+          "temperature": "AMBIENT"
+        },
+        "items": [
+          {
+            "id": "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae",
+            "widthMm": 300,
+            "heightMm": 100,
+            "depthMm": 200,
+            "grossG": 6500,
+            "fragile": false,
+            "orientation": "UPRIGHT",
+            "maxStackG": 3000,
+            "temperature": "AMBIENT",
+            "stop": 1,
+            "priority": 5
+          },
+          {
+            "id": "caa5058f-aa13-478c-9671-c44206efa3e2",
+            "widthMm": 300,
+            "heightMm": 100,
+            "depthMm": 200,
+            "grossG": 6500,
+            "fragile": false,
+            "orientation": "UPRIGHT",
+            "maxStackG": 3000,
+            "temperature": "AMBIENT",
+            "stop": 1,
+            "priority": 5
+          }
+        ],
+        "door": {
+          "x": 0,
+          "widthMm": 300,
+          "heightMm": 100
+        },
+        "zones": [
+          {
+            "endMm": 200,
+            "maxMassG": 13000
+          },
+          {
+            "endMm": 400,
+            "maxMassG": 13000
+          }
+        ],
+        "requireAccess": true,
+        "seed": 42,
+        "timeLimitMs": 10000
+      },
+      "result": {
+        "algorithmId": "ALG-05",
+        "version": "1.0",
+        "inputHash": "57f81db3f8428f59d446779b8b0a342e3c8b061b2817956189369ee87a838e88",
+        "seed": 42,
+        "timeLimitMs": 10000,
+        "status": "FEASIBLE",
+        "termination": "COMPLETED",
+        "selected": "FIRST_FIT",
+        "baseline": {
+          "placements": [
+            {
+              "id": "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae",
+              "x": 0,
+              "y": 0,
+              "z": 200,
+              "widthMm": 300,
+              "heightMm": 100,
+              "depthMm": 200,
+              "rotation": "XYZ",
+              "supportIds": [],
+              "supportAreaMm2": 60000,
+              "topLoadG": 0
+            },
+            {
+              "id": "caa5058f-aa13-478c-9671-c44206efa3e2",
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "widthMm": 300,
+              "heightMm": 100,
+              "depthMm": 200,
+              "rotation": "XYZ",
+              "supportIds": [],
+              "supportAreaMm2": 60000,
+              "topLoadG": 0
+            }
+          ],
+          "unloadOrder": [
+            "caa5058f-aa13-478c-9671-c44206efa3e2",
+            "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae"
+          ],
+          "omitted": [],
+          "massG": 13000,
+          "volumeMm3": 12000000,
+          "usableVolumeMm3": 12000000,
+          "massFillPpm": 1000000,
+          "volumeFillPpm": 1000000,
+          "centerMm": {
+            "x": 150,
+            "y": 50,
+            "z": 200
+          },
+          "zoneMassG": [
+            6500,
+            6500
+          ],
+          "objective": {
+            "missedPriority": 0,
+            "missingCount": 0,
+            "missingVolumeMm3": 0
+          }
+        },
+        "proposal": {
+          "placements": [
+            {
+              "id": "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae",
+              "x": 0,
+              "y": 0,
+              "z": 200,
+              "widthMm": 300,
+              "heightMm": 100,
+              "depthMm": 200,
+              "rotation": "XYZ",
+              "supportIds": [],
+              "supportAreaMm2": 60000,
+              "topLoadG": 0
+            },
+            {
+              "id": "caa5058f-aa13-478c-9671-c44206efa3e2",
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "widthMm": 300,
+              "heightMm": 100,
+              "depthMm": 200,
+              "rotation": "XYZ",
+              "supportIds": [],
+              "supportAreaMm2": 60000,
+              "topLoadG": 0
+            }
+          ],
+          "unloadOrder": [
+            "caa5058f-aa13-478c-9671-c44206efa3e2",
+            "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae"
+          ],
+          "omitted": [],
+          "massG": 13000,
+          "volumeMm3": 12000000,
+          "usableVolumeMm3": 12000000,
+          "massFillPpm": 1000000,
+          "volumeFillPpm": 1000000,
+          "centerMm": {
+            "x": 150,
+            "y": 50,
+            "z": 200
+          },
+          "zoneMassG": [
+            6500,
+            6500
+          ],
+          "objective": {
+            "missedPriority": 0,
+            "missingCount": 0,
+            "missingVolumeMm3": 0
+          }
+        },
+        "checks": [
+          "CONSERVATION",
+          "AABB",
+          "COLLISION",
+          "SUPPORT",
+          "ORIENTATION",
+          "TEMPERATURE",
+          "PAYLOAD",
+          "ZONES",
+          "ACCESS",
+          "METRICS"
+        ]
+      }
+    },
+    "actual": [
+      [
+        "1dad6b9f-6f53-46a0-b5e8-4fb77958bfae",
+        0.15000000596046448,
+        0.05000000074505806,
+        0.30000001192092896,
+        0.30000001192092896,
+        0.10000000149011612,
+        0.20000000298023224
+      ],
+      [
+        "caa5058f-aa13-478c-9671-c44206efa3e2",
+        0.15000000596046448,
+        0.05000000074505806,
+        0.10000000149011612,
+        0.30000001192092896,
+        0.10000000149011612,
+        0.20000000298023224
+      ]
+    ]
+  }
+}
