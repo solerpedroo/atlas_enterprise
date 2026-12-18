@@ -18,11 +18,13 @@ scripts/check-fixture demo
 make smoke lint test-unit test-contract test-integration
 scripts/browser -g 'KIT-A integrado'
 scripts/browser -g 'G4 integrado'
+if [[ ${ATLAS_ROUTE_GATE:-0} == 1 ]]; then scripts/browser -g "Rota KIT integrada"; fi
 if [[ ${ATLAS_CARGO_GATE:-0} == 1 ]]; then scripts/browser -g "Carga KIT integrada"; fi
 scripts/integration
 scripts/compose down
 make up
 scripts/browser -g 'KIT-A persistido|G4 persistido'
+if [[ ${ATLAS_ROUTE_GATE:-0} == 1 ]]; then scripts/browser -g "Rota KIT persistida"; fi
 if [[ ${ATLAS_CARGO_GATE:-0} == 1 ]]; then scripts/browser -g "Carga KIT persistida"; fi
 scripts/integration
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
