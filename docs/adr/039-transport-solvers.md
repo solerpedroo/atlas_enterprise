@@ -1,0 +1,9 @@
+# 039 · Rotas e distribuição física de volumes
+
+ALG-04 usa a matriz da ADR 037. Um par veículo e motorista elegível por turno, origem e retorno configurável. A referência incremental acrescenta coleta e entrega pelo custo incremental e atraso. O VRPTW usa OR-Tools com tempo, serviço, espera, janelas e limites cumulativos de distância, massa e volume. A busca usa custos aditivos escalados. A escolha final compara penalidade de omissão, atraso e custo em centavos, nessa ordem. O verificador reconstrói o percurso, os horários e o custo com arredondamento para cima por componente variável. Sem garantia de ótimo global ou reserva operacional de recurso.
+
+ALG-05 compara first-fit com ordenações por volume e por massa em pontos extremos. Seleciona a menor perda de prioridade, depois quantidade e volume omitidos. Uma omissão por falta de posição é um limite da busca. Cada alternativa passa por verificação separada. A entrada pela porta em Z=0 exige caminho retilíneo com X e Y fixos. A descarga segue a ordem de paradas e preserva apoios. O contato entre faces é permitido. O apoio deve cobrir 100% da base em superfícies de mesmo grupo e altura. Como o teste de colisão já excluiu interseções interiores, a soma das interseções de área equivale à união. Isso evita enumerar cada mm².
+
+Cada suporte ancestral distinto recebe a massa integral do item. Cada faixa longitudinal tocada também recebe a massa integral. Esse limite conservador pode excluir arranjos viáveis e a soma das faixas pode exceder a massa real. Centro de massa calculado com densidade uniforme por volume. Modelo de laboratório sem homologação de eixo ou estabilidade.
+
+[Medições](../evidence/wave-05/performance-a0bc06c.json) no engine local. As 100 paradas são visitas repetidas na micro. O ensaio não mede 100 endereços distintos, latência da fila ou a interface.
