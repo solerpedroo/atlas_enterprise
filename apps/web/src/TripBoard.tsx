@@ -13,6 +13,7 @@ const local = (time: string, zone: string) =>
 const status: Record<string, string> = {
   PLANNED: "Planejada",
   APPROVED: "Aprovada",
+  DISPATCHED: "Despachada",
   CANCELLED: "Cancelada",
 };
 const alternativeName = (key: string) =>
@@ -39,9 +40,15 @@ function useCommand(tenant: string) {
     },
     onSettled: () =>
       Promise.all(
-        ["trips", "fleet", "routes"].map((name) =>
-          cache.invalidateQueries({ queryKey: [name, tenant] }),
-        ),
+        [
+          "trips",
+          "fleet",
+          "routes",
+          "loads",
+          "orders",
+          "inventory",
+          "warehouse",
+        ].map((name) => cache.invalidateQueries({ queryKey: [name, tenant] })),
       ),
   });
 }
@@ -236,7 +243,11 @@ function Review({
   });
   const decision = useCommand(tenant);
   const [reason, type] = useState("");
-  const submit = (action: "approve" | "cancel") =>
+  const [confirmed, confirm] = useState(false);
+  const cutoff = detail.data?.stops
+    .filter((s) => s.kind === "PICKUP")
+    .at(-1)?.endsAt;
+  const submit = (action: "approve" | "cancel" | "dispatch") =>
     decision.mutate({
       path: path + "/" + action,
       body: { siteId, version: trip.version, reason: reason.trim() },
@@ -303,7 +314,13 @@ function Review({
           </table>
         </div>
       )}
-      {write && trip.state !== "CANCELLED" && (
+      {trip.dispatchedAt && (
+        <p role="status">
+          Saída de estoque registrada em {local(trip.dispatchedAt, zone)} ·{" "}
+          {zone}. Entrega pendente.
+        </p>
+      )}
+      {write && ["PLANNED", "APPROVED"].includes(trip.state) && (
         <div className="route-pairs">
           <label>
             Motivo da decisão
@@ -322,12 +339,39 @@ function Review({
               Aprovar viagem
             </button>
           )}
-          <button disabled={disabled} onClick={() => submit("cancel")}>
+          {trip.state === "APPROVED" && (
+            <>
+              {cutoff && (
+                <small>
+                  Confirmar na doca antes de {local(cutoff, zone)} · {zone}
+                </small>
+              )}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  onChange={(e) => confirm(e.target.checked)}
+                />
+                Confirmo a expedição física e a baixa de estoque
+              </label>
+              <button
+                className="primary"
+                disabled={disabled || !confirmed}
+                onClick={() => submit("dispatch")}
+              >
+                Confirmar despacho
+              </button>
+            </>
+          )}
+          <button
+            disabled={disabled || confirmed}
+            onClick={() => submit("cancel")}
+          >
             Cancelar viagem
           </button>
           <small>
-            Cancelar mantém os volumes na carga. Nenhuma destas ações dá baixa
-            no estoque.
+            Cancelar mantém os volumes na carga. O despacho exige a janela de
+            coleta vigente e impede o cancelamento.
           </small>
         </div>
       )}
