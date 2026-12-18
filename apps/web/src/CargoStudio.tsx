@@ -318,7 +318,8 @@ function Inspection({ scene: s }: { scene: CargoScene }) {
             {count} de {s.items.size}
           </strong>
           <small>
-            Referência · {s.result.baseline.placements.length} volumes
+            Referência · {s.result.baseline.placements.length}{" "}
+            {s.result.baseline.placements.length === 1 ? "volume" : "volumes"}
           </small>
         </div>
         <div>
