@@ -104,7 +104,7 @@ BEGIN
  JOIN stock_movement m ON t.tenant_id=m.tenant_id AND m.id=t.movement_id
  JOIN reservation r ON r.tenant_id=t.tenant_id AND r.id=t.reservation_id
  WHERE m.kind<>'RESERVE' OR m.reference<>t.reservation_id OR m.stock_id<>t.stock_id OR m.reserved_delta<>t.quantity
- OR (r.released_at IS NOT NULL)<>(t.state='CANCELLED') OR r.site_id<>t.site_id OR p.state<>'SUCCEEDED'
+ OR (r.released_at IS NOT NULL)<>(t.state IN ('CANCELLED','SHIPPED')) OR r.site_id<>t.site_id OR p.state<>'SUCCEEDED'
  OR p.result->'proposal'->'tours'->(t.tour-1)->'tasks'->>(t.position-1) IS DISTINCT FROM t.movement_id::text)
  OR EXISTS(SELECT FROM pick_task t JOIN transfer x ON t.tenant_id=x.tenant_id AND t.transfer_id=x.id
  JOIN picking_run p ON t.tenant_id=p.tenant_id AND t.run_id=p.id
@@ -147,7 +147,7 @@ BEGIN
  WHERE h.state='SEALED' GROUP BY t.tenant_id,t.id HAVING sum(i.quantity)>t.quantity)
  OR EXISTS(SELECT FROM handling_unit h WHERE NOT EXISTS(
  SELECT FROM domain_outbox e WHERE e.tenant_id=h.tenant_id AND e.aggregate_id=h.id AND e.aggregate_version=h.version
- AND e.event_type=CASE h.state WHEN 'SEALED' THEN 'PackageSealed' WHEN 'REOPENED' THEN 'PackageReopened' ELSE 'PackageVoided' END)
+ AND e.event_type=CASE h.state WHEN 'SEALED' THEN 'PackageSealed' WHEN 'REOPENED' THEN 'PackageReopened' WHEN 'SHIPPED' THEN 'PackageShipped' ELSE 'PackageVoided' END)
  OR NOT EXISTS(SELECT FROM audit_entry a WHERE a.tenant_id=h.tenant_id AND a.resource=h.id AND a.action='PackageSealed')
  OR (h.state='REOPENED' AND NOT EXISTS(SELECT FROM audit_entry a WHERE a.tenant_id=h.tenant_id AND a.resource=h.id AND a.action='PackageReopened')))
  THEN RAISE EXCEPTION 'package genealogy or mass mismatch'; END IF;
@@ -173,7 +173,7 @@ BEGIN
  OR (v.state IN ('READY','QUEUED') AND (w.cancelled OR bool_or(h.state<>'SEALED' OR h.version<>c.unit_version)
  OR (v.state='READY')<>(count(c.verified_at)=count(*)))))
  OR EXISTS(SELECT FROM dock_visit v WHERE NOT EXISTS(SELECT FROM domain_outbox e WHERE e.tenant_id=v.tenant_id
- AND e.aggregate_id=v.id AND e.aggregate_version=v.version AND e.event_type IN ('DockVisitBooked','DockPackageChecked','DockVisitCancelled','DockVisitInvalidated')))
+ AND e.aggregate_id=v.id AND e.aggregate_version=v.version AND e.event_type IN ('DockVisitBooked','DockPackageChecked','DockVisitCancelled','DockVisitInvalidated','DockVisitShipped')))
  THEN RAISE EXCEPTION 'dock interval, capacity or verification mismatch'; END IF;
 END $$;
 SQL
@@ -220,7 +220,7 @@ BEGIN
  OR c.verified_at IS NULL OR (NOT u.released AND (h.state<>'SEALED' OR h.version<>c.unit_version OR v.state<>'READY' OR v.version<>u.visit_version))))
  OR EXISTS(SELECT FROM transport_load l WHERE NOT EXISTS(SELECT FROM domain_outbox o WHERE o.tenant_id=l.tenant_id
  AND o.aggregate_id=l.id AND o.aggregate_version=l.version AND o.event_type=CASE l.state WHEN 'DRAFT' THEN 'TransportLoadDrafted'
- WHEN 'INVALID' THEN 'TransportLoadInvalidated' ELSE 'TransportLoadCancelled' END))
+ WHEN 'INVALID' THEN 'TransportLoadInvalidated' WHEN 'SHIPPED' THEN 'TransportLoadShipped' ELSE 'TransportLoadCancelled' END))
  THEN RAISE EXCEPTION 'transport claim, capacity or event mismatch'; END IF;
 END $$;
 SQL
@@ -288,10 +288,10 @@ BEGIN
  WHERE NOT c.cancelled AND c.kind IN ('MAINTENANCE','ABSENCE') AND c.starts_at<a.ends_at AND c.ends_at>a.starts_at)
  OR EXISTS(SELECT FROM transport_trip t JOIN transport_load l ON t.tenant_id=l.tenant_id AND t.load_id=l.id
  JOIN cargo_run c ON t.tenant_id=c.tenant_id AND t.cargo_id=c.id
- WHERE c.state<>'SUCCEEDED' OR l.vehicle_id<>t.vehicle_id OR (l.state<>'DRAFT' AND t.state<>'CANCELLED')
+ WHERE c.state<>'SUCCEEDED' OR l.vehicle_id<>t.vehicle_id OR (t.state IN ('PLANNED','APPROVED') AND l.state<>'DRAFT') OR (t.state='DISPATCHED' AND l.state<>'SHIPPED')
  OR NOT EXISTS(SELECT FROM domain_outbox e WHERE e.tenant_id=t.tenant_id AND e.aggregate_id=t.id
  AND e.aggregate_version=t.version AND e.payload->>'state'=t.state AND e.event_type=CASE t.state
- WHEN 'PLANNED' THEN 'TripPlanned' WHEN 'APPROVED' THEN 'TripApproved' ELSE 'TripCancelled' END)
+ WHEN 'PLANNED' THEN 'TripPlanned' WHEN 'APPROVED' THEN 'TripApproved' WHEN 'DISPATCHED' THEN 'TripDispatched' ELSE 'TripCancelled' END)
  OR (SELECT count(*) FROM domain_outbox e WHERE e.tenant_id=t.tenant_id AND e.aggregate_id=t.id)<>t.version
  OR (SELECT count(*) FROM trip_stop s WHERE s.tenant_id=t.tenant_id AND s.trip_id=t.id)
  <>2*(SELECT count(distinct visit_id) FROM transport_load_unit u WHERE u.tenant_id=t.tenant_id AND u.load_id=t.load_id)
@@ -300,5 +300,35 @@ BEGIN
  WHERE p.tenant_id=t.tenant_id AND p.trip_id=t.id AND p.visit_id=u.visit_id AND p.kind='PICKUP' AND d.kind='DROPOFF'
  AND p.seq<d.seq AND t.starts_at<=p.arrival_at AND p.ends_at<=d.arrival_at AND d.ends_at<=t.ends_at)))
  THEN RAISE EXCEPTION 'trip resource, event or stop mismatch'; END IF;
+END $$;
+SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT count(*) shipments,coalesce(sum(-m.physical_delta),0) shipped_units
+ FROM trip_shipment a JOIN stock_movement m ON a.tenant_id=m.tenant_id AND a.movement_id=m.id;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM stock_movement m LEFT JOIN trip_shipment s ON s.tenant_id=m.tenant_id AND s.movement_id=m.id
+ WHERE m.kind='SHIP' AND s.task_id IS NULL)
+ OR EXISTS(SELECT FROM pick_task p LEFT JOIN trip_shipment s ON p.tenant_id=s.tenant_id AND p.id=s.task_id
+ WHERE (p.state='SHIPPED')<>(s.task_id IS NOT NULL))
+ OR EXISTS(SELECT FROM trip_shipment a JOIN stock_movement m ON a.tenant_id=m.tenant_id AND a.movement_id=m.id
+ JOIN pick_task p ON p.tenant_id=a.tenant_id AND p.id=a.task_id
+ JOIN transport_trip t ON t.tenant_id=a.tenant_id AND t.id=a.trip_id
+ WHERE m.kind<>'SHIP' OR m.reference<>p.id OR m.stock_id<>p.staged_stock OR m.physical_delta<>-p.quantity OR t.state<>'DISPATCHED'
+ OR p.quantity IS DISTINCT FROM (SELECT sum(i.quantity) FROM transport_load_unit u
+ JOIN packed_line i ON u.tenant_id=i.tenant_id AND u.unit_id=i.unit_id
+ WHERE u.tenant_id=t.tenant_id AND u.load_id=t.load_id AND i.task_id=p.id))
+ OR EXISTS(SELECT FROM transport_trip t JOIN transport_load_unit u ON u.tenant_id=t.tenant_id AND u.load_id=t.load_id
+ JOIN dock_visit v ON v.tenant_id=u.tenant_id AND v.id=u.visit_id
+ JOIN sales_order o ON o.tenant_id=v.tenant_id AND o.id=v.order_id
+ JOIN handling_unit h ON u.tenant_id=h.tenant_id AND u.unit_id=h.id
+ JOIN packed_line i ON u.tenant_id=i.tenant_id AND u.unit_id=i.unit_id
+ LEFT JOIN trip_shipment a ON t.tenant_id=a.tenant_id AND t.id=a.trip_id AND i.task_id=a.task_id
+ WHERE t.state='DISPATCHED' AND (NOT u.released OR a.movement_id IS NULL OR h.state<>'SHIPPED' OR v.state<>'SHIPPED'
+ OR o.stage<>'FULFILLING' OR NOT EXISTS(SELECT FROM domain_outbox e WHERE e.tenant_id=o.tenant_id AND e.aggregate_id=o.id
+ AND e.aggregate_version=o.version AND e.event_type='OrderDispatched' AND e.causation_id=t.id)))
+ THEN RAISE EXCEPTION 'dispatch, packing or ledger mismatch'; END IF;
 END $$;
 SQL
