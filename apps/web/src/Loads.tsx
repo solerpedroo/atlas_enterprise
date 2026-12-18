@@ -1,3 +1,4 @@
+import { CargoStudio } from "./CargoStudio";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
@@ -432,7 +433,7 @@ export function Loads({ tenant, siteId, zone, write }: Props) {
         <Page n={history} size={loads.data?.length ?? 0} move={turn} />
       </section>
       {chosen && (
-        <section key={chosen.load.id} aria-label="Detalhe da carga">
+        <section key={"detail-" + chosen.load.id} aria-label="Detalhe da carga">
           <header>
             <h2>
               {chosen.load.vehicleCode} · {state[chosen.load.state]}
@@ -470,6 +471,17 @@ export function Loads({ tenant, siteId, zone, write }: Props) {
             </form>
           )}
         </section>
+      )}
+      {chosen && (
+        <CargoStudio
+          key={"studio-" + chosen.load.id}
+          tenant={tenant}
+          siteId={siteId}
+          write={write}
+          zone={zone}
+          load={chosen.load}
+          units={chosen.units}
+        />
       )}
     </div>
   );
