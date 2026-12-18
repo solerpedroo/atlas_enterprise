@@ -1,8 +1,10 @@
+import { RoutePlanner } from "./RoutePlanner";
 import { Loads } from "./Loads";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   PackageCheck,
+  Route,
   CalendarDays,
   Plus,
   Truck,
@@ -598,7 +600,7 @@ function Directory(props: Props & { kind: Kind; period: Period | null }) {
 }
 export default function Fleet({ member }: { member: Membership }) {
   const [site, select] = useState(""),
-    [kind, change] = useState<Kind | "LOADS">("VEHICLE");
+    [kind, change] = useState<Kind | "LOADS" | "ROUTES">("VEHICLE");
   const [period, setPeriod] = useState<Period | null>(null);
   const sites = useLocations(member.tenantId);
   const depots =
@@ -612,7 +614,9 @@ export default function Fleet({ member }: { member: Membership }) {
           <h1>
             {kind === "LOADS"
               ? "Consolidação de cargas"
-              : "Frota e disponibilidade"}
+              : kind === "ROUTES"
+                ? "Planejamento de rotas"
+                : "Frota e disponibilidade"}
           </h1>
         </div>
         {active && (
@@ -628,7 +632,7 @@ export default function Fleet({ member }: { member: Membership }) {
           </label>
         )}
       </div>
-      {active && kind !== "LOADS" && (
+      {active && kind !== "LOADS" && kind !== "ROUTES" && (
         <Availability period={period} apply={setPeriod} />
       )}
       <div className="flex flex-wrap gap-2">
@@ -646,6 +650,13 @@ export default function Fleet({ member }: { member: Membership }) {
           <Users />
           Motoristas
         </button>
+        <button
+          aria-pressed={kind === "ROUTES"}
+          onClick={() => change("ROUTES")}
+        >
+          <Route />
+          Rotas
+        </button>
         <button aria-pressed={kind === "LOADS"} onClick={() => change("LOADS")}>
           <PackageCheck />
           Cargas
@@ -657,6 +668,14 @@ export default function Fleet({ member }: { member: Membership }) {
         <p>Consultando unidades…</p>
       ) : !active ? (
         <p>Sem fábrica ou centro de distribuição no escopo.</p>
+      ) : kind === "ROUTES" ? (
+        <RoutePlanner
+          key={active.id}
+          siteId={active.id}
+          zone={active.zone}
+          tenant={member.tenantId}
+          write={active.active && ["ADMIN", "TRANSPORT"].includes(member.role)}
+        />
       ) : kind === "LOADS" ? (
         <Loads
           key={active.id}
