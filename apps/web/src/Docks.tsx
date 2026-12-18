@@ -21,6 +21,7 @@ type Payload =
 const names: Record<string, string> = {
   QUEUED: "Em conferência",
   READY: "Pronto para expedição",
+  SHIPPED: "Expedido",
   INVALID: "Invalidado",
   CANCELLED: "Cancelado",
 };
