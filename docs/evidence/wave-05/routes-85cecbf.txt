@@ -1,0 +1,38 @@
+routes-85cecbf · pilha lite · extratos sanitizados
+scripts/maven spotless:apply test
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.073 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+scripts/maven spotless:apply e timeout 200 scripts/test-ledger
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+Ruff, mypy e timeout 60 uv run --frozen python -m pytest -q
+All checks passed!
+Success: no issues found in 27 source files
+80 passed in 5.60s
+exit 0
+
+scripts/maven spotless:apply package, scripts/compose build core engine, make migrate, scripts/contracts generate
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+exit 0
+
+npm run lint
+All matched files use Prettier code style!
+exit 0
