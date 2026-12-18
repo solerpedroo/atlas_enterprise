@@ -63,7 +63,11 @@ class DomainDelivery {
                 .build();
         rabbit.send(
             "",
-            java.util.Set.of("MaterialRequested", "ScheduleRequested", "PickingRequested")
+            java.util.Set.of(
+                        "MaterialRequested",
+                        "ScheduleRequested",
+                        "PickingRequested",
+                        "CargoRequested")
                     .contains(event.eventType)
                 ? "atlas.request"
                 : "atlas.domain",
