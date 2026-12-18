@@ -114,6 +114,43 @@ export async function exerciseLoad(
     (await (await api.get(path + "/" + id + query)).json()) as Required<
       M["LoadDetail"]
     >;
+  const command = { siteId, version: 1, destinations: ["DEST-01"], reason };
+  const packing = path + "/" + first + "/packing";
+  expect((await other.post(packing, command)).status()).toBe(404);
+  expect((await api.post(packing, { ...command, version: 2 })).status()).toBe(
+    409,
+  );
+  for (const change of [
+    { destinations: ["DEST-02"] },
+    { destinations: ["DEST-01", "DEST-01"] },
+    { doorWidthMm: 201 },
+    { zoneLimitG: 1261 },
+  ]) {
+    expect((await api.post(packing, { ...command, ...change })).status()).toBe(
+      422,
+    );
+  }
+  const readRun = async (url: string) => {
+    const response = await api.get(url + query);
+    expect(response.status(), await response.text()).toBe(200);
+    return (await response.json()) as M["CargoDetail"];
+  };
+  const narrow = { ...command, doorWidthMm: 199 };
+  const key = crypto.randomUUID();
+  const partial = await api.create(packing, narrow, key);
+  expect(await api.create(packing, narrow, key)).toBe(partial);
+  expect((await api.post(packing, command, key)).status()).toBe(409);
+  const partialPath = packing + "/" + partial;
+  await expect
+    .poll(async () => (await readRun(partialPath)).run?.state)
+    .toBe("PARTIAL");
+  expect(await readRun(partialPath)).toMatchObject({
+    run: { current: true },
+    result: {
+      proposal: { placements: [], omitted: [{ id: unitId, reason: "DOOR" }] },
+    },
+  });
+  expect((await other.get(partialPath + query)).status()).toBe(404);
   const cancel = path + "/" + first + "/cancel";
   expect(
     (await api.post(cancel, { siteId, version: 2, reason })).status(),
@@ -123,6 +160,8 @@ export async function exerciseLoad(
     load: { state: "CANCELLED", version: 2 },
     units: [{ unitId }],
   });
+  expect((await readRun(partialPath)).run?.current).toBe(false);
+  expect((await api.post(packing, command)).status()).toBe(409);
   expect(await candidates()).toHaveLength(1);
   const ui = await browser.newPage();
   await login(ui);
@@ -159,7 +198,45 @@ export async function exerciseLoad(
     },
     units: [{ unitId, visitId: visit }],
   });
+  const full = path + "/" + draft + "/packing";
+  const runId = await api.create(full, command);
+  const runPath = full + "/" + runId;
+  await expect
+    .poll(async () => (await readRun(runPath)).run?.state)
+    .toBe("SUCCEEDED");
+  const verified = await readRun(runPath);
+  expect(verified.result?.inputHash).toBe(verified.run?.inputHash);
+  expect(verified).toMatchObject({
+    run: { current: true },
+    result: {
+      proposal: {
+        massG: 1260,
+        volumeMm3: 12000000,
+        placements: [
+          {
+            id: unitId,
+            x: 0,
+            y: 0,
+            z: 0,
+            widthMm: 200,
+            heightMm: 300,
+            depthMm: 200,
+          },
+        ],
+        zoneMassG: [1260, 1260],
+        unloadOrder: [unitId],
+        omitted: [],
+      },
+    },
+  });
+  console.log(
+    "ALG-05",
+    runId,
+    "porta 199 mm PARTIAL, 200 mm SUCCEEDED, 1260 g, 12 L, acesso externo 404, replay e cancelamento conferidos.",
+  );
   return async () => {
+    expect((await readRun(runPath)).run?.current).toBe(false);
+    expect((await api.post(full, command)).status()).toBe(409);
     expect(await read(draft)).toMatchObject({
       load: { state: "INVALID", version: 2 },
       units: [{ unitId }],
