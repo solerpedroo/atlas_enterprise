@@ -10,8 +10,8 @@ All matched files use Prettier code style!
 [INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 80 passed in 5.61s
-[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
-[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+ Test Files  6 passed (6)
+      Tests  22 passed (22)
 ../../.local/core.json: OK
 [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s -- in com.atlas.warehouse.PackingTest
 [INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
@@ -262,8 +262,8 @@ exit 0
 
 Build e recriação das duas interfaces com nome acessível
 All matched files use Prettier code style!
-[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
-[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+ Test Files  6 passed (6)
+      Tests  22 passed (22)
 ✓ 2983 modules transformed.
 ✓ built in 625ms
 imagem web verificada por index.html
@@ -291,8 +291,8 @@ exit 0
 
 npm run lint, npm test, npm run build, publicação local dos controles e comparação do HTML nas duas pilhas
 All matched files use Prettier code style!
-[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
-[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+ Test Files  6 passed (6)
+      Tests  22 passed (22)
 ✓ 2983 modules transformed.
 ✓ built in 705ms
 imagem web verificada por index.html
