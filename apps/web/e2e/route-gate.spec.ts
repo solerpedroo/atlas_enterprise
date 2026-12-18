@@ -164,6 +164,43 @@ if (
     const clear = await solve(false),
       blocked = await solve(true);
     await otherPage.close();
+    const click = (name: string) =>
+      page.getByRole("button", { name, exact: true }).click();
+    await click("Transporte");
+    await page.getByLabel("Base da frota").selectOption(siteId);
+    await click("Rotas");
+    await page.getByLabel("Planejar visita " + visit).check();
+    await page.getByLabel("Veículo da rota").selectOption(van.id);
+    await page.getByLabel("Motorista da rota").selectOption(driver.id);
+    await page.getByLabel("Turno da rota").selectOption(shiftId);
+    await click("Incluir dupla");
+    await page.getByLabel("Data local de entrega").fill(delivery.deliveryDay);
+    await page.getByLabel("Limite de busca (s)").fill("1");
+    await page.getByLabel("Motivo da proposta").fill(reason);
+    const pending = page.waitForResponse(
+      (r) => r.request().method() === "POST" && r.url().endsWith("/" + route),
+    );
+    await click("Calcular rotas");
+    const response = await pending;
+    expect(response.status(), await response.text()).toBe(200);
+    const uiRun = (await response.json()).id as string;
+    await expect(page.getByLabel("Execução de rota")).toHaveValue(uiRun);
+    await expect(page.getByTestId("route-map").locator("canvas")).toBeVisible({
+      timeout: 18000,
+    });
+    const fromForm = (await (
+      await api.get(route + "/" + uiRun + query)
+    ).json()) as M["RouteDetail"];
+    expect(fromForm.result!.solution!.baseline!.trips).toEqual(
+      clear.detail.result!.solution!.baseline!.trips!.map((t) =>
+        expect.objectContaining({
+          meters: t.meters,
+          costCents: t.costCents,
+          driverId: t.driverId,
+        }),
+      ),
+    );
+    console.log("TMS-03 KIT-A proposta enviada pelo formulário", uiRun);
     expect(
       await (await api.get("transport/loads/candidates" + query)).json(),
     ).toEqual(candidates);
