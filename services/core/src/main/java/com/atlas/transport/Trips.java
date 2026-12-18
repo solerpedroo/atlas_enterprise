@@ -25,9 +25,17 @@ class Trips {
   private final TransportAccess access;
   private final CargoRuns cargo;
   private final RouteRuns routes;
+  private final Dispatch dispatch;
 
-  Trips(JdbcClient db, Journal journal, TransportAccess access, CargoRuns cargo, RouteRuns routes) {
+  Trips(
+      JdbcClient db,
+      Journal journal,
+      TransportAccess access,
+      CargoRuns cargo,
+      RouteRuns routes,
+      Dispatch dispatch) {
     this.db = db;
+    this.dispatch = dispatch;
     this.journal = journal;
     this.access = access;
     this.cargo = cargo;
@@ -63,6 +71,7 @@ class Trips {
       UUID cargoId,
       Instant startsAt,
       Instant endsAt,
+      Instant dispatchedAt,
       String state,
       int version) {}
 
@@ -85,7 +94,7 @@ class Trips {
   private static final String HISTORY =
       """
  select t.id,t.site_id,t.run_id,t.alternative,t.vehicle_id,v.code vehicle_code,t.driver_id,d.code driver_code,
- t.load_id,t.cargo_id,t.starts_at,t.ends_at,t.state,t.version
+ t.load_id,t.cargo_id,t.starts_at,t.ends_at,t.dispatched_at,t.state,t.version
  from transport_trip t join fleet_resource v on t.tenant_id=v.tenant_id and t.vehicle_id=v.id
  join fleet_resource d on t.tenant_id=d.tenant_id and t.driver_id=d.id
  where t.tenant_id=? and t.site_id=?
@@ -134,6 +143,67 @@ class Trips {
 
   private static ResponseStatusException conflict() {
     return new ResponseStatusException(CONFLICT);
+  }
+
+  record StopSite(
+      String code,
+      double lon,
+      double lat,
+      String zone,
+      String weekdays,
+      LocalTime opens,
+      LocalTime closes,
+      LocalDate deliveryDay,
+      UUID visitId) {}
+
+  private void recheckSites(UUID tenant, PlanTrip r, RouteRuns.RouteDetail route, RouteTrip trip) {
+    var sites =
+        db.sql(
+                """
+    select s.code,st_x(s.coordinates) lon,st_y(s.coordinates) lat,s.zone,s.weekdays,s.opens,s.closes,rv.delivery_day,v.id visit_id
+    from route_visit rv join dock_visit v on v.tenant_id=rv.tenant_id and v.id=rv.visit_id
+    join order_summary o on o.tenant_id=v.tenant_id and o.id=v.order_id
+    join site s on s.tenant_id=o.tenant_id and s.id=o.destination_id
+    where rv.tenant_id=? and rv.run_id=? and s.active
+    and exists(select from transport_load_unit u where u.tenant_id=v.tenant_id and u.load_id=? and u.visit_id=v.id)
+    order by s.id for share of s
+    """)
+            .params(tenant, r.runId, r.loadId)
+            .query(StopSite.class)
+            .list();
+    var base =
+        db.sql(
+                "select code,st_x(coordinates) lon,st_y(coordinates) lat from site where tenant_id=? and id=? and active for share")
+            .params(tenant, r.siteId)
+            .query(RouteRuns.Position.class)
+            .optional()
+            .orElseThrow(Trips::conflict);
+    var nodes = route.input().graph().nodes();
+    if (nodes.stream()
+        .noneMatch(
+            n ->
+                n.code().equals(base.code())
+                    && Math.abs(n.lon() - base.lon()) < 1e-7
+                    && Math.abs(n.lat() - base.lat()) < 1e-7)) throw conflict();
+    var calendar = new RouteCalendar(route.run().origin());
+    for (var site : sites) {
+      if (nodes.stream()
+          .noneMatch(
+              n ->
+                  n.code().equals(site.code)
+                      && Math.abs(n.lon() - site.lon) < 1e-7
+                      && Math.abs(n.lat() - site.lat) < 1e-7)) throw conflict();
+      var window =
+          calendar.delivery(site.deliveryDay, site.weekdays, site.opens, site.closes, site.zone);
+      if (trip.visits().stream()
+          .noneMatch(
+              v ->
+                  v.kind().equals("DROPOFF")
+                      && v.shipmentId().equals(site.visitId.toString())
+                      && v.site().equals(site.code)
+                      && v.startS() >= window.startS()
+                      && v.endS() <= window.endS())) throw conflict();
+    }
   }
 
   private Checked validate(Jwt jwt, UUID tenant, PlanTrip r) {
@@ -186,6 +256,7 @@ class Trips {
                           && pair.driverCode.equals(t.driverId()))
               .findFirst()
               .orElseThrow(Trips::conflict);
+      recheckSites(tenant, r, route, trip);
       var manifest =
           db.sql(
                   """
@@ -297,6 +368,44 @@ class Trips {
                 .update();
           }
           return publish(tenant, key, r.siteId, id, "TripPlanned", null);
+        });
+  }
+
+  @PostMapping("/{id}/dispatch")
+  @Transactional(timeout = 20)
+  Journal.Receipt dispatchTrip(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody TripDecision r) {
+    var actor = access.require(jwt, tenant, r.siteId, true);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "TripDispatched",
+        r.reason,
+        List.of(id, r),
+        () -> {
+          var before = find(tenant, r.siteId, id);
+          if (before.version != r.version || !before.state.equals("APPROVED")) throw conflict();
+          dispatch.confirm(
+              tenant,
+              before,
+              r.reason,
+              () ->
+                  validate(
+                      jwt,
+                      tenant,
+                      new PlanTrip(
+                          r.siteId,
+                          before.runId,
+                          Alternative.valueOf(before.alternative),
+                          before.loadId,
+                          before.cargoId,
+                          r.reason)));
+          return publish(tenant, key, r.siteId, id, "TripDispatched", before);
         });
   }
 
