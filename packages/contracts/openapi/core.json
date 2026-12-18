@@ -1275,6 +1275,40 @@
                 ],
                 "type": "object"
             },
+            "DeliveryWindow": {
+                "properties": {
+                    "deliveryDay": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "loadingS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "unloadingS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "visitId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "deliveryDay",
+                    "visitId"
+                ],
+                "type": "object"
+            },
             "Detail": {
                 "properties": {
                     "lines": {
@@ -2197,6 +2231,22 @@
                     "totalG": {
                         "format": "int64",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Junction": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "lat": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "lon": {
+                        "format": "double",
+                        "type": "number"
                     }
                 },
                 "type": "object"
@@ -5299,6 +5349,551 @@
                 },
                 "type": "object"
             },
+            "Road": {
+                "properties": {
+                    "meters": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "seconds": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "target": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RoadClosure": {
+                "properties": {
+                    "source": {
+                        "maxLength": 64,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "target": {
+                        "maxLength": 64,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "source",
+                    "target"
+                ],
+                "type": "object"
+            },
+            "RoadGraph": {
+                "properties": {
+                    "nodes": {
+                        "items": {
+                            "$ref": "#/components/schemas/Junction"
+                        },
+                        "type": "array"
+                    },
+                    "notice": {
+                        "type": "string"
+                    },
+                    "roads": {
+                        "items": {
+                            "$ref": "#/components/schemas/Road"
+                        },
+                        "type": "array"
+                    },
+                    "version": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RoadPath": {
+                "properties": {
+                    "meters": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "seconds": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "target": {
+                        "type": "string"
+                    },
+                    "vertices": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteCommand": {
+                "properties": {
+                    "closed": {
+                        "items": {
+                            "$ref": "#/components/schemas/RoadClosure"
+                        },
+                        "maxItems": 512,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "deliveries": {
+                        "items": {
+                            "$ref": "#/components/schemas/DeliveryWindow"
+                        },
+                        "maxItems": 64,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "pairs": {
+                        "items": {
+                            "$ref": "#/components/schemas/RoutePair"
+                        },
+                        "maxItems": 32,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "maximum": 30000,
+                        "minimum": 100,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "closed",
+                    "deliveries",
+                    "pairs",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "RouteDetail": {
+                "properties": {
+                    "input": {
+                        "$ref": "#/components/schemas/RouteInput"
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/RouteOutput"
+                    },
+                    "run": {
+                        "$ref": "#/components/schemas/RouteRun"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteInput": {
+                "properties": {
+                    "closed": {
+                        "items": {
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        },
+                        "type": "array"
+                    },
+                    "graph": {
+                        "$ref": "#/components/schemas/RoadGraph"
+                    },
+                    "problem": {
+                        "$ref": "#/components/schemas/RoutingProblem"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteOutput": {
+                "properties": {
+                    "geometry": {
+                        "items": {
+                            "$ref": "#/components/schemas/RoadPath"
+                        },
+                        "type": "array"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "solution": {
+                        "$ref": "#/components/schemas/RouteSolution"
+                    }
+                },
+                "type": "object"
+            },
+            "RoutePair": {
+                "properties": {
+                    "driverId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "driverVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "returnToDepot": {
+                        "type": "boolean"
+                    },
+                    "shiftId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "vehicleId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "vehicleVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "driverId",
+                    "returnToDepot",
+                    "shiftId",
+                    "vehicleId"
+                ],
+                "type": "object"
+            },
+            "RoutePlan": {
+                "properties": {
+                    "costCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "lateCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "objectiveScaled": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "omissionCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "trips": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteTrip"
+                        },
+                        "type": "array"
+                    },
+                    "unassigned": {
+                        "items": {
+                            "$ref": "#/components/schemas/Unassigned"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteRun": {
+                "properties": {
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "origin": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteSolution": {
+                "properties": {
+                    "algorithmId": {
+                        "type": "string"
+                    },
+                    "baseline": {
+                        "$ref": "#/components/schemas/RoutePlan"
+                    },
+                    "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "notice": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "roadHash": {
+                        "type": "string"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "selected": {
+                        "type": "string"
+                    },
+                    "solver": {
+                        "$ref": "#/components/schemas/RoutePlan"
+                    },
+                    "solverStatus": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteStop": {
+                "properties": {
+                    "lateCentsPerS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "serviceS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "window": {
+                        "$ref": "#/components/schemas/RouteWindow"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteTrip": {
+                "properties": {
+                    "costCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "departureS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "driveS": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "driverId": {
+                        "type": "string"
+                    },
+                    "emptyMeters": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "endS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "lateCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "meters": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "serviceS": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "vehicleId": {
+                        "type": "string"
+                    },
+                    "visits": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteVisit"
+                        },
+                        "type": "array"
+                    },
+                    "waitS": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteVehicle": {
+                "properties": {
+                    "depot": {
+                        "type": "string"
+                    },
+                    "driverId": {
+                        "type": "string"
+                    },
+                    "fixedCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "hourCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "kmCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "maxDriveS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxMeters": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxTripS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "payloadG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "returnToDepot": {
+                        "type": "boolean"
+                    },
+                    "shift": {
+                        "$ref": "#/components/schemas/RouteWindow"
+                    },
+                    "unavailable": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteWindow"
+                        },
+                        "type": "array"
+                    },
+                    "volumeMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteVisit": {
+                "properties": {
+                    "arrivalS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "endS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "loadG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "loadMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "meters": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "shipmentId": {
+                        "type": "string"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "startS": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "RouteWindow": {
+                "properties": {
+                    "endS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "startS": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "RoutingProblem": {
+                "properties": {
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "shipments": {
+                        "items": {
+                            "$ref": "#/components/schemas/Shipment"
+                        },
+                        "type": "array"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "vehicles": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteVehicle"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
             "RoutingStep": {
                 "properties": {
                     "center": {
@@ -5604,6 +6199,38 @@
                         "format": "int32",
                         "maximum": 7,
                         "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Shipment": {
+                "properties": {
+                    "dropoff": {
+                        "$ref": "#/components/schemas/RouteStop"
+                    },
+                    "eligibleVehicles": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "massG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "pickup": {
+                        "$ref": "#/components/schemas/RouteStop"
+                    },
+                    "priority": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "volumeMm3": {
+                        "format": "int64",
                         "type": "integer"
                     }
                 },
@@ -6368,6 +6995,17 @@
                 "required": [
                     "reason"
                 ],
+                "type": "object"
+            },
+            "Unassigned": {
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    },
+                    "shipmentId": {
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "Update": {
@@ -12092,6 +12730,156 @@
                 },
                 "tags": [
                     "cargo-runs"
+                ]
+            }
+        },
+        "/api/v1/transport/routes": {
+            "get": {
+                "operationId": "routeHistory",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RouteRun"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "route-runs"
+                ]
+            },
+            "post": {
+                "operationId": "planRoutes",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RouteCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "route-runs"
+                ]
+            }
+        },
+        "/api/v1/transport/routes/{id}": {
+            "get": {
+                "operationId": "routeDetail",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RouteDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "route-runs"
                 ]
             }
         },
