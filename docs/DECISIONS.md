@@ -44,3 +44,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [038](adr/038-transport-loads.md) | Exclusividade e invalidação dos volumes antes da viagem |
 | [039](adr/039-transport-solvers.md) | VRPTW, apoio, acesso pela porta e distribuição longitudinal |
 | [040](adr/040-cargo-jobs.md) | Entrada física, execução por fila e verificação no Core |
+| [041](adr/041-route-geometry.md) | Trechos direcionados e reconciliação da proposta de roteamento |
