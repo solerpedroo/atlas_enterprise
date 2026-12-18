@@ -29,8 +29,8 @@ All matched files use Prettier code style!
 [INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 80 passed, 2 warnings in 6.70s
-[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
-[2m      Tests [22m [1m[32m20 passed[39m[22m[90m (20)[39m
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
 ../../.local/core.json: OK
 [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in com.atlas.warehouse.PackingTest
 [INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
