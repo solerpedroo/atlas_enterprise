@@ -7,3 +7,12 @@
 5. Selecione um marcador para consultar longitude e latitude. Sem mapa, use a tabela. As vias são sintéticas e não servem para navegação. Consulte execuções antigas pelo seletor do histórico.
 
 Para reproduzir em clone limpo, sem .env nem .local, use `ATLAS_ROUTE_GATE=1 ATLAS_CARGO_GATE=1 timeout 1200 scripts/accept-warehouse` com a porta 38180 disponível. O teste usa apenas dados sintéticos. [Mapa verificado](../evidence/wave-05/map-dee4995.png).
+
+## Revisar e reservar a frota
+
+1. Após calcular a rota, anote a execução, a alternativa, o veículo, as visitas e a sequência de destinos. Em Cargas, consolide as visitas daquele veículo e calcule o arranjo na mesma sequência de descarga.
+2. Retorne a Rotas e abra a execução, alternativa e trajeto escolhidos. Em Vincular carga, selecione a carga e o arranjo completo. Informe o motivo e clique em Planejar viagem.
+3. Em Viagens da base, selecione o ID informado. Verifique recursos, paradas e horários. Informe o motivo e clique em Aprovar viagem. Consulte a disponibilidade nesse intervalo em Veículos e Motoristas.
+4. Se precisar liberar a agenda, use Cancelar viagem. Para liberar também as visitas antes de propor outra rota, cancele a carga em Cargas. O histórico permanece consultável. O pedido continua alocado nesta etapa.
+
+Para o ensaio de viagem use `ATLAS_TRIP_GATE=1 timeout 1200 scripts/accept-warehouse` em clone novo. O script ativa também as verificações de carga e rota.
