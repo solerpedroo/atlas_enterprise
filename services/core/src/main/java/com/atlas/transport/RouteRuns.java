@@ -216,13 +216,15 @@ class RouteRuns {
         new ArrayList<>(
             db.sql(
                     """
-    select starts_at,ends_at from fleet_calendar where tenant_id=? and site_id=? and resource_id in (?,?)
-    and kind in ('MAINTENANCE','ABSENCE') and not cancelled and starts_at<? and ends_at>?
+    select starts_at,ends_at from (
+      select tenant_id,resource_id,starts_at,ends_at from fleet_calendar
+      where kind in ('MAINTENANCE','ABSENCE') and not cancelled
+      union all select tenant_id,resource_id,starts_at,ends_at from fleet_assignment
+    ) busy where tenant_id=? and resource_id in (?,?) and starts_at<? and ends_at>?
     order by starts_at limit 129
     """)
                 .params(
                     tenant,
-                    site,
                     p.vehicleId,
                     p.driverId,
                     java.sql.Timestamp.from(e.endsAt),
