@@ -60,3 +60,11 @@ Todas as rotas abaixo são relativas a `/api/v1/warehouse/` e exigem autenticaç
 O GET de `report` aceita `hours` de 1 a 744 (padrão 24) e `differencesPage` e `overduePage` de 0 a 10.000 (padrão 0). Cada lista retorna até 50 linhas. O instante `totals.asOf` identifica a referência do relatório. Calcule as razões conforme a [ADR 035](../adr/035-warehouse-report.md).
 
 Uma versão vencida ou disputa de recurso pode produzir 409. Releia o agregado e revise a intenção antes de emitir novo comando. O [ensaio integrado](../../apps/web/e2e/warehouse-gate.spec.ts) exemplifica coleta, repetição idempotente, genealogia, agenda e conferência de dois volumes.
+
+## Transporte e arranjo de volumes
+
+No prefixo `/api/v1/transport`, consulte `fleet` e a agenda conforme a [ADR 036](../adr/036-fleet.md). Acesse `GET loads/candidates?siteId=…` para as visitas conferidas. Envie `siteId`, `vehicleId`, `vehicleVersion`, `visitIds` e `reason` para `POST loads/check` (consulta) e `POST loads` (reserva exclusiva). O histórico fica em `GET loads?siteId=…`, com detalhe por ID. Para cancelar, envie base, versão e motivo para `POST loads/{id}/cancel`.
+
+Com `X-Tenant-ID` e autenticação, envie `POST loads/{id}/packing` com `siteId`, `version`, `destinations` na ordem de descarga e `reason`. Os opcionais `doorWidthMm`, `doorHeightMm` e `zoneLimitG` reduzem os limites do ensaio. Todos os comandos que gravam exigem `Idempotency-Key` UUID. HTTP 200 devolve o identificador da execução. Uma repetição com o mesmo conteúdo recupera o mesmo ID. Reutilização da chave com parâmetros diferentes ou revisão obsoleta retorna 409. Parâmetros físicos além do veículo ou destinos inconsistentes retornam 422. O teto de oito pendências por organização retorna 429.
+
+Use GET no mesmo caminho com `siteId` e `page` (a partir de zero, até 50 por página). Acrescente `/{runId}` ao caminho antes da consulta para ler o modelo congelado, a sequência de destinos, o estado e as alternativas. `QUEUED` ainda não contém um plano. `PARTIAL` traz as omissões. `TIMED_OUT` não autoriza aplicação. `SUCCEEDED` confirma validação geométrica do conjunto. `current=false` identifica perda de vigência da carga. Veja [ADR 040](../adr/040-cargo-jobs.md) e [amostras sintéticas verificadas](../evidence/wave-05/kit-b27004f.json).
