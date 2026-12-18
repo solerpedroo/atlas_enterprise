@@ -43,3 +43,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [037](adr/037-road-matrix.md) | Rede micro direcionada, bloqueios, cache e verificação de caminhos |
 | [038](adr/038-transport-loads.md) | Exclusividade e invalidação dos volumes antes da viagem |
 | [039](adr/039-transport-solvers.md) | VRPTW, apoio, acesso pela porta e distribuição longitudinal |
+| [040](adr/040-cargo-jobs.md) | Entrada física, execução por fila e verificação no Core |
