@@ -1,0 +1,72 @@
+{
+  "state": {
+    "siteId": "f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+    "orderId": "270c80a6-fb4c-4c14-9082-c6d156ec9b6d",
+    "wave": "warehouse/picking/bf9b6658-c724-4892-b420-d85ee3fbf08d",
+    "visit": "bf383037-e845-4606-bb5a-11b3f3cbc7c5",
+    "units": [
+      "d2c1b395-b44b-4510-9acb-d609a36cdcf3",
+      "1fa80fe2-d210-42ec-9005-35c05e7891e3"
+    ],
+    "source": "R9-N1",
+    "stock": "f19d5278-b7c7-40ab-bbce-776746b08802",
+    "staged": "9ef8f72c-928d-4d1e-973b-7214a6725b37"
+  },
+  "trip": {
+    "trip": {
+      "id": "bd961703-9b7a-414c-b5e7-f9b2195412c0",
+      "siteId": "f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+      "runId": "9fdb48ee-8b14-461a-afa1-13ad8dab0b10",
+      "alternative": "BASELINE",
+      "vehicleId": "ba283c7f-d49c-4ed1-bf9e-e8e2b38e0e64",
+      "vehicleCode": "VAN-33152123",
+      "driverId": "f15c682b-5954-43e5-9a16-4361d1033d1d",
+      "driverCode": "DRV-33152123",
+      "loadId": "3b8cf04a-7b39-4cc5-88c2-fd9521546f73",
+      "cargoId": "b2acf81c-9516-43c2-b103-4aea90ae663e",
+      "startsAt": "2026-12-18T22:48:29Z",
+      "endsAt": "2026-12-19T00:35:49Z",
+      "dispatchedAt": "2026-12-18T22:48:29.292228Z",
+      "state": "DISPATCHED",
+      "version": 3
+    },
+    "stops": [
+      {
+        "seq": 1,
+        "visitId": "05efb8ad-7e9f-49ce-a6fd-34476b608a20",
+        "kind": "PICKUP",
+        "siteCode": "FAB-01",
+        "arrivalAt": "2026-12-18T22:48:29Z",
+        "serviceAt": "2026-12-18T22:48:29Z",
+        "endsAt": "2026-12-18T22:52:29Z",
+        "state": "PENDING"
+      },
+      {
+        "seq": 2,
+        "visitId": "05efb8ad-7e9f-49ce-a6fd-34476b608a20",
+        "kind": "DROPOFF",
+        "siteCode": "DEST-01",
+        "arrivalAt": "2026-12-18T23:40:49Z",
+        "serviceAt": "2026-12-18T23:40:49Z",
+        "endsAt": "2026-12-18T23:45:49Z",
+        "state": "PENDING"
+      }
+    ]
+  },
+  "after": {
+    "id": "9ef8f72c-928d-4d1e-973b-7214a6725b37",
+    "productId": "e1df837e-cd6b-2fba-a5ee-d1f8ba354a95",
+    "sku": "KIT-A",
+    "name": "Kit de montagem A",
+    "uom": "UN",
+    "location": "ST-01",
+    "lot": "KIT-FINAL",
+    "expiresOn": null,
+    "physical": 0,
+    "reserved": 0,
+    "blocked": 0,
+    "available": 0,
+    "version": 4
+  },
+  "visitId": "05efb8ad-7e9f-49ce-a6fd-34476b608a20"
+}
