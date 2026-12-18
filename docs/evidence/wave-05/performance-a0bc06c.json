@@ -1,0 +1,130 @@
+{
+  "os": "Linux",
+  "kernel": "7.3.8-300.fc45.x86_64",
+  "logicalCPUs": 12,
+  "python": "3.12.15",
+  "ortools": "9.15.6755",
+  "concurrency": 1,
+  "warmupS": 30.61372427002061,
+  "loadS": 120.18329398299102,
+  "routing": [
+    {
+      "seed": 42,
+      "hash": "b7104634120dc9c6b0c07b393b76570c5c0435d00f4b49c1db036efb0122272d",
+      "seconds": 27.002777354005957,
+      "validation": 0.0006425479950848967,
+      "stops": 100,
+      "vehicles": 20,
+      "selected": "OR_TOOLS",
+      "baselineCents": 1977661,
+      "solverCents": 1143507,
+      "solverStatus": "ROUTING_SUCCESS",
+      "solverOmissions": 0
+    },
+    {
+      "seed": 43,
+      "hash": "a3e798ffafa25c00e833ac2d815c4e3bae812d031935fd55d02abe8c8d3d1f05",
+      "seconds": 27.00426650501322,
+      "validation": 0.0006334299978334457,
+      "stops": 100,
+      "vehicles": 20,
+      "selected": "OR_TOOLS",
+      "baselineCents": 1977661,
+      "solverCents": 1143507,
+      "solverStatus": "ROUTING_SUCCESS",
+      "solverOmissions": 0
+    },
+    {
+      "seed": 44,
+      "hash": "e7738f08553a4e4d0ac56c3ce6d5659991e2711ac92832a678481f118b172503",
+      "seconds": 27.00383130001137,
+      "validation": 0.0006441200093831867,
+      "stops": 100,
+      "vehicles": 20,
+      "selected": "OR_TOOLS",
+      "baselineCents": 1977661,
+      "solverCents": 1143507,
+      "solverStatus": "ROUTING_SUCCESS",
+      "solverOmissions": 0
+    }
+  ],
+  "routeSeconds": {
+    "median": 27.00383130001137,
+    "worst": 27.00426650501322,
+    "p95": 27.00426650501322
+  },
+  "cargo": [
+    {
+      "seed": 42,
+      "hash": "fb00daf9d981029f58924e3becf00a4f0d0750c116f41c04a9a734ee3ea8eee6",
+      "seconds": 0.5693065370141994,
+      "placed": 198,
+      "omitted": [
+        {
+          "id": "P198",
+          "reason": "MASS_LIMIT"
+        },
+        {
+          "id": "P199",
+          "reason": "DIMENSIONS"
+        }
+      ],
+      "iterations": 22,
+      "stats": {
+        "median": 0.5844575304945465,
+        "worst": 0.643563076009741,
+        "p95": 0.6424819469975773
+      }
+    },
+    {
+      "seed": 43,
+      "hash": "4cdca512720d4f84d941c0b03d85d29a2b97f053d57968440dd83c78442b42d2",
+      "seconds": 0.5693187229917385,
+      "placed": 198,
+      "omitted": [
+        {
+          "id": "P199",
+          "reason": "DIMENSIONS"
+        },
+        {
+          "id": "P198",
+          "reason": "MASS_LIMIT"
+        }
+      ],
+      "iterations": 23,
+      "stats": {
+        "median": 0.5686799049726687,
+        "worst": 0.5889515950111672,
+        "p95": 0.5883049900003243
+      }
+    },
+    {
+      "seed": 44,
+      "hash": "bcb3c97eb5389d02ced909d252edfef0993f5c7fe319972ac347b8b36bd11787",
+      "seconds": 0.5439406299847178,
+      "placed": 198,
+      "omitted": [
+        {
+          "id": "P199",
+          "reason": "DIMENSIONS"
+        },
+        {
+          "id": "P198",
+          "reason": "MASS_LIMIT"
+        }
+      ],
+      "iterations": 23,
+      "stats": {
+        "median": 0.5674168550176546,
+        "worst": 0.6018432389828376,
+        "p95": 0.5733818059961777
+      }
+    }
+  ],
+  "command": "cd services/engine && timeout 260 uv run --frozen python -m atlas_engine.transport_benchmark",
+  "exitCode": 0,
+  "revision": "a0bc06c",
+  "cpu": "Intel i5-13420H",
+  "ramGiB": 15.3,
+  "notes": "Pilha lite ativa. Parte da janela coincidiu com testes de qualidade no mesmo host."
+}
