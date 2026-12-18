@@ -30,7 +30,19 @@ for i in {1..90}; do
           echo "A web em execução diverge de apps/web/dist. Refaça a imagem após o build e recrie a web." >&2
           exit 1
         fi
-        echo "imagem web verificada por index.html"
+        # A readable index alone does not guarantee a usable application.
+        mapfile -t assets < <(grep -oE '/assets/[A-Za-z0-9_.-]+\.(js|css)"' apps/web/dist/index.html | tr -d '"')
+        if [[ ${#assets[@]} == 0 ]]; then
+          echo "Índice sem arquivos de inicialização." >&2
+          exit 1
+        fi
+        for asset in "${assets[@]}"; do
+          if ! curl --max-time 5 -fsS "http://localhost:$ATLAS_PORT$asset" | cmp -s - "apps/web/dist$asset"; then
+            echo "Arquivo de inicialização indisponível ou divergente em $asset." >&2
+            exit 1
+          fi
+        done
+        echo "imagem web verificada por index.html e ${#assets[@]} arquivos de inicialização"
       fi
       echo "$state"
       exit 0
