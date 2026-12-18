@@ -1,0 +1,332 @@
+{
+  "$defs": {
+    "Box": {
+      "additionalProperties": false,
+      "properties": {
+        "depthMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 30000,
+          "title": "Depthmm",
+          "type": "integer"
+        },
+        "heightMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 5000,
+          "title": "Heightmm",
+          "type": "integer"
+        },
+        "widthMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 5000,
+          "title": "Widthmm",
+          "type": "integer"
+        },
+        "x": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Y",
+          "type": "integer"
+        },
+        "z": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Z",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "widthMm",
+        "heightMm",
+        "depthMm"
+      ],
+      "title": "Box",
+      "type": "object"
+    },
+    "Door": {
+      "additionalProperties": false,
+      "description": "Floor-level opening at z=0. Omission means a full-width, full-height door.",
+      "properties": {
+        "heightMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 5000,
+          "title": "Heightmm",
+          "type": "integer"
+        },
+        "widthMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 5000,
+          "title": "Widthmm",
+          "type": "integer"
+        },
+        "x": {
+          "default": 0,
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "X",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "widthMm",
+        "heightMm"
+      ],
+      "title": "Door",
+      "type": "object"
+    },
+    "Item": {
+      "additionalProperties": false,
+      "properties": {
+        "depthMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 20000,
+          "title": "Depthmm",
+          "type": "integer"
+        },
+        "fragile": {
+          "title": "Fragile",
+          "type": "boolean"
+        },
+        "grossG": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000,
+          "title": "Grossg",
+          "type": "integer"
+        },
+        "heightMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 20000,
+          "title": "Heightmm",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "maxStackG": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Maxstackg",
+          "type": "integer"
+        },
+        "minSupportPercent": {
+          "default": 100,
+          "maximum": 100,
+          "minimum": 100,
+          "title": "Minsupportpercent",
+          "type": "integer"
+        },
+        "orientation": {
+          "enum": [
+            "FIXED",
+            "UPRIGHT",
+            "FREE"
+          ],
+          "title": "Orientation",
+          "type": "string"
+        },
+        "priority": {
+          "default": 0,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "stackGroup": {
+          "default": "DEFAULT",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Stackgroup",
+          "type": "string"
+        },
+        "stop": {
+          "default": 1,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Stop",
+          "type": "integer"
+        },
+        "temperature": {
+          "enum": [
+            "AMBIENT",
+            "CHILLED",
+            "FROZEN"
+          ],
+          "title": "Temperature",
+          "type": "string"
+        },
+        "widthMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 20000,
+          "title": "Widthmm",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "widthMm",
+        "heightMm",
+        "depthMm",
+        "grossG",
+        "fragile",
+        "orientation",
+        "maxStackG",
+        "temperature"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "Vehicle": {
+      "additionalProperties": false,
+      "properties": {
+        "depthMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 30000,
+          "title": "Depthmm",
+          "type": "integer"
+        },
+        "heightMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 5000,
+          "title": "Heightmm",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "payloadG": {
+          "exclusiveMinimum": 0,
+          "maximum": 100000000,
+          "title": "Payloadg",
+          "type": "integer"
+        },
+        "temperature": {
+          "enum": [
+            "AMBIENT",
+            "CHILLED",
+            "FROZEN"
+          ],
+          "title": "Temperature",
+          "type": "string"
+        },
+        "widthMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 5000,
+          "title": "Widthmm",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "widthMm",
+        "heightMm",
+        "depthMm",
+        "payloadG",
+        "temperature"
+      ],
+      "title": "Vehicle",
+      "type": "object"
+    },
+    "Zone": {
+      "additionalProperties": false,
+      "description": "Half-open longitudinal bands starting at zero or the preceding endMm.",
+      "properties": {
+        "endMm": {
+          "exclusiveMinimum": 0,
+          "maximum": 30000,
+          "title": "Endmm",
+          "type": "integer"
+        },
+        "maxMassG": {
+          "maximum": 100000000,
+          "minimum": 0,
+          "title": "Maxmassg",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "endMm",
+        "maxMassG"
+      ],
+      "title": "Zone",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "door": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Door"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/Item"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    },
+    "obstacles": {
+      "items": {
+        "$ref": "#/$defs/Box"
+      },
+      "maxItems": 32,
+      "title": "Obstacles",
+      "type": "array"
+    },
+    "requireAccess": {
+      "default": true,
+      "title": "Requireaccess",
+      "type": "boolean"
+    },
+    "seed": {
+      "default": 42,
+      "maximum": 999999999,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "timeLimitMs": {
+      "default": 10000,
+      "maximum": 30000,
+      "minimum": 1,
+      "title": "Timelimitms",
+      "type": "integer"
+    },
+    "vehicle": {
+      "$ref": "#/$defs/Vehicle"
+    },
+    "zones": {
+      "items": {
+        "$ref": "#/$defs/Zone"
+      },
+      "maxItems": 16,
+      "title": "Zones",
+      "type": "array"
+    }
+  },
+  "required": [
+    "vehicle",
+    "items"
+  ],
+  "title": "CargoInput",
+  "type": "object"
+}
