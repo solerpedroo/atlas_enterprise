@@ -17,6 +17,7 @@ from .cargo_events import CargoRequest, arrange
 from .jobs import Request, compute
 from .material_events import MaterialRequest, plan
 from .picking_events import PickRequest, route
+from .route_events import RouteRequest, itinerary
 from .schedule_events import ScheduleRequest, program
 
 ready = threading.Event()
@@ -25,7 +26,12 @@ completed = Counter("atlas_engine_published", "Confirmed results")
 
 def persist(
     db: psycopg.Connection[Any],
-    request: Request | MaterialRequest | ScheduleRequest | PickRequest | CargoRequest,
+    request: Request
+    | MaterialRequest
+    | ScheduleRequest
+    | PickRequest
+    | CargoRequest
+    | RouteRequest,
 ) -> bytes:
     with db.transaction():
         existing = db.execute(
@@ -35,7 +41,9 @@ def persist(
         if existing:
             return str(existing[0]).encode()
         result = (
-            arrange(request)
+            itinerary(request)
+            if isinstance(request, RouteRequest)
+            else arrange(request)
             if isinstance(request, CargoRequest)
             else route(request)
             if isinstance(request, PickRequest)
@@ -105,6 +113,7 @@ def consume(stop: threading.Event) -> None:
                             | ScheduleRequest
                             | PickRequest
                             | CargoRequest
+                            | RouteRequest
                         )
                         raw = json.loads(body)
                         if (
@@ -127,6 +136,11 @@ def consume(stop: threading.Event) -> None:
                             and raw.get("type") == "CargoRequested"
                         ):
                             request = CargoRequest.model_validate_json(body)
+                        elif (
+                            isinstance(raw, dict)
+                            and raw.get("type") == "RouteRequested"
+                        ):
+                            request = RouteRequest.model_validate_json(body)
                         elif len(body) <= 16384:
                             request = Request.model_validate_json(body)
                         else:
@@ -146,6 +160,8 @@ def consume(stop: threading.Event) -> None:
                         if isinstance(request, PickRequest)
                         else "atlas.cargo.result"
                         if isinstance(request, CargoRequest)
+                        else "atlas.route.result"
+                        if isinstance(request, RouteRequest)
                         else "atlas.result",
                         body=response,
                         mandatory=True,
