@@ -11,6 +11,7 @@ type Props = { tenant: string; siteId: string; zone: string; write: boolean };
 const root = "transport/loads";
 const state: Record<string, string> = {
   DRAFT: "Reservada",
+  SHIPPED: "Expedida",
   INVALID: "Invalidada",
   CANCELLED: "Cancelada",
 };
