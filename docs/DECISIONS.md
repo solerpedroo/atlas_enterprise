@@ -47,3 +47,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [041](adr/041-route-geometry.md) | Trechos direcionados e reconciliação da proposta de roteamento |
 | [042](adr/042-route-runs.md) | Calendário operacional, propostas de rota e mapa offline |
 | [043](adr/043-trip-approval.md) | Vínculo entre arranjo, trajeto e reserva de veículo e motorista |
+| [044](adr/044-domestic-dispatch.md) | Momento de baixa por expedição doméstica e integridade do ledger |
