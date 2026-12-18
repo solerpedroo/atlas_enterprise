@@ -41,3 +41,5 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [035](adr/035-warehouse-report.md) | Acurácia, produtividade, prazos e ocupação por zona |
 | [036](adr/036-fleet.md) | Cadastro da frota, agenda e disponibilidade de recursos por intervalo |
 | [037](adr/037-road-matrix.md) | Rede micro direcionada, bloqueios, cache e verificação de caminhos |
+| [038](adr/038-transport-loads.md) | Exclusividade e invalidação dos volumes antes da viagem |
+| [039](adr/039-transport-solvers.md) | VRPTW, apoio, acesso pela porta e distribuição longitudinal |
