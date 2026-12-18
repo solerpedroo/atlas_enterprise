@@ -1,0 +1,360 @@
+package com.atlas.transport;
+
+import static org.springframework.http.HttpStatus.*;
+
+import com.atlas.audit.Journal;
+import com.atlas.transport.RouteValidation.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.sql.Timestamp;
+import java.time.*;
+import java.util.*;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/v1/transport/trips")
+class Trips {
+  private final JdbcClient db;
+  private final Journal journal;
+  private final TransportAccess access;
+  private final CargoRuns cargo;
+  private final RouteRuns routes;
+
+  Trips(JdbcClient db, Journal journal, TransportAccess access, CargoRuns cargo, RouteRuns routes) {
+    this.db = db;
+    this.journal = journal;
+    this.access = access;
+    this.cargo = cargo;
+    this.routes = routes;
+  }
+
+  enum Alternative {
+    BASELINE,
+    OR_TOOLS
+  }
+
+  record PlanTrip(
+      @NotNull UUID siteId,
+      @NotNull UUID runId,
+      @NotNull Alternative alternative,
+      @NotNull UUID loadId,
+      @NotNull UUID cargoId,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  record TripDecision(
+      @NotNull UUID siteId, @Positive int version, @NotBlank @Size(max = 200) String reason) {}
+
+  record TripSummary(
+      UUID id,
+      UUID siteId,
+      UUID runId,
+      String alternative,
+      UUID vehicleId,
+      String vehicleCode,
+      UUID driverId,
+      String driverCode,
+      UUID loadId,
+      UUID cargoId,
+      Instant startsAt,
+      Instant endsAt,
+      String state,
+      int version) {}
+
+  record TripStop(
+      int seq,
+      UUID visitId,
+      String kind,
+      String siteCode,
+      Instant arrivalAt,
+      Instant serviceAt,
+      Instant endsAt,
+      String state) {}
+
+  record TripDetail(TripSummary trip, List<TripStop> stops) {}
+
+  record Pair(UUID vehicleId, String vehicleCode, UUID driverId, String driverCode) {}
+
+  record Checked(Pair pair, Instant origin, RouteTrip trip) {}
+
+  private static final String HISTORY =
+      """
+ select t.id,t.site_id,t.run_id,t.alternative,t.vehicle_id,v.code vehicle_code,t.driver_id,d.code driver_code,
+ t.load_id,t.cargo_id,t.starts_at,t.ends_at,t.state,t.version
+ from transport_trip t join fleet_resource v on t.tenant_id=v.tenant_id and t.vehicle_id=v.id
+ join fleet_resource d on t.tenant_id=d.tenant_id and t.driver_id=d.id
+ where t.tenant_id=? and t.site_id=?
+ """;
+
+  private TripSummary find(UUID tenant, UUID site, UUID id) {
+    return db.sql(HISTORY + " and t.id=?")
+        .params(tenant, site, id)
+        .query(TripSummary.class)
+        .optional()
+        .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+  }
+
+  @GetMapping
+  List<TripSummary> tripHistory(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam UUID siteId,
+      @RequestParam(defaultValue = "0") int page) {
+    access.require(jwt, tenant, siteId, false);
+    if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
+    return db.sql(HISTORY + " order by t.created_at desc,t.id limit 50 offset ?")
+        .params(tenant, siteId, page * 50)
+        .query(TripSummary.class)
+        .list();
+  }
+
+  @GetMapping("/{id}")
+  TripDetail tripDetail(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam UUID siteId,
+      @PathVariable UUID id) {
+    access.require(jwt, tenant, siteId, false);
+    return new TripDetail(
+        find(tenant, siteId, id),
+        db.sql(
+                """
+ select seq,visit_id,kind,site_code,arrival_at,service_at,ends_at,state from trip_stop
+ where tenant_id=? and trip_id=? order by seq
+ """)
+            .params(tenant, id)
+            .query(TripStop.class)
+            .list());
+  }
+
+  private static ResponseStatusException conflict() {
+    return new ResponseStatusException(CONFLICT);
+  }
+
+  private Checked validate(Jwt jwt, UUID tenant, PlanTrip r) {
+    try {
+      var route = routes.routeDetail(jwt, tenant, r.siteId, r.runId);
+      if (route.result() == null || !route.result().inputHash().equals(route.run().inputHash()))
+        throw conflict();
+      var solution = route.result().solution();
+      var plan = r.alternative == Alternative.BASELINE ? solution.baseline() : solution.solver();
+      if (plan == null) throw conflict();
+      // Load cancellation and approval use the same lock before touching the trip.
+      db.sql("select id from transport_load where tenant_id=? and site_id=? and id=? for update")
+          .params(tenant, r.siteId, r.loadId)
+          .query(UUID.class)
+          .optional()
+          .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+      var packing = cargo.cargoDetail(jwt, tenant, r.loadId, r.siteId, r.cargoId);
+      if (!packing.run().current()
+          || !"SUCCEEDED".equals(packing.run().state())
+          || !packing.run().inputHash().equals(packing.result().inputHash())
+          || !packing.result().proposal().omitted().isEmpty()) throw conflict();
+      var input = packing.input();
+      var command =
+          new CargoRuns.CargoCommand(
+              r.siteId,
+              packing.run().loadVersion(),
+              packing.destinations(),
+              input.door().widthMm(),
+              input.door().heightMm(),
+              input.zones().getFirst().maxMassG(),
+              r.reason);
+      if (!cargo.snapshot(tenant, r.loadId, command).equals(input)) throw conflict();
+      var pair =
+          db.sql(
+                  """
+ select p.vehicle_id,v.code vehicle_code,p.driver_id,d.code driver_code from route_pair p
+ join fleet_resource v on v.tenant_id=p.tenant_id and v.id=p.vehicle_id
+ join fleet_resource d on d.tenant_id=p.tenant_id and d.id=p.driver_id
+ where p.tenant_id=? and p.run_id=? and p.vehicle_id=?
+ """)
+              .params(tenant, r.runId, input.vehicle().id())
+              .query(Pair.class)
+              .optional()
+              .orElseThrow(Trips::conflict);
+      var trip =
+          plan.trips().stream()
+              .filter(
+                  t ->
+                      pair.vehicleCode.equals(t.vehicleId())
+                          && pair.driverCode.equals(t.driverId()))
+              .findFirst()
+              .orElseThrow(Trips::conflict);
+      var manifest =
+          db.sql(
+                  """
+ select v.id visit_id,c.destination,c.gross_g,c.volume_mm3
+ from dock_visit v join dock_candidate c on c.tenant_id=v.tenant_id and c.order_id=v.order_id
+ join route_visit rv on rv.tenant_id=v.tenant_id and rv.visit_id=v.id and rv.visit_version=v.version
+ join site s on s.tenant_id=c.tenant_id and s.code=c.destination and s.active
+ where v.tenant_id=? and rv.run_id=? and rv.delivery_day<=c.promised_on
+ and exists(select from transport_load_unit u where u.tenant_id=v.tenant_id and u.visit_id=v.id and u.load_id=? and not u.released)
+ order by v.id for share of s
+ """)
+              .params(tenant, r.runId, r.loadId)
+              .query(TripBinding.Manifest.class)
+              .list();
+      int count =
+          db.sql(
+                  "select count(distinct visit_id) from transport_load_unit where tenant_id=? and load_id=?")
+              .params(tenant, r.loadId)
+              .query(Integer.class)
+              .single();
+      if (count != manifest.size()) throw conflict();
+      TripBinding.verify(trip, manifest, packing.destinations());
+      return new Checked(pair, route.run().origin(), trip);
+    } catch (JsonProcessingException | IllegalArgumentException ex) {
+      throw conflict();
+    }
+  }
+
+  private Journal.Change publish(
+      UUID tenant, UUID key, UUID site, UUID id, String type, TripSummary before) {
+    var next = find(tenant, site, id);
+    db.sql(
+            """
+ insert into domain_outbox(tenant_id,aggregate_id,aggregate_version,event_type,correlation_id,causation_id,payload)
+ values(?,?,?,?,current_setting('atlas.correlation_id')::uuid,?,jsonb_build_object('siteId',?::uuid,'runId',?::uuid,
+ 'loadId',?::uuid,'cargoId',?::uuid,'state',?::text,'alternative',?::text))
+ """)
+        .params(
+            tenant,
+            id,
+            next.version,
+            type,
+            key,
+            site,
+            next.runId,
+            next.loadId,
+            next.cargoId,
+            next.state,
+            next.alternative)
+        .update();
+    return new Journal.Change(id, before, next);
+  }
+
+  @PostMapping
+  @Transactional(timeout = 15)
+  Journal.Receipt planTrip(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @Valid @RequestBody PlanTrip r) {
+    var actor = access.require(jwt, tenant, r.siteId, true);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "TripPlanned",
+        r.reason,
+        r,
+        () -> {
+          var check = validate(jwt, tenant, r);
+          var trip = check.trip;
+          var id =
+              db.sql(
+                      """
+ insert into transport_trip(tenant_id,site_id,run_id,alternative,vehicle_id,driver_id,load_id,cargo_id,starts_at,ends_at)
+ values(?,?,?,?,?,?,?,?,?,?) returning id
+ """)
+                  .params(
+                      tenant,
+                      r.siteId,
+                      r.runId,
+                      r.alternative.name(),
+                      check.pair.vehicleId,
+                      check.pair.driverId,
+                      r.loadId,
+                      r.cargoId,
+                      Timestamp.from(check.origin.plusSeconds(trip.departureS())),
+                      Timestamp.from(check.origin.plusSeconds(trip.endS())))
+                  .query(UUID.class)
+                  .single();
+          int seq = 0;
+          for (var stop : trip.visits()) {
+            db.sql(
+                    """
+ insert into trip_stop(tenant_id,trip_id,run_id,seq,visit_id,kind,site_code,arrival_at,service_at,ends_at)
+ values(?,?,?,?,?,?,?,?,?,?)
+ """)
+                .params(
+                    tenant,
+                    id,
+                    r.runId,
+                    ++seq,
+                    UUID.fromString(stop.shipmentId()),
+                    stop.kind(),
+                    stop.site(),
+                    Timestamp.from(check.origin.plusSeconds(stop.arrivalS())),
+                    Timestamp.from(check.origin.plusSeconds(stop.startS())),
+                    Timestamp.from(check.origin.plusSeconds(stop.endS())))
+                .update();
+          }
+          return publish(tenant, key, r.siteId, id, "TripPlanned", null);
+        });
+  }
+
+  @PostMapping("/{id}/approve")
+  @Transactional(timeout = 15)
+  Journal.Receipt approveTrip(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody TripDecision r) {
+    return decide(jwt, tenant, key, id, r, true);
+  }
+
+  @PostMapping("/{id}/cancel")
+  @Transactional(timeout = 15)
+  Journal.Receipt cancelTrip(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody TripDecision r) {
+    return decide(jwt, tenant, key, id, r, false);
+  }
+
+  private Journal.Receipt decide(
+      Jwt jwt, UUID tenant, UUID key, UUID id, TripDecision r, boolean approve) {
+    var actor = access.require(jwt, tenant, r.siteId, true);
+    String action = approve ? "TripApproved" : "TripCancelled";
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        action,
+        r.reason,
+        List.of(id, r),
+        () -> {
+          var before = find(tenant, r.siteId, id);
+          if (before.version != r.version
+              || !("PLANNED".equals(before.state) || (!approve && "APPROVED".equals(before.state))))
+            throw conflict();
+          if (approve)
+            validate(
+                jwt,
+                tenant,
+                new PlanTrip(
+                    r.siteId,
+                    before.runId,
+                    Alternative.valueOf(before.alternative),
+                    before.loadId,
+                    before.cargoId,
+                    r.reason));
+          if (db.sql(
+                      "update transport_trip set state=?,version=version+1 where tenant_id=? and id=? and version=?")
+                  .params(approve ? "APPROVED" : "CANCELLED", tenant, id, r.version)
+                  .update()
+              != 1) throw conflict();
+          return publish(tenant, key, r.siteId, id, action, before);
+        });
+  }
+}
