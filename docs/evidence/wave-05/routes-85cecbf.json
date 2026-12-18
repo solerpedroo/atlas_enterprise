@@ -1,0 +1,657 @@
+{
+  "clear": {
+    "url": "transport/routes/5097ce7f-6ccf-47bb-bd9e-7003cb28507e?siteId=f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+    "detail": {
+      "run": {
+        "id": "5097ce7f-6ccf-47bb-bd9e-7003cb28507e",
+        "siteId": "f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+        "origin": "2026-12-18T17:56:59Z",
+        "createdAt": "2026-12-18T17:56:58.962781Z",
+        "finishedAt": "2026-12-18T17:56:59.704487Z",
+        "state": "SUCCEEDED",
+        "inputHash": "5222f2ddbcae096337cd448392515ca0745767321ba38c5f6230e3a475d56145"
+      },
+      "input": {
+        "graph": {
+          "version": "micro-1",
+          "notice": "Rede sintética — não utilizar para navegação",
+          "nodes": [
+            {
+              "code": "FAB-01",
+              "lon": -47.08,
+              "lat": -22.91
+            },
+            {
+              "code": "CD-01",
+              "lon": -46.99,
+              "lat": -22.97
+            },
+            {
+              "code": "PORT-01",
+              "lon": -46.31,
+              "lat": -23.95
+            },
+            {
+              "code": "DEST-01",
+              "lon": -47.2,
+              "lat": -22.8
+            },
+            {
+              "code": "J1",
+              "lon": -47.04,
+              "lat": -22.92
+            },
+            {
+              "code": "J2",
+              "lon": -47.01,
+              "lat": -22.96
+            },
+            {
+              "code": "J3",
+              "lon": -47.13,
+              "lat": -22.87
+            },
+            {
+              "code": "J4",
+              "lon": -46.65,
+              "lat": -23.35
+            },
+            {
+              "code": "J5",
+              "lon": -46.47,
+              "lat": -23.78
+            }
+          ],
+          "roads": [
+            {
+              "source": "FAB-01",
+              "target": "J1",
+              "meters": 4500,
+              "seconds": 800
+            },
+            {
+              "source": "J1",
+              "target": "FAB-01",
+              "meters": 4500,
+              "seconds": 700
+            },
+            {
+              "source": "J1",
+              "target": "J2",
+              "meters": 5600,
+              "seconds": 1000
+            },
+            {
+              "source": "J2",
+              "target": "J1",
+              "meters": 5600,
+              "seconds": 950
+            },
+            {
+              "source": "J2",
+              "target": "CD-01",
+              "meters": 2700,
+              "seconds": 600
+            },
+            {
+              "source": "CD-01",
+              "target": "J2",
+              "meters": 2700,
+              "seconds": 550
+            },
+            {
+              "source": "J1",
+              "target": "J3",
+              "meters": 11200,
+              "seconds": 1150
+            },
+            {
+              "source": "J3",
+              "target": "J1",
+              "meters": 11200,
+              "seconds": 1250
+            },
+            {
+              "source": "J3",
+              "target": "DEST-01",
+              "meters": 10900,
+              "seconds": 950
+            },
+            {
+              "source": "DEST-01",
+              "target": "J3",
+              "meters": 10900,
+              "seconds": 1050
+            },
+            {
+              "source": "J2",
+              "target": "J3",
+              "meters": 17100,
+              "seconds": 2300
+            },
+            {
+              "source": "CD-01",
+              "target": "J4",
+              "meters": 62000,
+              "seconds": 4400
+            },
+            {
+              "source": "J4",
+              "target": "CD-01",
+              "meters": 62000,
+              "seconds": 4000
+            },
+            {
+              "source": "J4",
+              "target": "J5",
+              "meters": 57000,
+              "seconds": 4700
+            },
+            {
+              "source": "J5",
+              "target": "J4",
+              "meters": 57000,
+              "seconds": 4500
+            },
+            {
+              "source": "J5",
+              "target": "PORT-01",
+              "meters": 29000,
+              "seconds": 3500
+            },
+            {
+              "source": "PORT-01",
+              "target": "J5",
+              "meters": 29000,
+              "seconds": 3100
+            }
+          ]
+        },
+        "closed": [],
+        "problem": {
+          "vehicles": [
+            {
+              "id": "VEH-01",
+              "driverId": "DRV-01",
+              "depot": "FAB-01",
+              "shift": {
+                "startS": 239881,
+                "endS": 259681
+              },
+              "unavailable": [
+                {
+                  "startS": 241081,
+                  "endS": 241981
+                }
+              ],
+              "payloadG": 1400000,
+              "volumeMm3": 8928000000,
+              "fixedCents": 8000,
+              "kmCents": 240,
+              "hourCents": 3500,
+              "returnToDepot": true,
+              "maxTripS": 86400,
+              "maxDriveS": 86400,
+              "maxMeters": 2000000
+            }
+          ],
+          "shipments": [
+            {
+              "id": "804e615f-b0bb-4767-a792-bbd354e32756",
+              "pickup": {
+                "site": "FAB-01",
+                "window": {
+                  "startS": 241681,
+                  "endS": 244981
+                },
+                "serviceS": 120,
+                "lateCentsPerS": 0
+              },
+              "dropoff": {
+                "site": "DEST-01",
+                "window": {
+                  "startS": 234181,
+                  "endS": 270181
+                },
+                "serviceS": 300,
+                "lateCentsPerS": 0
+              },
+              "massG": 13000,
+              "volumeMm3": 12000000,
+              "priority": 5,
+              "eligibleVehicles": [
+                "VEH-01"
+              ]
+            }
+          ],
+          "timeLimitMs": 500,
+          "seed": 42
+        }
+      },
+      "result": {
+        "inputHash": "5222f2ddbcae096337cd448392515ca0745767321ba38c5f6230e3a475d56145",
+        "solution": {
+          "algorithmId": "ALG-04",
+          "version": 1,
+          "notice": "Rede sintética — não utilizar para navegação",
+          "inputHash": "e1bd0deb3ab4417de355fdd7a4bb5fa680a2b2950044215868b0ba764f2cc8d4",
+          "roadHash": "bf3b5db5e72aa9c3384aebcb8983b6624bd20b67f033b23ec3e3172622e59295",
+          "seed": 42,
+          "timeLimitMs": 500,
+          "durationMs": 451,
+          "status": "FEASIBLE",
+          "solverStatus": "ROUTING_SUCCESS",
+          "selected": "BASELINE",
+          "reason": "NO_GAIN",
+          "baseline": {
+            "trips": [
+              {
+                "vehicleId": "VEH-01",
+                "driverId": "DRV-01",
+                "departureS": 241981,
+                "endS": 248301,
+                "visits": [
+                  {
+                    "shipmentId": "804e615f-b0bb-4767-a792-bbd354e32756",
+                    "kind": "PICKUP",
+                    "site": "FAB-01",
+                    "arrivalS": 241981,
+                    "startS": 241981,
+                    "endS": 242101,
+                    "meters": 0,
+                    "loadG": 13000,
+                    "loadMm3": 12000000
+                  },
+                  {
+                    "shipmentId": "804e615f-b0bb-4767-a792-bbd354e32756",
+                    "kind": "DROPOFF",
+                    "site": "DEST-01",
+                    "arrivalS": 245001,
+                    "startS": 245001,
+                    "endS": 245301,
+                    "meters": 26600,
+                    "loadG": 0,
+                    "loadMm3": 0
+                  }
+                ],
+                "meters": 53200,
+                "emptyMeters": 26600,
+                "driveS": 5900,
+                "waitS": 0,
+                "serviceS": 420,
+                "costCents": 26913,
+                "lateCents": 0
+              }
+            ],
+            "unassigned": [],
+            "costCents": 26913,
+            "lateCents": 0,
+            "omissionCents": 0,
+            "objectiveScaled": 484434000
+          },
+          "solver": {
+            "trips": [
+              {
+                "vehicleId": "VEH-01",
+                "driverId": "DRV-01",
+                "departureS": 241981,
+                "endS": 248301,
+                "visits": [
+                  {
+                    "shipmentId": "804e615f-b0bb-4767-a792-bbd354e32756",
+                    "kind": "PICKUP",
+                    "site": "FAB-01",
+                    "arrivalS": 241981,
+                    "startS": 241981,
+                    "endS": 242101,
+                    "meters": 0,
+                    "loadG": 13000,
+                    "loadMm3": 12000000
+                  },
+                  {
+                    "shipmentId": "804e615f-b0bb-4767-a792-bbd354e32756",
+                    "kind": "DROPOFF",
+                    "site": "DEST-01",
+                    "arrivalS": 245001,
+                    "startS": 245001,
+                    "endS": 245301,
+                    "meters": 26600,
+                    "loadG": 0,
+                    "loadMm3": 0
+                  }
+                ],
+                "meters": 53200,
+                "emptyMeters": 26600,
+                "driveS": 5900,
+                "waitS": 0,
+                "serviceS": 420,
+                "costCents": 26913,
+                "lateCents": 0
+              }
+            ],
+            "unassigned": [],
+            "costCents": 26913,
+            "lateCents": 0,
+            "omissionCents": 0,
+            "objectiveScaled": 484434000
+          }
+        },
+        "geometry": [
+          {
+            "source": "DEST-01",
+            "target": "FAB-01",
+            "vertices": [
+              "DEST-01",
+              "J3",
+              "J1",
+              "FAB-01"
+            ],
+            "seconds": 3000,
+            "meters": 26600
+          },
+          {
+            "source": "FAB-01",
+            "target": "DEST-01",
+            "vertices": [
+              "FAB-01",
+              "J1",
+              "J3",
+              "DEST-01"
+            ],
+            "seconds": 2900,
+            "meters": 26600
+          },
+          {
+            "source": "FAB-01",
+            "target": "FAB-01",
+            "vertices": [
+              "FAB-01"
+            ],
+            "seconds": 0,
+            "meters": 0
+          }
+        ]
+      }
+    }
+  },
+  "blocked": {
+    "url": "transport/routes/d80e2c03-cebc-4925-9b22-443db437af60?siteId=f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+    "detail": {
+      "run": {
+        "id": "d80e2c03-cebc-4925-9b22-443db437af60",
+        "siteId": "f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+        "origin": "2026-12-18T17:57:00Z",
+        "createdAt": "2026-12-18T17:56:59.936276Z",
+        "finishedAt": "2026-12-18T17:57:00.910460Z",
+        "state": "PARTIAL",
+        "inputHash": "315956930a605387f1c634e4f2c75c4d1bc83a912c3681278f5b07dfd1d823e8"
+      },
+      "input": {
+        "graph": {
+          "version": "micro-1",
+          "notice": "Rede sintética — não utilizar para navegação",
+          "nodes": [
+            {
+              "code": "FAB-01",
+              "lon": -47.08,
+              "lat": -22.91
+            },
+            {
+              "code": "CD-01",
+              "lon": -46.99,
+              "lat": -22.97
+            },
+            {
+              "code": "PORT-01",
+              "lon": -46.31,
+              "lat": -23.95
+            },
+            {
+              "code": "DEST-01",
+              "lon": -47.2,
+              "lat": -22.8
+            },
+            {
+              "code": "J1",
+              "lon": -47.04,
+              "lat": -22.92
+            },
+            {
+              "code": "J2",
+              "lon": -47.01,
+              "lat": -22.96
+            },
+            {
+              "code": "J3",
+              "lon": -47.13,
+              "lat": -22.87
+            },
+            {
+              "code": "J4",
+              "lon": -46.65,
+              "lat": -23.35
+            },
+            {
+              "code": "J5",
+              "lon": -46.47,
+              "lat": -23.78
+            }
+          ],
+          "roads": [
+            {
+              "source": "FAB-01",
+              "target": "J1",
+              "meters": 4500,
+              "seconds": 800
+            },
+            {
+              "source": "J1",
+              "target": "FAB-01",
+              "meters": 4500,
+              "seconds": 700
+            },
+            {
+              "source": "J1",
+              "target": "J2",
+              "meters": 5600,
+              "seconds": 1000
+            },
+            {
+              "source": "J2",
+              "target": "J1",
+              "meters": 5600,
+              "seconds": 950
+            },
+            {
+              "source": "J2",
+              "target": "CD-01",
+              "meters": 2700,
+              "seconds": 600
+            },
+            {
+              "source": "CD-01",
+              "target": "J2",
+              "meters": 2700,
+              "seconds": 550
+            },
+            {
+              "source": "J1",
+              "target": "J3",
+              "meters": 11200,
+              "seconds": 1150
+            },
+            {
+              "source": "J3",
+              "target": "J1",
+              "meters": 11200,
+              "seconds": 1250
+            },
+            {
+              "source": "J3",
+              "target": "DEST-01",
+              "meters": 10900,
+              "seconds": 950
+            },
+            {
+              "source": "DEST-01",
+              "target": "J3",
+              "meters": 10900,
+              "seconds": 1050
+            },
+            {
+              "source": "J2",
+              "target": "J3",
+              "meters": 17100,
+              "seconds": 2300
+            },
+            {
+              "source": "CD-01",
+              "target": "J4",
+              "meters": 62000,
+              "seconds": 4400
+            },
+            {
+              "source": "J4",
+              "target": "CD-01",
+              "meters": 62000,
+              "seconds": 4000
+            },
+            {
+              "source": "J4",
+              "target": "J5",
+              "meters": 57000,
+              "seconds": 4700
+            },
+            {
+              "source": "J5",
+              "target": "J4",
+              "meters": 57000,
+              "seconds": 4500
+            },
+            {
+              "source": "J5",
+              "target": "PORT-01",
+              "meters": 29000,
+              "seconds": 3500
+            },
+            {
+              "source": "PORT-01",
+              "target": "J5",
+              "meters": 29000,
+              "seconds": 3100
+            }
+          ]
+        },
+        "closed": [
+          [
+            "J3",
+            "DEST-01"
+          ]
+        ],
+        "problem": {
+          "vehicles": [
+            {
+              "id": "VEH-01",
+              "driverId": "DRV-01",
+              "depot": "FAB-01",
+              "shift": {
+                "startS": 239880,
+                "endS": 259680
+              },
+              "unavailable": [
+                {
+                  "startS": 241080,
+                  "endS": 241980
+                }
+              ],
+              "payloadG": 1400000,
+              "volumeMm3": 8928000000,
+              "fixedCents": 8000,
+              "kmCents": 240,
+              "hourCents": 3500,
+              "returnToDepot": true,
+              "maxTripS": 86400,
+              "maxDriveS": 86400,
+              "maxMeters": 2000000
+            }
+          ],
+          "shipments": [
+            {
+              "id": "804e615f-b0bb-4767-a792-bbd354e32756",
+              "pickup": {
+                "site": "FAB-01",
+                "window": {
+                  "startS": 241680,
+                  "endS": 244980
+                },
+                "serviceS": 120,
+                "lateCentsPerS": 0
+              },
+              "dropoff": {
+                "site": "DEST-01",
+                "window": {
+                  "startS": 234180,
+                  "endS": 270180
+                },
+                "serviceS": 300,
+                "lateCentsPerS": 0
+              },
+              "massG": 13000,
+              "volumeMm3": 12000000,
+              "priority": 5,
+              "eligibleVehicles": [
+                "VEH-01"
+              ]
+            }
+          ],
+          "timeLimitMs": 500,
+          "seed": 42
+        }
+      },
+      "result": {
+        "inputHash": "315956930a605387f1c634e4f2c75c4d1bc83a912c3681278f5b07dfd1d823e8",
+        "solution": {
+          "algorithmId": "ALG-04",
+          "version": 1,
+          "notice": "Rede sintética — não utilizar para navegação",
+          "inputHash": "82ce5896478cfc649f6037f2f5db764bf2fea84cc9b17a4ad65cc711511f6012",
+          "roadHash": "401f9e341c32316c683540aa4d3c7a3579565e615934f06521016f46ab3c2f3e",
+          "seed": 42,
+          "timeLimitMs": 500,
+          "durationMs": 452,
+          "status": "PARTIAL",
+          "solverStatus": "ROUTING_SUCCESS",
+          "selected": "BASELINE",
+          "reason": "NO_GAIN",
+          "baseline": {
+            "trips": [],
+            "unassigned": [
+              {
+                "shipmentId": "804e615f-b0bb-4767-a792-bbd354e32756",
+                "reason": "NO_PATH"
+              }
+            ],
+            "costCents": 0,
+            "lateCents": 0,
+            "omissionCents": 2860005,
+            "objectiveScaled": 51480090000
+          },
+          "solver": {
+            "trips": [],
+            "unassigned": [
+              {
+                "shipmentId": "804e615f-b0bb-4767-a792-bbd354e32756",
+                "reason": "NO_PATH"
+              }
+            ],
+            "costCents": 0,
+            "lateCents": 0,
+            "omissionCents": 2860005,
+            "objectiveScaled": 51480090000
+          }
+        },
+        "geometry": []
+      }
+    }
+  }
+}
