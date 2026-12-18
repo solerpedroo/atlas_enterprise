@@ -41,3 +41,5 @@ V29 aplicada. [TMS-01](evidence/wave-05/fleet-428ad53.txt) em 428ad53, `timeout 
 Em 16c8fce, [matriz de vias sintéticas micro](evidence/wave-05/roads-16c8fce.txt) no engine, [ADR 037](adr/037-road-matrix.md). `make lint test-unit test-contract` (0). TMS-03 e ALG-04 parciais, G5 NOT_RUN. Sem despacho ou entrega.
 
 V30 aplicada em lite. Em a0bc06c, [consolidação](evidence/wave-05/loads-a0bc06c.png) com exclusividade e invalidação, VRPTW e packing no engine. [Oito fluxos e verificação geral](evidence/wave-05/transport-a0bc06c.txt) (0), [PERF-02 e PERF-04](evidence/wave-05/performance-a0bc06c.json) (0). ADRs 038 e 039. Retomada com `make up doctor smoke` (0). Próxima etapa em G5, ligar ALG-05 ao rascunho pelo outbox, validar e visualizar o resultado. A baixa de WMS-05 aguarda a viagem aprovada.
+
+V31 aplicada. [Cálculo de carga no Core em a87edd7](evidence/wave-05/cargo-a87edd7.txt), [ADR 040](adr/040-cargo-jobs.md). Última repetição de TMS-02, integração e contratos (0). Retomar por `git status -sb` e `make doctor smoke`. Próximo passo em TWIN-04, comparar a cena e a tabela com os resultados armazenados. G5 NOT_RUN.
