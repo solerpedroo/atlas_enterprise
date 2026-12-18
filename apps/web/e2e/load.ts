@@ -199,7 +199,29 @@ export async function exerciseLoad(
     units: [{ unitId, visitId: visit }],
   });
   const full = path + "/" + draft + "/packing";
-  const runId = await api.create(full, command);
+  const studio = ui.getByRole("region", { name: "Estúdio de carga" });
+  await studio.getByLabel("Motivo do cálculo").fill(reason);
+  const calculate = async () => {
+    const response = ui.waitForResponse(
+      (r) => r.request().method() === "POST" && r.url().endsWith("/" + full),
+    );
+    await click("Calcular arranjo");
+    const sent = await response;
+    expect(sent.status(), await sent.text()).toBe(200);
+    return (await sent.json()).id as string;
+  };
+  const canvas = studio.locator("canvas");
+  const matrices = async () =>
+    JSON.parse((await canvas.getAttribute("data-instances")) ?? "null") as [
+      string,
+      ...number[],
+    ][];
+  await studio.getByLabel("Largura da porta (mm)").fill("199");
+  await calculate();
+  await expect(studio).toContainText("Não passa pela porta");
+  await expect.poll(matrices).toEqual([]);
+  await studio.getByLabel("Largura da porta (mm)").fill("");
+  const runId = await calculate();
   const runPath = full + "/" + runId;
   await expect
     .poll(async () => (await readRun(runPath)).run?.state)
@@ -229,6 +251,47 @@ export async function exerciseLoad(
       },
     },
   });
+  await expect(studio).toContainText("Encaixe completo");
+  await expect.poll(async () => (await matrices())?.length).toBe(1);
+  const rendered = (await matrices())[0]!;
+  expect(rendered[0]).toBe(unitId);
+  const b = verified.result!.proposal!.placements![0]!;
+  const expected = [
+    (b.x! + b.widthMm! / 2) / 1000,
+    (b.y! + b.heightMm! / 2) / 1000,
+    (b.z! + b.depthMm! / 2) / 1000,
+    b.widthMm! / 1000,
+    b.heightMm! / 1000,
+    b.depthMm! / 1000,
+  ];
+  expected.forEach((value, i) => expect(rendered[i + 1]).toBeCloseTo(value, 6));
+  await studio.getByRole("button", { name: unitId.slice(0, 8) }).click();
+  await expect(studio).toContainText("Apoio de 40.000 mm²");
+  await studio.getByLabel("Sequência de movimentação").selectOption("unload");
+  await click("Próxima etapa");
+  await expect.poll(matrices).toEqual([]);
+  await click("Etapa anterior");
+  await expect.poll(matrices).toEqual([rendered]);
+  await studio.screenshot({ path: "../../.local/cargo31.png" });
+  await studio.getByLabel("Alternativa").selectOption("baseline");
+  await expect.poll(matrices).toEqual([rendered]);
+  await canvas.evaluate((el) =>
+    (el as HTMLCanvasElement)
+      .getContext("webgl2")
+      ?.getExtension("WEBGL_lose_context")
+      ?.loseContext(),
+  );
+  await expect(studio).toContainText("WebGL indisponível");
+  await expect(
+    studio.getByRole("table", { name: "Posições calculadas" }),
+  ).toContainText("200 × 300 × 200");
+  console.log(
+    "TWIN-04",
+    runId,
+    "matriz em m",
+    rendered,
+    "omissão sem mesh, descarga, referência e perda de contexto.",
+  );
   console.log(
     "ALG-05",
     runId,
@@ -244,6 +307,7 @@ export async function exerciseLoad(
     expect(await candidates()).toEqual([]);
     await click("Atualizar cargas");
     await expect(selected).toContainText("Invalidada");
+    await expect(studio).toContainText("Histórico · Carga sem vigência");
     await ui.close();
     console.log(
       "TMS-02",
