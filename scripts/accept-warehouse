@@ -5,6 +5,9 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_TRIP_GATE:-0} == 1 ]]; then
+ export ATLAS_ROUTE_GATE=1 ATLAS_CARGO_GATE=1
+fi
 rev=$(git rev-parse --short HEAD)
 export COMPOSE_PROJECT_NAME=atlas_test_factory_wh_${rev}_$(python3 -c 'import secrets;print(secrets.token_hex(5))')
 export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1
@@ -27,5 +30,14 @@ scripts/browser -g 'KIT-A persistido|G4 persistido'
 if [[ ${ATLAS_ROUTE_GATE:-0} == 1 ]]; then scripts/browser -g "Rota KIT persistida|Mapa KIT"; fi
 if [[ ${ATLAS_CARGO_GATE:-0} == 1 ]]; then scripts/browser -g "Carga KIT persistida"; fi
 scripts/integration
+if [[ ${ATLAS_TRIP_GATE:-0} == 1 ]]; then
+ scripts/browser -g "Viagem KIT integrada"
+ scripts/integration
+ scripts/compose down
+ make up
+ scripts/browser -g "Viagem KIT persistida"
+ scripts/browser -g "Viagem KIT concorrente"
+ scripts/integration
+fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
 scripts/integration
