@@ -135,7 +135,12 @@ class Fleet {
  volume_mm3,temperature,fixed_cents,km_cents,hour_cents,version,
  """;
   private static final String RESOURCES =
-      FIELDS + " availability from fleet_status where tenant_id=? and site_id=?";
+      FIELDS
+          + """
+ case when exists(select from fleet_assignment a where a.tenant_id=r.tenant_id and a.resource_id=r.id
+ and a.starts_at<=now() and a.ends_at>now()) then 'ASSIGNED' else r.availability end availability
+ from fleet_status r where tenant_id=? and site_id=?
+ """;
 
   // Half-open windows. A continuous assignment cannot bridge two separate shifts.
   private static final String WINDOW =
@@ -146,6 +151,8 @@ class Fleet {
    and not c.cancelled and c.kind in ('MAINTENANCE','ABSENCE')
    and c.starts_at<w.finish and c.ends_at>w.begin_at)
    then case when r.kind='VEHICLE' then 'MAINTENANCE' else 'ABSENCE' end
+ when exists(select from fleet_assignment a where a.tenant_id=r.tenant_id and a.resource_id=r.id
+   and a.starts_at<w.finish and a.ends_at>w.begin_at) then 'ASSIGNED'
  when r.kind='VEHICLE' then 'AVAILABLE'
  when not exists(select from fleet_calendar c where c.tenant_id=r.tenant_id and c.resource_id=r.id
    and not c.cancelled and c.kind='SHIFT' and c.starts_at<=w.begin_at and c.ends_at>=w.finish)
