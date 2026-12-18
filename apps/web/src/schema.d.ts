@@ -1300,6 +1300,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["routeHistory"];
+        put?: never;
+        post: operations["planRoutes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/routes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["routeDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/docks/orders": {
         parameters: {
             query?: never;
@@ -2172,6 +2204,18 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        DeliveryWindow: {
+            /** Format: date */
+            deliveryDay: string;
+            /** Format: int32 */
+            loadingS?: number;
+            /** Format: int32 */
+            unloadingS?: number;
+            /** Format: int32 */
+            version?: number;
+            /** Format: uuid */
+            visitId: string;
+        };
         Detail: {
             lines?: components["schemas"]["Line"][];
             order?: components["schemas"]["Summary"];
@@ -2536,6 +2580,13 @@ export interface components {
             state?: string;
             /** Format: int64 */
             totalG?: number;
+        };
+        Junction: {
+            code?: string;
+            /** Format: double */
+            lat?: number;
+            /** Format: double */
+            lon?: number;
         };
         Lane: {
             active?: boolean;
@@ -3696,6 +3747,203 @@ export interface components {
             /** Format: int64 */
             usage30?: number;
         };
+        Road: {
+            /** Format: int32 */
+            meters?: number;
+            /** Format: int32 */
+            seconds?: number;
+            source?: string;
+            target?: string;
+        };
+        RoadClosure: {
+            source: string;
+            target: string;
+        };
+        RoadGraph: {
+            nodes?: components["schemas"]["Junction"][];
+            notice?: string;
+            roads?: components["schemas"]["Road"][];
+            version?: string;
+        };
+        RoadPath: {
+            /** Format: int64 */
+            meters?: number;
+            /** Format: int64 */
+            seconds?: number;
+            source?: string;
+            target?: string;
+            vertices?: string[];
+        };
+        RouteCommand: {
+            closed: components["schemas"]["RoadClosure"][];
+            deliveries: components["schemas"]["DeliveryWindow"][];
+            pairs: components["schemas"]["RoutePair"][];
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            timeLimitMs?: number;
+        };
+        RouteDetail: {
+            input?: components["schemas"]["RouteInput"];
+            result?: components["schemas"]["RouteOutput"];
+            run?: components["schemas"]["RouteRun"];
+        };
+        RouteInput: {
+            closed?: string[][];
+            graph?: components["schemas"]["RoadGraph"];
+            problem?: components["schemas"]["RoutingProblem"];
+        };
+        RouteOutput: {
+            geometry?: components["schemas"]["RoadPath"][];
+            inputHash?: string;
+            solution?: components["schemas"]["RouteSolution"];
+        };
+        RoutePair: {
+            /** Format: uuid */
+            driverId: string;
+            /** Format: int32 */
+            driverVersion?: number;
+            returnToDepot: boolean;
+            /** Format: uuid */
+            shiftId: string;
+            /** Format: uuid */
+            vehicleId: string;
+            /** Format: int32 */
+            vehicleVersion?: number;
+        };
+        RoutePlan: {
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: int64 */
+            lateCents?: number;
+            /** Format: int64 */
+            objectiveScaled?: number;
+            /** Format: int64 */
+            omissionCents?: number;
+            trips?: components["schemas"]["RouteTrip"][];
+            unassigned?: components["schemas"]["Unassigned"][];
+        };
+        RouteRun: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            /** Format: date-time */
+            origin?: string;
+            /** Format: uuid */
+            siteId?: string;
+            state?: string;
+        };
+        RouteSolution: {
+            algorithmId?: string;
+            baseline?: components["schemas"]["RoutePlan"];
+            /** Format: int64 */
+            durationMs?: number;
+            inputHash?: string;
+            notice?: string;
+            reason?: string;
+            roadHash?: string;
+            /** Format: int32 */
+            seed?: number;
+            selected?: string;
+            solver?: components["schemas"]["RoutePlan"];
+            solverStatus?: string;
+            status?: string;
+            /** Format: int32 */
+            timeLimitMs?: number;
+            /** Format: int32 */
+            version?: number;
+        };
+        RouteStop: {
+            /** Format: int32 */
+            lateCentsPerS?: number;
+            /** Format: int32 */
+            serviceS?: number;
+            site?: string;
+            window?: components["schemas"]["RouteWindow"];
+        };
+        RouteTrip: {
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: int32 */
+            departureS?: number;
+            /** Format: int64 */
+            driveS?: number;
+            driverId?: string;
+            /** Format: int64 */
+            emptyMeters?: number;
+            /** Format: int32 */
+            endS?: number;
+            /** Format: int64 */
+            lateCents?: number;
+            /** Format: int64 */
+            meters?: number;
+            /** Format: int64 */
+            serviceS?: number;
+            vehicleId?: string;
+            visits?: components["schemas"]["RouteVisit"][];
+            /** Format: int64 */
+            waitS?: number;
+        };
+        RouteVehicle: {
+            depot?: string;
+            driverId?: string;
+            /** Format: int64 */
+            fixedCents?: number;
+            /** Format: int64 */
+            hourCents?: number;
+            id?: string;
+            /** Format: int64 */
+            kmCents?: number;
+            /** Format: int32 */
+            maxDriveS?: number;
+            /** Format: int32 */
+            maxMeters?: number;
+            /** Format: int32 */
+            maxTripS?: number;
+            /** Format: int64 */
+            payloadG?: number;
+            returnToDepot?: boolean;
+            shift?: components["schemas"]["RouteWindow"];
+            unavailable?: components["schemas"]["RouteWindow"][];
+            /** Format: int64 */
+            volumeMm3?: number;
+        };
+        RouteVisit: {
+            /** Format: int32 */
+            arrivalS?: number;
+            /** Format: int32 */
+            endS?: number;
+            kind?: string;
+            /** Format: int64 */
+            loadG?: number;
+            /** Format: int64 */
+            loadMm3?: number;
+            /** Format: int64 */
+            meters?: number;
+            shipmentId?: string;
+            site?: string;
+            /** Format: int32 */
+            startS?: number;
+        };
+        RouteWindow: {
+            /** Format: int32 */
+            endS?: number;
+            /** Format: int32 */
+            startS?: number;
+        };
+        RoutingProblem: {
+            /** Format: int32 */
+            seed?: number;
+            shipments?: components["schemas"]["Shipment"][];
+            /** Format: int32 */
+            timeLimitMs?: number;
+            vehicles?: components["schemas"]["RouteVehicle"][];
+        };
         RoutingStep: {
             center: string;
             /** Format: int32 */
@@ -3806,6 +4054,18 @@ export interface components {
             startMin?: number;
             /** Format: int32 */
             weekday?: number;
+        };
+        Shipment: {
+            dropoff?: components["schemas"]["RouteStop"];
+            eligibleVehicles?: string[];
+            id?: string;
+            /** Format: int64 */
+            massG?: number;
+            pickup?: components["schemas"]["RouteStop"];
+            /** Format: int32 */
+            priority?: number;
+            /** Format: int64 */
+            volumeMm3?: number;
         };
         Shop: {
             /** Format: int32 */
@@ -4100,6 +4360,10 @@ export interface components {
             reason: string;
             /** Format: int64 */
             version?: number;
+        };
+        Unassigned: {
+            reason?: string;
+            shipmentId?: string;
         };
         Update: {
             active?: boolean;
@@ -6903,6 +7167,84 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CargoDetail"];
+                };
+            };
+        };
+    };
+    routeHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RouteRun"][];
+                };
+            };
+        };
+    };
+    planRoutes: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouteCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    routeDetail: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RouteDetail"];
                 };
             };
         };
