@@ -23,6 +23,7 @@ const states: Record<string, string> = {
   READY: "A coletar",
   SHORT: "Falta em análise",
   STAGED: "Na pré-expedição",
+  SHIPPED: "Expedida",
   CANCELLED: "Cancelada",
 };
 function Reason({ label }: { label: string }) {
