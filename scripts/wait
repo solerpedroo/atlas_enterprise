@@ -24,6 +24,14 @@ for i in {1..90}; do
         esac
       done <<< "$images"
       [[ $checked == 3 ]] || { echo "Não foi possível conferir as três imagens do Atlas." >&2; exit 1; }
+      # An image can match its tag while still containing an older Vite bundle.
+      if [[ -s apps/web/dist/index.html ]]; then
+        if ! curl --max-time 5 -fsS "http://localhost:$ATLAS_PORT/" | cmp -s - apps/web/dist/index.html; then
+          echo "A web em execução diverge de apps/web/dist. Refaça a imagem após o build e recrie a web." >&2
+          exit 1
+        fi
+        echo "imagem web verificada por index.html"
+      fi
       echo "$state"
       exit 0
     fi
