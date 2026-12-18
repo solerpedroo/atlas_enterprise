@@ -5,7 +5,7 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
-if [[ ${ATLAS_TRIP_GATE:-0} == 1 ]]; then
+if [[ ${ATLAS_TRIP_GATE:-0} == 1 || ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
  export ATLAS_ROUTE_GATE=1 ATLAS_CARGO_GATE=1
 fi
 rev=$(git rev-parse --short HEAD)
@@ -37,6 +37,14 @@ if [[ ${ATLAS_TRIP_GATE:-0} == 1 ]]; then
  make up
  scripts/browser -g "Viagem KIT persistida"
  scripts/browser -g "Viagem KIT concorrente"
+ scripts/integration
+fi
+if [[ ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
+ scripts/browser -g "Despacho KIT integrado"
+ scripts/integration
+ scripts/compose down
+ make up
+ scripts/browser -g "Despacho KIT persistido"
  scripts/integration
 fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
