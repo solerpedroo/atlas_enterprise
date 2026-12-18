@@ -276,3 +276,29 @@ BEGIN
  THEN RAISE EXCEPTION 'route request, response or resource mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT state,count(*) trips FROM transport_trip GROUP BY state ORDER BY state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM fleet_assignment a JOIN fleet_assignment b ON a.tenant_id=b.tenant_id
+ AND a.resource_id=b.resource_id AND a.trip_id<b.trip_id AND a.starts_at<b.ends_at AND a.ends_at>b.starts_at)
+ OR EXISTS(SELECT FROM fleet_assignment a JOIN fleet_calendar c ON c.tenant_id=a.tenant_id AND c.resource_id=a.resource_id
+ WHERE NOT c.cancelled AND c.kind IN ('MAINTENANCE','ABSENCE') AND c.starts_at<a.ends_at AND c.ends_at>a.starts_at)
+ OR EXISTS(SELECT FROM transport_trip t JOIN transport_load l ON t.tenant_id=l.tenant_id AND t.load_id=l.id
+ JOIN cargo_run c ON t.tenant_id=c.tenant_id AND t.cargo_id=c.id
+ WHERE c.state<>'SUCCEEDED' OR l.vehicle_id<>t.vehicle_id OR (l.state<>'DRAFT' AND t.state<>'CANCELLED')
+ OR NOT EXISTS(SELECT FROM domain_outbox e WHERE e.tenant_id=t.tenant_id AND e.aggregate_id=t.id
+ AND e.aggregate_version=t.version AND e.payload->>'state'=t.state AND e.event_type=CASE t.state
+ WHEN 'PLANNED' THEN 'TripPlanned' WHEN 'APPROVED' THEN 'TripApproved' ELSE 'TripCancelled' END)
+ OR (SELECT count(*) FROM domain_outbox e WHERE e.tenant_id=t.tenant_id AND e.aggregate_id=t.id)<>t.version
+ OR (SELECT count(*) FROM trip_stop s WHERE s.tenant_id=t.tenant_id AND s.trip_id=t.id)
+ <>2*(SELECT count(distinct visit_id) FROM transport_load_unit u WHERE u.tenant_id=t.tenant_id AND u.load_id=t.load_id)
+ OR EXISTS(SELECT FROM transport_load_unit u WHERE u.tenant_id=t.tenant_id AND u.load_id=t.load_id
+ AND NOT EXISTS(SELECT FROM trip_stop p JOIN trip_stop d USING(tenant_id,trip_id,visit_id)
+ WHERE p.tenant_id=t.tenant_id AND p.trip_id=t.id AND p.visit_id=u.visit_id AND p.kind='PICKUP' AND d.kind='DROPOFF'
+ AND p.seq<d.seq AND t.starts_at<=p.arrival_at AND p.ends_at<=d.arrival_at AND d.ends_at<=t.ends_at)))
+ THEN RAISE EXCEPTION 'trip resource, event or stop mismatch'; END IF;
+END $$;
+SQL
