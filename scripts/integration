@@ -224,3 +224,27 @@ BEGIN
  THEN RAISE EXCEPTION 'transport claim, capacity or event mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT state,count(*) cargo_runs FROM cargo_run GROUP BY state ORDER BY state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM cargo_run r JOIN domain_outbox q ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
+ WHERE q.event_type<>'CargoRequested' OR q.aggregate_id<>r.id OR q.payload->>'inputHash'<>r.input_hash
+ OR r.input_hash<>encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
+ OR (r.result IS NOT NULL AND (
+ NOT EXISTS(SELECT FROM domain_inbox i WHERE i.tenant_id=r.tenant_id AND i.event_id=r.request_event)
+ OR NOT EXISTS(SELECT FROM domain_outbox e WHERE e.tenant_id=r.tenant_id AND e.aggregate_id=r.id
+ AND e.aggregate_version=2 AND e.causation_id=r.response_event AND e.payload->>'state'=r.state)
+ OR r.result->>'algorithmId'<>'ALG-05'
+ OR (r.state='SUCCEEDED')<>(jsonb_array_length(r.result#>'{proposal,omitted}')=0))))
+ OR EXISTS(SELECT FROM cargo_run r CROSS JOIN LATERAL (
+ SELECT array_agg(u.unit_id ORDER BY u.unit_id) expected FROM transport_load_unit u
+ WHERE u.tenant_id=r.tenant_id AND u.load_id=r.load_id) a
+ CROSS JOIN LATERAL (SELECT array_agg((item->>'id')::uuid ORDER BY (item->>'id')::uuid) actual
+ FROM jsonb_array_elements((r.result#>'{proposal,placements}')||(r.result#>'{proposal,omitted}')) item) b
+ WHERE r.result IS NOT NULL AND a.expected IS DISTINCT FROM b.actual)
+ THEN RAISE EXCEPTION 'cargo input, units or event mismatch'; END IF;
+END $$;
+SQL
