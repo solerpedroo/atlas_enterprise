@@ -13,6 +13,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
+from .cargo_events import CargoRequest, arrange
 from .jobs import Request, compute
 from .material_events import MaterialRequest, plan
 from .picking_events import PickRequest, route
@@ -24,7 +25,7 @@ completed = Counter("atlas_engine_published", "Confirmed results")
 
 def persist(
     db: psycopg.Connection[Any],
-    request: Request | MaterialRequest | ScheduleRequest | PickRequest,
+    request: Request | MaterialRequest | ScheduleRequest | PickRequest | CargoRequest,
 ) -> bytes:
     with db.transaction():
         existing = db.execute(
@@ -34,7 +35,9 @@ def persist(
         if existing:
             return str(existing[0]).encode()
         result = (
-            route(request)
+            arrange(request)
+            if isinstance(request, CargoRequest)
+            else route(request)
             if isinstance(request, PickRequest)
             else program(request)
             if isinstance(request, ScheduleRequest)
@@ -97,7 +100,11 @@ def consume(stop: threading.Event) -> None:
                         if body is None or len(body) > 2_200_000:
                             raise ValueError("oversize")
                         request: (
-                            Request | MaterialRequest | ScheduleRequest | PickRequest
+                            Request
+                            | MaterialRequest
+                            | ScheduleRequest
+                            | PickRequest
+                            | CargoRequest
                         )
                         raw = json.loads(body)
                         if (
@@ -115,6 +122,11 @@ def consume(stop: threading.Event) -> None:
                             and raw.get("type") == "PickingRequested"
                         ):
                             request = PickRequest.model_validate_json(body)
+                        elif (
+                            isinstance(raw, dict)
+                            and raw.get("type") == "CargoRequested"
+                        ):
+                            request = CargoRequest.model_validate_json(body)
                         elif len(body) <= 16384:
                             request = Request.model_validate_json(body)
                         else:
@@ -132,6 +144,8 @@ def consume(stop: threading.Event) -> None:
                         if isinstance(request, ScheduleRequest)
                         else "atlas.picking.result"
                         if isinstance(request, PickRequest)
+                        else "atlas.cargo.result"
+                        if isinstance(request, CargoRequest)
                         else "atlas.result",
                         body=response,
                         mandatory=True,
