@@ -1268,6 +1268,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/loads/{loadId}/packing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cargoHistory"];
+        put?: never;
+        post: operations["queueCargo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/loads/{loadId}/packing/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cargoDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/docks/orders": {
         parameters: {
             query?: never;
@@ -1881,6 +1913,174 @@ export interface components {
             siteId: string;
             /** Format: int32 */
             version?: number;
+        };
+        CargoCenter: {
+            /** Format: double */
+            x?: number;
+            /** Format: double */
+            y?: number;
+            /** Format: double */
+            z?: number;
+        };
+        CargoCommand: {
+            destinations: string[];
+            /** Format: int32 */
+            doorHeightMm?: number;
+            /** Format: int32 */
+            doorWidthMm?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
+            /** Format: int64 */
+            zoneLimitG?: number;
+        };
+        CargoDetail: {
+            destinations?: string[];
+            input?: components["schemas"]["CargoInput"];
+            result?: components["schemas"]["CargoResult"];
+            run?: components["schemas"]["CargoRun"];
+        };
+        CargoDoor: {
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: int32 */
+            widthMm?: number;
+            /** Format: int32 */
+            x?: number;
+        };
+        CargoInput: {
+            door?: components["schemas"]["CargoDoor"];
+            items?: components["schemas"]["CargoItem"][];
+            requireAccess?: boolean;
+            /** Format: int32 */
+            seed?: number;
+            /** Format: int32 */
+            timeLimitMs?: number;
+            vehicle?: components["schemas"]["CargoVehicle"];
+            zones?: components["schemas"]["CargoZone"][];
+        };
+        CargoItem: {
+            /** Format: int32 */
+            depthMm?: number;
+            fragile?: boolean;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            maxStackG?: number;
+            orientation?: string;
+            /** Format: int32 */
+            priority?: number;
+            /** Format: int32 */
+            stop?: number;
+            temperature?: string;
+            /** Format: int32 */
+            widthMm?: number;
+        };
+        CargoObjective: {
+            /** Format: int32 */
+            missedPriority?: number;
+            /** Format: int32 */
+            missingCount?: number;
+            /** Format: int64 */
+            missingVolumeMm3?: number;
+        };
+        CargoOmission: {
+            /** Format: uuid */
+            id?: string;
+            reason?: string;
+        };
+        CargoPlan: {
+            centerMm?: components["schemas"]["CargoCenter"];
+            /** Format: int64 */
+            massFillPpm?: number;
+            /** Format: int64 */
+            massG?: number;
+            objective?: components["schemas"]["CargoObjective"];
+            omitted?: components["schemas"]["CargoOmission"][];
+            placements?: components["schemas"]["CargoPose"][];
+            unloadOrder?: string[];
+            /** Format: int64 */
+            usableVolumeMm3?: number;
+            /** Format: int64 */
+            volumeFillPpm?: number;
+            /** Format: int64 */
+            volumeMm3?: number;
+            zoneMassG?: number[];
+        };
+        CargoPose: {
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            rotation?: string;
+            /** Format: int64 */
+            supportAreaMm2?: number;
+            supportIds?: string[];
+            /** Format: int64 */
+            topLoadG?: number;
+            /** Format: int32 */
+            widthMm?: number;
+            /** Format: int32 */
+            x?: number;
+            /** Format: int32 */
+            y?: number;
+            /** Format: int32 */
+            z?: number;
+        };
+        CargoResult: {
+            algorithmId?: string;
+            baseline?: components["schemas"]["CargoPlan"];
+            checks?: string[];
+            inputHash?: string;
+            proposal?: components["schemas"]["CargoPlan"];
+            /** Format: int32 */
+            seed?: number;
+            selected?: string;
+            status?: string;
+            termination?: string;
+            /** Format: int32 */
+            timeLimitMs?: number;
+            version?: string;
+        };
+        CargoRun: {
+            /** Format: date-time */
+            createdAt?: string;
+            current?: boolean;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            /** Format: int32 */
+            loadVersion?: number;
+            state?: string;
+        };
+        CargoVehicle: {
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            payloadG?: number;
+            temperature?: string;
+            /** Format: int32 */
+            widthMm?: number;
+        };
+        CargoZone: {
+            /** Format: int32 */
+            endMm?: number;
+            /** Format: int64 */
+            maxMassG?: number;
         };
         CheckItem: {
             /** Format: int64 */
@@ -6620,6 +6820,89 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    cargoHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                loadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CargoRun"][];
+                };
+            };
+        };
+    };
+    queueCargo: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                loadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CargoCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    cargoDetail: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                loadId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CargoDetail"];
                 };
             };
         };
