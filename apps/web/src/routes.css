@@ -1,0 +1,95 @@
+.route-pairs,
+.route-legend,
+.route-misses {
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.6rem;
+  border-bottom: 1px solid var(--edge);
+}
+.route-pairs strong,
+.route-pairs small {
+  display: block;
+}
+.route-pairs label:has(input) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: center;
+}
+.route-pairs input[type="checkbox"] {
+  width: 18px;
+}
+.route-pairs > strong,
+.route-pairs > small {
+  align-self: center;
+}
+.route-misses {
+  align-items: start;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.route-misses p {
+  max-width: 100%;
+}
+.proposal .route-pairs button {
+  display: grid;
+  text-align: left;
+  gap: 0.2rem;
+  min-width: min(100%, 210px);
+  justify-content: start;
+}
+.proposal .route-pairs button strong {
+  font-size: 1.35rem;
+}
+.route-pairs > div {
+  align-self: center;
+}
+.route-map {
+  height: 390px;
+  background: #0b1927;
+  isolation: isolate;
+}
+.route-stage {
+  position: relative;
+  isolation: isolate;
+}
+.route-controls {
+  display: flex;
+  gap: 0.35rem;
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
+  z-index: 1;
+}
+.route-controls button {
+  font-size: 0.875rem;
+  min-width: 38px;
+  padding: 0.45rem 0.65rem;
+  background: #132f3f;
+  border: 1px solid #5b788d;
+  color: #f5faff;
+}
+.route-controls button[aria-label] {
+  font-size: 1.25rem;
+}
+.route-marker {
+  color: #f8fafc;
+  border: 1px solid #77f5d0;
+  border-radius: 9px;
+  background: #132f3f;
+  font-size: 0.8rem;
+  min-height: 32px;
+  padding: 0.35rem 0.6rem;
+}
+.route-marker:hover:not(:disabled) {
+  background: #16343b;
+  color: #77f5d0;
+}
+.route-legend {
+  font-size: 0.85rem;
+  color: var(--sub);
+  justify-content: space-between;
+  align-items: center;
+}
