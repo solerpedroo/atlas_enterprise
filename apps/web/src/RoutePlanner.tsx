@@ -1,3 +1,4 @@
+import { LinkCargo, TripBoard } from "./TripBoard";
 import { lazy, Suspense, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./session";
@@ -378,7 +379,8 @@ function Create({
   );
 }
 
-function Proposal({ scene, zone }: { scene: RouteScene; zone: string }) {
+function Proposal({ scene, ...props }: Props & { scene: RouteScene }) {
+  const { zone } = props;
   const [choice, select] = useState<Alternative>(scene.solution.selected),
     [index, move] = useState(0);
   const plan = scene.plans[choice]!,
@@ -504,6 +506,15 @@ function Proposal({ scene, zone }: { scene: RouteScene; zone: string }) {
               </tbody>
             </table>
           </div>
+          {props.write && (
+            <LinkCargo
+              key={choice + trip.vehicleId}
+              {...props}
+              vehicleCode={trip.vehicleId}
+              alternative={choice}
+              runId={scene.run.id}
+            />
+          )}
         </>
       )}
       <footer>
@@ -577,7 +588,7 @@ export function RoutePlanner(props: Props) {
               : "Sem propostas nesta página."}
         </p>
         {detail.data && (
-          <Proposal key={active!.id} scene={detail.data} zone={zone} />
+          <Proposal key={active!.id} scene={detail.data} {...props} />
         )}
         {(page > 0 || history.data?.length === 50) && (
           <footer>
@@ -594,6 +605,7 @@ export function RoutePlanner(props: Props) {
           </footer>
         )}
       </section>
+      <TripBoard {...props} />
     </div>
   );
 }
