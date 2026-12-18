@@ -1,0 +1,88 @@
+[
+  {
+    "url": "transport/trips/339b93fa-99dc-44e2-be04-a65a16f69be8?siteId=f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+    "detail": {
+      "trip": {
+        "id": "339b93fa-99dc-44e2-be04-a65a16f69be8",
+        "siteId": "f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+        "runId": "5097ce7f-6ccf-47bb-bd9e-7003cb28507e",
+        "alternative": "BASELINE",
+        "vehicleId": "40423123-9cf4-7389-b8ce-469fd2884cc4",
+        "vehicleCode": "VEH-01",
+        "driverId": "148c389e-a357-91db-f3eb-6976dc4aea30",
+        "driverCode": "DRV-01",
+        "loadId": "31cfb662-28f5-40e0-b9e2-30ffb9a5f15d",
+        "cargoId": "fe86a42f-0aef-4115-88c1-84e460c35866",
+        "startsAt": "2026-12-21T13:10:00Z",
+        "endsAt": "2026-12-21T14:55:20Z",
+        "state": "CANCELLED",
+        "version": 3
+      },
+      "stops": [
+        {
+          "seq": 1,
+          "visitId": "804e615f-b0bb-4767-a792-bbd354e32756",
+          "kind": "PICKUP",
+          "siteCode": "FAB-01",
+          "arrivalAt": "2026-12-21T13:10:00Z",
+          "serviceAt": "2026-12-21T13:10:00Z",
+          "endsAt": "2026-12-21T13:12:00Z",
+          "state": "PENDING"
+        },
+        {
+          "seq": 2,
+          "visitId": "804e615f-b0bb-4767-a792-bbd354e32756",
+          "kind": "DROPOFF",
+          "siteCode": "DEST-01",
+          "arrivalAt": "2026-12-21T14:00:20Z",
+          "serviceAt": "2026-12-21T14:00:20Z",
+          "endsAt": "2026-12-21T14:05:20Z",
+          "state": "PENDING"
+        }
+      ]
+    }
+  },
+  {
+    "url": "transport/trips/5cb01632-58d6-4439-b71c-3ad0b402f1ec?siteId=f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+    "detail": {
+      "trip": {
+        "id": "5cb01632-58d6-4439-b71c-3ad0b402f1ec",
+        "siteId": "f2d4b7c1-c4b7-a530-e94e-aa44669bb826",
+        "runId": "5097ce7f-6ccf-47bb-bd9e-7003cb28507e",
+        "alternative": "OR_TOOLS",
+        "vehicleId": "40423123-9cf4-7389-b8ce-469fd2884cc4",
+        "vehicleCode": "VEH-01",
+        "driverId": "148c389e-a357-91db-f3eb-6976dc4aea30",
+        "driverCode": "DRV-01",
+        "loadId": "31cfb662-28f5-40e0-b9e2-30ffb9a5f15d",
+        "cargoId": "fe86a42f-0aef-4115-88c1-84e460c35866",
+        "startsAt": "2026-12-21T13:10:00Z",
+        "endsAt": "2026-12-21T14:55:20Z",
+        "state": "APPROVED",
+        "version": 2
+      },
+      "stops": [
+        {
+          "seq": 1,
+          "visitId": "804e615f-b0bb-4767-a792-bbd354e32756",
+          "kind": "PICKUP",
+          "siteCode": "FAB-01",
+          "arrivalAt": "2026-12-21T13:10:00Z",
+          "serviceAt": "2026-12-21T13:10:00Z",
+          "endsAt": "2026-12-21T13:12:00Z",
+          "state": "PENDING"
+        },
+        {
+          "seq": 2,
+          "visitId": "804e615f-b0bb-4767-a792-bbd354e32756",
+          "kind": "DROPOFF",
+          "siteCode": "DEST-01",
+          "arrivalAt": "2026-12-21T14:00:20Z",
+          "serviceAt": "2026-12-21T14:00:20Z",
+          "endsAt": "2026-12-21T14:05:20Z",
+          "state": "PENDING"
+        }
+      ]
+    }
+  }
+]
