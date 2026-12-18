@@ -1396,6 +1396,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/trips/{id}/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["dispatchTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/docks/orders": {
         parameters: {
             query?: never;
@@ -4468,6 +4484,8 @@ export interface components {
             alternative?: string;
             /** Format: uuid */
             cargoId?: string;
+            /** Format: date-time */
+            dispatchedAt?: string;
             driverCode?: string;
             /** Format: uuid */
             driverId?: string;
@@ -7486,6 +7504,35 @@ export interface operations {
         };
     };
     cancelTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    dispatchTrip: {
         parameters: {
             query?: never;
             header: {
