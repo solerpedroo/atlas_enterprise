@@ -1332,6 +1332,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tripHistory"];
+        put?: never;
+        post: operations["planTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tripDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/trips/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/trips/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/docks/orders": {
         parameters: {
             query?: never;
@@ -3286,6 +3350,19 @@ export interface components {
             /** Format: int32 */
             zMm?: number;
         };
+        PlanTrip: {
+            /** @enum {string} */
+            alternative: "BASELINE" | "OR_TOOLS";
+            /** Format: uuid */
+            cargoId: string;
+            /** Format: uuid */
+            loadId: string;
+            reason: string;
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            siteId: string;
+        };
         Point: {
             /** Format: int32 */
             x?: number;
@@ -4359,6 +4436,58 @@ export interface components {
         Transition: {
             reason: string;
             /** Format: int64 */
+            version?: number;
+        };
+        TripDecision: {
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        TripDetail: {
+            stops?: components["schemas"]["TripStop"][];
+            trip?: components["schemas"]["TripSummary"];
+        };
+        TripStop: {
+            /** Format: date-time */
+            arrivalAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            kind?: string;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: date-time */
+            serviceAt?: string;
+            siteCode?: string;
+            state?: string;
+            /** Format: uuid */
+            visitId?: string;
+        };
+        TripSummary: {
+            alternative?: string;
+            /** Format: uuid */
+            cargoId?: string;
+            driverCode?: string;
+            /** Format: uuid */
+            driverId?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            loadId?: string;
+            /** Format: uuid */
+            runId?: string;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            state?: string;
+            vehicleCode?: string;
+            /** Format: uuid */
+            vehicleId?: string;
+            /** Format: int32 */
             version?: number;
         };
         Unassigned: {
@@ -7245,6 +7374,142 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RouteDetail"];
+                };
+            };
+        };
+    };
+    tripHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TripSummary"][];
+                };
+            };
+        };
+    };
+    planTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanTrip"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    tripDetail: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TripDetail"];
+                };
+            };
+        };
+    };
+    approveTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    cancelTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
