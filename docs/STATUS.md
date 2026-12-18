@@ -1,4 +1,4 @@
-# 16/12/2026 · PARTIAL · Onda 5
+# Atlas Enterprise · PARTIAL · Onda 5
 
 Base cead8b6, main. G0 PASS em 924316c, regressão no [clone f530bb3](evidence/wave-01/ci-f530bb3.txt), scripts/ci (0). [Ambiente](evidence/wave-00/initial.txt), [versões](architecture/dependencies.md). [G1 PASS](evidence/wave-01/gate-bb7c74c.txt) no recorte de aceite da seção 7, bb7c74c, scripts/browser e scripts/integration (0). [G2 PASS](evidence/wave-02/ci-b2e0781.txt) em b2e0781, scripts/accept-g2 (0). [G3 PASS](evidence/wave-03/production-118755e.txt) em 118755e, scripts/accept-production (0). [G4 PASS](evidence/wave-04/g4-57f2c38.txt) em 57f2c38, scripts/accept-warehouse (0). G5–G10 NOT_RUN. Sem deploy.
 
@@ -40,4 +40,4 @@ V29 aplicada. [TMS-01](evidence/wave-05/fleet-428ad53.txt) em 428ad53, `timeout 
 
 Em 16c8fce, [matriz de vias sintéticas micro](evidence/wave-05/roads-16c8fce.txt) no engine, [ADR 037](adr/037-road-matrix.md). `make lint test-unit test-contract` (0). TMS-03 e ALG-04 parciais, G5 NOT_RUN. Sem despacho ou entrega.
 
-Retomar em `main` com `git status -sb` e `make doctor smoke` na pilha ativa. Prosseguir em TMS-02/ALG-05: obter volumes verificados na doca, conferir dimensões, massa, temperatura e orientação com o veículo e testar alocação única e itens impossíveis. Usar a matriz de ALG-04 na roteirização com janelas e turnos. Integrar a baixa de WMS-05 somente após validação da carga, rota e agenda.
+V30 aplicada em lite. Em a0bc06c, [consolidação](evidence/wave-05/loads-a0bc06c.png) com exclusividade e invalidação, VRPTW e packing no engine. [Oito fluxos e verificação geral](evidence/wave-05/transport-a0bc06c.txt) (0), [PERF-02 e PERF-04](evidence/wave-05/performance-a0bc06c.json) (0). ADRs 038 e 039. Retomada com `make up doctor smoke` (0). Próxima etapa em G5, ligar ALG-05 ao rascunho pelo outbox, validar e visualizar o resultado. A baixa de WMS-05 aguarda a viagem aprovada.
