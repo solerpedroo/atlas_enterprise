@@ -165,3 +165,13 @@
     width: min(230px, 65vw);
   }
 }
+.cargo-tip {
+  display: block;
+  white-space: nowrap;
+  border-radius: 6px;
+  color: #eef5fb;
+  background: #0a1522e8;
+  border: 1px solid #8da8bc;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+}
