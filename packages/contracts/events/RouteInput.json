@@ -1,0 +1,406 @@
+{
+  "$defs": {
+    "Junction": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "lat": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "code",
+        "lon",
+        "lat"
+      ],
+      "title": "Junction",
+      "type": "object"
+    },
+    "Road": {
+      "additionalProperties": false,
+      "properties": {
+        "meters": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000000,
+          "title": "Meters",
+          "type": "integer"
+        },
+        "seconds": {
+          "exclusiveMinimum": 0,
+          "maximum": 604800,
+          "title": "Seconds",
+          "type": "integer"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "meters",
+        "seconds"
+      ],
+      "title": "Road",
+      "type": "object"
+    },
+    "RoadGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/Junction"
+          },
+          "maxItems": 2048,
+          "minItems": 1,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "notice": {
+          "const": "Rede sint\u00e9tica \u2014 n\u00e3o utilizar para navega\u00e7\u00e3o",
+          "title": "Notice",
+          "type": "string"
+        },
+        "roads": {
+          "items": {
+            "$ref": "#/$defs/Road"
+          },
+          "maxItems": 8192,
+          "title": "Roads",
+          "type": "array"
+        },
+        "version": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "notice",
+        "nodes",
+        "roads"
+      ],
+      "title": "RoadGraph",
+      "type": "object"
+    },
+    "RoutingProblem": {
+      "additionalProperties": false,
+      "properties": {
+        "seed": {
+          "default": 42,
+          "maximum": 999999999,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "shipments": {
+          "items": {
+            "$ref": "#/$defs/Shipment"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Shipments",
+          "type": "array"
+        },
+        "timeLimitMs": {
+          "default": 5000,
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Timelimitms",
+          "type": "integer"
+        },
+        "vehicles": {
+          "items": {
+            "$ref": "#/$defs/Vehicle"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Vehicles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "vehicles",
+        "shipments"
+      ],
+      "title": "RoutingProblem",
+      "type": "object"
+    },
+    "Shipment": {
+      "additionalProperties": false,
+      "properties": {
+        "dropoff": {
+          "$ref": "#/$defs/Stop"
+        },
+        "eligibleVehicles": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              "maxItems": 32,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eligiblevehicles"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "massG": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000,
+          "title": "Massg",
+          "type": "integer"
+        },
+        "pickup": {
+          "$ref": "#/$defs/Stop"
+        },
+        "priority": {
+          "default": 1,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "volumeMm3": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000,
+          "title": "Volumemm3",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "pickup",
+        "dropoff",
+        "massG",
+        "volumeMm3"
+      ],
+      "title": "Shipment",
+      "type": "object"
+    },
+    "Stop": {
+      "additionalProperties": false,
+      "properties": {
+        "lateCentsPerS": {
+          "default": 0,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Latecentspers",
+          "type": "integer"
+        },
+        "serviceS": {
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "title": "Services",
+          "type": "integer"
+        },
+        "site": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Site",
+          "type": "string"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        }
+      },
+      "required": [
+        "site",
+        "window",
+        "serviceS"
+      ],
+      "title": "Stop",
+      "type": "object"
+    },
+    "Vehicle": {
+      "additionalProperties": false,
+      "description": "One trip per prequalified pair. Blocks include breaks and maintenance.",
+      "properties": {
+        "depot": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Depot",
+          "type": "string"
+        },
+        "driverId": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Driverid",
+          "type": "string"
+        },
+        "fixedCents": {
+          "maximum": 100000000,
+          "minimum": 0,
+          "title": "Fixedcents",
+          "type": "integer"
+        },
+        "hourCents": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Hourcents",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kmCents": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Kmcents",
+          "type": "integer"
+        },
+        "maxDriveS": {
+          "default": 86400,
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "title": "Maxdrives",
+          "type": "integer"
+        },
+        "maxMeters": {
+          "default": 2000000,
+          "exclusiveMinimum": 0,
+          "maximum": 10000000,
+          "title": "Maxmeters",
+          "type": "integer"
+        },
+        "maxTripS": {
+          "default": 86400,
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "title": "Maxtrips",
+          "type": "integer"
+        },
+        "payloadG": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000,
+          "title": "Payloadg",
+          "type": "integer"
+        },
+        "returnToDepot": {
+          "default": true,
+          "title": "Returntodepot",
+          "type": "boolean"
+        },
+        "shift": {
+          "$ref": "#/$defs/Window"
+        },
+        "unavailable": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Window"
+          },
+          "maxItems": 32,
+          "title": "Unavailable",
+          "type": "array"
+        },
+        "volumeMm3": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000,
+          "title": "Volumemm3",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "driverId",
+        "depot",
+        "shift",
+        "payloadG",
+        "volumeMm3",
+        "fixedCents",
+        "kmCents",
+        "hourCents"
+      ],
+      "title": "Vehicle",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "endS": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Ends",
+          "type": "integer"
+        },
+        "startS": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Starts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "startS",
+        "endS"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "closed": {
+      "default": [],
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 512,
+      "title": "Closed",
+      "type": "array"
+    },
+    "graph": {
+      "$ref": "#/$defs/RoadGraph"
+    },
+    "problem": {
+      "$ref": "#/$defs/RoutingProblem"
+    }
+  },
+  "required": [
+    "graph",
+    "problem"
+  ],
+  "title": "RouteInput",
+  "type": "object"
+}
