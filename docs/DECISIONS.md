@@ -45,3 +45,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [039](adr/039-transport-solvers.md) | VRPTW, apoio, acesso pela porta e distribuição longitudinal |
 | [040](adr/040-cargo-jobs.md) | Entrada física, execução por fila e verificação no Core |
 | [041](adr/041-route-geometry.md) | Trechos direcionados e reconciliação da proposta de roteamento |
+| [042](adr/042-route-runs.md) | Calendário operacional, propostas de rota e mapa offline |
