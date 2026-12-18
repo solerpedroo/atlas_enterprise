@@ -7118,6 +7118,10 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "dispatchedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
                     "driverCode": {
                         "type": "string"
                     },
@@ -13264,6 +13268,65 @@
         "/api/v1/transport/trips/{id}/cancel": {
             "post": {
                 "operationId": "cancelTrip",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TripDecision"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "trips"
+                ]
+            }
+        },
+        "/api/v1/transport/trips/{id}/dispatch": {
+            "post": {
+                "operationId": "dispatchTrip",
                 "parameters": [
                     {
                         "in": "header",
