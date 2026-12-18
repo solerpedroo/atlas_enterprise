@@ -22,6 +22,7 @@ const state: Record<string, string> = {
   SEALED: "Lacrado",
   REOPENED: "Reaberto",
   VOID: "Invalidado",
+  SHIPPED: "Expedido",
 };
 const label = (u: Unit) => (u.kind === "BOX" ? "Caixa" : "Palete");
 const badge = (u: Unit) =>
