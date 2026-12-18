@@ -48,7 +48,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | WMS-05 | 4 | V28, Docks, dock_candidate | packing.spec e scripts/integration | scripts/browser -g WMS-05 | IN_PROGRESS | [execução](evidence/wave-04/docks-dccf8e5.txt), [agenda](evidence/wave-04/dock-dccf8e5.png) | dccf8e5 | Janelas, fila, conferência e invalidação. Baixa única no despacho depende da validação de carga em G5 |
 | WMS-06 | 4 | WarehouseReport, WarehouseTwin, warehouseScene, Warehouse | packing, pick-execution, warehouseScene.test | scripts/browser -g WMS-06 e npm --prefix apps/web test | PASS | [testes](evidence/wave-04/metrics-8347fcc.txt), [painel](evidence/wave-04/metrics-8347fcc.png) | 8347fcc | [ADR 035](adr/035-warehouse-report.md). Ocupação ponderada, coleta por hora, acurácia, prazos e divergências. |
 | TMS-01 | 5 | V29, Fleet.java, Fleet.tsx | fleet.spec.ts, scripts/integration | timeout 900 scripts/accept-fleet | PASS | [clone](evidence/wave-05/fleet-428ad53.txt) | 428ad53 | [ADR 036](adr/036-fleet.md). Cadastro, agenda, intervalos, concorrência, acesso e reinício. Não reserva viagens. |
-| TMS-02 | 5 | V30, Loads, LoadFit | load.ts | scripts/browser -g TMS-02 | IN_PROGRESS | [consolidação](evidence/wave-05/transport-a0bc06c.txt) | a0bc06c | [ADR 038](adr/038-transport-loads.md). Falta associar a viagem e validar antes do despacho. |
+| TMS-02 | 5 | V30–31, Loads, LoadFit, CargoRuns | load.ts | scripts/browser -g TMS-02 | IN_PROGRESS | [consolidação](evidence/wave-05/transport-a0bc06c.txt), [arranjo](evidence/wave-05/cargo-a87edd7.txt) | a87edd7 | [ADR 038](adr/038-transport-loads.md). Falta associar a viagem e validar antes do despacho. |
 | TMS-03 | 5 | road_matrix, routing_solver | test_road_matrix, test_routing | make test-unit | IN_PROGRESS | [ensaios](evidence/wave-05/transport-a0bc06c.txt) | a0bc06c | VRPTW no engine. Integração com agenda e viagens pendente. |
 | TMS-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TMS-05 | 5 | — | — | — | NOT_STARTED | — | — | — |
@@ -83,7 +83,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | ALG-02 | 3 | schedule_solver, schedule_check | test_scheduling e schedule_benchmark | uv run --frozen python -m atlas_engine.schedule_benchmark | IN_PROGRESS | [tempo](evidence/wave-03/perf-03-33a764c.txt), [resultado](evidence/wave-03/schedule-33a764c.json) | 33a764c | Solver, referência e validação no Core em [acf0038](evidence/wave-03/factory-acf0038.txt) |
 | ALG-03 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-04 | 5 | RoadMatrix, routing | test_routing | make test-unit | IN_PROGRESS | [custos](evidence/wave-05/performance-a0bc06c.json) | a0bc06c | ADRs 037 e 039. Falta uso operacional. |
-| ALG-05 | 5 | cargo_solver, cargo_check | test_cargo | make test-unit | IN_PROGRESS | [solver](evidence/wave-05/transport-a0bc06c.txt) | a0bc06c | [ADR 039](adr/039-transport-solvers.md). Falta uso operacional. |
+| ALG-05 | 5 | cargo_solver, cargo_check, CargoValidation | test_cargo, CargoValidationTest, load.ts | make test-unit e scripts/browser -g TMS-02 | IN_PROGRESS | [fila](evidence/wave-05/cargo-a87edd7.txt) | a87edd7 | [ADR 040](adr/040-cargo-jobs.md). Verificação antes do despacho pendente. |
 | ALG-06 | 4 | Walkway, picking_solver, picking_check, PickValidation | test_picking, WalkwayTest, picking.spec | make test-unit e scripts/browser -g ALG-06 | PASS | [ensaio](evidence/wave-04/picking-8248a5f.txt), [rota](evidence/wave-04/pick-route.png) | 8248a5f | Viagens com retorno, referência, capacidade e validação independente |
 | ALG-07 | 6 | — | — | — | NOT_STARTED | — | — | — |
 | ALG-08 | 8 | — | — | — | NOT_STARTED | — | — | — |
@@ -91,7 +91,7 @@ IDs referenciam o contrato na raiz. Gates, cenários, fluxos e metas são contro
 | TWIN-01 | 5 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-02 | 3 | V20, FactoryScene, ShopFloor, FactoryTwin | FactoryIT, factoryScene.test, scene.spec, kit.spec | scripts/accept-production | IN_PROGRESS | [3D](evidence/wave-03/factory-scene.png), [tabela](evidence/wave-03/factory-fallback.png), [fila](evidence/wave-03/kit-progress.png) | 118755e | Calendário, SSE, seleção, histórico e recarga. Pendentes transferências e desempenho da cena |
 | TWIN-03 | 4 | Warehouse, WarehouseTwin, warehouseScene, pickTrack, Forklift | warehouse-twin, warehouse-fallback, picking, pick-execution, pickTrack.test | scripts/browser -g 'TWIN-03|WMS-03|ALG-06' e npm --prefix apps/web test | PASS | [inspeção](evidence/wave-04/twin-90888a5.txt), [movimentos](evidence/wave-04/travel-17d499a.txt), [trajeto](evidence/wave-04/travel-17d499a.png) | 17d499a | Reprodução do grafo validado. Saldos de origem e destino reconciliados após coleta. Métricas globais de GPU pendentes |
-| TWIN-04 | 5 | — | — | — | NOT_STARTED | — | — | — |
+| TWIN-04 | 5 | CargoTwin, CargoStudio, cargoScene | cargoScene.test.ts, load.ts | scripts/browser -g TMS-02 | IN_PROGRESS | [matrizes](evidence/wave-05/studio-8b41476.txt), [390 px](evidence/wave-05/cargo-mobile-8b41476.png) | 8b41476 | Seleção, omissão, descarga e perda de WebGL. Falta aceite com múltiplas caixas. |
 | TWIN-05 | 6 | — | — | — | NOT_STARTED | — | — | — |
 | TWIN-06 | 8 | — | — | — | NOT_STARTED | — | — | — |
 | SEC-01 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
