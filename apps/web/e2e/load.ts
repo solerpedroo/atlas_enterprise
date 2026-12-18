@@ -265,7 +265,35 @@ export async function exerciseLoad(
     b.depthMm! / 1000,
   ];
   expected.forEach((value, i) => expect(rendered[i + 1]).toBeCloseTo(value, 6));
-  await studio.getByRole("button", { name: unitId.slice(0, 8) }).click();
+  const row = studio.getByRole("button", { name: unitId.slice(0, 8) });
+  await expect(row).toHaveAttribute("aria-pressed", "false");
+  await canvas.click();
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await row.focus();
+  await ui.keyboard.press("Enter");
+  for (const label of ["Paredes", "Transparência", "Aramado", "Explodida"]) {
+    const button = studio.getByRole("button", { name: label, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute(
+      "aria-pressed",
+      String(label !== "Paredes"),
+    );
+    if (label === "Explodida") {
+      await expect
+        .poll(async () => (await matrices())[0]?.[1])
+        .toBeCloseTo(0.128, 6);
+      expect((await readRun(runPath)).result).toEqual(verified.result);
+    }
+    await button.click();
+    await expect.poll(matrices).toEqual([rendered]);
+  }
+  await studio.getByRole("button", { name: "Focar", exact: true }).click();
+  await studio.getByRole("button", { name: "Superior", exact: true }).click();
+  await studio.getByTitle("Restaurar vista").click();
+  for (const profile of ["low", "high", "medium"]) {
+    await studio.getByLabel("Qualidade 3D").selectOption(profile);
+    await expect.poll(matrices).toEqual([rendered]);
+  }
   await expect(studio).toContainText("Apoio de 40.000 mm²");
   await studio.getByLabel("Sequência de movimentação").selectOption("unload");
   await click("Próxima etapa");
@@ -297,13 +325,50 @@ export async function exerciseLoad(
     runId,
     "matriz em m",
     rendered,
-    "omissão sem mesh, descarga, referência e perda de contexto.",
+    "seleção 3D e teclado, perfis, câmera, paredes, aramado, transparência, explosão sem alteração do plano, omissão sem mesh, descarga, referência e perda de contexto.",
   );
   console.log(
     "ALG-05",
     runId,
     "porta 199 mm PARTIAL, 200 mm SUCCEEDED, 1260 g, 12 L, acesso externo 404, replay e cancelamento conferidos.",
   );
+  const noGraphics = await browser
+    .browserType()
+    .launch({ args: ["--disable-webgl"] });
+  try {
+    const fallback = await noGraphics.newPage({
+      baseURL: new URL(ui.url()).origin,
+    });
+    await login(fallback);
+    expect(
+      await fallback.evaluate(
+        () => !!document.createElement("canvas").getContext("webgl2"),
+      ),
+    ).toBe(false);
+    await fallback
+      .getByRole("button", { name: "Transporte", exact: true })
+      .click();
+    await fallback.getByLabel("Base da frota").selectOption(siteId);
+    await fallback.getByRole("button", { name: "Cargas", exact: true }).click();
+    await fallback
+      .getByRole("button", {
+        name:
+          "VAN-" + siteId.slice(0, 8).toUpperCase() + " · " + draft.slice(0, 8),
+      })
+      .click();
+    const panel = fallback.getByRole("region", { name: "Estúdio de carga" });
+    await expect(panel).toContainText("WebGL indisponível");
+    await panel
+      .getByRole("button", { name: unitId.slice(0, 8) })
+      .press("Enter");
+    await expect(panel).toContainText("Apoio de 40.000 mm²");
+    await expect(panel).toContainText(verified.run!.inputHash!);
+    console.log(
+      "TWIN-04 WebGL bloqueado desde o início, histórico, hash e inspeção por teclado conferidos.",
+    );
+  } finally {
+    await noGraphics.close();
+  }
   return async () => {
     expect((await readRun(runPath)).run?.current).toBe(false);
     expect((await api.post(full, command)).status()).toBe(409);
