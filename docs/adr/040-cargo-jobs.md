@@ -1,0 +1,11 @@
+# 040 · Arranjo físico no Core
+
+A operação usa `/api/v1/transport/loads/{loadId}/packing`. POST solicita o cálculo e GET lista execuções por base, com detalhe em `/{id}`. ADMIN e TRANSPORT podem escrever. PLANNER e AUDITOR também podem consultar no seu escopo. Até oito pedidos pendentes por organização e um por carga. O registro da V31 conserva carga, versão, ator, destinos em ordem, eventos, hash, instantes, estado e resultado. O outbox contém o texto original do modelo físico. O SHA-256 confere integridade dos bytes, sem função de assinatura ou autenticação. A ordem provisória tem de incluir uma vez cada destino. O Core converte a prioridade comercial P1 a P5 para peso de 5 a 1.
+
+O compartimento interno útil é retangular, sem obstáculos adicionais no cadastro de frota. A porta central começa no piso. Por padrão ocupa toda a face. Duas faixas longitudinais dividem a profundidade inteira em mm, com uma só faixa para profundidade de 1 mm. Cada teto usa a carga útil. O operador pode reduzir a abertura ou o teto por faixa para um ensaio. Todos os volumes usam o mesmo grupo padrão e apoio integral. A massa máxima sobre o volume vem do lacre e é zero se frágil. Aplicam-se os limites conservadores da ADR 039.
+
+O motor recebe até 200 volumes por mensagem, semente 42 e limite de busca de 10 s. O consumidor do Core verifica correlação, causalidade, hash, versão e as duas alternativas, incluindo percurso de inserção, descarga inversa, dimensões rotacionadas, apoios, massa acumulada, faixas, ocupação, centro de massa, objetivo e cobertura dos volumes. Confiar apenas no indicador de sucesso do motor permitiria armazenar geometria adulterada. O Core não prova que uma omissão é inevitável.
+
+A resposta e o próximo evento são atômicos. Pedidos mortos ou com mais de seis minutos em fila expiram. A resposta tardia não reabre o cálculo. Uma carga cancelada, reaberta, vencida ou com revisão de veículo alterada conserva a consulta histórica. A indicação de vigência diz respeito ao rascunho. A rota aprovada deverá conferir sequência, disponibilidade e limites físicos novamente. Nenhum cálculo autoriza expedição.
+
+[Ensaio integrado com abertura insuficiente, encaixe exato, replay, isolamento e invalidação](../evidence/wave-05/cargo-a87edd7.txt).
