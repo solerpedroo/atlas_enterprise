@@ -55,3 +55,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [049](adr/049-incident-review.md) | Revisão independente de reparo na base e reincidência |
 | [050](adr/050-network-center.md) | Ligações da rede, amostra simulada e trajeto por pedido |
 | [051](adr/051-dispatch-window.md) | Interseção das janelas de doca com a coleta planejada |
+| [052](adr/052-routing-ties.md) | Prioridade, custo e desempate de capacidade na referência do ALG-04 v2 |
