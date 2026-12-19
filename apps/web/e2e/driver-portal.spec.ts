@@ -203,6 +203,45 @@ if (
     const other = client(request, await login(second, "motorista2.demo"));
     expect((await other.get(url)).status()).toBe(404);
     await second.close();
+    await expect(page.getByText(/Veículo bloqueado por falha/)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Confirmar partida" }),
+    ).toHaveCount(0);
+    expect(
+      (
+        await owner.post(url + "/execution", {
+          action: "DEPART",
+          units: [],
+          reason: "Partida bloqueada",
+          version: trip.version,
+        })
+      ).status(),
+    ).toBe(409);
+    const unchanged = (await (
+      await owner.get(url)
+    ).json()) as Row<"DriverDetail">;
+    expect(unchanged.execution.history).toHaveLength(0);
+    expect(unchanged.stops.every((s) => s.state === "PENDING")).toBe(true);
+    const opsPage = await browser.newPage();
+    await login(opsPage, "transporte.demo");
+    await opsPage
+      .getByRole("button", { name: "Transporte", exact: true })
+      .click();
+    await opsPage.getByLabel("Base da frota").selectOption(trip.siteId);
+    await opsPage.getByRole("button", { name: "Cargas", exact: true }).click();
+    const failed = opsPage
+      .getByLabel("Veículo da carga")
+      .locator('option[value="' + trip.vehicleId + '"]');
+    await expect(failed).toBeDisabled();
+    await expect(failed).toContainText("Falha em aberto");
+    await opsPage.close();
+    await page.screenshot({
+      path: "../../.local/blocked38.png",
+      fullPage: true,
+    });
+    console.log(
+      "TMS-07 KIT-A partida recusada 409, paradas pendentes, falha visível e veículo desabilitado em Cargas.",
+    );
     console.log(
       "TMS-06 KIT-A após reinício, custódia e falha únicas, acesso restrito ao titular.",
     );
