@@ -77,6 +77,7 @@ function Workspace({ children }: { children: ReactNode }) {
   );
   return <QueryClientProvider client={queries}>{children}</QueryClientProvider>;
 }
+const DriverPortal = lazy(() => import("./DriverPortal"));
 function Shell() {
   const [tenant, setTenant] = useState("");
   const [section, navigate] = useState("jobs");
@@ -87,6 +88,7 @@ function Shell() {
   });
   if (!tenant && members.data?.[0]) setTenant(members.data[0].tenantId);
   const member = members.data?.find((m) => m.tenantId === tenant);
+  const driver = member?.role === "DRIVER";
   const portal = member?.role === "CUSTOMER";
   const canBuild =
     !!member &&
@@ -102,7 +104,7 @@ function Shell() {
       <nav>
         <Logo />
         <div className="flex gap-2 flex-wrap">
-          {!portal && (
+          {!portal && !driver && (
             <>
               {" "}
               <button
@@ -128,15 +130,25 @@ function Shell() {
               </button>
             </>
           )}
-          <button
-            aria-pressed={
-              section === "orders" || (portal && section !== "profile")
-            }
-            onClick={() => navigate("orders")}
-          >
-            <ClipboardList />
-            Pedidos
-          </button>
+          {driver ? (
+            <button
+              aria-pressed={section !== "profile"}
+              onClick={() => navigate("driver")}
+            >
+              <Truck />
+              Viagens
+            </button>
+          ) : (
+            <button
+              aria-pressed={
+                section === "orders" || (portal && section !== "profile")
+              }
+              onClick={() => navigate("orders")}
+            >
+              <ClipboardList />
+              Pedidos
+            </button>
+          )}
           {canBuild && (
             <button
               aria-pressed={section === "manufacturing"}
@@ -215,6 +227,10 @@ function Shell() {
                 </button>
               ))}
             </section>
+          ) : driver && section !== "profile" ? (
+            <Suspense fallback={<p>Carregando viagens…</p>}>
+              <DriverPortal tenant={member.tenantId} />
+            </Suspense>
           ) : section === "orders" || (portal && section !== "profile") ? (
             <Suspense fallback={<p>Carregando pedidos…</p>}>
               <Orders member={member} />
@@ -270,9 +286,11 @@ function Shell() {
                               ? "Gestor de transporte"
                               : member.role === "BUYER"
                                 ? "Comprador"
-                                : portal
-                                  ? "Cliente"
-                                  : "Auditor"}
+                                : driver
+                                  ? "Motorista"
+                                  : portal
+                                    ? "Cliente"
+                                    : "Auditor"}
                   </p>
                 </div>
               </section>
