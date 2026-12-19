@@ -254,6 +254,10 @@ if (
     const board = page.getByRole("region", { name: "Viagens da base" });
     await expect(board).toContainText("Concluída · v11");
     await expect(board).toContainText("POD-KIT2");
+    await expect(page.getByTestId("route-map")).toHaveAttribute(
+      "data-paths",
+      /47\.0796/,
+    );
     await board.screenshot({ path: "../../.local/complete36.png" });
     console.log(
       "TMS-05 KIT-A após reinício, viagem concluída, dois comprovantes, oito etapas e estoque idêntico ao despacho.",
