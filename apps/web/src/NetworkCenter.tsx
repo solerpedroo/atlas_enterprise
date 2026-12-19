@@ -14,6 +14,7 @@ import {
 import { routeScene, type Alternative } from "./routeScene";
 import NetworkMap, { type JourneyLayer } from "./NetworkMap";
 import { DriverNotes } from "./DriverPortal";
+import { orderPaths } from "./orderPaths";
 import { kilometers } from "./transportMetrics";
 import "./networkCenter.css";
 
@@ -43,11 +44,12 @@ async function route(tenant: string, siteId: string, id: string) {
   const path = "transport/trips/" + id;
   const detail = await api<Required<M["TripDetail"]>>(path + q, tenant);
   const t = detail.trip;
-  if (!t.runId || t.siteId !== siteId || t.id !== id)
+  if (!t.loadId || !t.runId || t.siteId !== siteId || t.id !== id)
     throw Error("Viagem divergente da base.");
-  const [raw, feed] = await Promise.all([
+  const [raw, feed, manifest] = await Promise.all([
     api<unknown>("transport/routes/" + t.runId + q, tenant),
     api<Required<M["TelemetryFeed"]>>(path + "/telemetry" + q, tenant),
+    api<Required<M["LoadDetail"]>>("transport/loads/" + t.loadId + q, tenant),
   ]);
   const plan = routeScene(raw, t.runId, siteId);
   const line = plan.plans[t.alternative as Alternative]?.trips.find(
@@ -55,6 +57,13 @@ async function route(tenant: string, siteId: string, id: string) {
   );
   if (!line)
     throw Error("O veículo e o motorista não conferem com a proposta.");
+  if (manifest.load.id !== t.loadId) throw Error("Carga divergente da viagem.");
+  const orders = orderPaths(
+    manifest.units,
+    detail.stops,
+    line.visits,
+    line.segments,
+  );
   const sample = feed.points[0];
   const layer: JourneyLayer = {
     paths: line.segments.map((s) => s.coordinates),
@@ -74,7 +83,7 @@ async function route(tenant: string, siteId: string, id: string) {
       coordinate: [sample.longitude, sample.latitude],
     };
   }
-  return { detail, layer, sample, meters: line.meters };
+  return { detail, layer, sample, orders, meters: line.meters };
 }
 type Props = { member: Membership; sites: Site[]; base: Site };
 export default function NetworkCenter({ member, sites, base }: Props) {
@@ -83,6 +92,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
   const [mode, filter] = useState("ALL"),
     [status, limit] = useState("ALL"),
     [focus, setFocus] = useState(base.id),
+    [visitId, chooseVisit] = useState(""),
     [tripId, chooseTrip] = useState(""),
     [page, turn] = useState(0);
   const [panel, open] = useState<"SITE" | "TRIP" | "FACTORY" | "WAREHOUSE">(
@@ -123,6 +133,14 @@ export default function NetworkCenter({ member, sites, base }: Props) {
   const scene = layout?.scene;
   const selected = scene?.nodes.find((n) => n.id === focus) ?? scene?.nodes[0];
   const journey = track.error ? undefined : track.data;
+  const order = journey?.orders.find((o) => o.visitId === visitId);
+  const layer = useMemo(
+    () =>
+      order && journey
+        ? { ...journey.layer, paths: order.paths }
+        : journey?.layer,
+    [order, journey],
+  );
   const next = journey?.detail.stops.find(
     (s) => s.kind === "DROPOFF" && s.state !== "DELIVERED",
   );
@@ -138,6 +156,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
   const reset = (page: number) => {
     turn(page);
     chooseTrip("");
+    chooseVisit("");
     open("SITE");
   };
   const error = lanes.error?.message ?? layout?.error;
@@ -203,6 +222,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
               value={tripId}
               onChange={(e) => {
                 chooseTrip(e.target.value);
+                chooseVisit("");
                 open(e.target.value ? "TRIP" : "SITE");
               }}
             >
@@ -238,12 +258,12 @@ export default function NetworkCenter({ member, sites, base }: Props) {
             <div className="network-layout">
               <div>
                 {scene.nodes.length ||
-                journey?.layer.paths.some((p) => p.length > 1) ? (
+                layer?.paths.some((p) => p.length > 1) ? (
                   <NetworkMap
                     scene={scene}
                     selected={selected}
                     select={choose}
-                    journey={journey?.layer}
+                    journey={layer}
                     inspect={inspect}
                   />
                 ) : (
@@ -256,7 +276,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
                   <span>Marítima</span>
                   <span>Indisponível</span>
                   <span>Agrupamento</span>
-                  {journey && <span>Plano</span>}
+                  {journey && <span>{order ? "Pedido · plano" : "Plano"}</span>}
                 </div>
               </div>
               <aside aria-label="Detalhe da rede">
@@ -303,6 +323,39 @@ export default function NetworkCenter({ member, sites, base }: Props) {
                         Carga {journey.detail.trip.loadId?.slice(0, 8)} ·{" "}
                         {kilometers(journey.meters)} no plano
                       </p>
+                      <label>
+                        Caminho do pedido
+                        <select
+                          value={order?.visitId ?? ""}
+                          onChange={(e) => chooseVisit(e.target.value)}
+                        >
+                          <option value="">Viagem completa</option>
+                          {journey.orders.map((o) => (
+                            <option key={o.visitId} value={o.visitId}>
+                              {o.order.slice(0, 8)} · {o.destination} ·{" "}
+                              {o.visitId.slice(0, 8)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      {order && (
+                        <div
+                          aria-label="Trajeto planejado do pedido"
+                          role="group"
+                        >
+                          <p className="break-all">Pedido {order.order}</p>
+                          <p>
+                            {order.count}{" "}
+                            {order.count === 1 ? "volume" : "volumes"} ·{" "}
+                            {kilometers(order.meters)} a bordo no plano
+                          </p>
+                          <p>
+                            {order.sites
+                              .filter((site, i) => site !== order.sites[i - 1])
+                              .join(" → ")}
+                          </p>
+                        </div>
+                      )}
                       {next?.arrivalAt ? (
                         <p>
                           Chegada prevista em {next.siteCode} ·{" "}
