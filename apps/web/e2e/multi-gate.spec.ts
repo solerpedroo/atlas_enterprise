@@ -312,6 +312,7 @@ if (
       .poll(async () => (await route()).run.state, { timeout: 25000 })
       .toBe("SUCCEEDED");
     const result = (await route()).result.solution!;
+    expect(result.version).toBe(2);
     for (const plan of [result.baseline!, result.solver!]) {
       expect(plan.unassigned).toEqual([]);
       expect(plan.trips).toHaveLength(2);
