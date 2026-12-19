@@ -54,7 +54,7 @@ class DriverPortal {
       String state,
       int packages) {}
 
-  record DriverNote(UUID id, String kind, String reason, Instant occurredAt) {}
+  record DriverNote(UUID id, String kind, String reason, Instant occurredAt, boolean resolved) {}
 
   record DriverDetail(
       DriverTrip trip,
@@ -141,8 +141,10 @@ class DriverPortal {
   static List<DriverNote> notes(JdbcClient db, UUID tenant, UUID id) {
     return db.sql(
             """
- select * from (select id,kind,reason,occurred_at from driver_report where tenant_id=? and trip_id=?
- order by kind in ('CUSTODY','BREAKDOWN') desc,occurred_at desc,id limit 50) n order by occurred_at desc,id
+ select * from (select r.id,r.kind,r.reason,r.occurred_at,exists(
+ select from incident_review a where a.tenant_id=r.tenant_id and a.report_id=r.id and a.decision='APPROVE') resolved
+ from driver_report r where r.tenant_id=? and r.trip_id=?
+ order by kind='CUSTODY' desc, resolved, kind='BREAKDOWN' desc,occurred_at desc,id limit 50) n order by occurred_at desc,id
  """)
         .params(tenant, id)
         .query(DriverNote.class)
