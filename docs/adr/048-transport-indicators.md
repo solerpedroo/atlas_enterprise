@@ -18,3 +18,9 @@ O Core lê a base autorizada em uma transação com snapshot repetível. O inter
 Transporte ou administração registra uma despesa após conclusão da viagem. O documento interno é único por organização e o valor é inteiro de 1 a 1.000.000.000 de centavos de BRL. A gravação acrescenta um lançamento, o diário de auditoria e o evento TripExpenseRecorded na mesma transação. A chave idempotente protege reenvios e o índice protege uma segunda submissão com chave diferente. O evento distribuído omite documento e texto livre. O histórico pagina de 50 em 50.
 
 O custo por entrega divide a soma documentada pela quantidade de entregas das viagens com ao menos um lançamento. A cobertura é explícita. Um lançamento tardio atualiza o período da viagem. A estimativa do roteirizador continua restrita ao plano. Estorno, rateio financeiro, fechamento e custos de cenários ficam fora desta apuração operacional.
+
+## Fronteira do dia e retorno vazio
+
+Na V40 a consulta de atendimento foi extraída sem alteração do SQL ou da autorização do endpoint. A [integração em banco isolado](../evidence/wave-05/otif-a3f62ba.txt) usa as migrações do produto e históricos sintéticos conhecidos. No fuso de São Paulo uma entrega às 02h59min59s UTC ainda pertence ao dia anterior e uma às 03h00 UTC já pertence ao seguinte nas datas de janeiro de 2025 do teste. Dos três pedidos no denominador apenas um atendeu a promessa integralmente. Uma parcial e uma pendência mais antiga compuseram a fila de vencidos. Cancelados, exportação, rascunho e promessa do dia em curso ficaram fora do OTIF. Outra unidade e outro tenant permaneceram sem resultados.
+
+A [execução pelo portal](../evidence/wave-05/kit-return-1bc8e08.txt) exercitou a conclusão de uma viagem com retorno obrigatório e [50% vazio](../evidence/wave-05/return-metrics-1bc8e08.png). A promessa futura nesse circuito resulta em OTIF indisponível. O valor positivo do teste de fronteira não foi usado como dado do painel.
