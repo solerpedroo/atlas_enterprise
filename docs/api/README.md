@@ -118,3 +118,9 @@ O retorno identifica a etapa. Formato inválido retorna 400. Uma versão desatua
 ### Ocorrências de transporte
 
 GET `/api/v1/transport/incidents?siteId=UUID&resolved=false&page=0` consulta a fila da base ou as ocorrências resolvidas. O detalhe traz a última decisão, a revisão e a indicação de autoria. POST `/api/v1/transport/incidents/{id}/reviews` exige chave idempotente, organização, siteId, revision atual, decision, evidence e reason. Use PROPOSE para propor a liberação, APPROVE ou REJECT para decidir com outra conta autorizada. Consultar a [ADR 049](../adr/049-incident-review.md).
+
+### Janela e mapa de viagem
+
+Em `GET /api/v1/transport/trips/{id}?siteId=…` o Core retorna `dispatchWindow.startsAt` e `dispatchWindow.endsAt` em instantes ISO. Aplicar início inclusivo e fim exclusivo. Início igual ou posterior ao fim indica ausência de horário comum. A formação de carga informa `WINDOW` na prévia e recusa com 422 períodos sem interseção. O planejamento rejeita com 409 uma combinação sem intervalo efetivo. O despacho antecipado ou tardio continua retornando 409. Ver [ADR 051](../adr/051-dispatch-window.md).
+
+A Central da rede lê o detalhe da viagem, a proposta identificada por `runId`, a carga identificada por `loadId` e a telemetria da mesma base. Para destacar uma remessa, cruzar `units[].visitId` e `units[].orderId` da carga com `stops[].visitId` da viagem e `shipmentId` da alternativa escolhida. A linha do pedido termina na entrega, mesmo quando o veículo retorna à base. Ver [ADR 050](../adr/050-network-center.md).
