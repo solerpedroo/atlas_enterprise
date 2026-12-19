@@ -147,7 +147,11 @@ export function DriverStep({
           ? "Confirme ao sair, após o fim das coletas."
           : !next
             ? "Confirme o fim do trajeto, incluindo o retorno se previsto."
-            : stopStatus(next) + " · " + parcels.length + " vol. pendentes"}
+            : stopStatus(next) +
+              " · " +
+              (parcels.length === 1
+                ? "1 volume pendente"
+                : parcels.length + " volumes pendentes")}
       </small>
       {service && (
         <>
@@ -172,7 +176,7 @@ export function DriverStep({
                   }
                 />
                 <span>
-                  {p.grossG! / 1000} kg · {p.unitId}
+                  {(p.grossG! / 1000).toLocaleString("pt-BR")} kg · {p.unitId}
                 </span>
               </label>
             ))}
