@@ -1710,6 +1710,9 @@
                     },
                     "reason": {
                         "type": "string"
+                    },
+                    "resolved": {
+                        "type": "boolean"
                     }
                 },
                 "type": "object"
@@ -5541,6 +5544,45 @@
                 ],
                 "type": "object"
             },
+            "RepairReview": {
+                "properties": {
+                    "decision": {
+                        "enum": [
+                            "PROPOSE",
+                            "APPROVE",
+                            "REJECT"
+                        ],
+                        "type": "string"
+                    },
+                    "evidence": {
+                        "minLength": 1,
+                        "pattern": "OS-[A-Z0-9-]{4,57}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "decision",
+                    "evidence",
+                    "reason",
+                    "revision",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "Report": {
                 "properties": {
                     "applied": {
@@ -7610,6 +7652,58 @@
                 "required": [
                     "reason"
                 ],
+                "type": "object"
+            },
+            "TransportIncident": {
+                "properties": {
+                    "decision": {
+                        "type": "string"
+                    },
+                    "driver": {
+                        "type": "string"
+                    },
+                    "evidence": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "justification": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "ownReview": {
+                        "type": "boolean"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "reviewedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "tripId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "vehicle": {
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "TransportIndicators": {
@@ -13255,6 +13349,127 @@
                 },
                 "tags": [
                     "fleet"
+                ]
+            }
+        },
+        "/api/v1/transport/incidents": {
+            "get": {
+                "operationId": "transportIncidents",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "resolved",
+                        "required": false,
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/TransportIncident"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "transport-incidents"
+                ]
+            }
+        },
+        "/api/v1/transport/incidents/{id}/reviews": {
+            "post": {
+                "operationId": "reviewRepair",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RepairReview"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "transport-incidents"
                 ]
             }
         },
