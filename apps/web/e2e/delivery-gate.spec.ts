@@ -181,6 +181,28 @@ if (
     await labels.first().check();
     await page.getByLabel("Comprovante fictício").fill("POD-KIT2");
     await perform("Confirmar entrega");
+    if (process.env.ATLAS_RETURN_GATE === "1") {
+      const drop = await read();
+      expect(drop.trip).toMatchObject({ state: "IN_TRANSIT", version: 10 });
+      expect(Date.parse(trip.endsAt) - Date.parse(stops[1]!.endsAt)).toBe(
+        28000,
+      );
+      expect(
+        (
+          await driver.post(step, {
+            ...depart,
+            version: 10,
+            action: "COMPLETE",
+          })
+        ).status(),
+      ).toBe(409);
+      await waitUntil(
+        Date.parse(drop.execution.history![0]!.occurredAt!) + 28000,
+      );
+      console.log(
+        "TMS-05 KIT-A retorno obrigatório, conclusão antecipada recusada com 409, 28 segundos de espera após a entrega.",
+      );
+    }
     await perform("Concluir viagem");
     await expect(
       page.getByRole("heading", { name: "Viagem concluída" }),
