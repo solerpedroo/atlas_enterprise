@@ -60,3 +60,9 @@ Em Transporte escolha a base e abra Mapa da rede. Filtre as ligações por opera
 ## Consolidar docas
 
 Use slots distintos com período comum, da mesma base e serviço. Na prévia, WINDOW exige rever a agenda. A aprovação ainda depende do arranjo, do turno e da rota. Em Viagens da base confira o fuso e o intervalo mostrado. A saída requer todas as docas abertas e deve ocorrer antes do fim da última coleta. O horário do servidor decide o aceite. Se o período expirar, consulte o estado da carga e da viagem antes de reprogramar.
+
+## Retorno e armazém no mapa
+
+Na Central da rede, selecione uma fábrica ou um CD com planta. Abra Ver armazém em 3D. O painel mostra a revisão, largura, profundidade e altura. Use Voltar à rede para recuperar a escala geral. Para endereços, itens ou movimentos, consulte Planta do armazém. O símbolo geográfico está centrado na unidade e orientado ao norte.
+
+Na execução com retorno obrigatório, a última entrega permite iniciar a volta. Aguarde o tempo do percurso desde o último recebimento para concluir. Na consulta de indicadores, o retorno soma distância total e vazia. O recorte de caminho do pedido encerra no destino. Ver [circuito com retorno](../evidence/wave-05/kit-return-1bc8e08.txt).
