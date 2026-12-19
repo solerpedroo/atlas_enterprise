@@ -11,7 +11,10 @@ final class PackageCode {
 
   static List<String> rows(String value) {
     try {
-      var pixels = new QRCodeWriter().encode(value, BarcodeFormat.QR_CODE, 0, 0);
+      var pixels =
+          new QRCodeWriter()
+              .encode(
+                  value, BarcodeFormat.QR_CODE, 0, 0, Map.of(EncodeHintType.ERROR_CORRECTION, "M"));
       var rows = new ArrayList<String>();
       for (int y = 0; y < pixels.getHeight(); y++) {
         var row = new StringBuilder();
