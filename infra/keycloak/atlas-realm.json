@@ -35,6 +35,8 @@
     {"id":"10000000-0000-4000-8000-000000000007","username":"compras.demo","email":"compras@demo.invalid","firstName":"Compras","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
     {"id":"10000000-0000-4000-8000-000000000008","username":"planejamento.demo","email":"planejamento@demo.invalid","firstName":"Planejamento","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
     {"id":"10000000-0000-4000-8000-000000000009","username":"producao.demo","email":"producao@demo.invalid","firstName":"Produção","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
-    {"id":"10000000-0000-4000-8000-000000000010","username":"transporte.demo","email":"transporte@demo.invalid","firstName":"Transporte","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]}
+    {"id":"10000000-0000-4000-8000-000000000010","username":"transporte.demo","email":"transporte@demo.invalid","firstName":"Transporte","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
+    {"id":"10000000-0000-4000-8000-000000000011","username":"motorista.demo","email":"motorista@demo.invalid","firstName":"Motorista","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]},
+    {"id":"10000000-0000-4000-8000-000000000012","username":"motorista2.demo","email":"motorista2@demo.invalid","firstName":"Motorista","lastName":"Demo","enabled":true,"emailVerified":true,"credentials":[{"type":"password","value":"${DEMO_PASSWORD}","temporary":false}]}
   ]
 }
