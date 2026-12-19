@@ -1920,6 +1920,47 @@
                 },
                 "type": "object"
             },
+            "ExpenseCommand": {
+                "properties": {
+                    "amountCents": {
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "category": {
+                        "enum": [
+                            "FREIGHT",
+                            "FUEL",
+                            "TOLL",
+                            "PARKING",
+                            "OTHER"
+                        ],
+                        "type": "string"
+                    },
+                    "document": {
+                        "minLength": 1,
+                        "pattern": "EXP-[A-Z0-9-]{4,56}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "category",
+                    "document",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "ExportPage": {
                 "properties": {
                     "page": {
@@ -2447,6 +2488,67 @@
                         "type": "string"
                     },
                     "totalG": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "JourneyTotals": {
+                "properties": {
+                    "amountCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "capacityMm3": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "deliveries": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "documents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "emptyMeters": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "journeys": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "late": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "meters": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "missing": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "payloadG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reportedDeliveries": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reportedJourneys": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "volumeMm3": {
                         "format": "int64",
                         "type": "integer"
                     }
@@ -3910,6 +4012,30 @@
                     },
                     "siteId": {
                         "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PerformancePeriod": {
+                "properties": {
+                    "asOf": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "firstDay": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "today": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "zone": {
                         "type": "string"
                     }
                 },
@@ -6466,6 +6592,39 @@
                 },
                 "type": "object"
             },
+            "ServiceTotals": {
+                "properties": {
+                    "available": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "due": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "failures": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "onTime": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "overdue": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "partial": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "vehicles": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Session": {
                 "properties": {
                     "counted": {
@@ -7453,6 +7612,20 @@
                 ],
                 "type": "object"
             },
+            "TransportIndicators": {
+                "properties": {
+                    "journeys": {
+                        "$ref": "#/components/schemas/JourneyTotals"
+                    },
+                    "period": {
+                        "$ref": "#/components/schemas/PerformancePeriod"
+                    },
+                    "service": {
+                        "$ref": "#/components/schemas/ServiceTotals"
+                    }
+                },
+                "type": "object"
+            },
             "TripDecision": {
                 "properties": {
                     "reason": {
@@ -7495,6 +7668,39 @@
                     },
                     "trip": {
                         "$ref": "#/components/schemas/TripSummary"
+                    }
+                },
+                "type": "object"
+            },
+            "TripExpense": {
+                "properties": {
+                    "amountCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "document": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "recordedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "tripId": {
+                        "format": "uuid",
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -13532,6 +13738,56 @@
                 ]
             }
         },
+        "/api/v1/transport/performance": {
+            "get": {
+                "operationId": "transportIndicators",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "days",
+                        "required": false,
+                        "schema": {
+                            "default": 7,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransportIndicators"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "transport-performance"
+                ]
+            }
+        },
         "/api/v1/transport/routes": {
             "get": {
                 "operationId": "routeHistory",
@@ -14006,6 +14262,125 @@
                 },
                 "tags": [
                     "trips"
+                ]
+            }
+        },
+        "/api/v1/transport/trips/{id}/expenses": {
+            "get": {
+                "operationId": "tripExpenses",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/TripExpense"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "transport-performance"
+                ]
+            },
+            "post": {
+                "operationId": "postTripExpense",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExpenseCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "transport-performance"
                 ]
             }
         },
