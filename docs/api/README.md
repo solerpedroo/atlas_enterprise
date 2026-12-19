@@ -73,7 +73,9 @@ Use GET no mesmo caminho com `siteId` e `page` (a partir de zero, até 50 por p�
 
 Use `POST /api/v1/transport/routes` com autorização ADMIN ou TRANSPORT da base, organização e chave de idempotência. O corpo RouteCommand contém siteId, pairs (veículo e motorista com versões, shiftId e returnToDepot), deliveries (visitId, version, deliveryDay local, loadingS e unloadingS), closed (pares dirigidos source e target), timeLimitMs entre 100 e 30000 e reason. A lista de bloqueios pode ser vazia. A resposta 200 identifica a execução assíncrona. Recurso obsoleto ou chave divergente gera 409, seleção inválida 422, excesso de pendências 429.
 
-Leitura também para PLANNER e AUDITOR da base. `GET /api/v1/transport/routes?siteId=…&page=0` lista até 50 por página. `GET /api/v1/transport/routes/{id}?siteId=…` retorna run, input e result. Consulte enquanto QUEUED. Converta os segundos relativos em horários somando a run.origin. Resultados PARTIAL e TIMED_OUT exigem revisão das omissões. Veja [ADR 042](../adr/042-route-runs.md) e [exemplos com e sem bloqueio](../evidence/wave-05/routes-85cecbf.json).
+A V41 aceita `depotId` opcional em cada item de `pairs` e `deliveries`. Sem o campo, a origem é `siteId`. As duas listas devem cobrir as mesmas origens, incluindo a inicial. Uma dupla ou visita associada à unidade errada gera 409. O grafo MICRO admite FAB-01 e CD-01. O grafo CAMPUS não inclui CD-01.
+
+Leitura também para PLANNER e AUDITOR. A [ADR 054](../adr/054-regional-routes.md) exige acesso a todas as origens. Uma concessão parcial exclui o cálculo do histórico e resulta em 404 no detalhe. A consulta pode partir de qualquer unidade participante. `GET /api/v1/transport/routes?siteId=…&page=0` lista até 50 por página. `GET /api/v1/transport/routes/{id}?siteId=…` retorna run, input e result. Consulte enquanto QUEUED. Converta os segundos relativos em horários somando a run.origin. Resultados PARTIAL e TIMED_OUT exigem revisão das omissões. Veja [ADR 042](../adr/042-route-runs.md) e [exemplos com e sem bloqueio](../evidence/wave-05/routes-85cecbf.json).
 
 ## Viagens
 
