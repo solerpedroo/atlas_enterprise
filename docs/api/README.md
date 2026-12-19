@@ -90,3 +90,15 @@ Use `POST /api/v1/transport/trips/{id}/dispatch` com a mesma autorização de es
 Somente DRIVER com organização ativa. `GET /api/v1/driver/trips?page=0` lista até 20 viagens atribuídas por página (0 a 10000). `GET /api/v1/driver/trips/{id}` retorna roteiro e até 50 registros recentes. Acesso de outra função ou organização sem vínculo retorna 403. Viagem desconhecida ou de outro motorista retorna 404.
 
 Após despacho, `POST /api/v1/driver/trips/{id}/reports` exige Idempotency-Key UUID, version da viagem, kind (CUSTODY, DELAY, ROAD_CLOSED ou BREAKDOWN) e reason de 1 a 200 caracteres. Retorna o ID do registro. Versão divergente, repetição da custódia por nova chave ou mudança de conteúdo com chave usada retornam 409. [ADR 045](../adr/045-driver-portal.md).
+
+## Etapas e entrega
+
+Em `POST /api/v1/transport/routes`, network aceita MICRO (padrão) ou CAMPUS. Destinos e base devem corresponder aos nós da rede. Consulte o grafo gravado na entrada da proposta.
+
+`POST /api/v1/driver/trips/{id}/execution` exige o motorista titular, X-Tenant-ID e Idempotency-Key UUID. Envie version, reason, action e units. Use seq da próxima entrega em ARRIVE, SERVICE, FAIL e DELIVER. Omita seq em DEPART e COMPLETE. Use units vazio fora de DELIVER. Na entrega, envie IDs distintos de volumes recebidos e proof fictício iniciado por POD- seguido de 4 a 60 letras maiúsculas, números ou hífens. Exemplo de corpo para uma entrega parcial com volume sintético
+
+```json
+{"version":8,"action":"DELIVER","seq":2,"reason":"Primeiro volume conferido","proof":"POD-0001","units":["00000000-0000-4000-8000-000000000001"]}
+```
+
+O retorno identifica a etapa. Formato inválido retorna 400. Uma versão desatualizada, janela inválida, quantidade indevida ou conflito de sequência retorna 409. Consulte execution.history e execution.parcels no detalhe da viagem. A linha do pedido inclui delivered. [ADR 046](../adr/046-trip-execution.md).
