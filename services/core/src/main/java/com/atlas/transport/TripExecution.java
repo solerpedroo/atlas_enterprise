@@ -48,7 +48,9 @@ class TripExecution {
 
   record Parcel(int seq, UUID unitId, long grossG, boolean partial, UUID receipt) {}
 
-  record Execution(List<Milestone> history, List<Parcel> parcels) {}
+  record FailureNotice(String reason, Instant recordedAt, int skipped, int retained) {}
+
+  record Execution(List<Milestone> history, List<Parcel> parcels, FailureNotice failure) {}
 
   record Stop(
       int seq,
@@ -86,7 +88,13 @@ class TripExecution {
             .params(tenant, trip)
             .query(Parcel.class)
             .list();
-    return new Execution(events, units);
+    var failure =
+        db.sql(
+                "select reason,recorded_at,cardinality(skipped) skipped,cardinality(retained) retained from trip_failure where tenant_id=? and trip_id=?")
+            .params(tenant, trip)
+            .query(FailureNotice.class)
+            .optional();
+    return new Execution(events, units, failure.orElse(null));
   }
 
   static void require(boolean ok) {
