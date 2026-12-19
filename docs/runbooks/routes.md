@@ -28,3 +28,11 @@ Em clone limpo execute `ATLAS_DISPATCH_GATE=1 timeout 1200 scripts/accept-wareho
 Em dev anterior à V35, após migração, use `scripts/upgrade-realm` e `make seed` para incluir as contas sintéticas. Em banco novo o bootstrap instala o realm e a carga inicial vincula motorista.demo ao DRV-01 e motorista2.demo ao DRV-02. Entre pelo navegador, selecione a viagem e confira o veículo, volumes e paradas. Após o despacho, confira os volumes físicos, digite uma observação fictícia e confirme o recebimento. Para relatar uma falha, atraso ou via bloqueada escolha a ocorrência e descreva o que aconteceu. A falha impede novo uso do veículo. Consulte o histórico em Transporte → Rotas → Viagens da base.
 
 Em clone limpo, `ATLAS_TRIP_GATE=1 ATLAS_DRIVER_GATE=1 timeout 1200 scripts/accept-warehouse` inclui despacho, portal móvel, autorização cruzada, custódia e falha com reinício dos serviços. Os testes operam na porta 38180.
+
+## Entregar os volumes
+
+Em Minhas viagens, confira a carga e registre sua custódia. Depois do período das coletas, preencha Nota da etapa e confirme a partida. Ao chegar, registre a chegada. Inicie o atendimento na janela do cliente. Se a tentativa falhar, registre o motivo e use Registrar tentativa sem sucesso. Ao tentar novamente, informe chegada e início do atendimento.
+
+Confira os IDs nas etiquetas. Para pedidos com entrega parcial selecione só os volumes aceitos. Para atendimento integral confirme todos de uma vez. Preencha um comprovante fictício exclusivo como POD-0001 e uma nota. Confirme a entrega após o tempo de serviço. Confira o saldo com o cliente em Pedidos. Para entregar o restante, use outro comprovante. Conclua após a última entrega e o retorno, quando aplicável. Na base, consulte horários e comprovantes em Transporte → Rotas → Viagens da base.
+
+Para reproduzir em clone limpo use `ATLAS_DELIVERY_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38181. Mantenha ATLAS_DRIVER_GATE desligado nesse clone, pois o ensaio de incidente registra uma pane que bloqueia o veículo. O circuito de campus e as limitações constam da [ADR 046](../adr/046-trip-execution.md).
