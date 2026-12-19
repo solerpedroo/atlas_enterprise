@@ -102,8 +102,8 @@ class Trips {
   private static final String HISTORY =
       """
  select t.id,t.site_id,t.run_id,t.alternative,t.vehicle_id,v.code vehicle_code,t.driver_id,d.code driver_code,
- t.load_id,t.cargo_id,t.starts_at,t.ends_at,t.dispatched_at,t.state,t.version
- from transport_trip t join fleet_resource v on t.tenant_id=v.tenant_id and t.vehicle_id=v.id
+ t.load_id,t.cargo_id,t.starts_at,a.ends_at,t.dispatched_at,t.state,t.version
+ from transport_trip t join trip_schedule a on a.tenant_id=t.tenant_id and a.id=t.id join fleet_resource v on t.tenant_id=v.tenant_id and t.vehicle_id=v.id
  join fleet_resource d on t.tenant_id=d.tenant_id and t.driver_id=d.id
  where t.tenant_id=? and t.site_id=?
  """;
@@ -152,7 +152,7 @@ class Trips {
         summary,
         db.sql(
                 """
- select seq,visit_id,kind,site_code,arrival_at,service_at,ends_at,state from trip_stop
+ select seq,visit_id,kind,site_code,arrival_at,service_at,ends_at,state from scheduled_stop
  where tenant_id=? and trip_id=? order by seq
  """)
             .params(tenant, id)
