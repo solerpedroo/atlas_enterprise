@@ -1331,6 +1331,10 @@
                         "format": "date",
                         "type": "string"
                     },
+                    "depotId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "loadingS": {
                         "format": "int32",
                         "maximum": 86400,
@@ -6048,6 +6052,10 @@
             },
             "RoutePair": {
                 "properties": {
+                    "depotId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "driverId": {
                         "format": "uuid",
                         "type": "string"
