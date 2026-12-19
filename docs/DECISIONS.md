@@ -58,3 +58,5 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [052](adr/052-routing-ties.md) | Prioridade, custo e desempate de capacidade na referência do ALG-04 v2 |
 | [053](adr/053-route-indicators.md) | Comparação de propostas e isolamento dos indicadores de operação |
 | [054](adr/054-regional-routes.md) | Participação, autorização e elegibilidade em propostas com várias origens |
+| [055](adr/055-trip-schedule.md) | Revisão aprovada de horários com etapas executadas fixas |
+| [056](adr/056-trip-failure.md) | Encerramento com paradas autorizadas e custódia dos volumes restantes |
