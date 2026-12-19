@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/trips/{id}/execution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["executeTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/trips/{id}/reports": {
         parameters: {
             query?: never;
@@ -2277,6 +2293,17 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        Command: {
+            /** @enum {string} */
+            action: "DEPART" | "ARRIVE" | "SERVICE" | "FAIL" | "DELIVER" | "COMPLETE";
+            proof?: string;
+            reason: string;
+            /** Format: int32 */
+            seq?: number;
+            units: string[];
+            /** Format: int32 */
+            version?: number;
+        };
         DebitNote: {
             document: string;
             /** Format: uuid */
@@ -2466,6 +2493,7 @@ export interface components {
             version?: number;
         };
         DriverDetail: {
+            execution?: components["schemas"]["Execution"];
             reports?: components["schemas"]["DriverNote"][];
             stops?: components["schemas"]["DriverStop"][];
             trip?: components["schemas"]["DriverTrip"];
@@ -2556,6 +2584,10 @@ export interface components {
             occurredAt?: string;
             /** Format: int64 */
             version?: number;
+        };
+        Execution: {
+            history?: components["schemas"]["Milestone"][];
+            parcels?: components["schemas"]["Parcel"][];
         };
         ExportPage: {
             /** Format: int32 */
@@ -2797,6 +2829,8 @@ export interface components {
             available?: number;
             /** Format: int64 */
             backorder?: number;
+            /** Format: int64 */
+            delivered?: number;
             /** Format: uuid */
             id?: string;
             /** Format: int64 */
@@ -3006,6 +3040,21 @@ export interface components {
             /** Format: uuid */
             tenantId?: string;
             /** Format: int64 */
+            version?: number;
+        };
+        Milestone: {
+            action?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: int32 */
+            packages?: number;
+            proof?: string;
+            reason?: string;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: int32 */
             version?: number;
         };
         Movement: {
@@ -3290,6 +3339,17 @@ export interface components {
             /** Format: int32 */
             unitMassG?: number;
             uom?: string;
+        };
+        Parcel: {
+            /** Format: int64 */
+            grossG?: number;
+            partial?: boolean;
+            /** Format: uuid */
+            receipt?: string;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: uuid */
+            unitId?: string;
         };
         Partner: {
             active?: boolean;
@@ -3973,6 +4033,8 @@ export interface components {
         RouteCommand: {
             closed: components["schemas"]["RoadClosure"][];
             deliveries: components["schemas"]["DeliveryWindow"][];
+            /** @enum {string} */
+            network?: "MICRO" | "CAMPUS";
             pairs: components["schemas"]["RoutePair"][];
             reason: string;
             /** Format: uuid */
@@ -4565,6 +4627,7 @@ export interface components {
             version?: number;
         };
         TripDetail: {
+            execution?: components["schemas"]["Execution"];
             reports?: components["schemas"]["DriverNote"][];
             stops?: components["schemas"]["TripStop"][];
             trip?: components["schemas"]["TripSummary"];
@@ -4896,6 +4959,35 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DriverDetail"];
+                };
+            };
+        };
+    };
+    executeTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Command"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
