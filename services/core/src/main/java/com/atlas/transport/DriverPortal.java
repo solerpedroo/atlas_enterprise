@@ -21,8 +21,10 @@ class DriverPortal {
   private final JdbcClient db;
   private final Journal journal;
   private final Access access;
+  private final TripExecution execution;
 
-  DriverPortal(JdbcClient db, Journal journal, Access access) {
+  DriverPortal(JdbcClient db, Journal journal, Access access, TripExecution execution) {
+    this.execution = execution;
     this.db = db;
     this.journal = journal;
     this.access = access;
@@ -54,7 +56,11 @@ class DriverPortal {
 
   record DriverNote(UUID id, String kind, String reason, Instant occurredAt) {}
 
-  record DriverDetail(DriverTrip trip, List<DriverStop> stops, List<DriverNote> reports) {}
+  record DriverDetail(
+      DriverTrip trip,
+      List<DriverStop> stops,
+      List<DriverNote> reports,
+      TripExecution.Execution execution) {}
 
   enum DriverAction {
     CUSTODY,
@@ -79,7 +85,7 @@ class DriverPortal {
  cross join lateral (select count(*)::int packages,sum(h.gross_g)::bigint gross_g
  from transport_load_unit u join handling_unit h on h.tenant_id=u.tenant_id and h.id=u.unit_id
  where u.tenant_id=t.tenant_id and u.load_id=t.load_id) m
- where a.tenant_id=? and a.subject=? and t.state in ('APPROVED','DISPATCHED')
+ where a.tenant_id=? and a.subject=? and t.state in ('APPROVED','DISPATCHED','IN_TRANSIT','COMPLETED')
  """;
 
   private UUID actor(Jwt jwt, UUID tenant) {
@@ -103,7 +109,9 @@ class DriverPortal {
       @RequestParam(defaultValue = "0") int page) {
     var subject = actor(jwt, tenant);
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
-    return db.sql(LIST + " order by t.state='DISPATCHED' desc,t.starts_at,t.id limit 20 offset ?")
+    return db.sql(
+            LIST
+                + " order by t.state in ('DISPATCHED','IN_TRANSIT') desc,t.state='COMPLETED',case when t.state='COMPLETED' then t.starts_at end desc,t.starts_at,t.id limit 20 offset ?")
         .params(tenant, subject, page * 20)
         .query(DriverTrip.class)
         .list();
@@ -127,14 +135,14 @@ class DriverPortal {
             .params(tenant, id)
             .query(DriverStop.class)
             .list();
-    return new DriverDetail(trip, stops, notes(db, tenant, id));
+    return new DriverDetail(trip, stops, notes(db, tenant, id), execution.read(tenant, id));
   }
 
   static List<DriverNote> notes(JdbcClient db, UUID tenant, UUID id) {
     return db.sql(
             """
- select id,kind,reason,occurred_at from driver_report where tenant_id=? and trip_id=?
- order by occurred_at desc,id limit 50
+ select * from (select id,kind,reason,occurred_at from driver_report where tenant_id=? and trip_id=?
+ order by kind in ('CUSTODY','BREAKDOWN') desc,occurred_at desc,id limit 50) n order by occurred_at desc,id
  """)
         .params(tenant, id)
         .query(DriverNote.class)
@@ -159,7 +167,7 @@ class DriverPortal {
         List.of(id, r),
         () -> {
           var trip = own(tenant, actor, id, true);
-          if (!"DISPATCHED".equals(trip.state) || trip.version != r.version)
+          if (!Set.of("DISPATCHED", "IN_TRANSIT").contains(trip.state) || trip.version != r.version)
             throw new ResponseStatusException(CONFLICT);
           var note =
               db.sql(
@@ -180,5 +188,24 @@ class DriverPortal {
               .update();
           return new Journal.Change(note, null, Map.of("tripId", id, "kind", r.kind));
         });
+  }
+
+  @PostMapping("/{id}/execution")
+  @Transactional(timeout = 12)
+  Journal.Receipt executeTrip(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody TripExecution.Command c) {
+    var actor = actor(jwt, tenant);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "TripExecuted",
+        c.reason(),
+        List.of(id, c),
+        () -> execution.apply(tenant, actor, key, own(tenant, actor, id, true), c));
   }
 }
