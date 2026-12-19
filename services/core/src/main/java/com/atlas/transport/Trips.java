@@ -26,6 +26,7 @@ class Trips {
   private final CargoRuns cargo;
   private final RouteRuns routes;
   private final Dispatch dispatch;
+  private final TripExecution execution;
 
   Trips(
       JdbcClient db,
@@ -33,7 +34,9 @@ class Trips {
       TransportAccess access,
       CargoRuns cargo,
       RouteRuns routes,
-      Dispatch dispatch) {
+      Dispatch dispatch,
+      TripExecution execution) {
+    this.execution = execution;
     this.db = db;
     this.dispatch = dispatch;
     this.journal = journal;
@@ -86,7 +89,10 @@ class Trips {
       String state) {}
 
   record TripDetail(
-      TripSummary trip, List<TripStop> stops, List<DriverPortal.DriverNote> reports) {}
+      TripSummary trip,
+      List<TripStop> stops,
+      List<DriverPortal.DriverNote> reports,
+      TripExecution.Execution execution) {}
 
   record Pair(UUID vehicleId, String vehicleCode, UUID driverId, String driverCode) {}
 
@@ -124,6 +130,10 @@ class Trips {
   }
 
   @GetMapping("/{id}")
+  @Transactional(
+      readOnly = true,
+      isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ,
+      timeout = 8)
   TripDetail tripDetail(
       @AuthenticationPrincipal Jwt jwt,
       @RequestHeader("X-Tenant-ID") UUID tenant,
@@ -140,7 +150,8 @@ class Trips {
             .params(tenant, id)
             .query(TripStop.class)
             .list(),
-        DriverPortal.notes(db, tenant, id));
+        DriverPortal.notes(db, tenant, id),
+        execution.read(tenant, id));
   }
 
   private static ResponseStatusException conflict() {
