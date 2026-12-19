@@ -37,7 +37,7 @@
       <resource>
         <directory>${project.basedir}/../../data/road-graph</directory>
         <targetPath>road-graph</targetPath>
-        <includes><include>micro.json</include></includes>
+        <includes><include>micro.json</include><include>campus.json</include></includes>
       </resource>
     </resources>
     <plugins>
