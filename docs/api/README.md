@@ -126,3 +126,13 @@ GET `/api/v1/transport/incidents?siteId=UUID&resolved=false&page=0` consulta a f
 Em `GET /api/v1/transport/trips/{id}?siteId=…` o Core retorna `dispatchWindow.startsAt` e `dispatchWindow.endsAt` em instantes ISO. Aplicar início inclusivo e fim exclusivo. Início igual ou posterior ao fim indica ausência de horário comum. A formação de carga informa `WINDOW` na prévia e recusa com 422 períodos sem interseção. O planejamento rejeita com 409 uma combinação sem intervalo efetivo. O despacho antecipado ou tardio continua retornando 409. Ver [ADR 051](../adr/051-dispatch-window.md).
 
 A Central da rede lê o detalhe da viagem, a proposta identificada por `runId`, a carga identificada por `loadId` e a telemetria da mesma base. Para destacar uma remessa, cruzar `units[].visitId` e `units[].orderId` da carga com `stops[].visitId` da viagem e `shipmentId` da alternativa escolhida. A linha do pedido termina na entrega, mesmo quando o veículo retorna à base. Ver [ADR 050](../adr/050-network-center.md).
+
+### Horários e falha de viagem
+
+Em `/api/v1/transport/trips/{id}`, os comandos abaixo exigem X-Tenant-ID, Idempotency-Key e perfil TRANSPORT ou ADMIN habilitado na base. Repetir o corpo original e a chave após interrupção. Em conflito, consultar a viagem antes de emitir outra decisão.
+
+- `GET /schedule?siteId=…` lista revisões em ordem decrescente, com o fim acumulado da viagem. A lista vazia indica revisão zero.
+- `POST /schedule` recebe siteId, tripVersion, revision atual, seq da próxima entrega, waitS de 1 a 86400 e reason de até 200 caracteres. O recibo identifica a revisão. Consultar o detalhe da viagem para ler os horários vigentes. A versão de execução permanece a mesma.
+- `POST /failure` recebe siteId, version da viagem, reason, skipped com sequências inteiras e retained com UUIDs dos volumes sem comprovante. Listas exatas e sem duplicações. O recibo identifica a viagem. O detalhe traz execution.failure com motivo, instante e contagens, além de execution.parcels com as identidades. A autorização não altera o saldo de estoque.
+
+Ver [horários](../adr/055-trip-schedule.md) e [custódia](../adr/056-trip-failure.md).
