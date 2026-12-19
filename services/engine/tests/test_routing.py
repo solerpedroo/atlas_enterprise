@@ -221,3 +221,36 @@ def test_later_departure_avoids_wait_outside_trip_limit() -> None:
         verify_plan(problem, ROADS, plan)
     with pytest.raises(ValueError, match="duplicate vehicle or driver"):
         RoutingProblem(vehicles=(vehicle, _vehicle("OTHER", "D")), shipments=(job,))
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+def test_equal_cost_preserves_the_only_van_for_the_heavy_order(reverse: bool) -> None:
+    large = _vehicle("A", "D1").model_copy(
+        update={"payloadG": 13_000, "volumeMm3": 12_000_000}
+    )
+    small = _vehicle("B", "D2").model_copy(
+        update={"payloadG": 9_000, "volumeMm3": 8_000_000}
+    )
+    light = Shipment(
+        id="L",
+        pickup=_stop("FAB-01", 0, 3000, 120),
+        dropoff=_stop("DEST-01", 0, 15000, 300),
+        massG=9_000,
+        volumeMm3=8_000_000,
+        priority=5,
+    )
+    heavy = light.model_copy(
+        update={"id": "H", "massG": 13_000, "volumeMm3": 12_000_000, "priority": 4}
+    )
+    problem = RoutingProblem(
+        vehicles=(small, large) if reverse else (large, small),
+        shipments=(heavy, light),
+        timeLimitMs=500,
+    )
+    plan = baseline(problem, ROADS, monotonic_ns() + 1_000_000_000)
+    verify_plan(problem, ROADS, plan)
+    assert not plan.unassigned
+    assert {t.vehicleId: t.visits[0].shipmentId for t in plan.trips} == {
+        "A": "H",
+        "B": "L",
+    }
