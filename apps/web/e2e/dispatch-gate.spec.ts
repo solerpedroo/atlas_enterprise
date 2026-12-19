@@ -184,13 +184,12 @@ if (
         reason,
       });
     const suffix = crypto.randomUUID().slice(0, 8).toUpperCase();
-    const driverId = await api.create(fleet, {
-      siteId,
-      kind: "DRIVER",
-      code: "DRV-" + suffix,
-      vehicleClass: "VAN",
-      reason,
-    });
+    const driver = (
+      (await (
+        await api.get(fleet + "?siteId=" + siteId + "&kind=DRIVER")
+      ).json()) as Row<"FleetResource">[]
+    ).find((d) => d.code === "DRV-01")!;
+    const driverId = driver.id;
     const vehicleId = await api.create(fleet, {
       siteId,
       kind: "VEHICLE",
@@ -211,7 +210,7 @@ if (
     });
     const shiftId = await api.create(fleet + "/" + driverId + "/calendar", {
       siteId,
-      version: 1,
+      version: driver.version,
       kind: "SHIFT",
       startsAt: stamp(22),
       endsAt: stamp(15000),
@@ -222,7 +221,7 @@ if (
       pairs: [
         {
           driverId,
-          driverVersion: 2,
+          driverVersion: driver.version + 1,
           vehicleId,
           vehicleVersion: 1,
           shiftId,
