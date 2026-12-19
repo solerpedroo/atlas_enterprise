@@ -22,6 +22,8 @@ const states: Record<string, string> = {
   PARTIALLY_ALLOCATED: "Reserva parcial",
   ALLOCATED: "Reservado",
   FULFILLING: "Em atendimento",
+  PARTIALLY_DELIVERED: "Entrega parcial",
+  DELIVERED: "Entregue",
   CANCELLED: "Cancelado",
 };
 const actions: Record<string, string> = {
@@ -30,6 +32,8 @@ const actions: Record<string, string> = {
   OrderAllocationRequested: "Reserva atualizada",
   OrderCancelled: "Pedido cancelado",
   OrderDispatched: "Pedido despachado",
+  OrderPartiallyDelivered: "Entrega parcial registrada",
+  OrderDelivered: "Entrega concluída",
 };
 const shortDate = (s: string) => s.split("-").reverse().join("/");
 async function all<T>(collection: string, tenant: string) {
@@ -262,6 +266,7 @@ function Inspector({
               <th>SKU</th>
               <th>Pedido</th>
               <th>Reservado</th>
+              <th>Entregue</th>
               <th>Pendente de reserva</th>
               {!portal && <th>Saldo livre até a promessa</th>}
               {!portal && <th>Compras previstas até a promessa</th>}
@@ -275,6 +280,9 @@ function Inspector({
                   {l.quantity} {l.uom}
                 </td>
                 <td>{l.allocated}</td>
+                <td>
+                  {l.delivered} de {l.quantity}
+                </td>
                 <td className={l.backorder ? "text-[var(--bad)]" : ""}>
                   {l.backorder}
                 </td>
