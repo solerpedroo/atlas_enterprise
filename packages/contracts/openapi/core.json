@@ -1400,6 +1400,19 @@
                 },
                 "type": "object"
             },
+            "DispatchWindow": {
+                "properties": {
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Disruption": {
                 "properties": {
                     "affected": {
@@ -7745,6 +7758,9 @@
             },
             "TripDetail": {
                 "properties": {
+                    "dispatchWindow": {
+                        "$ref": "#/components/schemas/DispatchWindow"
+                    },
                     "execution": {
                         "$ref": "#/components/schemas/Execution"
                     },
