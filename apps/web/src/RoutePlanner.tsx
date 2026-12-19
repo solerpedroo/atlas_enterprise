@@ -1,3 +1,4 @@
+import { pages } from "./transportPages";
 import regional from "../../../data/road-graph/micro.json";
 import { useLocations } from "./Network";
 import { LinkCargo, TripBoard } from "./TripBoard";
@@ -42,15 +43,6 @@ const reasons: Record<string, string> = {
   SHIFT_OR_TRIP_LIMIT: "Limite de turno ou viagem",
   NOT_SELECTED: "Fora da alternativa",
 };
-async function pages<T>(url: string, tenant: string) {
-  const items: T[] = [];
-  for (let page = 0; page <= 10000; page++) {
-    const batch = await api<T[]>(url + "&page=" + page, tenant);
-    items.push(...batch);
-    if (batch.length < 50) return items;
-  }
-  throw Error("Limite de paginação excedido.");
-}
 function Create({
   siteId,
   tenant,
