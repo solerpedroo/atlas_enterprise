@@ -5,6 +5,7 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_DRIVER_GATE:-0} == 1 ]]; then export ATLAS_DISPATCH_GATE=1; fi
 if [[ ${ATLAS_TRIP_GATE:-0} == 1 || ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
  export ATLAS_ROUTE_GATE=1 ATLAS_CARGO_GATE=1
 fi
@@ -45,6 +46,14 @@ if [[ ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
  scripts/compose down
  make up
  scripts/browser -g "Despacho KIT persistido"
+ scripts/integration
+fi
+if [[ ${ATLAS_DRIVER_GATE:-0} == 1 ]]; then
+ scripts/browser -g 'TMS-06|Motorista KIT integrado'
+ scripts/integration
+ scripts/compose down
+ make up
+ scripts/browser -g 'Motorista KIT persistido'
  scripts/integration
 fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
