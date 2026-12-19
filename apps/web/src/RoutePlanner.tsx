@@ -23,6 +23,12 @@ const status: Record<string, string> = {
   QUEUED: "Calculando…",
   TIMED_OUT: "Tempo esgotado",
 };
+const decisions: Record<string, string> = {
+  NO_GAIN: "As duas alternativas têm o mesmo valor no critério de escolha.",
+  TIME_LIMIT: "O limite de tempo da busca foi atingido.",
+  BASELINE_BETTER: "A referência teve melhor resultado.",
+  NO_SOLUTION: "O solver não apresentou uma solução.",
+};
 const reasons: Record<string, string> = {
   NO_ELIGIBLE_VEHICLE: "Sem veículo compatível",
   CAPACITY: "Capacidade excedida",
@@ -432,9 +438,39 @@ function Proposal({ scene, ...props }: Props & { scene: RouteScene }) {
             </button>
           );
         })}
-        <small>
-          {scene.solution.durationMs} ms · {scene.solution.solverStatus}
-        </small>
+        <div>
+          <strong>
+            ALG-04 v{scene.solution.version} · semente {scene.solution.seed}
+          </strong>
+          <small>
+            {scene.solution.durationMs} ms de {scene.solution.timeLimitMs} ms ·{" "}
+            {scene.solution.solverStatus}
+          </small>
+          <small>
+            {scene.solution.reason
+              ? (decisions[scene.solution.reason] ?? scene.solution.reason)
+              : "Resultado do solver selecionado."}
+          </small>
+        </div>
+      </div>
+      <div
+        className="route-pairs"
+        role="group"
+        aria-label="Critérios de escolha da rota"
+      >
+        <div>
+          <small>Penalidade por omissão</small>
+          <strong>{brl(plan.omissionCents)}</strong>
+        </div>
+        <div>
+          <small>Penalidade por atraso</small>
+          <strong>{brl(plan.lateCents)}</strong>
+        </div>
+        <div>
+          <small>Custo operacional</small>
+          <strong>{brl(plan.costCents)}</strong>
+        </div>
+        <small>Comparação nessa ordem · gap de otimalidade N/A</small>
       </div>
       {plan.unassigned.length > 0 && (
         <div className="route-misses" role="alert">
@@ -479,6 +515,28 @@ function Proposal({ scene, ...props }: Props & { scene: RouteScene }) {
               <strong>
                 {instant(trip.departureS)} · {instant(trip.endS)}
               </strong>
+            </div>
+          </div>
+          <div
+            className="route-pairs"
+            role="group"
+            aria-label="Custo previsto do trajeto"
+          >
+            <div>
+              <small>Fixo</small>
+              <strong>{brl(trip.fixedCents)}</strong>
+            </div>
+            <div>
+              <small>Distância</small>
+              <strong>{brl(trip.distanceCents)}</strong>
+            </div>
+            <div>
+              <small>Duração</small>
+              <strong>{brl(trip.timeCents)}</strong>
+            </div>
+            <div>
+              <small>Total do trajeto</small>
+              <strong>{brl(trip.costCents)}</strong>
             </div>
           </div>
           <Suspense fallback={<p>Preparando vias…</p>}>
