@@ -36,3 +36,7 @@ Em Minhas viagens, confira a carga e registre sua custódia. Depois do período 
 Confira os IDs nas etiquetas. Para pedidos com entrega parcial selecione só os volumes aceitos. Para atendimento integral confirme todos de uma vez. Preencha um comprovante fictício exclusivo como POD-0001 e uma nota. Confirme a entrega após o tempo de serviço. Confira o saldo com o cliente em Pedidos. Para entregar o restante, use outro comprovante. Conclua após a última entrega e o retorno, quando aplicável. Na base, consulte horários e comprovantes em Transporte → Rotas → Viagens da base.
 
 Para reproduzir em clone limpo use `ATLAS_DELIVERY_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38181. Mantenha ATLAS_DRIVER_GATE desligado nesse clone, pois o ensaio de incidente registra uma pane que bloqueia o veículo. O circuito de campus e as limitações constam da [ADR 046](../adr/046-trip-execution.md).
+
+## Consultar a posição estimada
+
+Em Transporte → Rotas → Viagens da base, selecione uma viagem em trânsito ou concluída. Abra Ver telemetria simulada. Escolha o trecho e um segundo já transcorrido. Gere a amostra. A posição amarela é uma estimativa na rede sintética. A tabela identifica amostras atrasadas e recebidas fora de ordem. Clique na sequência para consultar uma posição histórica. A estimativa não autoriza a confirmação da chegada. O motorista precisa registrar cada etapa.
