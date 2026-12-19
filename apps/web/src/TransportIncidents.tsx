@@ -20,6 +20,7 @@ const labels: Record<string, string> = {
   ROAD_CLOSED: "Via bloqueada",
   DISPATCHED: "Despachada",
   IN_TRANSIT: "Em trânsito",
+  FAILED: "Encerrada por falha",
   COMPLETED: "Concluída",
 };
 function Repair({
