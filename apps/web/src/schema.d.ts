@@ -1268,6 +1268,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/incidents/{id}/rescue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["rescueHistory"];
+        put?: never;
+        post: operations["reviewRescue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/incidents/{id}/reviews": {
         parameters: {
             query?: never;
@@ -4143,6 +4159,44 @@ export interface components {
             reason: string;
             /** Format: uuid */
             siteId: string;
+        };
+        RescueCommand: {
+            /** @enum {string} */
+            decision: "PROPOSE" | "APPROVE" | "REJECT";
+            /** Format: uuid */
+            driverId: string;
+            /** Format: date-time */
+            endsAt: string;
+            reason: string;
+            /** Format: int32 */
+            revision: number;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            vehicleId: string;
+        };
+        RescueReview: {
+            decision?: string;
+            driver?: string;
+            /** Format: uuid */
+            driverId?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            ownReview?: boolean;
+            reason?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            vehicle?: string;
+            /** Format: uuid */
+            vehicleId?: string;
         };
         Reserve: {
             /** Format: int32 */
@@ -7711,6 +7765,61 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TransportIncident"][];
+                };
+            };
+        };
+    };
+    rescueHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RescueReview"][];
+                };
+            };
+        };
+    };
+    reviewRescue: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescueCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
