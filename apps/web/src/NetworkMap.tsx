@@ -215,6 +215,7 @@ export default function NetworkMap({
             if (labels.has(id)) continue;
             const count = document.createElement("span");
             count.className = "network-count";
+            count.setAttribute("aria-hidden", "true");
             count.textContent = String(
               group.properties.point_count_abbreviated,
             );
@@ -266,6 +267,7 @@ export default function NetworkMap({
     if (!map || !selected || failed) return;
     const badge = document.createElement("span");
     badge.className = "network-pin";
+    badge.setAttribute("aria-hidden", "true");
     badge.textContent = selected.code;
     const marker = new Marker({
       element: badge,
@@ -286,6 +288,7 @@ export default function NetworkMap({
     button.type = "button";
     button.className = "network-truck";
     button.textContent = truck.code + " · Simulação";
+    button.setAttribute("aria-label", button.textContent);
     button.onclick = inspect;
     const marker = new Marker({
       element: button,
