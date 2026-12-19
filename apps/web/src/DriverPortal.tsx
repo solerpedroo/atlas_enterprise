@@ -87,6 +87,7 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
   if (!detail.data) return <p role="status">Carregando paradas…</p>;
   const { trip, stops, reports } = detail.data,
     zone = trip.zone!;
+  const failed = trip.state === "FAILED";
   const complete = trip.state === "COMPLETED";
   const received = reports.some((n) => n.kind === "CUSTODY");
   const broken = reports.some((n) => n.kind === "BREAKDOWN" && !n.resolved);
@@ -146,24 +147,28 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
         <header>
           <div>
             <p className="eyebrow">
-              {complete
-                ? "Concluída"
-                : trip.state === "IN_TRANSIT"
-                  ? "Em trânsito"
-                  : trip.dispatchedAt
-                    ? "Despachada"
-                    : "Aprovada"}
+              {failed
+                ? "Falha terminal"
+                : complete
+                  ? "Concluída"
+                  : trip.state === "IN_TRANSIT"
+                    ? "Em trânsito"
+                    : trip.dispatchedAt
+                      ? "Despachada"
+                      : "Aprovada"}
             </p>
             <h2>
-              {complete
-                ? "Viagem concluída"
-                : received
-                  ? "Carga recebida"
-                  : "Conferência da carga"}
+              {failed
+                ? "Custódia mantida"
+                : complete
+                  ? "Viagem concluída"
+                  : received
+                    ? "Carga recebida"
+                    : "Conferência da carga"}
             </h2>
           </div>
         </header>
-        {received && !broken && !complete && (
+        {received && !broken && !failed && !complete && (
           <DriverStep key={trip.version} tenant={tenant} detail={detail.data} />
         )}
         {broken && (
@@ -172,7 +177,7 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
           </p>
         )}
         <TripProgress execution={detail.data.execution} zone={zone} />
-        {complete ? null : trip.dispatchedAt ? (
+        {complete || failed ? null : trip.dispatchedAt ? (
           <form
             className="driver-form"
             onSubmit={(e) => {
