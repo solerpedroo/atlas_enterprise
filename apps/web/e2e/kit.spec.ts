@@ -60,13 +60,14 @@ if (
         { available: quantity, physical: quantity, blocked: 0, reserved: 0 },
       ]);
     const orders = [];
+    const domesticPair = process.env.ATLAS_MULTI_GATE === "1";
     for (const quantity of [12, 8]) {
       const id = await admin.create("orders", {
         siteId,
         customerId,
         promisedOn,
-        priority: 1,
-        mode: quantity === 12 ? "DOMESTIC" : "EXPORT",
+        priority: domesticPair && quantity === 12 ? 2 : 1,
+        mode: domesticPair || quantity === 12 ? "DOMESTIC" : "EXPORT",
         terms: reason,
         partial: quantity === 12 && process.env.ATLAS_DELIVERY_GATE === "1",
         lines: [{ productId, quantity }],
