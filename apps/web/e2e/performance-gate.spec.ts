@@ -4,6 +4,7 @@ import { client } from "./client";
 import { login } from "./login";
 import type { components } from "../src/schema";
 type M = components["schemas"];
+const withReturn = process.env.ATLAS_RETURN_GATE === "1";
 const saved = () => {
   const {
     trip: {
@@ -34,8 +35,8 @@ async function inspect(api: ReturnType<typeof client>, path: string) {
     journeys: 1,
     deliveries: 1,
     late: 1,
-    meters: 120,
-    emptyMeters: 0,
+    meters: withReturn ? 240 : 120,
+    emptyMeters: withReturn ? 120 : 0,
     grossG: 13000,
     payloadG: 13000,
     volumeMm3: 12000000,
@@ -138,6 +139,10 @@ if (
     expect(await inspect(api, summary)).toMatchObject(recorded);
     await button.click();
     await expect(report).toContainText("0,12 km");
+    if (withReturn) {
+      await expect(report).toContainText("0,24 km");
+      await expect(report).toContainText("50% da distância");
+    }
     await expect(report).toContainText("1 viagem · 1 entrega");
     await expect(report.getByText(/R\$\s21,45/)).toHaveCount(2);
     await report.getByLabel("Período dos indicadores").selectOption("30");
@@ -150,7 +155,9 @@ if (
       ),
     ).toBe(true);
     console.log(
-      "TMS-08 KIT-A 120 m, 0 m vazios, ocupação 13 kg e 12 L, uma falha, uma entrega, N/A antes da despesa, R$ 21,45 depois, replay 200, duplicações 409 e escopos conferidos.",
+      "TMS-08 KIT-A " +
+        (withReturn ? "240 m, 120 m vazios" : "120 m, 0 m vazios") +
+        ", ocupação 13 kg e 12 L, uma falha, uma entrega, N/A antes da despesa, R$ 21,45 depois, replay 200, duplicações 409 e escopos conferidos.",
     );
   });
   test("Indicadores KIT persistidos | despesa por entrega após reinício", async ({
