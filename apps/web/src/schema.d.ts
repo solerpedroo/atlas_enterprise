@@ -2466,6 +2466,12 @@ export interface components {
             /** Format: int32 */
             widthMm?: number;
         };
+        DispatchWindow: {
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+        };
         Disruption: {
             /** Format: int32 */
             affected?: number;
@@ -4860,6 +4866,7 @@ export interface components {
             version?: number;
         };
         TripDetail: {
+            dispatchWindow?: components["schemas"]["DispatchWindow"];
             execution?: components["schemas"]["Execution"];
             reports?: components["schemas"]["DriverNote"][];
             stops?: components["schemas"]["TripStop"][];
