@@ -46,3 +46,9 @@ Em Transporte → Rotas → Viagens da base, selecione uma viagem em trânsito o
 Em Transporte, escolha a base e abra Indicadores. Confira período, hora e zona local. Atualizar busca outra leitura do Core. A tabela de despesas fica em Rotas na viagem concluída. Registre o valor em centavos e um código interno exclusivo. Confira a categoria, o código e a justificativa antes de gravar. O lançamento é permanente. Em caso de interrupção consulte a lista antes de reenviar com o mesmo código. Nunca gere outro código para repetir uma despesa já registrada.
 
 A cobertura informa quantas viagens concluídas têm lançamento. A ausência de documentos deixa o custo por entrega indisponível. Confira a [origem das medidas](../adr/048-transport-indicators.md) antes de comparar períodos. Para a jornada de laboratório use um clone limpo e ATLAS_DELIVERY_GATE=1 timeout 1200 scripts/accept-warehouse.
+
+## Tratar pane antes da partida
+
+Em Transporte, abra Ocorrências na base da viagem. A fila mostra falhas, atrasos e vias bloqueadas. Confirme placa interna, motorista e ID da viagem. Após o reparo físico no laboratório, informe uma ordem de serviço exclusiva como OS-0123 e a justificativa. Proponha a liberação. Outro usuário autorizado confere o documento e o relato e registra uma decisão fundamentada. Uma recusa preserva o bloqueio. Em caso de conflito atualize a fila e confira a revisão antes de tentar novamente.
+
+Confira a ocorrência em Resolvidas. O veículo permanece em viagem. O motorista deve conferir a custódia e o turno antes de confirmar a partida. Se houver nova pane, registre outro relato. Não reutilize a ordem aprovada. Para o ensaio completo de pane use ATLAS_DRIVER_GATE=1 timeout 1200 scripts/accept-warehouse em clone separado do ensaio de entrega.
