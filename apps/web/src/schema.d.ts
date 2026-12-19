@@ -36,6 +36,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myTrips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myTrip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/trips/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files": {
         parameters: {
             query?: never;
@@ -2410,6 +2458,61 @@ export interface components {
             siteId: string;
             terms: string;
         };
+        DriverCommand: {
+            /** @enum {string} */
+            kind: "CUSTODY" | "DELAY" | "ROAD_CLOSED" | "BREAKDOWN";
+            reason: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        DriverDetail: {
+            reports?: components["schemas"]["DriverNote"][];
+            stops?: components["schemas"]["DriverStop"][];
+            trip?: components["schemas"]["DriverTrip"];
+        };
+        DriverNote: {
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            reason?: string;
+        };
+        DriverStop: {
+            /** Format: date-time */
+            endsAt?: string;
+            kind?: string;
+            name?: string;
+            /** Format: int32 */
+            packages?: number;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: date-time */
+            serviceAt?: string;
+            siteCode?: string;
+            state?: string;
+        };
+        DriverTrip: {
+            base?: string;
+            /** Format: date-time */
+            dispatchedAt?: string;
+            driver?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            packages?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            state?: string;
+            vehicle?: string;
+            /** Format: int32 */
+            version?: number;
+            zone?: string;
+        };
         Edge: {
             /** Format: int32 */
             a?: number;
@@ -4462,6 +4565,7 @@ export interface components {
             version?: number;
         };
         TripDetail: {
+            reports?: components["schemas"]["DriverNote"][];
             stops?: components["schemas"]["TripStop"][];
             trip?: components["schemas"]["TripSummary"];
         };
@@ -4734,6 +4838,83 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Reading"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    myTrips: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DriverTrip"][];
+                };
+            };
+        };
+    };
+    myTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DriverDetail"];
+                };
+            };
+        };
+    };
+    reportTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverCommand"];
             };
         };
         responses: {
