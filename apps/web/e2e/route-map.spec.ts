@@ -45,6 +45,12 @@ if (
         a.source === "FAB-01" ? -1 : b.source === "FAB-01" ? 1 : 0,
       )
       .map((g) => g.vertices!.map((c) => nodes.get(c)));
+    await expect(panel).toContainText(
+      "ALG-04 v" + detail.result!.solution!.version + " · semente 42",
+    );
+    const price = panel.getByRole("group", {
+      name: "Custo previsto do trajeto",
+    });
     const map = panel.getByTestId("route-map");
     await expect(panel.getByRole("table")).toContainText(
       "FAB-01 → J1 → J3 → DEST-01",
@@ -52,6 +58,17 @@ if (
     for (const label of ["Referência", "OR-Tools"]) {
       await panel.getByRole("button", { name: new RegExp(label) }).click();
       await expect(map.locator("canvas")).toBeVisible();
+      const chosen =
+        label === "Referência"
+          ? detail.result!.solution!.baseline!
+          : detail.result!.solution!.solver!;
+      await expect(price).toContainText(
+        "Total do trajeto" +
+          (chosen.trips![0]!.costCents! / 100).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          }),
+      );
       await expect
         .poll(async () =>
           JSON.parse((await map.getAttribute("data-paths")) ?? "[]"),
