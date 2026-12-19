@@ -504,3 +504,30 @@ BEGIN
  THEN RAISE EXCEPTION 'incident review or active vehicle hold mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT decision,count(*) rescue_reviews FROM rescue_review GROUP BY decision ORDER BY decision;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.rescue_review','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM rescue_review a JOIN driver_report r ON r.tenant_id=a.tenant_id AND r.id=a.report_id
+ JOIN transport_trip t ON t.tenant_id=r.tenant_id AND t.id=r.trip_id
+ LEFT JOIN rescue_review b ON b.tenant_id=a.tenant_id AND b.report_id=a.report_id AND b.revision=a.revision-1
+ WHERE r.kind<>'BREAKDOWN' OR t.state<>'FAILED' OR t.site_id<>a.site_id OR t.driver_id=a.driver_id OR t.vehicle_id=a.vehicle_id
+ OR (a.revision>1 AND b.id IS NULL) OR (b.decision='APPROVE' AND b.ends_at>a.recorded_at)
+ OR (a.decision='PROPOSE')=(coalesce(b.decision,'REJECT')='PROPOSE')
+ OR (a.decision<>'PROPOSE' AND (a.actor=b.actor OR
+ (a.driver_id,a.vehicle_id,a.starts_at,a.ends_at)<>(b.driver_id,b.vehicle_id,b.starts_at,b.ends_at)))
+ OR (a.decision='APPROVE' AND 2<>(SELECT count(*) FROM fleet_assignment f WHERE f.tenant_id=t.tenant_id AND f.trip_id=t.id
+ AND f.resource_id IN (a.driver_id,a.vehicle_id) AND f.starts_at=a.starts_at AND f.ends_at=a.ends_at))
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
+ AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
+ WHERE e.tenant_id=a.tenant_id AND e.aggregate_id=a.id AND e.aggregate_version=1 AND e.event_type='RescueReviewed'
+ AND e.payload->>'tripId'=t.id::text AND e.payload->>'reportId'=r.id::text AND e.payload->>'decision'=a.decision
+ AND e.payload->>'revision'=a.revision::text AND NOT (e.payload ? 'reason')
+ AND j.actor=a.actor AND j.resource=a.id AND j.after_data#>>'{request,1,vehicleId}'=a.vehicle_id::text
+ AND j.after_data#>>'{request,1,driverId}'=a.driver_id::text))
+ THEN RAISE EXCEPTION 'rescue approval, custody or reservation mismatch'; END IF;
+END $$;
+SQL
