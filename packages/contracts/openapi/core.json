@@ -1925,6 +1925,9 @@
             },
             "Execution": {
                 "properties": {
+                    "failure": {
+                        "$ref": "#/components/schemas/FailureNotice"
+                    },
                     "history": {
                         "items": {
                             "$ref": "#/components/schemas/Milestone"
@@ -2008,6 +2011,71 @@
                     "promisedOn": {
                         "format": "date",
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "FailTrip": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "retained": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "maxItems": 200,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "skipped": {
+                        "items": {
+                            "format": "int32",
+                            "maximum": 128,
+                            "minimum": 1,
+                            "type": "integer"
+                        },
+                        "maxItems": 64,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "retained",
+                    "siteId",
+                    "skipped"
+                ],
+                "type": "object"
+            },
+            "FailureNotice": {
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    },
+                    "recordedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "retained": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "skipped": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -14698,6 +14766,65 @@
                 },
                 "tags": [
                     "transport-performance"
+                ]
+            }
+        },
+        "/api/v1/transport/trips/{id}/failure": {
+            "post": {
+                "operationId": "failTrip",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FailTrip"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "trip-failures"
                 ]
             }
         },
