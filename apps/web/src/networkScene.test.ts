@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
-import { networkScene, position, type Site, type Lane } from "./networkScene";
+import {
+  networkScene,
+  warehouseShape,
+  position,
+  type Site,
+  type Lane,
+} from "./networkScene";
 const hub: Site = {
   id: "a",
   code: "A",
@@ -63,4 +69,45 @@ it("recusa divergência de versão observável, duplicações e projeção invá
     networkScene(sites, [{ ...road, eligible: false }], "ALL", "ALL"),
   ).toThrow();
   expect(() => position({ ...hub, latitude: 89 })).toThrow();
+});
+
+it("projeta o símbolo da planta em metros na latitude da unidade", () => {
+  const floor = { widthMm: 16000, depthMm: 14000, heightMm: 5000, revision: 2 };
+  const shape = warehouseShape(hub, { siteId: hub.id, floor })!;
+  expect(shape.properties).toEqual({
+    siteId: hub.id,
+    revision: 2,
+    width: 16,
+    depth: 14,
+    height: 5,
+  });
+  const ring = shape.geometry.coordinates[0]!;
+  expect(ring[0]).toEqual(ring[4]);
+  const [west, south] = ring[0]!,
+    [east, north] = ring[2]!;
+  expect((east + west) / 2).toBeCloseTo(hub.longitude, 8);
+  expect((north + south) / 2).toBeCloseTo(hub.latitude, 8);
+  expect(
+    (east - west) * 111195 * Math.cos((hub.latitude * Math.PI) / 180),
+  ).toBeCloseTo(16, 3);
+  expect((north - south) * 111195).toBeCloseTo(14, 3);
+});
+it("recusa planta divergente ou fora da projeção e não inventa dimensões", () => {
+  const floor = {
+    widthMm: 200000,
+    depthMm: 14000,
+    heightMm: 5000,
+    revision: 1,
+  };
+  expect(warehouseShape(hub, { siteId: hub.id })).toBeNull();
+  expect(() => warehouseShape(hub, { siteId: "b", floor })).toThrow(
+    /incompatível/,
+  );
+  for (const heightMm of [undefined, 0, 1.5, 30001])
+    expect(() =>
+      warehouseShape(hub, { siteId: hub.id, floor: { ...floor, heightMm } }),
+    ).toThrow(/inválidas/);
+  expect(() =>
+    warehouseShape({ ...hub, longitude: 180 }, { siteId: hub.id, floor }),
+  ).toThrow(/limites/);
 });
