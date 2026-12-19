@@ -19,6 +19,7 @@ const states: Record<string, string> = {
   SERVICING: "Em atendimento",
   DELIVERED: "Entregue",
   FAILED: "Tentativa sem sucesso",
+  SKIPPED: "Não atendida por autorização",
 };
 export function stopStatus(s: { kind?: string; state?: string }) {
   if (s.kind === "PICKUP" && s.state === "DELIVERED") return "Coletada";
@@ -35,6 +36,21 @@ export function TripProgress({
   return (
     <div className="driver-notes">
       <h3>Execução da viagem</h3>
+      {execution.failure && (
+        <article role="status">
+          <b>
+            Encerrada por falha · {execution.failure.retained} vol. sob custódia
+          </b>
+          <p>{execution.failure.reason}</p>
+          <small>
+            {execution.failure.skipped} parada(s) sem atendimento por
+            autorização ·{" "}
+            {new Date(execution.failure.recordedAt!).toLocaleString("pt-BR", {
+              timeZone: zone,
+            })}
+          </small>
+        </article>
+      )}
       {execution.history.map((m) => (
         <article key={m.id}>
           <div>
