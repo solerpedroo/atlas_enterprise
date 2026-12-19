@@ -84,3 +84,9 @@ Use `POST /api/v1/transport/trips/{id}/approve` ou `POST /api/v1/transport/trips
 ## Confirmar despacho doméstico
 
 Use `POST /api/v1/transport/trips/{id}/dispatch` com a mesma autorização de escrita, organização e chave de idempotência das decisões. Informe siteId, version da viagem APPROVED e reason. O Core rejeita a coleta antecipada, fora da janela, com cadastro incompatível, saldo divergente ou recurso indisponível (409). A resposta 200 identifica a viagem. Consulte o detalhe para ler o estado DISPATCHED e dispatchedAt. O pedido em FULFILLING e a carga SHIPPED não admitem cancelamento simples. [ADR 044](../adr/044-domestic-dispatch.md).
+
+## Motorista
+
+Somente DRIVER com organização ativa. `GET /api/v1/driver/trips?page=0` lista até 20 viagens atribuídas por página (0 a 10000). `GET /api/v1/driver/trips/{id}` retorna roteiro e até 50 registros recentes. Acesso de outra função ou organização sem vínculo retorna 403. Viagem desconhecida ou de outro motorista retorna 404.
+
+Após despacho, `POST /api/v1/driver/trips/{id}/reports` exige Idempotency-Key UUID, version da viagem, kind (CUSTODY, DELAY, ROAD_CLOSED ou BREAKDOWN) e reason de 1 a 200 caracteres. Retorna o ID do registro. Versão divergente, repetição da custódia por nova chave ou mudança de conteúdo com chave usada retornam 409. [ADR 045](../adr/045-driver-portal.md).
