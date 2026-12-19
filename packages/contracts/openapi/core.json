@@ -1594,6 +1594,154 @@
                 ],
                 "type": "object"
             },
+            "DriverCommand": {
+                "properties": {
+                    "kind": {
+                        "enum": [
+                            "CUSTODY",
+                            "DELAY",
+                            "ROAD_CLOSED",
+                            "BREAKDOWN"
+                        ],
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "DriverDetail": {
+                "properties": {
+                    "reports": {
+                        "items": {
+                            "$ref": "#/components/schemas/DriverNote"
+                        },
+                        "type": "array"
+                    },
+                    "stops": {
+                        "items": {
+                            "$ref": "#/components/schemas/DriverStop"
+                        },
+                        "type": "array"
+                    },
+                    "trip": {
+                        "$ref": "#/components/schemas/DriverTrip"
+                    }
+                },
+                "type": "object"
+            },
+            "DriverNote": {
+                "properties": {
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "DriverStop": {
+                "properties": {
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "serviceAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "siteCode": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "DriverTrip": {
+                "properties": {
+                    "base": {
+                        "type": "string"
+                    },
+                    "dispatchedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "driver": {
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "grossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "vehicle": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "zone": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Edge": {
                 "properties": {
                     "a": {
@@ -7063,6 +7211,12 @@
             },
             "TripDetail": {
                 "properties": {
+                    "reports": {
+                        "items": {
+                            "$ref": "#/components/schemas/DriverNote"
+                        },
+                        "type": "array"
+                    },
                     "stops": {
                         "items": {
                             "$ref": "#/components/schemas/TripStop"
@@ -7783,6 +7937,149 @@
                 },
                 "tags": [
                     "demand"
+                ]
+            }
+        },
+        "/api/v1/driver/trips": {
+            "get": {
+                "operationId": "myTrips",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/DriverTrip"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "driver-portal"
+                ]
+            }
+        },
+        "/api/v1/driver/trips/{id}": {
+            "get": {
+                "operationId": "myTrip",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DriverDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "driver-portal"
+                ]
+            }
+        },
+        "/api/v1/driver/trips/{id}/reports": {
+            "post": {
+                "operationId": "reportTrip",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DriverCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "driver-portal"
                 ]
             }
         },
