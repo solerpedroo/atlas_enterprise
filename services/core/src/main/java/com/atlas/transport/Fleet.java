@@ -137,7 +137,7 @@ class Fleet {
   private static final String RESOURCES =
       FIELDS
           + """
- case when exists(select from driver_report b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
+ case when exists(select from open_incident b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
  when exists(select from transport_trip t where t.tenant_id=r.tenant_id and t.state in ('DISPATCHED','IN_TRANSIT') and r.id in (t.vehicle_id,t.driver_id)) then 'ASSIGNED'
  when exists(select from fleet_assignment a where a.tenant_id=r.tenant_id and a.resource_id=r.id
  and a.starts_at<=now() and a.ends_at>now()) then 'ASSIGNED' else r.availability end availability
@@ -149,7 +149,7 @@ class Fleet {
       FIELDS
           + """
  case when r.availability='INACTIVE' then 'INACTIVE'
- when exists(select from driver_report b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
+ when exists(select from open_incident b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
  when exists(select from fleet_calendar c where c.tenant_id=r.tenant_id and c.resource_id=r.id
    and not c.cancelled and c.kind in ('MAINTENANCE','ABSENCE')
    and c.starts_at<w.finish and c.ends_at>w.begin_at)
