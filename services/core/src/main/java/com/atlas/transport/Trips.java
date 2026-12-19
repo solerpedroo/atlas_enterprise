@@ -279,9 +279,9 @@ class Trips {
  select p.vehicle_id,v.code vehicle_code,p.driver_id,d.code driver_code from route_pair p
  join fleet_resource v on v.tenant_id=p.tenant_id and v.id=p.vehicle_id
  join fleet_resource d on d.tenant_id=p.tenant_id and d.id=p.driver_id
- where p.tenant_id=? and p.run_id=? and p.vehicle_id=?
+ where p.tenant_id=? and p.site_id=? and p.run_id=? and p.vehicle_id=?
  """)
-              .params(tenant, r.runId, input.vehicle().id())
+              .params(tenant, r.siteId, r.runId, input.vehicle().id())
               .query(Pair.class)
               .optional()
               .orElseThrow(Trips::conflict);
@@ -301,11 +301,11 @@ class Trips {
  from dock_visit v join dock_candidate c on c.tenant_id=v.tenant_id and c.order_id=v.order_id
  join route_visit rv on rv.tenant_id=v.tenant_id and rv.visit_id=v.id and rv.visit_version=v.version
  join site s on s.tenant_id=c.tenant_id and s.code=c.destination and s.active
- where v.tenant_id=? and rv.run_id=? and rv.delivery_day<=c.promised_on
+ where v.tenant_id=? and rv.site_id=? and rv.run_id=? and rv.delivery_day<=c.promised_on
  and exists(select from transport_load_unit u where u.tenant_id=v.tenant_id and u.visit_id=v.id and u.load_id=? and not u.released)
  order by v.id for share of s
  """)
-              .params(tenant, r.runId, r.loadId)
+              .params(tenant, r.siteId, r.runId, r.loadId)
               .query(TripBinding.Manifest.class)
               .list();
       int count =
