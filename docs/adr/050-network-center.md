@@ -9,3 +9,9 @@ A viagem pertence à base selecionada. Só uma amostra estimada do grafo simulad
 ## Pedido dentro de uma viagem
 
 A camada de pedido usa o manifesto preservado da carga. Agrupa volumes pela visita, verifica um único pedido e destino por visita e confere cada parada contra a sequência, o local, o tipo e a remessa da proposta. Um volume duplicado, uma coleta ausente ou um destino divergente interrompem a apresentação da viagem. O intervalo de trechos começa após a coleta e inclui o trecho de chegada à entrega. A distância de bordo exclui deslocamentos anteriores e o retorno vazio. A posição estimada é sempre do veículo. [Leitura e teste de seleção](../evidence/wave-05/kit-order-c95b689.txt) e [imagem da remessa](../evidence/wave-05/network-order-c95b689.png).
+
+## Símbolo de armazém em 3D
+
+Para uma fábrica ou CD selecionado, a leitura é sob demanda e compartilha o contrato de cena validado com a planta do armazém. A revisão identifica a geometria local. O mapa converte as medidas inteiras de milímetros para metros. Projeta os meios comprimentos na latitude da unidade usando o raio terrestre médio de 6.371.008,8 m e corrige a longitude pelo cosseno da latitude. O modelo é um símbolo esquemático orientado ao norte, com o centro no ponto cadastrado. Não há dados cadastrais de polígono do terreno ou orientação real do edifício.
+
+A visualização recusa uma planta de outra unidade, dimensões fora dos limites da ADR 028 ou um retângulo que cruza os limites da projeção. A ausência de planta não produz edifício. [Teste da camada renderizada](../evidence/wave-05/kit-shape-4573075.txt) e [imagem](../evidence/wave-05/network-warehouse-4573075.png). A consulta captura as propriedades da camada realmente desenhada por MapLibre e compara com a planta da API. As medidas físicas da base e o fechamento dos vértices também têm testes unitários.
