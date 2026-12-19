@@ -5750,6 +5750,48 @@
                 },
                 "type": "object"
             },
+            "RetimeCommand": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "maximum": 99,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "maximum": 128,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tripVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "waitS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "revision",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "ReturnInput": {
                 "properties": {
                     "quantity": {
@@ -6638,6 +6680,42 @@
                     },
                     "state": {
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "ScheduleRevision": {
+                "properties": {
+                    "approvedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tripVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "waitS": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -11162,7 +11240,7 @@
         },
         "/api/v1/manufacturing/schedules/{id}/approve": {
             "post": {
-                "operationId": "approveSchedule",
+                "operationId": "approveSchedule_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -14620,6 +14698,115 @@
                 },
                 "tags": [
                     "transport-performance"
+                ]
+            }
+        },
+        "/api/v1/transport/trips/{id}/schedule": {
+            "get": {
+                "operationId": "scheduleHistory",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ScheduleRevision"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "trip-schedules"
+                ]
+            },
+            "post": {
+                "operationId": "approveSchedule",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RetimeCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "trip-schedules"
                 ]
             }
         },
