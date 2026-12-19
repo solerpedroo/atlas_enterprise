@@ -73,6 +73,7 @@ class Orders {
       long quantity,
       long allocated,
       long backorder,
+      long delivered,
       Long available,
       Long planned,
       Boolean supplyRisk) {}
@@ -113,7 +114,7 @@ class Orders {
   private List<Line> lines(Scope who, Summary order) {
     return db.sql(
             """
- select l.id,l.product_id,l.sku,l.uom,l.quantity,l.allocated,l.backorder,
+ select l.id,l.product_id,l.sku,l.uom,l.quantity,l.allocated,l.backorder,coalesce(dl.delivered,0) delivered,
  case when ? then null else coalesce((select sum(s.physical-s.reserved-s.blocked) from stock s
  join inventory_lot b on b.tenant_id=s.tenant_id and b.id=s.lot_id
  join site w on w.tenant_id=s.tenant_id and w.id=s.site_id
@@ -126,7 +127,7 @@ class Orders {
  case when ? then null else l.backorder>0 and exists(select from purchase_schedule r
   where r.tenant_id=l.tenant_id and r.site_id=l.site_id and r.product_id=l.product_id and r.delayed
    and (r.expected_on is null or r.expected_on>?::date)) end supply_risk
- from order_position l where l.tenant_id=? and l.order_id=? order by l.sku
+ from order_position l left join delivered_line dl on dl.tenant_id=l.tenant_id and dl.order_line_id=l.id where l.tenant_id=? and l.order_id=? order by l.sku
  """)
         .params(
             who.portal,
