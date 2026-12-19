@@ -5,6 +5,13 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
+ if [[ ${ATLAS_RETURN_GATE:-0} == 1 || ${ATLAS_RETIME_GATE:-0} == 1 ]]; then
+  echo "Use clones separados para encerramento e devolução" >&2
+  exit 2
+ fi
+ export ATLAS_DELIVERY_GATE=1
+fi
 if [[ ${ATLAS_RETIME_GATE:-0} == 1 ]]; then export ATLAS_RETURN_GATE=1; fi
 if [[ ${ATLAS_RETURN_GATE:-0} == 1 ]]; then export ATLAS_DELIVERY_GATE=1; fi
 if [[ ${ATLAS_DRIVER_GATE:-0} == 1 && ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
@@ -31,6 +38,7 @@ port=38180
 if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then port=38182; fi
 if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then port=38181; fi
 if [[ ${ATLAS_RETURN_GATE:-0} == 1 ]]; then port=38183; fi
+if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then port=38185; fi
 sed -i "s/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=$port/" .env
 make doctor bootstrap
 trap 'scripts/compose down' EXIT
@@ -78,7 +86,14 @@ if [[ ${ATLAS_DRIVER_GATE:-0} == 1 ]]; then
  scripts/browser -g 'Reparo KIT persistido'
  scripts/integration
 fi
-if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
+if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
+ scripts/browser -g 'Falha KIT integrada'
+ scripts/integration
+ scripts/compose down
+ make up
+ scripts/browser -g 'Falha KIT persistida'
+ scripts/integration
+elif [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
  scripts/browser -g 'Entrega KIT integrada'
  scripts/integration
  scripts/compose down
