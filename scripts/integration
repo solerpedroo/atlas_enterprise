@@ -374,6 +374,25 @@ SQL
 
 scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
 SET search_path=operations,public;
+SELECT count(*) schedule_revisions FROM trip_retime;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM trip_retime a JOIN transport_trip t ON t.tenant_id=a.tenant_id AND t.id=a.trip_id
+ WHERE a.trip_version>t.version OR a.revision<>(SELECT count(*) FROM trip_retime b
+ WHERE b.tenant_id=a.tenant_id AND b.trip_id=a.trip_id AND b.revision<=a.revision)
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry x ON x.tenant_id=e.tenant_id AND x.resource=e.aggregate_id
+ WHERE e.tenant_id=a.tenant_id AND e.aggregate_id=a.id AND e.event_type='TripScheduleApproved' AND e.aggregate_version=1
+ AND x.action=e.event_type AND x.actor=a.actor AND e.payload->>'tripId'=a.trip_id::text
+ AND e.payload->>'revision'=a.revision::text AND e.payload->>'waitS'=a.wait_s::text AND e.payload->>'seq'=a.seq::text)
+ OR EXISTS(SELECT FROM trip_execution x WHERE x.tenant_id=a.tenant_id AND x.trip_id=a.trip_id
+ AND x.trip_version<=a.trip_version AND x.seq>=a.seq))
+ OR EXISTS(SELECT FROM scheduled_stop p JOIN trip_stop s USING(tenant_id,trip_id,seq)
+ WHERE p.ends_at-p.service_at<>s.ends_at-s.service_at OR (s.kind='PICKUP'
+ AND (p.arrival_at,p.service_at,p.ends_at)<>(s.arrival_at,s.service_at,s.ends_at)))
+ OR EXISTS(SELECT FROM scheduled_stop s JOIN trip_execution x ON x.tenant_id=s.tenant_id AND x.trip_id=s.trip_id
+ AND x.seq=s.seq AND x.action='SERVICE' WHERE x.occurred_at<s.service_at)
+ THEN RAISE EXCEPTION 'trip schedule or service mismatch'; END IF;
+END $$;
 SELECT action,count(*) milestones FROM trip_execution GROUP BY action ORDER BY action;
 SELECT o.stage,sum(l.quantity) ordered,sum(coalesce(d.delivered,0)) delivered
  FROM order_line l JOIN sales_order o ON o.tenant_id=l.tenant_id AND o.id=l.order_id
