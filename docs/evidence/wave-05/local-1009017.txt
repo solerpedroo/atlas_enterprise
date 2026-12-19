@@ -1,0 +1,196 @@
+local-1009017 · pilha lite · extratos sanitizados
+scripts/maven spotless:apply e timeout 300 scripts/test-ledger
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.818 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+e115a47c66117885afd0b94e26bcc693150771394ab3701adc9e8c6a162b7a68  .local/atlas40.jar
+exit 0
+
+lint, testes unitários e build web isolado
+All matched files use Prettier code style!
+ Test Files  7 passed (7)
+      Tests  24 passed (24)
+✓ 2994 modules transformed.
+✓ built in 912ms
+exit 0
+
+npm --prefix apps/web run lint
+All matched files use Prettier code style!
+exit 0
+
+build de core e engine, migração, geração de contratos, lint, teste e build web, recriação e verificação da web, timeout 550 make doctor smoke lint test-unit test-contract test-integration
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.701 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+All matched files use Prettier code style!
+ Test Files  7 passed (7)
+      Tests  24 passed (24)
+✓ 2994 modules transformed.
+✓ built in 717ms
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+imagem web verificada por index.html
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (8.7s)
+  1 passed (9.9s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 27 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.471 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+80 passed in 5.37s
+ Test Files  8 passed (8)
+      Tests  26 passed (26)
+../../.local/core.json: OK
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.497 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+       761 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ BomPublished             |    171 |       171 |      171
+ CapacityChanged          |    387 |       387 |      387
+ CargoRequested           |     24 |        24 |       24
+ DemandRevised            |     79 |        79 |       79
+ DockPackageChecked       |     33 |        33 |       33
+ DockSlotCancelled        |     16 |        16 |       16
+ DockSlotOpened           |     68 |        68 |       68
+ DockVisitBooked          |     34 |        34 |       34
+ DockVisitInvalidated     |     32 |        32 |       32
+ FleetIntervalBooked      |     45 |        45 |       45
+ FleetIntervalCancelled   |      8 |         8 |        8
+ FleetRegistered          |     55 |        55 |       55
+ GoodsReceived            |    618 |       618 |      618
+ JobFailed                |     17 |        17 |       17
+ MachineCreated           |    120 |       120 |      120
+ MachineStopped           |     65 |        65 |       65
+ MaterialNeedReleased     |     33 |        33 |       33
+ MaterialRequested        |     72 |        72 |       72
+ OperationFinished        |     33 |        33 |       33
+ OperationPaused          |     33 |        33 |       33
+ OperationResumed         |     33 |        33 |       33
+ OperationStarted         |     33 |        33 |       33
+ OrderAllocationRequested |      8 |         8 |        8
+ OrderCancelled           |     53 |        53 |       53
+ OrderConfirmed           |    109 |       109 |      109
+ OrderCreated             |    109 |       109 |      109
+ PackageReopened          |     42 |        42 |       42
+ PackageSealed            |     63 |        63 |       63
+ PackageVoided            |     19 |        19 |       19
+ PickingRequested         |     95 |        95 |       95
+ PickStaged               |     68 |        68 |       68
+ PickWaveStarted          |     44 |        44 |       44
+ PlanComputed             |    257 |       257 |      257
+ ProductionApplied        |     22 |        22 |       22
+ ProductionApproved       |     31 |        31 |       31
+ ProductionCompleted      |     23 |        23 |       23
+ PurchaseApproved         |     79 |        79 |       79
+ PurchaseCancelled        |     15 |        15 |       15
+ PurchaseOrdered          |     60 |        60 |       60
+ PurchaseReceived         |     46 |        46 |       46
+ PurchaseRequested        |    105 |       105 |      105
+ PurchaseReturned         |     24 |        24 |       24
+ PutawayDecided           |     60 |        60 |       60
+ QualityFailed            |     13 |        13 |       13
+ QualityPassed            |     10 |        10 |       10
+ QualityScrapped          |      3 |         3 |        3
+ ReinspectionFailed       |      3 |         3 |        3
+ ReinspectionPassed       |      3 |         3 |        3
+ ReworkFinished           |      6 |         6 |        6
+ ReworkStarted            |      6 |         6 |        6
+ ScheduleRequested        |     83 |        83 |       83
+ ShortPickReported        |     21 |        21 |       21
+ StockMoved               |    407 |       407 |      407
+ StockReleased            |    385 |       385 |      385
+ StockReserved            |    427 |       427 |      427
+ SupplierDelayed          |      7 |         7 |        7
+ TransportLoadCancelled   |     13 |        13 |       13
+ TransportLoadDrafted     |     26 |        26 |       26
+ TransportLoadInvalidated |     11 |        11 |       11
+ WarehouseLayoutChanged   |    710 |       710 |      710
+ WorkOrderCancelled       |     10 |        10 |       10
+ WorkOrderCreated         |     91 |        91 |       91
+ WorkOrderReleased        |     42 |        42 |       42
+ WorkOrderRescheduled     |      3 |         3 |        3
+   state    | schedules | operations
+ INFEASIBLE |        17 |          0
+ SUCCEEDED  |        66 |        141
+ FAILED  |      13 |   13 |    13 |          52000 |           130000
+ PASSED  |      10 |  200 |     0 |         400000 |           100000
+DO
+ bins | occupied | mass_g  | volume_mm3
+  641 |      348 | 1537940 | 11537625000
+DO
+ action | decisions | units
+ ACCEPT |        30 |   120
+ REJECT |        20 |    80
+ RESET  |        10 |     0
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ PARTIAL   |   13 |    52 |               0 |           0
+ SUCCEEDED |   82 |   240 |          940400 |      814400
+DO
+   state   | tasks | transfers | units
+ CANCELLED |    78 |        58 |   312
+ STAGED    |    10 |        10 |    60
+   state    | shortages | missing
+ RECONCILED |        11 |      11
+ STALE      |        10 |      10
+DO
+  state   | packages | gross_g
+ REOPENED |       42 |   38520
+ SEALED   |        2 |    2520
+ VOID     |       19 |   23940
+DO
+  state  | visits | packages | verified
+ INVALID |     32 |       32 |       31
+ READY   |      2 |        2 |        2
+DO
+DO
+   state   | loads | units | claimed
+ CANCELLED |    13 |    13 |       0
+ DRAFT     |     2 |     2 |       2
+ INVALID   |    11 |    11 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |         16
+ SUCCEEDED |          8
+DO
+ state | route_runs
+DO
+ state | trips
+DO
+DO
+DO
+ action | milestones
+DO
+DO
+DO
+DO
+exit 0
