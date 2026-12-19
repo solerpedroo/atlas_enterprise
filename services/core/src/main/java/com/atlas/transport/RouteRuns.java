@@ -249,6 +249,7 @@ class RouteRuns {
     from fleet_resource v join fleet_resource d on v.tenant_id=d.tenant_id and v.site_id=d.site_id and v.vehicle_class=d.vehicle_class
     join fleet_calendar w on d.tenant_id=w.tenant_id and d.id=w.resource_id
     where v.tenant_id=? and v.site_id=? and v.id=? and d.id=? and w.id=? and v.version=? and d.version=?
+    and not exists(select from custody_hold h where h.tenant_id=v.tenant_id and (h.vehicle_id=v.id or h.driver_id=d.id))
     and not exists(select from open_incident b where b.tenant_id=v.tenant_id and b.vehicle_id=v.id and b.kind='BREAKDOWN')
     and v.kind='VEHICLE' and d.kind='DRIVER' and w.kind='SHIFT' and not w.cancelled for share of v,d
     """)
