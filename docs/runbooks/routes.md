@@ -74,3 +74,11 @@ Use slots distintos com período comum, da mesma base e serviço. Na prévia, WI
 Na Central da rede, selecione uma fábrica ou um CD com planta. Abra Ver armazém em 3D. O painel mostra a revisão, largura, profundidade e altura. Use Voltar à rede para recuperar a escala geral. Para endereços, itens ou movimentos, consulte Planta do armazém. O símbolo geográfico está centrado na unidade e orientado ao norte.
 
 Na execução com retorno obrigatório, a última entrega permite iniciar a volta. Aguarde o tempo do percurso desde o último recebimento para concluir. Na consulta de indicadores, o retorno soma distância total e vazia. O recorte de caminho do pedido encerra no destino. Ver [circuito com retorno](../evidence/wave-05/kit-return-1bc8e08.txt).
+
+## Revisar a viagem após a partida
+
+Em Transporte, selecione a base, Rotas e a viagem registrada. Em Horários da viagem, confira a próxima entrega pendente e o horário local. Informe a espera adicional em segundos e o motivo. Confira a previsão e aprove o novo horário. Expanda o histórico e confira a revisão. No portal, o início do serviço deve respeitar o novo horário. Em conflito, atualize a viagem e verifique se já houve chegada, outra aprovação ou mudança na agenda. Reproduza em clone limpo com `ATLAS_RETIME_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38183.
+
+## Encerrar com custódia
+
+O motorista relata a pane em trânsito. Se já houve chegada ou início de serviço, registre o resultado da tentativa antes de encerrar. Em Rotas, confira a viagem, o motivo, as sequências sem atendimento e a identificação de cada volume ainda sem comprovante. Se a decisão for definitiva, informe a justificativa, marque a autorização e encerre. O portal deve mostrar Custódia mantida. Verifique a pendência em Ocorrências e a indisponibilidade do veículo e do motorista em Frota. Não registre nova saída nem devolução para simular a recuperação. Use outro clone limpo com `ATLAS_FAILURE_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38185.
