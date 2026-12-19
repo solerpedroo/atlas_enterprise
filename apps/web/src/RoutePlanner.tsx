@@ -126,8 +126,8 @@ function Create({
         </button>
       </header>
       <p>
-        Rede rodoviária sintética micro. Selecione visitas sem carga reservada,
-        de um único serviço. O cálculo não bloqueia a frota.
+        Rede rodoviária sintética. Selecione visitas sem carga reservada, de um
+        único serviço. O cálculo não bloqueia a frota.
       </p>
       {error && <p role="alert">{error.message}</p>}
       {visits.isPending ? (
@@ -310,6 +310,7 @@ function Create({
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               save.mutate({
+                network: f.get("network") === "CAMPUS" ? "CAMPUS" : "MICRO",
                 siteId,
                 pairs,
                 deliveries: selected.map((v) => ({
@@ -325,6 +326,13 @@ function Create({
               });
             }}
           >
+            <label>
+              Rede do laboratório
+              <select name="network">
+                <option value="MICRO">Micro · regional</option>
+                <option value="CAMPUS">Campus · via interna</option>
+              </select>
+            </label>
             <label>
               Data local de entrega
               <input type="date" required name="day" />
