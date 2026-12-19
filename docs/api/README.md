@@ -114,3 +114,7 @@ O retorno identifica a etapa. Formato inválido retorna 400. Uma versão desatua
 - GET `/api/v1/transport/performance?siteId=UUID&days=7` fornece janela, viagens e serviço segundo a [ADR 048](../adr/048-transport-indicators.md). Intervalos entre 1 e 90 dias. Acesso da base para administração, transporte, planejamento e auditoria.
 - GET `/api/v1/transport/trips/{id}/expenses?siteId=UUID&page=0` lista até 50 lançamentos em ordem decrescente.
 - POST `/api/v1/transport/trips/{id}/expenses` exige transporte ou administração, organização, chave idempotente e corpo com siteId, category, document, amountCents e reason. Categorias FREIGHT, FUEL, TOLL, PARKING e OTHER. Use um documento como EXP-0001 por lançamento. Repetir a mesma chave e o mesmo corpo recupera o recibo. Outra chave para o mesmo documento resulta em 409.
+
+### Ocorrências de transporte
+
+GET `/api/v1/transport/incidents?siteId=UUID&resolved=false&page=0` consulta a fila da base ou as ocorrências resolvidas. O detalhe traz a última decisão, a revisão e a indicação de autoria. POST `/api/v1/transport/incidents/{id}/reviews` exige chave idempotente, organização, siteId, revision atual, decision, evidence e reason. Use PROPOSE para propor a liberação, APPROVE ou REJECT para decidir com outra conta autorizada. Consultar a [ADR 049](../adr/049-incident-review.md).
