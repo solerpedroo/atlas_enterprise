@@ -146,7 +146,9 @@ if (
     const panel = page.getByRole("region", { name: "Central da rede" });
     await panel.getByLabel("Viagem de FAB-01").selectOption(trip.id);
     const map = panel.getByTestId("network-map");
-    await expect(map).toHaveAttribute("data-legs", "1", { timeout: 15000 });
+    const withReturn = process.env.ATLAS_RETURN_GATE === "1";
+    const legs = withReturn ? "2" : "1";
+    await expect(map).toHaveAttribute("data-legs", legs, { timeout: 15000 });
     const side = panel.getByRole("complementary");
     await side.getByRole("button", { name: "Unidade", exact: true }).click();
     await map
@@ -155,7 +157,9 @@ if (
     await expect(side).toContainText("Última estimativa simulada");
     await expect(side).toContainText("Viagem " + trip.id.slice(0, 8));
     await expect(side).toContainText(
-      "Carga " + trip.loadId.slice(0, 8) + " · 0,12 km",
+      "Carga " +
+        trip.loadId.slice(0, 8) +
+        (withReturn ? " · 0,24 km" : " · 0,12 km"),
     );
     await expect(side).toContainText("Recebimento da carga");
     await panel.screenshot({ path: "../../.local/network-truck.png" });
@@ -170,11 +174,14 @@ if (
     await panel.screenshot({ path: "../../.local/network-order.png" });
     await side.getByLabel("Caminho do pedido").selectOption("");
     await expect(path).toHaveCount(0);
+    await expect(map).toHaveAttribute("data-legs", legs);
     console.log(
       "TWIN-01 KIT-A pedido ligado à visita, 2 volumes e 120 m até DEST-01, retorno à viagem completa.",
     );
     console.log(
-      "TWIN-01 KIT-A sobreposição de viagem e amostra simulada persistida, seleção do veículo exibe a viagem, 120 m, carga e relato.",
+      "TWIN-01 KIT-A sobreposição de viagem e amostra simulada persistida, seleção do veículo exibe a viagem, " +
+        (withReturn ? "240" : "120") +
+        " m, carga e relato.",
     );
   });
 }
