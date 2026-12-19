@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Let the Core finish while PostgreSQL and RabbitMQ are still reachable.
+set -euo pipefail
+runtime=podman
+if command -v docker >/dev/null; then runtime=docker; fi
+ids=$(scripts/compose ps -q)
+result=0
+if [[ -n $ids ]]; then
+  # podman-compose cannot filter ps by service. Scope inspection to this project.
+  containers=$("$runtime" inspect --format '{{.Id}} {{.Config.Image}}' $ids)
+  while read -r id image; do
+    case "$image" in
+      localhost/atlas-core:*)
+        scripts/compose stop -t 45 core || result=$?
+        status=$("$runtime" inspect --format '{{.State.ExitCode}}' "$id")
+        echo "Core · saída do contêiner $status antes de parar as dependências"
+        if [[ $status != 0 && $status != 143 ]]; then result=1; fi
+        ;;
+    esac
+  done <<< "$containers"
+fi
+scripts/compose down
+exit "$result"
