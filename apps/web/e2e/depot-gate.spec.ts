@@ -344,10 +344,19 @@ if (
     expect((await detail(b.siteId)).result).toEqual(data.result);
     const table = page.getByRole("region", { name: "Propostas de rota" });
     await expect(table.getByLabel("Execução de rota")).toHaveValue(runId);
-    const selector = table.getByLabel("Trajeto", { exact: true });
+    const selector = table.getByRole("combobox", {
+      name: "Trajeto",
+      exact: true,
+    });
     await expect(selector.locator("option")).toHaveCount(2);
+    await selector.selectOption({ label: "VEH-01 · DRV-01 · FAB-01" });
+    await expect(table).toContainText("53,2 km");
     await selector.selectOption({ label: "VEH-13 · DRV-13 · CD-01" });
     await expect(table).toContainText("Selecione CD-01");
+    await expect(table).toContainText("60,8 km");
+    await expect(table.getByTestId("route-map").locator("canvas")).toBeVisible({
+      timeout: 18000,
+    });
     await table.screenshot({ path: "../../.local/depots.png" });
     const regional = await browser.newPage();
     const auditor = client(request, await login(regional, "multi.demo"));
