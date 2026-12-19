@@ -13,9 +13,11 @@ setWorkerUrl(workerUrl);
 export default function RouteMap({
   scene,
   trip,
+  sample,
 }: {
   scene: RouteScene;
   trip: Trip;
+  sample?: { longitude?: number; latitude?: number };
 }) {
   const container = useRef<HTMLDivElement>(null);
   const instance = useRef<RoadMap | null>(null);
@@ -50,7 +52,7 @@ export default function RouteMap({
           ],
         },
         bounds,
-        fitBoundsOptions: { padding: 65, maxZoom: 12 },
+        fitBoundsOptions: { padding: 65, maxZoom: 17 },
         attributionControl: false,
         scrollZoom: false,
         renderWorldCopies: false,
@@ -139,11 +141,27 @@ export default function RouteMap({
       map.remove();
     };
   }, [scene, trip, unavailable]);
+  const lon = sample?.longitude,
+    lat = sample?.latitude;
+  useEffect(() => {
+    if (!instance.current || lon == null || lat == null) return;
+    const element = document.createElement("span");
+    element.setAttribute("role", "img");
+    element.setAttribute("aria-label", "Posição simulada");
+    element.className = "simulated-sample";
+    const marker = new Marker({ element })
+      .setLngLat([lon, lat])
+      .addTo(instance.current);
+    return () => {
+      marker.remove();
+    };
+  }, [scene, trip, lon, lat, unavailable]);
   const point = selected ? scene.locate(selected) : undefined;
   return (
     <>
       <div className="route-legend">
-        Vias sintéticas · Trajeto planejado em turquesa · Sem telemetria
+        Vias sintéticas · Trajeto planejado em turquesa ·{" "}
+        {sample ? "Posição simulada em amarelo" : "Sem telemetria"}
         {point && (
           <strong>
             {selected} · {point.join(", ")} (lon, lat)
@@ -187,7 +205,7 @@ export default function RouteMap({
                 );
                 instance.current?.fitBounds(bounds, {
                   padding: 65,
-                  maxZoom: 12,
+                  maxZoom: 17,
                   bearing: 0,
                   pitch: 0,
                 });
