@@ -92,7 +92,8 @@ class Trips {
       TripSummary trip,
       List<TripStop> stops,
       List<DriverPortal.DriverNote> reports,
-      TripExecution.Execution execution) {}
+      TripExecution.Execution execution,
+      DispatchWindow dispatchWindow) {}
 
   record Pair(UUID vehicleId, String vehicleCode, UUID driverId, String driverCode) {}
 
@@ -140,8 +141,15 @@ class Trips {
       @RequestParam UUID siteId,
       @PathVariable UUID id) {
     access.require(jwt, tenant, siteId, false);
+    var summary = find(tenant, siteId, id);
+    var stops =
+        db.sql(
+                "select max(ends_at) from trip_stop where tenant_id=? and trip_id=? and kind='PICKUP'")
+            .params(tenant, id)
+            .query(Instant.class)
+            .single();
     return new TripDetail(
-        find(tenant, siteId, id),
+        summary,
         db.sql(
                 """
  select seq,visit_id,kind,site_code,arrival_at,service_at,ends_at,state from trip_stop
@@ -151,7 +159,23 @@ class Trips {
             .query(TripStop.class)
             .list(),
         DriverPortal.notes(db, tenant, id),
-        execution.read(tenant, id));
+        execution.read(tenant, id),
+        dispatchWindow(tenant, summary.loadId, summary.startsAt, stops));
+  }
+
+  private DispatchWindow dispatchWindow(
+      UUID tenant, UUID load, Instant departure, Instant finalPickup) {
+    var slots =
+        db.sql(
+                """
+     select distinct w.starts_at,w.ends_at from transport_load_unit u join dock_visit v
+     on v.tenant_id=u.tenant_id and v.id=u.visit_id join dock_slot w on w.tenant_id=v.tenant_id and w.id=v.slot_id
+     where u.tenant_id=? and u.load_id=?
+     """)
+            .params(tenant, load)
+            .query(DispatchWindow.class)
+            .list();
+    return DispatchWindow.common(slots).intersect(new DispatchWindow(departure, finalPickup));
   }
 
   private static ResponseStatusException conflict() {
@@ -292,7 +316,17 @@ class Trips {
               .single();
       if (count != manifest.size()) throw conflict();
       TripBinding.verify(trip, manifest, packing.destinations());
-      return new Checked(pair, route.run().origin(), trip);
+      var origin = route.run().origin();
+      var last =
+          trip.visits().stream()
+              .filter(v -> v.kind().equals("PICKUP"))
+              .mapToLong(v -> v.endS())
+              .max()
+              .orElseThrow();
+      if (!dispatchWindow(
+              tenant, r.loadId, origin.plusSeconds(trip.departureS()), origin.plusSeconds(last))
+          .feasible()) throw conflict();
+      return new Checked(pair, origin, trip);
     } catch (JsonProcessingException | IllegalArgumentException ex) {
       throw conflict();
     }
