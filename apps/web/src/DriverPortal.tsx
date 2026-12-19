@@ -20,7 +20,7 @@ const when = (time: string, zone: string) =>
   new Date(time).toLocaleString("pt-BR", {
     timeZone: zone,
     dateStyle: "short",
-    timeStyle: "short",
+    timeStyle: "medium",
   });
 export function DriverNotes({
   notes,
@@ -108,7 +108,8 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
           <div>
             <small>Carga</small>
             <b>
-              {trip.packages} vol. · {trip.grossG! / 1000} kg
+              {trip.packages} vol. ·{" "}
+              {(trip.grossG! / 1000).toLocaleString("pt-BR")} kg
             </b>
           </div>
           <div>
@@ -292,8 +293,10 @@ export default function DriverPortal({ tenant }: { tenant: string }) {
                 >
                   {list.data.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.vehicle} · {when(t.startsAt, t.zone)} ·{" "}
-                      {t.id.slice(0, 8)}
+                      {t.vehicle} · {t.id.slice(0, 8)} ·{" "}
+                      {new Date(t.startsAt).toLocaleDateString("pt-BR", {
+                        timeZone: t.zone,
+                      })}
                     </option>
                   ))}
                 </select>
