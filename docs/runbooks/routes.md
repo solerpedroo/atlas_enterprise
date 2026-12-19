@@ -8,6 +8,12 @@
 
 Para reproduzir em clone limpo, sem .env nem .local, use `ATLAS_ROUTE_GATE=1 ATLAS_CARGO_GATE=1 timeout 1200 scripts/accept-warehouse` com a porta 38180 disponível. O teste usa apenas dados sintéticos. [Mapa verificado](../evidence/wave-05/map-dee4995.png).
 
+## Planejar a partir da fábrica e do CD
+
+Escolha FAB-01 na base da frota e marque Incluir CD-01 em Rotas. Selecione pelo menos uma visita e uma dupla por unidade, do mesmo serviço. A lista de motoristas acompanha a base e a classe do veículo. Confira o depósito de cada trajeto no seletor e os trechos de retorno. Para vincular a carga do CD, abra a proposta na base CD-01. A proposta conjunta só aparece para quem pode consultar ambas as unidades.
+
+Execute `timeout 900 scripts/accept-depots` em clone limpo com a porta 38184 livre. O ensaio usa pedidos próprios, duas docas, um auditor com acesso parcial e uma reinicialização. O banco isolado é preservado.
+
 ## Revisar e reservar a frota
 
 1. Após calcular a rota, anote a execução, a alternativa, o veículo, as visitas e a sequência de destinos. Em Cargas, consolide as visitas daquele veículo e calcule o arranjo na mesma sequência de descarga.
