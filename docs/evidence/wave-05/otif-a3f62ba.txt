@@ -1,0 +1,8 @@
+a3f62ba · PostGIS isolado via Testcontainers · extrato sanitizado
+timeout 150 scripts/maven spotless:apply && timeout 380 scripts/test-ledger
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.007 s -- in com.atlas.transport.TransportPerformanceIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
