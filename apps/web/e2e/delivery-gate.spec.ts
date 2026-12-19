@@ -5,6 +5,7 @@ import { login } from "./login";
 import type { components } from "../src/schema";
 type M = components["schemas"];
 type Row<K extends keyof M> = Required<M[K]>;
+const retime = process.env.ATLAS_RETIME_GATE === "1";
 const saved = () =>
   JSON.parse(readFileSync("../../.local/kit-dispatch.json", "utf8")) as {
     trip: { trip: Row<"TripSummary">; stops: Row<"TripStop">[] };
@@ -21,7 +22,7 @@ if (
     request,
     browser,
   }) => {
-    test.setTimeout(145000);
+    test.setTimeout(retime ? 205000 : 145000);
     const {
       trip: { trip, stops },
       state,
@@ -92,6 +93,77 @@ if (
     expect(Date.parse(stops[1]!.arrivalAt) - Date.parse(stops[0]!.endsAt)).toBe(
       24000,
     );
+    let serviceAfter = 0;
+    if (retime) {
+      const desk = await browser.newPage();
+      const transport = client(request, await login(desk, "transporte.demo"));
+      const schedule = "transport/trips/" + trip.id + "/schedule";
+      const change = {
+        siteId: state.siteId,
+        tripVersion: 4,
+        revision: 0,
+        seq: 2,
+        waitS: 120,
+        reason: "Aguardar abertura do recebimento",
+      };
+      expect((await driver.post(schedule, change)).status()).toBe(403);
+      expect(
+        (await transport.post(schedule, { ...change, seq: 1 })).status(),
+      ).toBe(409);
+      expect(
+        (await transport.post(schedule, { ...change, waitS: 0 })).status(),
+      ).toBe(400);
+      expect(
+        (await transport.post(schedule, { ...change, waitS: 18000 })).status(),
+      ).toBe(409);
+      expect(
+        (
+          await transport.post(schedule, { ...change, tripVersion: 3 })
+        ).status(),
+      ).toBe(409);
+      await desk
+        .getByRole("button", { name: "Transporte", exact: true })
+        .click();
+      await desk.getByLabel("Base da frota").selectOption(state.siteId);
+      await desk.getByRole("button", { name: "Rotas", exact: true }).click();
+      await desk.getByLabel("Viagem registrada").selectOption(trip.id);
+      const panel = desk.getByRole("region", {
+        name: "Replanejamento da viagem",
+      });
+      const service = Date.parse(stops[1]!.serviceAt);
+      change.waitS = Math.ceil((Date.now() + 38000 - service) / 1000);
+      serviceAfter = service + change.waitS * 1000;
+      await panel.getByLabel("Espera adicional (s)").fill(String(change.waitS));
+      await panel.getByLabel("Motivo do replanejamento").fill(change.reason);
+      const pending = desk.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" && r.url().endsWith("/" + schedule),
+      );
+      await panel.getByRole("button", { name: "Aprovar novo horário" }).click();
+      const response = await pending;
+      expect(response.status(), await response.text()).toBe(200);
+      const key = (await response.request().headerValue("idempotency-key"))!;
+      expect(await transport.create(schedule, change, key)).toBe(
+        (await response.json()).id,
+      );
+      expect((await transport.post(schedule, change)).status()).toBe(409);
+      await panel.getByText("Histórico de horários").click();
+      await expect(panel).toContainText(change.reason);
+      await panel.screenshot({ path: "../../.local/schedule42.png" });
+      const revised = await read();
+      expect(revised.stops[0]).toEqual(departed.stops[0]);
+      expect(Date.parse(revised.stops[1]!.serviceAt!)).toBe(serviceAfter);
+      expect(Date.parse(revised.trip.endsAt!)).toBe(
+        Date.parse(trip.endsAt) + change.waitS * 1000,
+      );
+      expect(revised.execution.history).toEqual(departed.execution.history);
+      await desk.close();
+      console.log(
+        "TMS-04 revisão 1, coleta congelada, espera",
+        change.waitS,
+        "s, viagem e horários atualizados. Reenvio 200, versão antiga 409, parada executada 409, turno excedido 409, motorista 403.",
+      );
+    }
     await waitUntil(
       Date.parse(departed.execution.history![0]!.occurredAt!) + 24000,
     );
@@ -110,6 +182,14 @@ if (
       "Registrar chegada",
       "Destinatário retornou ao ponto de entrega",
     );
+    if (retime) {
+      expect(
+        (
+          await driver.post(step, { ...arrival, version: 7, action: "SERVICE" })
+        ).status(),
+      ).toBe(409);
+      await waitUntil(serviceAfter);
+    }
     await perform("Iniciar atendimento");
     const first = (await read()).execution;
     const units = first.parcels!.map((u) => u.unitId!);
@@ -236,6 +316,34 @@ if (
       await api.get("transport/trips/" + trip.id + "?siteId=" + state.siteId)
     ).json()) as Row<"TripDetail">;
     expect(detail.trip.state).toBe("COMPLETED");
+    if (retime) {
+      const url = "transport/trips/" + trip.id + "/schedule";
+      const history = (await (
+        await api.get(url + "?siteId=" + state.siteId)
+      ).json()) as Row<"ScheduleRevision">[];
+      expect(history).toHaveLength(1);
+      expect(history[0]).toMatchObject({
+        revision: 1,
+        tripVersion: 4,
+        seq: 2,
+        endsAt: detail.trip.endsAt,
+      });
+      expect(
+        (
+          await api.post(url, {
+            siteId: state.siteId,
+            tripVersion: 11,
+            revision: 1,
+            seq: 2,
+            waitS: 90,
+            reason: "Viagem já concluída",
+          })
+        ).status(),
+      ).toBe(409);
+      console.log(
+        "TMS-04 horário mantido após reinício e alteração da viagem concluída recusada.",
+      );
+    }
     expect(detail.stops.map((s) => s.state)).toEqual([
       "DELIVERED",
       "DELIVERED",
