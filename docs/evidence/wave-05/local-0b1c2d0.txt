@@ -1,0 +1,60 @@
+local-0b1c2d0 · pilha lite · extratos sanitizados
+timeout 140 scripts/browser -g NET-01 e NET-02, IAM-03, INV-05 ou INV-03
+  ✓  1 e2e/inventory.spec.ts:243:1 › INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro papel (2.8s)
+  ✓  2 e2e/inventory.spec.ts:492:1 › INV-03 | receber, inspecionar e transferir pelo navegador (2.0s)
+  ✓  3 e2e/network.spec.ts:6:1 › NET-01 e NET-02 | calendário, parceiros, versões e isolamento da rede (2.6s)
+  ✓  4 e2e/permissions.spec.ts:6:1 › IAM-03 | delegação limitada, revogação e troca de contexto (20.5s)
+  4 passed (29.0s)
+exit 0
+
+scripts/maven spotless:apply e timeout 280 scripts/test-ledger até V37
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.144 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+scripts/maven spotless:apply package
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.527 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+b04e8215d50701596d18c74d1a6172b741ade01c0d4b461fff5cd98c261a1e87  .local/atlas38.jar
+exit 0
+
+npm run lint, npm test e npm run build com saída separada
+All matched files use Prettier code style!
+ Test Files  6 passed (6)
+      Tests  22 passed (22)
+✓ 2988 modules transformed.
+✓ built in 2.62s
+exit 0
+
+Empacotamento V38, make migrate, scripts/contracts generate, lint, testes, build, recriação web, make doctor smoke
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.455 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+All matched files use Prettier code style!
+ Test Files  6 passed (6)
+      Tests  22 passed (22)
+✓ 2988 modules transformed.
+✓ built in 1.02s
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+imagem web verificada por index.html
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (4.3s)
+  1 passed (5.5s)
+exit 0
