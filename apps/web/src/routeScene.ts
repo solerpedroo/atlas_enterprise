@@ -9,6 +9,8 @@ const vehicle = z.object({
   driverId: code,
   depot: code,
   returnToDepot: z.boolean(),
+  payloadG: pos,
+  volumeMm3: pos,
   fixedCents: n,
   kmCents: n,
   hourCents: n,
@@ -77,7 +79,14 @@ const detail = z.object({
       timeLimitMs: pos,
       vehicles: z.array(vehicle).max(32),
       shipments: z
-        .array(z.object({ id: code, massG: pos, volumeMm3: pos }))
+        .array(
+          z.object({
+            id: code,
+            massG: pos,
+            volumeMm3: pos,
+            dropoff: z.object({ window: z.object({ endS: n }) }),
+          }),
+        )
         .max(64),
     }),
   }),
@@ -205,6 +214,7 @@ export function routeScene(raw: unknown, id: string, site: string) {
   return {
     run,
     graph: input.graph,
+    problem: input.problem,
     closed,
     locate,
     solution,
