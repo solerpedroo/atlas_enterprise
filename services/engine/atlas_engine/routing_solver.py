@@ -230,7 +230,7 @@ def baseline(problem: RoutingProblem, roads: RoadMatrix, deadline: int) -> Plan:
     unassigned: list[Unassigned] = []
     for shipment in pending:
         _check(deadline)
-        best: tuple[int, int, str] | None = None
+        best: tuple[int, int, int, int, str] | None = None
         chosen: Trip | None = None
         pair: list[tuple[Shipment, Literal["PICKUP", "DROPOFF"]]] = [
             (shipment, "PICKUP"),
@@ -248,6 +248,9 @@ def baseline(problem: RoutingProblem, roads: RoadMatrix, deadline: int) -> Plan:
             score = (
                 trip.lateCents - (old.lateCents if old else 0),
                 trip.costCents - (old.costCents if old else 0),
+                # Preserve larger vans when both delay and cost are identical.
+                vehicle.payloadG,
+                vehicle.volumeMm3,
                 vehicle.id,
             )
             if best is None or score < best:
