@@ -85,7 +85,8 @@ class Trips {
       Instant endsAt,
       String state) {}
 
-  record TripDetail(TripSummary trip, List<TripStop> stops) {}
+  record TripDetail(
+      TripSummary trip, List<TripStop> stops, List<DriverPortal.DriverNote> reports) {}
 
   record Pair(UUID vehicleId, String vehicleCode, UUID driverId, String driverCode) {}
 
@@ -138,7 +139,8 @@ class Trips {
  """)
             .params(tenant, id)
             .query(TripStop.class)
-            .list());
+            .list(),
+        DriverPortal.notes(db, tenant, id));
   }
 
   private static ResponseStatusException conflict() {
