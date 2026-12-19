@@ -24,9 +24,7 @@ test("IAM-03 | delegação limitada, revogação e troca de contexto", async ({
   };
   const before = await list();
   const endpoint = "permissions/" + before.subject;
-  const sites = (await (await admin.get("sites")).json()) as Required<
-    Model["Site"]
-  >[];
+  const sites = await admin.sites();
   const fab = sites.find((s) => s.code === "FAB-01")!;
   const body = {
     role: "WAREHOUSE",
