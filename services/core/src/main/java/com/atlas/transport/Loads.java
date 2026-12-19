@@ -176,7 +176,12 @@ class Loads {
             .query(Equipment.class)
             .optional()
             .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
-    if (vehicle.version != r.vehicleVersion) throw new ResponseStatusException(CONFLICT);
+    if (vehicle.version != r.vehicleVersion
+        || db.sql(
+                "select exists(select from driver_report where tenant_id=? and vehicle_id=? and kind='BREAKDOWN')")
+            .params(tenant, r.vehicleId)
+            .query(Boolean.class)
+            .single()) throw new ResponseStatusException(CONFLICT);
     if (lock) {
       // Lock in stable order, then read eligibility again under READ COMMITTED.
       var locked =
