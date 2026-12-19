@@ -1,3 +1,4 @@
+import TripExpenses from "./TripExpenses";
 import TripTelemetry from "./TripTelemetry";
 import { TripProgress, stopStatus } from "./TripProgress";
 import { DriverNotes } from "./DriverPortal";
@@ -326,6 +327,9 @@ function Review({
         <TripProgress execution={detail.data.execution} zone={zone} />
       )}
       {detail.data && <DriverNotes notes={detail.data.reports} zone={zone} />}
+      {trip.state === "COMPLETED" && (
+        <TripExpenses trip={trip} tenant={tenant} zone={zone} write={write} />
+      )}
       {["IN_TRANSIT", "COMPLETED"].includes(trip.state) && (
         <TripTelemetry trip={trip} tenant={tenant} zone={zone} write={write} />
       )}
