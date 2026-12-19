@@ -64,3 +64,47 @@ export function networkScene(
   return { nodes, links };
 }
 export type NetworkScene = ReturnType<typeof networkScene>;
+
+// A local, north-aligned schematic centred on the site's registered position.
+// No cadastral polygon or building orientation is inferred from the site pin.
+export function warehouseShape(site: Site, layout: M["WarehouseLayout"]) {
+  if (layout.siteId !== site.id || !["DC", "FACTORY"].includes(site.kind))
+    throw Error("Planta incompatível com a unidade selecionada.");
+  if (!layout.floor) return null;
+  const { widthMm, depthMm, heightMm, revision } = layout.floor;
+  const valid = (x: number | undefined, max: number): x is number =>
+    x !== undefined && Number.isSafeInteger(x) && x > 0 && x <= max;
+  if (
+    !valid(widthMm, 200000) ||
+    !valid(depthMm, 200000) ||
+    !valid(heightMm, 30000) ||
+    !valid(revision, 2147483647)
+  )
+    throw Error("Dimensões ou revisão de planta inválidas.");
+  const [lon, lat] = position(site);
+  const metersPerDegree = (6371008.8 * Math.PI) / 180;
+  const dx =
+    widthMm / 2000 / (metersPerDegree * Math.cos((lat * Math.PI) / 180));
+  const dy = depthMm / 2000 / metersPerDegree;
+  if (Math.abs(lat) + dy > 85.051129 || Math.abs(lon) + dx > 180)
+    throw Error("Planta ultrapassa os limites do mapa.");
+  const ring: Point[] = [
+    [lon - dx, lat - dy],
+    [lon + dx, lat - dy],
+    [lon + dx, lat + dy],
+    [lon - dx, lat + dy],
+    [lon - dx, lat - dy],
+  ];
+  return {
+    type: "Feature" as const,
+    properties: {
+      siteId: site.id,
+      revision,
+      width: widthMm / 1000,
+      depth: depthMm / 1000,
+      height: heightMm / 1000,
+    },
+    geometry: { type: "Polygon" as const, coordinates: [ring] },
+  };
+}
+export type WarehouseShape = NonNullable<ReturnType<typeof warehouseShape>>;
