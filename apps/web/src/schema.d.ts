@@ -1364,6 +1364,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["transportIndicators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/routes": {
         parameters: {
             query?: never;
@@ -1470,6 +1486,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["dispatchTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/trips/{id}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tripExpenses"];
+        put?: never;
+        post: operations["postTripExpense"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2605,6 +2637,16 @@ export interface components {
             history?: components["schemas"]["Milestone"][];
             parcels?: components["schemas"]["Parcel"][];
         };
+        ExpenseCommand: {
+            /** Format: int64 */
+            amountCents?: number;
+            /** @enum {string} */
+            category: "FREIGHT" | "FUEL" | "TOLL" | "PARKING" | "OTHER";
+            document: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
         ExportPage: {
             /** Format: int32 */
             page: number;
@@ -2811,6 +2853,36 @@ export interface components {
             state?: string;
             /** Format: int64 */
             totalG?: number;
+        };
+        JourneyTotals: {
+            /** Format: int64 */
+            amountCents?: number;
+            /** Format: int64 */
+            capacityMm3?: number;
+            /** Format: int64 */
+            deliveries?: number;
+            /** Format: int64 */
+            documents?: number;
+            /** Format: int64 */
+            emptyMeters?: number;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: int64 */
+            journeys?: number;
+            /** Format: int64 */
+            late?: number;
+            /** Format: int64 */
+            meters?: number;
+            /** Format: int64 */
+            missing?: number;
+            /** Format: int64 */
+            payloadG?: number;
+            /** Format: int64 */
+            reportedDeliveries?: number;
+            /** Format: int64 */
+            reportedJourneys?: number;
+            /** Format: int64 */
+            volumeMm3?: number;
         };
         Junction: {
             code?: string;
@@ -3375,6 +3447,17 @@ export interface components {
             name?: string;
             /** Format: uuid */
             siteId?: string;
+        };
+        PerformancePeriod: {
+            /** Format: date-time */
+            asOf?: string;
+            /** Format: date */
+            firstDay?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date */
+            today?: string;
+            zone?: string;
         };
         PickCommand: {
             /** Format: int32 */
@@ -4301,6 +4384,22 @@ export interface components {
             /** Format: int32 */
             tardinessS?: number;
         };
+        ServiceTotals: {
+            /** Format: int64 */
+            available?: number;
+            /** Format: int64 */
+            due?: number;
+            /** Format: int64 */
+            failures?: number;
+            /** Format: int64 */
+            onTime?: number;
+            /** Format: int64 */
+            overdue?: number;
+            /** Format: int64 */
+            partial?: number;
+            /** Format: int64 */
+            vehicles?: number;
+        };
         Session: {
             /** Format: int64 */
             counted?: number;
@@ -4684,6 +4783,11 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        TransportIndicators: {
+            journeys?: components["schemas"]["JourneyTotals"];
+            period?: components["schemas"]["PerformancePeriod"];
+            service?: components["schemas"]["ServiceTotals"];
+        };
         TripDecision: {
             reason: string;
             /** Format: uuid */
@@ -4696,6 +4800,20 @@ export interface components {
             reports?: components["schemas"]["DriverNote"][];
             stops?: components["schemas"]["TripStop"][];
             trip?: components["schemas"]["TripSummary"];
+        };
+        TripExpense: {
+            /** Format: int64 */
+            amountCents?: number;
+            category?: string;
+            currency?: string;
+            document?: string;
+            /** Format: uuid */
+            id?: string;
+            reason?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            /** Format: uuid */
+            tripId?: string;
         };
         TripStop: {
             /** Format: date-time */
@@ -7656,6 +7774,31 @@ export interface operations {
             };
         };
     };
+    transportIndicators: {
+        parameters: {
+            query: {
+                siteId: string;
+                days?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TransportIndicators"];
+                };
+            };
+        };
+    };
     routeHistory: {
         parameters: {
             query: {
@@ -7885,6 +8028,62 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TripDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    tripExpenses: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TripExpense"][];
+                };
+            };
+        };
+    };
+    postTripExpense: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseCommand"];
             };
         };
         responses: {
