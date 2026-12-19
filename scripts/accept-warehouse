@@ -5,7 +5,11 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
-if [[ ${ATLAS_DRIVER_GATE:-0} == 1 ]]; then export ATLAS_DISPATCH_GATE=1; fi
+if [[ ${ATLAS_DRIVER_GATE:-0} == 1 && ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
+ echo "Use clones separados para a falha bloqueante e a entrega" >&2
+ exit 2
+fi
+if [[ ${ATLAS_DRIVER_GATE:-0} == 1 || ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then export ATLAS_DISPATCH_GATE=1; fi
 if [[ ${ATLAS_TRIP_GATE:-0} == 1 || ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
  export ATLAS_ROUTE_GATE=1 ATLAS_CARGO_GATE=1
 fi
@@ -14,7 +18,9 @@ export COMPOSE_PROJECT_NAME=atlas_test_factory_wh_${rev}_$(python3 -c 'import se
 export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1
 echo "Armazém $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
 scripts/bootstrap
-sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=38180/' .env
+port=38180
+if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then port=38181; fi
+sed -i "s/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=$port/" .env
 make doctor bootstrap
 trap 'scripts/compose down' EXIT
 make up
@@ -54,6 +60,14 @@ if [[ ${ATLAS_DRIVER_GATE:-0} == 1 ]]; then
  scripts/compose down
  make up
  scripts/browser -g 'Motorista KIT persistido'
+ scripts/integration
+fi
+if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
+ scripts/browser -g 'Entrega KIT integrada'
+ scripts/integration
+ scripts/compose down
+ make up
+ scripts/browser -g 'Entrega KIT persistida'
  scripts/integration
 fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
