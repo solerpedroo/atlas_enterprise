@@ -28,7 +28,7 @@ class RouteRuns {
   private final ObjectMapper json;
   private final Journal journal;
   private final TransportAccess access;
-  private final RoadGraph graph;
+  private final RoadGraph micro, campus;
 
   RouteRuns(JdbcClient db, ObjectMapper json, Journal journal, TransportAccess access)
       throws IOException {
@@ -37,7 +37,10 @@ class RouteRuns {
     this.journal = journal;
     this.access = access;
     try (var file = new ClassPathResource("road-graph/micro.json").getInputStream()) {
-      graph = json.readValue(file, RoadGraph.class);
+      micro = json.readValue(file, RoadGraph.class);
+    }
+    try (var file = new ClassPathResource("road-graph/campus.json").getInputStream()) {
+      campus = json.readValue(file, RoadGraph.class);
     }
   }
 
@@ -59,7 +62,13 @@ class RouteRuns {
   record RoadClosure(
       @NotBlank @Size(max = 64) String source, @NotBlank @Size(max = 64) String target) {}
 
+  enum Network {
+    MICRO,
+    CAMPUS
+  }
+
   record RouteCommand(
+      Network network,
       @NotNull UUID siteId,
       @NotEmpty @Size(max = 32) List<@NotNull @Valid RoutePair> pairs,
       @NotEmpty @Size(max = 64) List<@NotNull @Valid DeliveryWindow> deliveries,
@@ -184,7 +193,7 @@ class RouteRuns {
     if (!valid) throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
   }
 
-  private void locate(String code, double lon, double lat) {
+  private static void locate(RoadGraph graph, String code, double lon, double lat) {
     require(
         graph.nodes().stream()
             .anyMatch(
@@ -261,7 +270,8 @@ class RouteRuns {
       DeliveryWindow d,
       List<Fleet> fleet,
       RouteCalendar calendar,
-      Set<String> modes) {
+      Set<String> modes,
+      RoadGraph graph) {
     var destination =
         db.sql(
                 """
@@ -274,7 +284,7 @@ class RouteRuns {
             .query(Destination.class)
             .optional()
             .orElseThrow(() -> new ResponseStatusException(CONFLICT));
-    locate(destination.code, destination.lon, destination.lat);
+    locate(graph, destination.code, destination.lon, destination.lat);
     modes.add(destination.mode);
     require(modes.size() == 1 && !d.deliveryDay.isAfter(destination.promisedOn));
     var units =
@@ -331,7 +341,8 @@ class RouteRuns {
             .query(Position.class)
             .optional()
             .orElseThrow(() -> new ResponseStatusException(CONFLICT));
-    locate(base.code, base.lon, base.lat);
+    var graph = r.network == Network.CAMPUS ? campus : micro;
+    locate(graph, base.code, base.lon, base.lat);
     require(
         r.pairs.stream().map(RoutePair::vehicleId).distinct().count() == r.pairs.size()
             && r.pairs.stream().map(RoutePair::driverId).distinct().count() == r.pairs.size());
@@ -351,7 +362,7 @@ class RouteRuns {
     Set<String> modes = new HashSet<>();
     var shipments =
         r.deliveries.stream()
-            .map(d -> shipment(tenant, r.siteId, base.code, d, fleet, calendar, modes))
+            .map(d -> shipment(tenant, r.siteId, base.code, d, fleet, calendar, modes, graph))
             .toList();
     var closed = r.closed.stream().map(c -> List.of(c.source, c.target)).distinct().toList();
     require(
