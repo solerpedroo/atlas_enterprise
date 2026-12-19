@@ -325,7 +325,7 @@ class Fleet {
   // Reject timestamps that would be rounded at a PostgreSQL interval boundary.
   private static final Instant END_OF_RANGE = Instant.parse("+10000-01-01T00:00:00Z");
 
-  private static boolean validTime(Instant time) {
+  static boolean validTime(Instant time) {
     return time.getNano() % 1000 == 0
         && !time.isBefore(Instant.EPOCH)
         && time.isBefore(END_OF_RANGE);
