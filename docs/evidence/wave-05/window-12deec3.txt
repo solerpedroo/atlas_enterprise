@@ -1,0 +1,28 @@
+window-12deec3 · pilha lite · extratos sanitizados
+scripts/maven spotless:apply package
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.306 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+f8cf142d72ea35910f8dbd93258eeb07844106d46cbb3aaebf355a2b3610e984  .local/window.jar
+exit 0
+
+npm run lint, npm test e npm run build em diretório alternativo
+All matched files use Prettier code style!
+ Test Files  8 passed (8)
+      Tests  26 passed (26)
+✓ 2998 modules transformed.
+✓ built in 753ms
+exit 0
+
+timeout 175 scripts/browser -g "MFG-03 MFG-04" com saída separada
+  ✓  1 e2e/execution.spec.ts:7:1 › MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção (26.7s)
+  1 passed (27.4s)
+exit 0
+
+timeout 150 scripts/browser -g "PUR-01 a PUR-03|PUR-02" com saída separada
+  ✓  1 e2e/purchases.spec.ts:13:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.4s)
+  ✓  2 e2e/purchases.spec.ts:209:1 › PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interface (3.3s)
+  2 passed (5.5s)
+exit 0
