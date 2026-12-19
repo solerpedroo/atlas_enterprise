@@ -82,3 +82,9 @@ Em Transporte, selecione a base, Rotas e a viagem registrada. Em Horários da vi
 ## Encerrar com custódia
 
 O motorista relata a pane em trânsito. Se já houve chegada ou início de serviço, registre o resultado da tentativa antes de encerrar. Em Rotas, confira a viagem, o motivo, as sequências sem atendimento e a identificação de cada volume ainda sem comprovante. Se a decisão for definitiva, informe a justificativa, marque a autorização e encerre. O portal deve mostrar Custódia mantida. Verifique a pendência em Ocorrências e a indisponibilidade do veículo e do motorista em Frota. Não registre nova saída nem devolução para simular a recuperação. Use outro clone limpo com `ATLAS_FAILURE_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38185.
+
+## Reservar socorro para pane em trânsito
+
+Após o encerramento por falha com custódia, abra Ocorrências na base da viagem e expanda Equipe de socorro. Indique início e fim futuros no fuso mostrado nos campos. Confira a classe, a capacidade, a temperatura e o turno de outro motorista. Selecione a dupla, justifique e proponha. Outro operador verifica a janela no fuso da base e decide. A aprovação repete as verificações de disponibilidade. Se houver conflito, verifique a agenda. Recuse a proposta inviável antes de apresentar outra.
+
+Confira a reserva na consulta de frota para o intervalo. A pane deve continuar aberta e os volumes permanecem com o responsável original. O fluxo ainda não autoriza partida ou transferência. A opção de teste em clone novo é `ATLAS_RESCUE_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38185, exclusiva com a variante de falha.
