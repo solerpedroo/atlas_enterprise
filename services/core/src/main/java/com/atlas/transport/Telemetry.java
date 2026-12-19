@@ -132,8 +132,7 @@ class Telemetry {
                   .orElseThrow(() -> new ResponseStatusException(CONFLICT));
           GraphPosition point;
           try {
-            var route = routes.routeDetail(jwt, tenant, run, c.siteId);
-            RouteValidation.verify(route.input(), route.result());
+            var route = routes.routeDetail(jwt, tenant, c.siteId, run);
             var path =
                 route.result().geometry().stream()
                     .filter(
