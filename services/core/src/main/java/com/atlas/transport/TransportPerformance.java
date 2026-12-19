@@ -193,9 +193,13 @@ class TransportPerformance {
             .query(JourneyTotals.class)
             .single();
     if (totals.missing > 0) throw new ResponseStatusException(CONFLICT);
-    var service =
-        db.sql(
-                """
+    return new TransportIndicators(period, totals, serviceTotals(db, tenant, siteId, period));
+  }
+
+  static ServiceTotals serviceTotals(
+      JdbcClient db, UUID tenant, UUID siteId, PerformancePeriod period) {
+    return db.sql(
+            """
       with orders as (
         select count(*) filter(where o.promised_on>=:first) due,
          count(*) filter(where o.promised_on>=:first and o.stage='DELIVERED' and exists(
@@ -217,14 +221,13 @@ class TransportPerformance {
       )
       select due,on_time,overdue,partial,failures.failures,available,vehicles from orders cross join failures cross join fleet
       """)
-            .param("tenant", tenant)
-            .param("site", siteId)
-            .param("first", period.firstDay)
-            .param("today", period.today)
-            .param("zone", period.zone)
-            .param("start", java.sql.Timestamp.from(period.startsAt))
-            .query(ServiceTotals.class)
-            .single();
-    return new TransportIndicators(period, totals, service);
+        .param("tenant", tenant)
+        .param("site", siteId)
+        .param("first", period.firstDay)
+        .param("today", period.today)
+        .param("zone", period.zone)
+        .param("start", java.sql.Timestamp.from(period.startsAt))
+        .query(ServiceTotals.class)
+        .single();
   }
 }
