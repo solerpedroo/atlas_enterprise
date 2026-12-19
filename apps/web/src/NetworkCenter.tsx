@@ -6,6 +6,7 @@ import type { components } from "./schema";
 import type { Membership } from "./Jobs";
 import {
   networkScene,
+  warehouseShape,
   types,
   modes,
   type Lane,
@@ -14,6 +15,7 @@ import {
 import { routeScene, type Alternative } from "./routeScene";
 import NetworkMap, { type JourneyLayer } from "./NetworkMap";
 import { DriverNotes } from "./DriverPortal";
+import { warehouseScene, type WarehouseScene } from "./warehouseScene";
 import { orderPaths } from "./orderPaths";
 import { kilometers } from "./transportMetrics";
 import "./networkCenter.css";
@@ -89,6 +91,7 @@ type Props = { member: Membership; sites: Site[]; base: Site };
 export default function NetworkCenter({ member, sites, base }: Props) {
   const tenant = member.tenantId;
   const cache = useQueryClient();
+  const [modelSite, model] = useState("");
   const [mode, filter] = useState("ALL"),
     [status, limit] = useState("ALL"),
     [focus, setFocus] = useState(base.id),
@@ -99,6 +102,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
     "SITE",
   );
   const choose = useCallback((id: string) => {
+    model("");
     setFocus(id);
     open("SITE");
   }, []);
@@ -132,6 +136,29 @@ export default function NetworkCenter({ member, sites, base }: Props) {
   }, [sites, lanes.data, mode, status]);
   const scene = layout?.scene;
   const selected = scene?.nodes.find((n) => n.id === focus) ?? scene?.nodes[0];
+  const showModel = !!selected && modelSite === selected.id && panel === "SITE";
+  const structure = useQuery({
+    queryKey: ["stock", tenant, modelSite, "warehouse", ""],
+    enabled: showModel,
+    queryFn: () =>
+      api<unknown>(
+        "warehouse/layout?siteId=" + modelSite + "&sku=",
+        tenant,
+      ).then((raw) => warehouseScene(raw, modelSite)),
+    refetchInterval: showModel ? 15000 : false,
+    select: useCallback(
+      (layout: WarehouseScene) =>
+        showModel && selected
+          ? warehouseShape(selected, {
+              siteId: layout.siteId,
+              floor: layout.floor ?? undefined,
+            })
+          : null,
+      [selected, showModel],
+    ),
+  });
+  const building =
+    showModel && !structure.error ? (structure.data ?? undefined) : undefined;
   const journey = track.error ? undefined : track.data;
   const order = journey?.orders.find((o) => o.visitId === visitId);
   const layer = useMemo(
@@ -148,7 +175,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
     new Date(date).toLocaleString("pt-BR", { timeZone: base.zone });
   const refresh = () => {
     void Promise.all(
-      ["sites", "network-links", "trips"].map((key) =>
+      ["sites", "network-links", "trips", "stock"].map((key) =>
         cache.invalidateQueries({ queryKey: [key, tenant] }),
       ),
     );
@@ -189,6 +216,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
             <select
               value={mode}
               onChange={(e) => {
+                model("");
                 filter(e.target.value);
                 open("SITE");
               }}
@@ -206,6 +234,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
             <select
               value={status}
               onChange={(e) => {
+                model("");
                 limit(e.target.value);
                 open("SITE");
               }}
@@ -221,6 +250,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
               disabled={!trips.data}
               value={tripId}
               onChange={(e) => {
+                model("");
                 chooseTrip(e.target.value);
                 chooseVisit("");
                 open(e.target.value ? "TRIP" : "SITE");
@@ -260,6 +290,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
                 {scene.nodes.length ||
                 layer?.paths.some((p) => p.length > 1) ? (
                   <NetworkMap
+                    building={building}
                     scene={scene}
                     selected={selected}
                     select={choose}
@@ -416,6 +447,51 @@ export default function NetworkCenter({ member, sites, base }: Props) {
                         >
                           Planta do armazém
                         </button>
+                      )}
+                      {["DC", "FACTORY"].includes(selected.kind) && (
+                        <>
+                          <button
+                            aria-pressed={showModel}
+                            onClick={() => {
+                              model(showModel ? "" : selected.id);
+                              open("SITE");
+                            }}
+                          >
+                            {showModel ? "Voltar à rede" : "Ver armazém em 3D"}
+                          </button>
+                          {showModel &&
+                            (structure.error ? (
+                              <p role="alert">{structure.error.message}</p>
+                            ) : structure.isPending ? (
+                              <p role="status">Conferindo a planta…</p>
+                            ) : building ? (
+                              <div className="network-dimensions">
+                                <strong>
+                                  Armazém · revisão{" "}
+                                  {building.properties.revision}
+                                </strong>
+                                <p>
+                                  {[
+                                    building.properties.width,
+                                    building.properties.depth,
+                                    building.properties.height,
+                                  ]
+                                    .map((n) => n.toLocaleString("pt-BR"))
+                                    .join(" × ")}{" "}
+                                  m
+                                </p>
+                                <small>
+                                  Largura, profundidade e altura da planta.
+                                  Símbolo orientado ao norte e centrado na
+                                  unidade. Posição esquemática.
+                                </small>
+                              </div>
+                            ) : (
+                              <p role="status">
+                                Unidade sem planta cadastrada.
+                              </p>
+                            ))}
+                        </>
                       )}
                       <h4>Ligações da unidade</h4>
                       {scene.links
