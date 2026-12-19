@@ -147,7 +147,9 @@ export function Loads({ tenant, siteId, zone, write }: Props) {
     enabled: !!id,
     refetchInterval: 15000,
   });
-  const truck = vehicles.data?.find((v) => v.id === vehicle);
+  const truck = vehicles.data?.find(
+    (v) => v.id === vehicle && v.availability !== "BREAKDOWN",
+  );
   const proposal = {
     siteId,
     vehicleId: vehicle,
@@ -223,8 +225,15 @@ export function Loads({ tenant, siteId, zone, write }: Props) {
             <select value={vehicle} onChange={(e) => select(e.target.value)}>
               <option value="">Selecione o veículo</option>
               {vehicles.data?.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.code} · {fmt(v.payloadG / 1000)} kg ·{" "}
+                <option
+                  key={v.id}
+                  value={v.id}
+                  disabled={v.availability === "BREAKDOWN"}
+                >
+                  {v.code}
+                  {v.availability === "BREAKDOWN"
+                    ? " · Falha em aberto"
+                    : ""} · {fmt(v.payloadG / 1000)} kg ·{" "}
                   {fmt(v.volumeMm3 / 1e9)} m³
                 </option>
               ))}
