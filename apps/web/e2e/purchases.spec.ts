@@ -1,8 +1,14 @@
 import { test, expect } from "@playwright/test";
+import { randomInt } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { client } from "./client";
 import { login } from "./login";
 import type { components } from "../src/schema";
+// Repeated suites share the supplier daily limit, including historical orders.
+function deliveryDate(day: 6 | 7) {
+  const week = randomInt(5200);
+  return new Date(Date.UTC(2098, 0, day + 7 * week)).toISOString().slice(0, 10);
+}
 type Offer = Required<components["schemas"]["Offer"]>;
 test("PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução", async ({
   page,
@@ -34,7 +40,7 @@ test("PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devoluç
     siteId: site.id,
     offerId: offer.id,
     quantity: 30,
-    dueOn: "2098-01-06",
+    dueOn: deliveryDate(6),
     reason,
   };
   const create = () => buyer.create("purchases", draft);
@@ -222,7 +228,7 @@ test("PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interfa
   await row.getByRole("button", { name: "Solicitar" }).click();
   await page.getByLabel("Receber em").selectOption(site.id);
   await page.getByLabel("Quantidade", { exact: true }).fill("15");
-  await page.getByLabel("Previsão de chegada").fill("2098-01-07");
+  await page.getByLabel("Previsão de chegada").fill(deliveryDate(7));
   await reason().fill("Repor componentes");
   const result = page.waitForResponse(
     (r) => r.url().endsWith("/purchases") && r.request().method() === "POST",
