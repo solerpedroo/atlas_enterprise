@@ -1540,6 +1540,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/trips/{id}/failure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["failTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/trips/{id}/schedule": {
         parameters: {
             query?: never;
@@ -2691,6 +2707,7 @@ export interface components {
             version?: number;
         };
         Execution: {
+            failure?: components["schemas"]["FailureNotice"];
             history?: components["schemas"]["Milestone"][];
             parcels?: components["schemas"]["Parcel"][];
         };
@@ -2715,6 +2732,24 @@ export interface components {
             orderId?: string;
             /** Format: date */
             promisedOn?: string;
+        };
+        FailTrip: {
+            reason: string;
+            retained: string[];
+            /** Format: uuid */
+            siteId: string;
+            skipped: number[];
+            /** Format: int32 */
+            version?: number;
+        };
+        FailureNotice: {
+            reason?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            /** Format: int32 */
+            retained?: number;
+            /** Format: int32 */
+            skipped?: number;
         };
         FleetResource: {
             availability?: string;
@@ -8260,6 +8295,35 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ExpenseCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    failTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FailTrip"];
             };
         };
         responses: {
