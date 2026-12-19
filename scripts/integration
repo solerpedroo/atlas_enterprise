@@ -332,3 +332,26 @@ BEGIN
  THEN RAISE EXCEPTION 'dispatch, packing or ledger mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT kind,count(*) driver_reports FROM driver_report GROUP BY kind ORDER BY kind;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM driver_report r
+ JOIN transport_trip t ON t.tenant_id=r.tenant_id AND t.id=r.trip_id
+ WHERE t.dispatched_at IS NULL OR r.occurred_at<t.dispatched_at OR t.version<r.trip_version
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry a
+ ON a.tenant_id=e.tenant_id AND a.command_key=e.causation_id AND a.correlation_id=e.correlation_id
+ WHERE e.tenant_id=r.tenant_id AND e.aggregate_id=r.id AND e.event_type='DriverReported'
+ AND e.aggregate_version=1 AND e.payload->>'kind'=r.kind AND e.payload->>'tripId'=r.trip_id::text
+ AND a.action=e.event_type AND a.resource=r.id AND a.actor=r.actor AND a.reason=a.after_data#>>'{request,1,reason}'
+ AND a.after_data#>>'{request,1,version}'=r.trip_version::text)
+ OR (r.kind='BREAKDOWN' AND EXISTS(SELECT FROM transport_trip x JOIN domain_outbox e
+ ON x.tenant_id=e.tenant_id AND x.id=e.aggregate_id
+ WHERE x.tenant_id=r.tenant_id AND x.vehicle_id=r.vehicle_id AND e.occurred_at>r.occurred_at
+ AND e.event_type IN ('TripApproved','TripDispatched'))))
+ OR EXISTS(SELECT FROM driver_report WHERE kind='CUSTODY' GROUP BY tenant_id,trip_id HAVING count(*)>1)
+ THEN RAISE EXCEPTION 'driver, custody, vehicle failure or event mismatch'; END IF;
+END $$;
+SQL
