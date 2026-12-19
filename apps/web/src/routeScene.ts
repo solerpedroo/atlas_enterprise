@@ -9,6 +9,9 @@ const vehicle = z.object({
   driverId: code,
   depot: code,
   returnToDepot: z.boolean(),
+  fixedCents: n,
+  kmCents: n,
+  hourCents: n,
 });
 const trip = z.object({
   vehicleId: code,
@@ -21,6 +24,7 @@ const trip = z.object({
   emptyMeters: n,
   waitS: n,
   costCents: n,
+  lateCents: n,
   visits: z
     .array(
       z.object({
@@ -69,6 +73,8 @@ const detail = z.object({
     }),
     closed: z.array(z.tuple([code, code])),
     problem: z.object({
+      seed: n,
+      timeLimitMs: pos,
       vehicles: z.array(vehicle).max(32),
       shipments: z
         .array(z.object({ id: code, massG: pos, volumeMm3: pos }))
@@ -81,6 +87,11 @@ const detail = z.object({
       .array(edge.extend({ vertices: z.array(code).min(1).max(2048) }))
       .max(320),
     solution: z.object({
+      algorithmId: z.literal("ALG-04"),
+      version: z.union([z.literal(1), z.literal(2)]),
+      seed: n,
+      timeLimitMs: pos,
+      reason: code.nullish(),
       selected: z.enum(["OR_TOOLS", "BASELINE"]),
       solverStatus: code,
       durationMs: n,
@@ -97,7 +108,10 @@ export function routeScene(raw: unknown, id: string, site: string) {
   if (
     run.id !== id ||
     run.siteId !== site ||
-    run.inputHash !== result.inputHash
+    run.inputHash !== result.inputHash ||
+    input.problem.timeLimitMs !== result.solution.timeLimitMs ||
+    input.problem.seed !== result.solution.seed ||
+    (result.solution.selected === "OR_TOOLS" && !result.solution.solver)
   )
     throw Error("A proposta não corresponde à execução.");
   const locations = new Map(
@@ -165,8 +179,26 @@ export function routeScene(raw: unknown, id: string, site: string) {
       });
       if (meters !== t.meters || time !== t.endS)
         throw Error("Trajeto incompatível com o plano.");
-      return { ...t, segments };
+      const distanceCents = Number(
+        (BigInt(truck.kmCents) * BigInt(meters) + 999n) / 1000n,
+      );
+      const timeCents = Number(
+        (BigInt(truck.hourCents) * BigInt(t.endS - t.departureS) + 3599n) /
+          3600n,
+      );
+      const fixedCents = truck.fixedCents;
+      if (
+        t.endS < t.departureS ||
+        t.costCents !== fixedCents + distanceCents + timeCents
+      )
+        throw Error("Tarifas divergentes do custo do trajeto.");
+      return { ...t, segments, fixedCents, distanceCents, timeCents };
     });
+    if (
+      p.costCents !== trips.reduce((sum, t) => sum + t.costCents, 0) ||
+      p.lateCents !== trips.reduce((sum, t) => sum + t.lateCents, 0)
+    )
+      throw Error("Custo da alternativa incompatível com os trajetos.");
     return { ...p, trips };
   }
   const { solution } = result;
