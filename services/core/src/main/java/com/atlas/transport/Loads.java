@@ -231,11 +231,13 @@ class Loads {
     if (units.size() != count) throw new ResponseStatusException(CONFLICT);
     var issues = EnumSet.noneOf(LoadFit.Constraint.class);
     var first = visits.getFirst();
+    if (!DispatchWindow.common(
+            visits.stream().map(v -> new DispatchWindow(v.startsAt, v.endsAt)).toList())
+        .feasible()) issues.add(LoadFit.Constraint.WINDOW);
     Instant end = first.endsAt;
     for (int i = 1; i < visits.size(); i++) {
       var next = visits.get(i);
       if (!next.mode.equals(first.mode)) issues.add(LoadFit.Constraint.SERVICE);
-      if (next.startsAt.isBefore(end)) issues.add(LoadFit.Constraint.WINDOW);
       if (next.endsAt.isAfter(end)) end = next.endsAt;
     }
     if (db.sql(
