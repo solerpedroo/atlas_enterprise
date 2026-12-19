@@ -138,7 +138,7 @@ class Fleet {
       FIELDS
           + """
  case when exists(select from driver_report b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
- when exists(select from transport_trip t where t.tenant_id=r.tenant_id and t.state='DISPATCHED' and r.id in (t.vehicle_id,t.driver_id)) then 'ASSIGNED'
+ when exists(select from transport_trip t where t.tenant_id=r.tenant_id and t.state in ('DISPATCHED','IN_TRANSIT') and r.id in (t.vehicle_id,t.driver_id)) then 'ASSIGNED'
  when exists(select from fleet_assignment a where a.tenant_id=r.tenant_id and a.resource_id=r.id
  and a.starts_at<=now() and a.ends_at>now()) then 'ASSIGNED' else r.availability end availability
  from fleet_status r where tenant_id=? and site_id=?
