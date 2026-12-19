@@ -122,7 +122,8 @@ if (
       });
     const customer = async () =>
       (await api.sites()).find((s) => s.code === "DEST-01")!;
-    const destination = await customer();
+    const campus = process.env.ATLAS_DELIVERY_GATE === "1";
+    const destination = campus ? { longitude: -47.079 } : await customer();
     const utcHour = new Date().getUTCHours();
     const shift = utcHour >= 20 || utcHour === 0 ? -3 : 0;
     const configure = async (longitude: number) => {
@@ -130,7 +131,7 @@ if (
       await api.create("sites/" + s.id + "/configure", {
         name: s.name,
         longitude,
-        latitude: s.latitude,
+        latitude: campus ? -22.91 : s.latitude,
         zone: shift ? "America/Sao_Paulo" : "UTC",
         version: s.version,
         capacityKg: s.capacityKg,
@@ -217,6 +218,7 @@ if (
       reason,
     });
     const runId = await api.create(routes, {
+      network: campus ? "CAMPUS" : "MICRO",
       siteId,
       pairs: [
         {
@@ -225,16 +227,16 @@ if (
           vehicleId,
           vehicleVersion: 1,
           shiftId,
-          returnToDepot: true,
+          returnToDepot: !campus,
         },
       ],
       deliveries: [
         {
           visitId,
           version: 3,
-          deliveryDay: stamp(shift * 3600 + 3300).slice(0, 10),
-          loadingS: 240,
-          unloadingS: 300,
+          deliveryDay: stamp(shift * 3600 + (campus ? 80 : 3300)).slice(0, 10),
+          loadingS: campus ? 25 : 240,
+          unloadingS: campus ? 4 : 300,
         },
       ],
       closed: [],
