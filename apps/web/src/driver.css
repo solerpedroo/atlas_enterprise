@@ -1,0 +1,122 @@
+.driver {
+  margin: auto;
+  max-width: 960px;
+  display: grid;
+  gap: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.driver .heading {
+  margin: 0;
+}
+.driver-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.driver-grid section,
+.driver label,
+.driver-form,
+.driver-grid,
+.driver select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.driver-plan h2 {
+  font-size: 1.5rem;
+}
+.driver-facts,
+.driver-stops,
+.driver-form,
+.driver-notes {
+  padding: 1.15rem 1.35rem;
+}
+.driver-facts {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  background: var(--tint);
+  justify-content: space-between;
+}
+.driver-facts b {
+  display: block;
+}
+.driver-stops li {
+  padding: 0.9rem 0;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.8rem;
+  align-items: start;
+}
+.driver-stops li + li,
+.driver-notes article {
+  border-top: 1px solid var(--edge);
+}
+.driver-stops li span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+.driver-form {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.95rem;
+}
+.driver-form textarea {
+  background: var(--base);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 0.6rem;
+  resize: vertical;
+  width: 100%;
+  color: var(--text);
+}
+.driver button,
+.driver select,
+.driver textarea {
+  min-height: 44px;
+  font-size: 1rem;
+}
+.driver button {
+  justify-content: center;
+}
+.driver-notes {
+  overflow-wrap: anywhere;
+}
+.driver-notes article {
+  padding: 0.85rem 0;
+}
+.driver-notes article div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.driver-notes article p {
+  margin: 0.35rem 0;
+}
+.driver-notes svg {
+  width: 1.2rem;
+  color: var(--accent);
+}
+.driver-notes article div small {
+  color: var(--bad);
+}
+@media (max-width: 760px) {
+  .driver-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .driver .heading h1 {
+    font-size: 1.5rem;
+  }
+  .driver {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
