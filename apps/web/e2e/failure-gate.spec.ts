@@ -120,6 +120,9 @@ if (
     await page.getByLabel("Viagem registrada").selectOption(trip.id);
     const form = page.getByRole("form", { name: "Encerramento por falha" });
     await form.getByLabel("Motivo do encerramento").fill(reason);
+    await expect(
+      page.getByRole("button", { name: "Aprovar novo horário" }),
+    ).toHaveCount(0);
     const button = form.getByRole("button", {
       name: "Encerrar viagem por falha",
     });
