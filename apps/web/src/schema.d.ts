@@ -1476,6 +1476,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/trips/{id}/telemetry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readTelemetry"];
+        put?: never;
+        post: operations["recordTelemetry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/docks/orders": {
         parameters: {
             query?: never;
@@ -4556,6 +4572,55 @@ export interface components {
             startedAt?: string;
             /** Format: date-time */
             startsAt?: string;
+        };
+        TelemetryCommand: {
+            /** Format: int32 */
+            elapsedS: number;
+            /** Format: int32 */
+            leg?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        TelemetryFeed: {
+            legs?: components["schemas"]["TelemetryLeg"][];
+            points?: components["schemas"]["TelemetryPoint"][];
+        };
+        TelemetryLeg: {
+            /** Format: int32 */
+            availableS?: number;
+            /** Format: date-time */
+            departedAt?: string;
+            destination?: string;
+            /** Format: int32 */
+            leg?: number;
+            origin?: string;
+            /** Format: int32 */
+            seconds?: number;
+            /** Format: int32 */
+            sequenceBase?: number;
+        };
+        TelemetryPoint: {
+            delayed?: boolean;
+            /** Format: int32 */
+            elapsedS?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: int32 */
+            leg?: number;
+            /** Format: double */
+            longitude?: number;
+            outOfOrder?: boolean;
+            quality?: string;
+            /** Format: date-time */
+            receivedAt?: string;
+            /** Format: date-time */
+            sampledAt?: string;
+            /** Format: int32 */
+            sequenceNo?: number;
+            source?: string;
         };
         Ticket: {
             /** Format: uuid */
@@ -7820,6 +7885,62 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TripDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    readTelemetry: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TelemetryFeed"];
+                };
+            };
+        };
+    };
+    recordTelemetry: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelemetryCommand"];
             };
         };
         responses: {
