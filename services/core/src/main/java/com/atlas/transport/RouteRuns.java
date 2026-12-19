@@ -4,6 +4,7 @@ import static org.springframework.http.HttpStatus.*;
 
 import com.atlas.audit.Journal;
 import com.atlas.transport.RouteValidation.*;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
@@ -45,6 +46,7 @@ class RouteRuns {
   }
 
   record RoutePair(
+      @JsonInclude(JsonInclude.Include.NON_NULL) UUID depotId,
       @NotNull UUID vehicleId,
       @Positive int vehicleVersion,
       @NotNull UUID driverId,
@@ -53,6 +55,7 @@ class RouteRuns {
       @NotNull Boolean returnToDepot) {}
 
   record DeliveryWindow(
+      @JsonInclude(JsonInclude.Include.NON_NULL) UUID depotId,
       @NotNull UUID visitId,
       @Positive int version,
       @NotNull LocalDate deliveryDay,
@@ -129,7 +132,12 @@ class RouteRuns {
 
   private static final String HISTORY =
       """
-  select id,site_id,origin,created_at,finished_at,state,input_hash from route_run where tenant_id=? and site_id=?
+  select r.id,d.site_id,r.origin,r.created_at,r.finished_at,r.state,r.input_hash
+  from route_depot d join route_run r on d.tenant_id=r.tenant_id and d.run_id=r.id
+  where d.tenant_id=? and d.site_id=? and not exists (
+    select from route_depot other where other.tenant_id=r.tenant_id and other.run_id=r.id
+    and not exists (select from site_grant g where g.tenant_id=other.tenant_id
+      and g.site_id=other.site_id and g.subject=?))
   """;
 
   @GetMapping
@@ -138,10 +146,10 @@ class RouteRuns {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @RequestParam UUID siteId,
       @RequestParam(defaultValue = "0") int page) {
-    access.require(jwt, tenant, siteId, false);
+    var actor = access.require(jwt, tenant, siteId, false);
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
-    return db.sql(HISTORY + " order by created_at desc,id limit 50 offset ?")
-        .params(tenant, siteId, page * 50)
+    return db.sql(HISTORY + " order by r.created_at desc,r.id limit 50 offset ?")
+        .params(tenant, siteId, actor, page * 50)
         .query(RouteRun.class)
         .list();
   }
@@ -154,10 +162,10 @@ class RouteRuns {
       @RequestParam UUID siteId,
       @PathVariable UUID id)
       throws JsonProcessingException {
-    access.require(jwt, tenant, siteId, false);
+    var actor = access.require(jwt, tenant, siteId, false);
     var run =
-        db.sql(HISTORY + " and id=?")
-            .params(tenant, siteId, id)
+        db.sql(HISTORY + " and r.id=?")
+            .params(tenant, siteId, actor, id)
             .query(RouteRun.class)
             .optional()
             .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
@@ -185,8 +193,36 @@ class RouteRuns {
       @RequestHeader("Idempotency-Key") UUID key,
       @Valid @RequestBody RouteCommand r) {
     var actor = access.require(jwt, tenant, r.siteId, true);
+    var depots = depots(r);
+    // Check every grant before Journal can return a prior receipt.
+    if (db.sql(
+                "select count(*) from site_grant where tenant_id=:tenant and subject=:actor and site_id in (:depots)")
+            .param("tenant", tenant)
+            .param("actor", actor)
+            .param("depots", depots)
+            .query(Integer.class)
+            .single()
+        != depots.size()) throw new ResponseStatusException(NOT_FOUND);
     return journal.run(
-        tenant, actor, key, "RouteRequested", r.reason, r, () -> request(tenant, actor, key, r));
+        tenant,
+        actor,
+        key,
+        "RouteRequested",
+        r.reason,
+        r,
+        () -> request(tenant, actor, key, r, depots));
+  }
+
+  private static UUID origin(RouteCommand r, UUID depot) {
+    return depot == null ? r.siteId : depot;
+  }
+
+  static Set<UUID> depots(RouteCommand r) {
+    Set<UUID> fleet = new TreeSet<>(), pickups = new TreeSet<>();
+    for (var pair : r.pairs) fleet.add(origin(r, pair.depotId));
+    for (var delivery : r.deliveries) pickups.add(origin(r, delivery.depotId));
+    require(fleet.contains(r.siteId) && fleet.equals(pickups));
+    return fleet;
   }
 
   private static void require(boolean valid) {
@@ -304,6 +340,7 @@ class RouteRuns {
             && destination.grossG <= 1000000000L);
     var eligible =
         fleet.stream()
+            .filter(f -> f.vehicle.depot().equals(depot))
             .filter(
                 f ->
                     units.stream()
@@ -331,18 +368,25 @@ class RouteRuns {
         eligible);
   }
 
-  private RouteInput snapshot(UUID tenant, RouteCommand r, RouteCalendar calendar) {
+  private String depotCode(UUID tenant, UUID site, RoadGraph graph) {
     var base =
         db.sql(
                 """
     select code,st_x(coordinates) lon,st_y(coordinates) lat from site where tenant_id=? and id=? and active and kind in ('FACTORY','DC') for share
     """)
-            .params(tenant, r.siteId)
+            .params(tenant, site)
             .query(Position.class)
             .optional()
             .orElseThrow(() -> new ResponseStatusException(CONFLICT));
-    var graph = r.network == Network.CAMPUS ? campus : micro;
     locate(graph, base.code, base.lon, base.lat);
+    return base.code;
+  }
+
+  private RouteInput snapshot(
+      UUID tenant, RouteCommand r, RouteCalendar calendar, Set<UUID> depots) {
+    var graph = r.network == Network.CAMPUS ? campus : micro;
+    var codes = new HashMap<UUID, String>();
+    for (var site : depots) codes.put(site, depotCode(tenant, site, graph));
     require(
         r.pairs.stream().map(RoutePair::vehicleId).distinct().count() == r.pairs.size()
             && r.pairs.stream().map(RoutePair::driverId).distinct().count() == r.pairs.size());
@@ -350,19 +394,29 @@ class RouteRuns {
     require(visits.size() == r.deliveries.size());
     var locked =
         db.sql(
-                "select id from dock_visit where tenant_id=:tenant and site_id=:site and id in (:ids) and state='READY' order by id for share")
+                "select id from dock_visit where tenant_id=:tenant and site_id in (:sites) and id in (:ids) and state='READY' order by id for share")
             .param("tenant", tenant)
-            .param("site", r.siteId)
+            .param("sites", depots)
             .param("ids", visits)
             .query(UUID.class)
             .list();
     if (locked.size() != visits.size()) throw new ResponseStatusException(CONFLICT);
     var fleet =
-        r.pairs.stream().map(p -> equipment(tenant, r.siteId, base.code, p, calendar)).toList();
+        r.pairs.stream()
+            .map(
+                p -> {
+                  var site = origin(r, p.depotId);
+                  return equipment(tenant, site, codes.get(site), p, calendar);
+                })
+            .toList();
     Set<String> modes = new HashSet<>();
     var shipments =
         r.deliveries.stream()
-            .map(d -> shipment(tenant, r.siteId, base.code, d, fleet, calendar, modes, graph))
+            .map(
+                d -> {
+                  var site = origin(r, d.depotId);
+                  return shipment(tenant, site, codes.get(site), d, fleet, calendar, modes, graph);
+                })
             .toList();
     var closed = r.closed.stream().map(c -> List.of(c.source, c.target)).distinct().toList();
     require(
@@ -388,7 +442,8 @@ class RouteRuns {
         graph, closed, new RoutingProblem(vehicles, shipments, r.timeLimitMs, 42));
   }
 
-  private Journal.Change request(UUID tenant, UUID actor, UUID key, RouteCommand r) {
+  private Journal.Change request(
+      UUID tenant, UUID actor, UUID key, RouteCommand r, Set<UUID> depots) {
     db.sql("select pg_advisory_xact_lock(hashtextextended(?,0))")
         .param("routes:" + tenant)
         .query((rs, i) -> true)
@@ -402,7 +457,7 @@ class RouteRuns {
         RouteCalendar.at(db.sql("select clock_timestamp()").query(Instant.class).single());
     RouteInput input;
     try {
-      input = snapshot(tenant, r, calendar);
+      input = snapshot(tenant, r, calendar, depots);
     } catch (IllegalArgumentException | DateTimeException ex) {
       throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
     }
@@ -431,12 +486,16 @@ class RouteRuns {
               event.eventId,
               event.digest)
           .update();
+      for (var site : depots)
+        db.sql("insert into route_depot(tenant_id,run_id,site_id) values(?,?,?)")
+            .params(tenant, id, site)
+            .update();
       for (var pair : r.pairs)
         db.sql(
                 "insert into route_pair(tenant_id,site_id,run_id,vehicle_id,driver_id,shift_id,vehicle_version,driver_version) values(?,?,?,?,?,?,?,?)")
             .params(
                 tenant,
-                r.siteId,
+                origin(r, pair.depotId),
                 id,
                 pair.vehicleId,
                 pair.driverId,
@@ -447,7 +506,13 @@ class RouteRuns {
       for (var delivery : r.deliveries)
         db.sql(
                 "insert into route_visit(tenant_id,site_id,run_id,visit_id,visit_version,delivery_day) values(?,?,?,?,?,?)")
-            .params(tenant, r.siteId, id, delivery.visitId, delivery.version, delivery.deliveryDay)
+            .params(
+                tenant,
+                origin(r, delivery.depotId),
+                id,
+                delivery.visitId,
+                delivery.version,
+                delivery.deliveryDay)
             .update();
       return new Journal.Change(
           id,
