@@ -1,4 +1,5 @@
 import { TripSchedule } from "./TripSchedule";
+import TripFailure from "./TripFailure";
 import TripExpenses from "./TripExpenses";
 import TripTelemetry from "./TripTelemetry";
 import { TripProgress, stopStatus } from "./TripProgress";
@@ -20,6 +21,7 @@ const status: Record<string, string> = {
   APPROVED: "Aprovada",
   DISPATCHED: "Despachada",
   IN_TRANSIT: "Em trânsito",
+  FAILED: "Encerrada por falha",
   COMPLETED: "Concluída",
   CANCELLED: "Cancelada",
 };
@@ -330,7 +332,9 @@ function Review({
         <TripProgress execution={detail.data.execution} zone={zone} />
       )}
       {detail.data &&
-        ["IN_TRANSIT", "COMPLETED"].includes(detail.data.trip.state!) && (
+        ["IN_TRANSIT", "COMPLETED", "FAILED"].includes(
+          detail.data.trip.state!,
+        ) && (
           <TripSchedule
             tenant={tenant}
             detail={detail.data}
@@ -339,10 +343,17 @@ function Review({
           />
         )}
       {detail.data && <DriverNotes notes={detail.data.reports} zone={zone} />}
+      {write && detail.data?.trip.state === "IN_TRANSIT" && (
+        <TripFailure
+          key={detail.data.trip.version}
+          tenant={tenant}
+          detail={detail.data}
+        />
+      )}
       {trip.state === "COMPLETED" && (
         <TripExpenses trip={trip} tenant={tenant} zone={zone} write={write} />
       )}
-      {["IN_TRANSIT", "COMPLETED"].includes(trip.state) && (
+      {["IN_TRANSIT", "COMPLETED", "FAILED"].includes(trip.state) && (
         <TripTelemetry trip={trip} tenant={tenant} zone={zone} write={write} />
       )}
       {trip.dispatchedAt && (
@@ -351,7 +362,9 @@ function Review({
           {zone}.{" "}
           {detail.data?.stops.every((s) => s.state === "DELIVERED")
             ? "Volumes entregues."
-            : "Entrega pendente."}
+            : trip.state === "FAILED"
+              ? "Custódia pendente de recuperação."
+              : "Entrega pendente."}
         </p>
       )}
       {write && ["PLANNED", "APPROVED"].includes(trip.state) && (
