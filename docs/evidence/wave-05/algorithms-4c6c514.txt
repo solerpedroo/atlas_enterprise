@@ -1,0 +1,23 @@
+4c6c514 · engine local
+cd services/engine && timeout 150 uv run --frozen python -m pytest -v tests/test_routing.py tests/test_cargo.py
+tests/test_routing.py::test_single_shipment_baseline PASSED              [  5%]
+tests/test_routing.py::test_infeasible_without_path PASSED               [ 10%]
+tests/test_routing.py::test_two_vehicles_unique_drivers PASSED           [ 15%]
+tests/test_routing.py::test_shift_after_day_one_open_trip_and_late_service PASSED [ 21%]
+tests/test_routing.py::test_tight_hard_window_soft_lateness_and_omission PASSED [ 26%]
+tests/test_routing.py::test_consolidation_beats_two_round_trips PASSED   [ 31%]
+tests/test_routing.py::test_later_departure_avoids_wait_outside_trip_limit PASSED [ 36%]
+tests/test_routing.py::test_equal_cost_preserves_the_only_van_for_the_heavy_order[True] PASSED [ 42%]
+tests/test_routing.py::test_equal_cost_preserves_the_only_van_for_the_heavy_order[False] PASSED [ 47%]
+tests/test_cargo.py::test_exact_fit_and_collision PASSED                 [ 52%]
+tests/test_cargo.py::test_mass_limit_and_temperature PASSED              [ 57%]
+tests/test_cargo.py::test_forbidden_rotation_and_fragile_stack PASSED    [ 63%]
+tests/test_cargo.py::test_obstacle_and_zone_limit PASSED                 [ 68%]
+tests/test_cargo.py::test_door_access_and_unload_order PASSED            [ 73%]
+tests/test_cargo.py::test_seed_reproducible_small_batch PASSED           [ 78%]
+tests/test_cargo.py::test_cumulative_mass_support_and_fragility PASSED   [ 84%]
+tests/test_cargo.py::test_swept_door_and_stop_precedence PASSED          [ 89%]
+tests/test_cargo.py::test_reference_200_and_conservative_timeout PASSED  [ 94%]
+tests/test_cargo.py::test_mixed_batches PASSED                           [100%]
+============================== 19 passed in 3.02s ==============================
+exit 0
