@@ -121,7 +121,7 @@ final class RouteValidation {
     var result = output.solution;
     check(
         "ALG-04".equals(result.algorithmId)
-            && result.version == 1
+            && (result.version == 1 || result.version == 2)
             && data.graph.notice.equals(result.notice));
     check(
         result.timeLimitMs == data.problem.timeLimitMs
