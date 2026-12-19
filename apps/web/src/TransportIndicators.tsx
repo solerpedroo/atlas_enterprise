@@ -1,4 +1,5 @@
-import { useState } from "react";
+import RouteIndicators from "./RouteIndicators";
+import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { api } from "./session";
@@ -149,14 +150,17 @@ function Metrics({ period, journeys: j, service: s }: Report) {
   );
 }
 
-export default function TransportIndicators({
+function OperationalIndicators({
   tenant,
   siteId,
+  days,
+  setDays,
 }: {
   tenant: string;
   siteId: string;
+  days: number;
+  setDays: (days: number) => void;
 }) {
-  const [days, setDays] = useState(7);
   const report = useQuery({
     queryKey: ["performance", tenant, siteId, days],
     queryFn: () =>
@@ -204,5 +208,63 @@ export default function TransportIndicators({
         <Metrics {...report.data} />
       )}
     </section>
+  );
+}
+
+const views = ["Operação", "Simulações"] as const;
+export default function TransportIndicators(props: {
+  tenant: string;
+  siteId: string;
+  zone: string;
+}) {
+  const [active, select] = useState(0);
+  const [days, setDays] = useState(7);
+  const id = useId();
+  return (
+    <div className="indicator-views">
+      <div role="tablist" aria-label="Fonte dos indicadores">
+        {views.map((name, i) => (
+          <button
+            key={name}
+            role="tab"
+            id={id + "-tab-" + i}
+            aria-controls={id + "-panel-" + i}
+            aria-selected={active === i}
+            tabIndex={active === i ? 0 : -1}
+            onClick={() => select(i)}
+            onKeyDown={(e) => {
+              const target = {
+                Home: 0,
+                End: 1,
+                ArrowLeft: 1 - i,
+                ArrowRight: 1 - i,
+              }[e.key];
+              if (target === undefined) return;
+              e.preventDefault();
+              select(target);
+              document.getElementById(id + "-tab-" + target)?.focus();
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {views.map((name, i) => (
+        <div
+          key={name}
+          role="tabpanel"
+          id={id + "-panel-" + i}
+          aria-labelledby={id + "-tab-" + i}
+          hidden={active !== i}
+        >
+          {active === i &&
+            (i === 0 ? (
+              <OperationalIndicators {...props} days={days} setDays={setDays} />
+            ) : (
+              <RouteIndicators {...props} />
+            ))}
+        </div>
+      ))}
+    </div>
   );
 }
