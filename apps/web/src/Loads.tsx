@@ -20,7 +20,7 @@ const issue: Record<Row<"LoadIssue">["code"], string> = {
   DIMENSIONS: "Dimensões incompatíveis com a orientação",
   PAYLOAD: "Massa acima da carga útil",
   VOLUME: "Volume acima da capacidade",
-  WINDOW: "Janelas de doca simultâneas",
+  WINDOW: "Sem intervalo comum para despacho nas docas",
   MAINTENANCE: "Manutenção no intervalo de carregamento",
   SERVICE: "Serviços doméstico e de exportação distintos",
 };
