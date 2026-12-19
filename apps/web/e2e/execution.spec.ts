@@ -189,6 +189,39 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
     .selectOption(siteId);
   await click("Programar fábrica");
   const panel = other.getByRole("region", { name: "Execução da ordem" });
+  const inspectOrder = async (code: string) => {
+    const section = other.locator("section").filter({
+      has: other.getByRole("heading", { name: "Ordens da fábrica" }),
+    });
+    const target = section.getByRole("button", {
+      name: "Consultar " + code,
+      exact: true,
+    });
+    const navigate = async (direction: "Próxima" | "Anterior") => {
+      const control = section.getByRole("button", {
+        name: direction,
+        exact: true,
+      });
+      if (!(await control.isEnabled())) return false;
+      const footer = section.locator("footer");
+      const before = await footer.innerText();
+      await control.click();
+      await expect(footer).not.toHaveText(before);
+      await expect(footer).toBeVisible();
+      return true;
+    };
+    await expect(section).toBeVisible();
+    if (!(await target.count())) {
+      while (await navigate("Anterior")) {
+        /* return to the first page */
+      }
+      while (!(await target.count()) && (await navigate("Próxima"))) {
+        /* follow the factory order list */
+      }
+    }
+    await expect(target).toBeVisible();
+    await target.click();
+  };
   const confirm = async () => {
     await panel.getByLabel("Justificativa da operação").fill(reason);
     await click("Confirmar ação");
@@ -274,7 +307,7 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
     }
     expect((await close(id, version, qty, 1, lot)).status()).toBe(422);
     if (pass) {
-      await click("Consultar " + lot);
+      await inspectOrder(lot);
       await click("Encerrar ordem");
       await panel.getByLabel("Lote acabado").fill(lot);
       await panel.getByLabel("Transformação (centavos)").fill("10000");
@@ -337,7 +370,7 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
     expect((await api.post("inventory/inspections", bypass)).status()).toBe(
       409,
     );
-    if (!pass) await click("Consultar " + lot);
+    if (!pass) await inspectOrder(lot);
     await click(pass ? "Aprovar lote" : "Reprovar lote");
     await confirm();
     await expect(panel).toContainText(pass ? "Aprovado" : "Reprovado");
@@ -395,7 +428,7 @@ test("MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção", asyn
       await disposition(passed, "SCRAP", (await read(passed)).order.version)
     ).status(),
   ).toBe(409);
-  await click("Consultar QC-" + suffix);
+  await inspectOrder("QC-" + suffix);
   await click("Iniciar retrabalho");
   await confirm();
   await expect(panel).toContainText("Em retrabalho");
