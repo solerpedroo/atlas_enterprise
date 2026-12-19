@@ -157,3 +157,13 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+.network-dimensions {
+  border-left: 3px solid #56dcc7;
+  padding: 0.6rem 0.75rem;
+  background: #122c35;
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+.network-dimensions p {
+  margin: 0.3rem 0;
+  font-variant-numeric: tabular-nums;
+}
