@@ -45,6 +45,17 @@ if (
         seconds: 24,
         availableS: 24,
       },
+      ...(process.env.ATLAS_RETURN_GATE === "1"
+        ? [
+            {
+              leg: 3,
+              origin: "DEST-01",
+              destination: "FAB-01",
+              seconds: 28,
+              availableS: 28,
+            },
+          ]
+        : []),
     ]);
     const driverPage = await browser.newPage();
     const driver = client(request, await login(driverPage, "motorista.demo"));
@@ -82,6 +93,7 @@ if (
     await expect(
       panel.getByRole("img", { name: "Posição simulada" }),
     ).toBeVisible();
+    await panel.getByLabel("Trecho iniciado").selectOption("2");
     await panel.getByLabel(/Segundos desde a saída/).fill("9");
     const save = page.waitForResponse(
       (r) =>
