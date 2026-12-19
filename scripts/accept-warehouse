@@ -5,6 +5,7 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_RESCUE_GATE:-0} == 1 ]]; then export ATLAS_FAILURE_GATE=1; fi
 if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
  if [[ ${ATLAS_RETURN_GATE:-0} == 1 || ${ATLAS_RETIME_GATE:-0} == 1 ]]; then
   echo "Use clones separados para encerramento e devolução" >&2
@@ -93,6 +94,14 @@ if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
  make up
  scripts/browser -g 'Falha KIT persistida'
  scripts/integration
+ if [[ ${ATLAS_RESCUE_GATE:-0} == 1 ]]; then
+  scripts/browser -g 'Socorro KIT integrado'
+  scripts/integration
+  scripts/compose down
+  make up
+  scripts/browser -g 'Socorro KIT persistido|Falha KIT persistida'
+  scripts/integration
+ fi
 elif [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
  scripts/browser -g 'Entrega KIT integrada'
  scripts/integration
