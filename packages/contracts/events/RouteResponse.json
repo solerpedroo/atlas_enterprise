@@ -148,8 +148,11 @@
           "type": "integer"
         },
         "version": {
-          "const": 1,
-          "default": 1,
+          "default": 2,
+          "enum": [
+            1,
+            2
+          ],
           "title": "Version",
           "type": "integer"
         }
