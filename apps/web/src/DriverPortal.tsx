@@ -1,3 +1,4 @@
+import { DriverStep, TripProgress, stopStatus } from "./TripProgress";
 import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PackageCheck, RefreshCw, TriangleAlert, Truck } from "lucide-react";
@@ -84,6 +85,7 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
   if (!detail.data) return <p role="status">Carregando paradas…</p>;
   const { trip, stops, reports } = detail.data,
     zone = trip.zone!;
+  const complete = trip.state === "COMPLETED";
   const received = reports.some((n) => n.kind === "CUSTODY");
   const broken = reports.some((n) => n.kind === "BREAKDOWN");
   const choice =
@@ -126,7 +128,7 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
                     {stop.siteCode}
                   </b>
                   <p>
-                    {stop.name} · {stop.packages} vol.
+                    {stop.name} · {stop.packages} vol. · {stopStatus(stop)}
                   </p>
                   <small>
                     {when(stop.serviceAt!, zone)} a {when(stop.endsAt!, zone)}
@@ -141,12 +143,33 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
         <header>
           <div>
             <p className="eyebrow">
-              {trip.dispatchedAt ? "Despachada" : "Aprovada"}
+              {complete
+                ? "Concluída"
+                : trip.state === "IN_TRANSIT"
+                  ? "Em trânsito"
+                  : trip.dispatchedAt
+                    ? "Despachada"
+                    : "Aprovada"}
             </p>
-            <h2>{received ? "Carga recebida" : "Conferência da carga"}</h2>
+            <h2>
+              {complete
+                ? "Viagem concluída"
+                : received
+                  ? "Carga recebida"
+                  : "Conferência da carga"}
+            </h2>
           </div>
         </header>
-        {trip.dispatchedAt ? (
+        {received && !broken && !complete && (
+          <DriverStep key={trip.version} tenant={tenant} detail={detail.data} />
+        )}
+        {broken && (
+          <p className="driver-blocked" role="status">
+            Veículo bloqueado por falha. Aguarde a equipe de transporte.
+          </p>
+        )}
+        <TripProgress execution={detail.data.execution} zone={zone} />
+        {complete ? null : trip.dispatchedAt ? (
           <form
             className="driver-form"
             onSubmit={(e) => {
