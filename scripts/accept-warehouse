@@ -68,6 +68,11 @@ if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
  scripts/compose down
  make up
  scripts/browser -g 'Entrega KIT persistida'
+ scripts/browser -g 'Telemetria KIT integrada'
+ scripts/integration
+ scripts/compose down
+ make up
+ scripts/browser -g 'Telemetria KIT persistida'
  scripts/integration
 fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
