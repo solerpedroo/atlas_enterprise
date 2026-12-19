@@ -408,3 +408,26 @@ BEGIN
  THEN RAISE EXCEPTION 'telemetry sequence, event or position time mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT count(*) journeys,sum(deliveries) deliveries,sum(meters) meters,sum(empty_meters) empty_meters,
+ sum(documents) documents,sum(amount_cents) amount_cents FROM completed_journey;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.trip_expense','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM transport_trip t LEFT JOIN completed_journey j USING(tenant_id,id)
+ WHERE (t.state='COMPLETED')<>(j.id IS NOT NULL)
+ OR j.gross_g>j.payload_g OR j.volume_mm3>j.capacity_mm3 OR j.missing<>0
+ OR j.empty_meters>j.meters OR j.late>j.deliveries OR j.deliveries<>(SELECT count(*) FROM trip_stop s
+ WHERE s.tenant_id=t.tenant_id AND s.trip_id=t.id AND s.kind='DROPOFF' AND s.state='DELIVERED'))
+ OR EXISTS(SELECT FROM trip_expense x WHERE NOT EXISTS(
+ SELECT FROM completed_journey j JOIN domain_outbox e ON e.tenant_id=j.tenant_id
+ JOIN audit_entry a ON a.tenant_id=e.tenant_id AND a.resource=e.aggregate_id AND a.command_key=e.causation_id
+ AND a.correlation_id=e.correlation_id AND a.action=e.event_type
+ WHERE j.tenant_id=x.tenant_id AND j.id=x.trip_id AND e.aggregate_id=x.id AND e.event_type='TripExpenseRecorded'
+ AND e.payload=jsonb_build_object('siteId',j.site_id,'tripId',j.id,'amountCents',x.amount_cents,
+ 'category',x.category,'currency',x.currency) AND a.actor=x.actor AND a.after_data#>>'{result,document}'=x.document))
+ THEN RAISE EXCEPTION 'transport performance, trip expense or audit mismatch'; END IF;
+END $$;
+SQL
