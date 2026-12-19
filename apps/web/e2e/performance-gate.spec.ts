@@ -176,4 +176,83 @@ if (
       amountCents: 2145,
     });
   });
+  test("Indicadores KIT persistidos | simulações isoladas da despesa operacional", async ({
+    page,
+    request,
+  }) => {
+    const { clear, blocked } = JSON.parse(
+      readFileSync("../../.local/kit-route.json", "utf8"),
+    ) as {
+      clear: { detail: M["RouteDetail"] };
+      blocked: { detail: M["RouteDetail"] };
+    };
+    const { siteId, summary } = saved();
+    const api = client(request, await login(page, "transporte.demo"));
+    const before = await inspect(api, summary);
+    expect(before).toMatchObject(recorded);
+    await page.getByRole("button", { name: "Transporte", exact: true }).click();
+    await page.getByLabel("Base da frota").selectOption(siteId);
+    await page
+      .getByRole("button", { name: "Indicadores", exact: true })
+      .click();
+    const actual = page.getByRole("region", {
+      name: "Indicadores operacionais",
+    });
+    await actual.getByLabel("Período dos indicadores").selectOption("30");
+    await expect(actual).toContainText(/R\$\s21,45/);
+    const writes: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/api/v1/transport/") && r.method() !== "GET")
+        writes.push(r.method());
+    });
+    const operational = page.getByRole("tab", { name: "Operação" });
+    await operational.press("ArrowRight");
+    const panel = page.getByRole("region", { name: "Indicadores simulados" });
+    await expect(actual).toHaveCount(0);
+    const select = panel.getByLabel("Execução simulada");
+    const row = (name: string) =>
+      panel
+        .getByRole("row")
+        .filter({ has: page.getByRole("rowheader", { name, exact: true }) })
+        .getByRole("cell");
+    await select.selectOption(clear.detail.run!.id!);
+    await expect(row("Distância total")).toHaveText(["53,2 km", "53,2 km"]);
+    await expect(row("Percurso vazio")).toHaveText(["26,6 km", "26,6 km"]);
+    const prices = [
+      clear.detail.result!.solution!.baseline!,
+      clear.detail.result!.solution!.solver!,
+    ].map((p) =>
+      (p.costCents! / 100).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      }),
+    );
+    await expect(row("Custo por entrega")).toHaveText(prices);
+    await expect(panel).not.toContainText(/R\$\s21,45/);
+    await page.mouse.move(0, 0);
+    await page
+      .locator(".indicator-views")
+      .screenshot({ path: "../../.local/simulated-metrics.png" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await select.selectOption(blocked.detail.run!.id!);
+    await expect(row("Remessas sem rota").first()).toHaveText("1");
+    await expect(row("Custo por entrega").first()).toHaveText("N/A");
+    await expect(row("Ocupação em peso").first()).toHaveText("N/A");
+    await operational.click();
+    await expect(panel).toHaveCount(0);
+    await expect(actual.getByLabel("Período dos indicadores")).toHaveValue(
+      "30",
+    );
+    await expect(actual).toContainText(/R\$\s21,45/);
+    expect(writes).toEqual([]);
+    expect(await inspect(api, summary)).toEqual(before);
+    console.log(
+      "TMS-08 KIT-A 53.200 m e 26.600 m vazios nas duas alternativas, bloqueio com omissão, N/A sem entregas, teclado e 390 px. Nenhuma escrita de transporte, despesa operacional preservada.",
+    );
+  });
 }
