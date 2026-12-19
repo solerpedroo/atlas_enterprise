@@ -229,27 +229,15 @@ class Loads {
             .query(LoadFit.LoadUnit.class)
             .list();
     if (units.size() != count) throw new ResponseStatusException(CONFLICT);
-    var issues = EnumSet.noneOf(LoadFit.Constraint.class);
-    var first = visits.getFirst();
-    if (!DispatchWindow.common(
-            visits.stream().map(v -> new DispatchWindow(v.startsAt, v.endsAt)).toList())
-        .feasible()) issues.add(LoadFit.Constraint.WINDOW);
-    Instant end = first.endsAt;
-    for (int i = 1; i < visits.size(); i++) {
-      var next = visits.get(i);
-      if (!next.mode.equals(first.mode)) issues.add(LoadFit.Constraint.SERVICE);
-      if (next.endsAt.isAfter(end)) end = next.endsAt;
-    }
+    var issues = consolidationIssues(visits);
+    var start = visits.stream().map(LoadCandidate::startsAt).min(Instant::compareTo).orElseThrow();
+    var end = visits.stream().map(LoadCandidate::endsAt).max(Instant::compareTo).orElseThrow();
     if (db.sql(
             """
       select exists(select from fleet_calendar where tenant_id=? and resource_id=? and kind='MAINTENANCE'
       and not cancelled and starts_at<? and ends_at>?)
       """)
-        .params(
-            tenant,
-            r.vehicleId,
-            java.sql.Timestamp.from(end),
-            java.sql.Timestamp.from(first.startsAt))
+        .params(tenant, r.vehicleId, java.sql.Timestamp.from(end), java.sql.Timestamp.from(start))
         .query(Boolean.class)
         .single()) issues.add(LoadFit.Constraint.MAINTENANCE);
     return LoadFit.check(
@@ -261,6 +249,16 @@ class Loads {
             vehicle.temperature),
         units,
         issues);
+  }
+
+  static EnumSet<LoadFit.Constraint> consolidationIssues(List<LoadCandidate> visits) {
+    var issues = EnumSet.noneOf(LoadFit.Constraint.class);
+    if (!DispatchWindow.common(
+            visits.stream().map(v -> new DispatchWindow(v.startsAt, v.endsAt)).toList())
+        .feasible()) issues.add(LoadFit.Constraint.WINDOW);
+    if (visits.stream().anyMatch(v -> !v.mode.equals(visits.getFirst().mode)))
+      issues.add(LoadFit.Constraint.SERVICE);
+    return issues;
   }
 
   @PostMapping("/check")
