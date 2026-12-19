@@ -130,7 +130,7 @@ if (
       page.getByRole("heading", { name: "Carga recebida" }),
     ).toBeVisible();
     await page
-      .getByLabel("Registro", { exact: true })
+      .getByRole("combobox", { name: "Registro", exact: true })
       .selectOption("BREAKDOWN");
     await page.getByLabel("Observação").fill("Falha de partida na doca");
     await page.getByRole("button", { name: "Registrar ocorrência" }).click();
@@ -192,7 +192,9 @@ if (
     ).toBeVisible();
     await expect(page.getByText("Falha de partida na doca")).toBeVisible();
     await expect(
-      page.getByLabel("Registro", { exact: true }).locator("option"),
+      page
+        .getByRole("combobox", { name: "Registro", exact: true })
+        .locator("option"),
     ).toHaveCount(2);
     const data = (await (await owner.get(url)).json()) as Row<"DriverDetail">;
     expect(data.trip.version).toBe(trip.version);
