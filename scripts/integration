@@ -352,7 +352,9 @@ BEGIN
  OR (r.kind='BREAKDOWN' AND EXISTS(SELECT FROM transport_trip x JOIN domain_outbox e
  ON x.tenant_id=e.tenant_id AND x.id=e.aggregate_id
  WHERE x.tenant_id=r.tenant_id AND x.vehicle_id=r.vehicle_id AND e.occurred_at>r.occurred_at
- AND e.event_type IN ('TripApproved','TripDispatched'))))
+ AND e.event_type IN ('TripApproved','TripDispatched') AND NOT EXISTS(
+ SELECT FROM incident_review a WHERE a.tenant_id=r.tenant_id AND a.report_id=r.id
+ AND a.decision='APPROVE' AND a.recorded_at<=e.occurred_at))))
  OR EXISTS(SELECT FROM driver_report WHERE kind='CUSTODY' GROUP BY tenant_id,trip_id HAVING count(*)>1)
  THEN RAISE EXCEPTION 'driver, custody, vehicle failure or event mismatch'; END IF;
 END $$;
@@ -429,5 +431,28 @@ BEGIN
  AND e.payload=jsonb_build_object('siteId',j.site_id,'tripId',j.id,'amountCents',x.amount_cents,
  'category',x.category,'currency',x.currency) AND a.actor=x.actor AND a.after_data#>>'{result,document}'=x.document))
  THEN RAISE EXCEPTION 'transport performance, trip expense or audit mismatch'; END IF;
+END $$;
+SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT decision,count(*) reviews FROM incident_review GROUP BY decision ORDER BY decision;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.incident_review','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM open_incident WHERE kind='BREAKDOWN' GROUP BY tenant_id,vehicle_id HAVING count(*)>1)
+ OR EXISTS(SELECT FROM incident_review a JOIN driver_report r ON r.tenant_id=a.tenant_id AND r.id=a.report_id
+ LEFT JOIN incident_review b ON b.tenant_id=a.tenant_id AND b.report_id=a.report_id AND b.revision=a.revision-1
+ WHERE r.kind<>'BREAKDOWN' OR a.recorded_at<r.occurred_at OR a.recorded_at<b.recorded_at
+ OR (a.revision>1 AND b.id IS NULL) OR b.decision='APPROVE'
+ OR (a.decision='PROPOSE')<>(coalesce(b.decision,'REJECT')='REJECT')
+ OR (a.decision<>'PROPOSE' AND (a.actor=b.actor OR a.evidence<>b.evidence))
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
+ AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
+ WHERE e.tenant_id=a.tenant_id AND e.aggregate_id=r.id AND e.aggregate_version=a.revision+1
+ AND e.event_type='IncidentReviewed' AND e.payload->>'reviewId'=a.id::text AND e.payload->>'decision'=a.decision
+ AND e.payload->>'tripId'=r.trip_id::text AND NOT (e.payload ?| array['reason','evidence'])
+ AND j.actor=a.actor AND j.resource=a.id AND j.after_data#>>'{request,1,evidence}'=a.evidence))
+ THEN RAISE EXCEPTION 'incident review or active vehicle hold mismatch'; END IF;
 END $$;
 SQL
