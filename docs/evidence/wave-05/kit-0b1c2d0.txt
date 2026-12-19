@@ -1,0 +1,1086 @@
+kit-0b1c2d0 · clone isolado · extratos sanitizados
+ATLAS_DELIVERY_GATE=1 timeout 1200 scripts/accept-warehouse
+Armazém 0b1c2d05292c1ed856c90627ce4ffddff52a142b atlas_test_factory_wh_0b1c2d0_51f7bc2076
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.800 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+✓ 2988 modules transformed.
+✓ built in 667ms
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+DO
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20
+DO
+DO
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.5s)
+  1 passed (4.8s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 27 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.546 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+80 passed, 2 warnings in 6.47s
+ Test Files  6 passed (6)
+      Tests  22 passed (22)
+../../.local/core.json: OK
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.744 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+         4 |        0 |        0 |       0
+DO
+  event_type   | events | published | received
+ GoodsReceived |      4 |         4 |        4
+ state | schedules | operations
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        0 |      0 |          0
+DO
+ action | decisions | units
+DO
+ state | runs | tasks | registration_mm | proposed_mm
+DO
+ state | tasks | transfers | units
+ state | shortages | missing
+DO
+ state | packages | gross_g
+DO
+ state | visits | packages | verified
+DO
+DO
+ state | loads | units | claimed
+DO
+ state | cargo_runs
+DO
+ state | route_runs
+DO
+ state | trips
+DO
+DO
+DO
+ action | milestones
+DO
+DO
+KIT-A compras 30 A a 500 e 15 B a 1000 centavos. Duas inspeções de recebimento.
+MFG-06 KIT-A 44050 ms ativos 88132 ms líquidos, utilização 0.49981845413697634 OEE 0.9080590238365494
+TWIN-02 KIT-A 4 fila de 20 por etapa, 9 quarentena 20, 10 aprovadas 20. Cena e inspeção conferidas.
+G4 armazenagem de 20 KIT-A em R9-N1
+KIT-A e762fcbb-7bda-43d9-bb72-b1f0edba33ec consumo 40 A e 20 B, custo padrão 40000 + 10000 = 50000, 2500 por kit. Quarentena 20, alocação recusada, aprovação 20, reservas 12 e 8.
+  ✓  1 e2e/kit.spec.ts:14:3 › KIT-A integrado | pedidos, MRP, compras, produção, inspeção e alocação (1.0m)
+  1 passed (1.1m)
+G4 6cf9f53d-1f73-48b4-92a0-cc8ff891b2c8 9200 mm, cursor 28 origem 8/8, staging 12/12, duas caixas de 6500 g, QR repetidos, sobreposição 409, READY, pedido ALLOCATED.
+  ✓  1 e2e/warehouse-gate.spec.ts:125:3 › G4 integrado | separação de 12 KIT-A, duas caixas e doca (4.9s)
+  1 passed (5.4s)
+TMS-03 KIT-A proposta enviada pelo formulário 0bc08a03-4bf0-484d-9a48-28de1122025b
+TMS-03 KIT-A 2e6a91e4-97dc-4342-adfd-6c623bc910b8 0db0a36b-67c8-47cb-af45-c2d4c37470d1 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+  ✓  1 e2e/route-gate.spec.ts:16:3 › Rota KIT integrada | turno, bloqueio de via, verificação de horários e custos (7.8s)
+  1 passed (8.3s)
+TWIN-04 KIT-A e5c1e4f3-9c74-4a67-b567-6bf1f5dd1a6b duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+  ✓  1 e2e/cargo-gate.spec.ts:16:3 › Carga KIT integrada | duas caixas, corte, omissão e descarga (8.1s)
+  1 passed (8.6s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ CargoRequested           |      2 |         2 |        2
+ DockPackageChecked       |      2 |         2 |        2
+ DockSlotOpened           |      1 |         1 |        1
+ DockVisitBooked          |      1 |         1 |        1
+ FleetIntervalBooked      |      1 |         1 |        1
+ FleetRegistered          |      1 |         1 |        1
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ PackageSealed            |      2 |         2 |        2
+ PickingRequested         |      1 |         1 |        1
+ PickStaged               |      1 |         1 |        1
+ PickWaveStarted          |      1 |         1 |        1
+ PlanComputed             |      8 |         8 |        8
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ PutawayDecided           |      1 |         1 |        1
+ QualityPassed            |      1 |         1 |        1
+ RouteRequested           |      3 |         3 |        3
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |     12 |        12 |       12
+ StockReleased            |      5 |         5 |        5
+ StockReserved            |      7 |         7 |        7
+ TransportLoadDrafted     |      1 |         1 |        1
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+   state   | schedules | operations
+ SUCCEEDED |         1 |          2
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        2 |  20000 |   20000000
+DO
+ action | decisions | units
+ ACCEPT |         1 |    20
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    1 |     1 |            9200 |        9200
+DO
+ state  | tasks | transfers | units
+ STAGED |     1 |         1 |    12
+ state | shortages | missing
+DO
+ state  | packages | gross_g
+ SEALED |        2 |   13000
+DO
+ state | visits | packages | verified
+ READY |      1 |        2 |        2
+DO
+DO
+ state | loads | units | claimed
+ DRAFT |     1 |     2 |       2
+DO
+   state   | cargo_runs
+ PARTIAL   |          1
+ SUCCEEDED |          1
+DO
+   state   | route_runs
+ PARTIAL   |          1
+ SUCCEEDED |          2
+DO
+ state | trips
+DO
+DO
+DO
+ action | milestones
+DO
+DO
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+  ✓  1 e2e/kit.spec.ts:477:3 › KIT-A persistido | genealogia, inspeção e duas alocações (1.6s)
+G4 persistido 5d7872d7-cd1e-472c-8679-f4dabcc3be1f cursor 28 e genealogia preservados após recriação.
+  ✓  2 e2e/warehouse-gate.spec.ts:322:3 › G4 persistido | estoque, pedido, reservas, coleta, etiquetas e doca (696ms)
+  2 passed (2.9s)
+TMS-03 KIT-A alternativas e geometrias persistidas.
+  ✓  1 e2e/route-gate.spec.ts:215:3 › Rota KIT persistida | alternativas e trechos após recriação (556ms)
+TMS-04 KIT-A 2e6a91e4-97dc-4342-adfd-6c623bc910b8 fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+  ✓  2 e2e/route-map.spec.ts:10:3 › Mapa KIT | vias persistidas, bloqueio, alternativas e seleção (5.9s)
+  2 passed (7.1s)
+TWIN-04 KIT-A parcial e completo preservados.
+  ✓  1 e2e/cargo-gate.spec.ts:159:3 › Carga KIT persistida | mesmas propostas após reinício (1.1s)
+  1 passed (1.7s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ CargoRequested           |      2 |         2 |        2
+ DockPackageChecked       |      2 |         2 |        2
+ DockSlotOpened           |      1 |         1 |        1
+ DockVisitBooked          |      1 |         1 |        1
+ FleetIntervalBooked      |      1 |         1 |        1
+ FleetRegistered          |      1 |         1 |        1
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ PackageSealed            |      2 |         2 |        2
+ PickingRequested         |      1 |         1 |        1
+ PickStaged               |      1 |         1 |        1
+ PickWaveStarted          |      1 |         1 |        1
+ PlanComputed             |      8 |         8 |        8
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ PutawayDecided           |      1 |         1 |        1
+ QualityPassed            |      1 |         1 |        1
+ RouteRequested           |      3 |         3 |        3
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |     12 |        12 |       12
+ StockReleased            |      5 |         5 |        5
+ StockReserved            |      7 |         7 |        7
+ TransportLoadDrafted     |      1 |         1 |        1
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+   state   | schedules | operations
+ SUCCEEDED |         1 |          2
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        2 |  20000 |   20000000
+DO
+ action | decisions | units
+ ACCEPT |         1 |    20
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    1 |     1 |            9200 |        9200
+DO
+ state  | tasks | transfers | units
+ STAGED |     1 |         1 |    12
+ state | shortages | missing
+DO
+ state  | packages | gross_g
+ SEALED |        2 |   13000
+DO
+ state | visits | packages | verified
+ READY |      1 |        2 |        2
+DO
+DO
+ state | loads | units | claimed
+ DRAFT |     1 |     2 |       2
+DO
+   state   | cargo_runs
+ PARTIAL   |          1
+ SUCCEEDED |          1
+DO
+   state   | route_runs
+ PARTIAL   |          1
+ SUCCEEDED |          2
+DO
+ state | trips
+DO
+DO
+DO
+ action | milestones
+DO
+DO
+TMS-05 KIT-A c077205b-d84d-4c1f-b2ec-929474596ff9 um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+  ✓  1 e2e/dispatch-gate.spec.ts:99:3 › Despacho KIT integrado | janela real, revalidação e baixa única (25.8s)
+  1 passed (26.3s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ CargoRequested           |      3 |         3 |        3
+ DockPackageChecked       |      4 |         4 |        4
+ DockSlotOpened           |      2 |         2 |        2
+ DockVisitBooked          |      2 |         2 |        2
+ DockVisitCancelled       |      1 |         1 |        1
+ DockVisitShipped         |      1 |         1 |        1
+ FleetIntervalBooked      |      2 |         2 |        2
+ FleetRegistered          |      2 |         2 |        2
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ OrderDispatched          |      1 |         1 |        1
+ PackageSealed            |      2 |         2 |        2
+ PackageShipped           |      2 |         2 |        2
+ PickingRequested         |      1 |         1 |        1
+ PickStaged               |      1 |         1 |        1
+ PickWaveStarted          |      1 |         1 |        1
+ PlanComputed             |     10 |        10 |       10
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ PutawayDecided           |      1 |         1 |        1
+ QualityPassed            |      1 |         1 |        1
+ RouteRequested           |      4 |         4 |        4
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |     13 |        13 |       13
+ StockReleased            |      6 |         6 |        6
+ StockReserved            |      7 |         7 |        7
+ TransportLoadDrafted     |      2 |         2 |        2
+ TransportLoadInvalidated |      1 |         1 |        1
+ TransportLoadShipped     |      1 |         1 |        1
+ TripApproved             |      1 |         1 |        1
+ TripDispatched           |      1 |         1 |        1
+ TripPlanned              |      1 |         1 |        1
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+   state   | schedules | operations
+ SUCCEEDED |         1 |          2
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        1 |   8000 |    8000000
+DO
+ action | decisions | units
+ ACCEPT |         1 |    20
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    1 |     1 |            9200 |        9200
+DO
+  state  | tasks | transfers | units
+ SHIPPED |     1 |         1 |    12
+ state | shortages | missing
+DO
+  state  | packages | gross_g
+ SHIPPED |        2 |   13000
+DO
+   state   | visits | packages | verified
+ CANCELLED |      1 |        2 |        2
+ SHIPPED   |      1 |        2 |        2
+DO
+DO
+  state  | loads | units | claimed
+ INVALID |     1 |     2 |       0
+ SHIPPED |     1 |     2 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |          1
+ SUCCEEDED |          2
+DO
+   state   | route_runs
+ PARTIAL   |          1
+ SUCCEEDED |          3
+DO
+   state    | trips
+ DISPATCHED |     1
+DO
+DO
+DO
+ action | milestones
+ FULFILLING |      12 |         0
+DO
+DO
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+TWIN-03 KIT-A expedição ST-01 30 0 g na tabela e no inspetor da cena.
+WMS-05 KIT-A saída e genealogia persistidas, cancelamento bloqueado.
+  ✓  1 e2e/dispatch-gate.spec.ts:369:3 › Despacho KIT persistido | estoques, pedido em atendimento e caixas (4.5s)
+  1 passed (5.4s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ CargoRequested           |      3 |         3 |        3
+ DockPackageChecked       |      4 |         4 |        4
+ DockSlotOpened           |      2 |         2 |        2
+ DockVisitBooked          |      2 |         2 |        2
+ DockVisitCancelled       |      1 |         1 |        1
+ DockVisitShipped         |      1 |         1 |        1
+ FleetIntervalBooked      |      2 |         2 |        2
+ FleetRegistered          |      2 |         2 |        2
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ OrderDispatched          |      1 |         1 |        1
+ PackageSealed            |      2 |         2 |        2
+ PackageShipped           |      2 |         2 |        2
+ PickingRequested         |      1 |         1 |        1
+ PickStaged               |      1 |         1 |        1
+ PickWaveStarted          |      1 |         1 |        1
+ PlanComputed             |     10 |        10 |       10
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ PutawayDecided           |      1 |         1 |        1
+ QualityPassed            |      1 |         1 |        1
+ RouteRequested           |      4 |         4 |        4
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |     13 |        13 |       13
+ StockReleased            |      6 |         6 |        6
+ StockReserved            |      7 |         7 |        7
+ TransportLoadDrafted     |      2 |         2 |        2
+ TransportLoadInvalidated |      1 |         1 |        1
+ TransportLoadShipped     |      1 |         1 |        1
+ TripApproved             |      1 |         1 |        1
+ TripDispatched           |      1 |         1 |        1
+ TripPlanned              |      1 |         1 |        1
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+   state   | schedules | operations
+ SUCCEEDED |         1 |          2
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        1 |   8000 |    8000000
+DO
+ action | decisions | units
+ ACCEPT |         1 |    20
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    1 |     1 |            9200 |        9200
+DO
+  state  | tasks | transfers | units
+ SHIPPED |     1 |         1 |    12
+ state | shortages | missing
+DO
+  state  | packages | gross_g
+ SHIPPED |        2 |   13000
+DO
+   state   | visits | packages | verified
+ CANCELLED |      1 |        2 |        2
+ SHIPPED   |      1 |        2 |        2
+DO
+DO
+  state  | loads | units | claimed
+ INVALID |     1 |     2 |       0
+ SHIPPED |     1 |     2 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |          1
+ SUCCEEDED |          2
+DO
+   state   | route_runs
+ PARTIAL   |          1
+ SUCCEEDED |          3
+DO
+   state    | trips
+ DISPATCHED |     1
+DO
+DO
+DO
+ action | milestones
+ FULFILLING |      12 |         0
+DO
+DO
+TMS-05 KIT-A c077205b-d84d-4c1f-b2ec-929474596ff9 120 m, 24 s, chegada antecipada 409, falha e nova tentativa, 6 de 12, replay 200, duplicações 409, 12 de 12, v11.
+  ✓  1 e2e/delivery-gate.spec.ts:19:3 › Entrega KIT integrada | tentativa, dois comprovantes, saldo e replay (34.8s)
+  1 passed (35.4s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ CargoRequested           |      3 |         3 |        3
+ DeliveryCompleted        |      1 |         1 |        1
+ DeliveryFailed           |      1 |         1 |        1
+ DeliveryPartial          |      1 |         1 |        1
+ DockPackageChecked       |      4 |         4 |        4
+ DockSlotOpened           |      2 |         2 |        2
+ DockVisitBooked          |      2 |         2 |        2
+ DockVisitCancelled       |      1 |         1 |        1
+ DockVisitShipped         |      1 |         1 |        1
+ DriverReported           |      1 |         1 |        1
+ FleetIntervalBooked      |      2 |         2 |        2
+ FleetRegistered          |      2 |         2 |        2
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ OrderDelivered           |      1 |         1 |        1
+ OrderDispatched          |      1 |         1 |        1
+ OrderPartiallyDelivered  |      1 |         1 |        1
+ PackageSealed            |      2 |         2 |        2
+ PackageShipped           |      2 |         2 |        2
+ PickingRequested         |      1 |         1 |        1
+ PickStaged               |      1 |         1 |        1
+ PickWaveStarted          |      1 |         1 |        1
+ PlanComputed             |     10 |        10 |       10
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ PutawayDecided           |      1 |         1 |        1
+ QualityPassed            |      1 |         1 |        1
+ RouteRequested           |      4 |         4 |        4
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |     13 |        13 |       13
+ StockReleased            |      6 |         6 |        6
+ StockReserved            |      7 |         7 |        7
+ StopArrived              |      2 |         2 |        2
+ StopServicing            |      1 |         1 |        1
+ TransportLoadDrafted     |      2 |         2 |        2
+ TransportLoadInvalidated |      1 |         1 |        1
+ TransportLoadShipped     |      1 |         1 |        1
+ TripApproved             |      1 |         1 |        1
+ TripCompleted            |      1 |         1 |        1
+ TripDeparted             |      1 |         1 |        1
+ TripDispatched           |      1 |         1 |        1
+ TripPlanned              |      1 |         1 |        1
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+   state   | schedules | operations
+ SUCCEEDED |         1 |          2
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        1 |   8000 |    8000000
+DO
+ action | decisions | units
+ ACCEPT |         1 |    20
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    1 |     1 |            9200 |        9200
+DO
+  state  | tasks | transfers | units
+ SHIPPED |     1 |         1 |    12
+ state | shortages | missing
+DO
+  state  | packages | gross_g
+ SHIPPED |        2 |   13000
+DO
+   state   | visits | packages | verified
+ CANCELLED |      1 |        2 |        2
+ SHIPPED   |      1 |        2 |        2
+DO
+DO
+  state  | loads | units | claimed
+ INVALID |     1 |     2 |       0
+ SHIPPED |     1 |     2 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |          1
+ SUCCEEDED |          2
+DO
+   state   | route_runs
+ PARTIAL   |          1
+ SUCCEEDED |          3
+DO
+   state   | trips
+ COMPLETED |     1
+DO
+DO
+ CUSTODY |              1
+DO
+  action  | milestones
+ ARRIVE   |          2
+ COMPLETE |          1
+ DELIVER  |          2
+ DEPART   |          1
+ FAIL     |          1
+ SERVICE  |          1
+ DELIVERED |      12 |        12
+DO
+DO
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+TMS-05 KIT-A após reinício, viagem concluída, dois comprovantes, oito etapas e estoque idêntico ao despacho.
+  ✓  1 e2e/delivery-gate.spec.ts:203:3 › Entrega KIT persistida | eventos, pedido e saldo após reinício (3.2s)
+  1 passed (3.7s)
+TMS-06 KIT-A telemetria simulada, portaria aos 9 s após amostra de 14 s, atraso e ordem sinalizados, mapa e recibo conferidos, viagem inalterada.
+  ✓  1 e2e/telemetry-gate.spec.ts:16:3 › Telemetria KIT integrada | grafo, atraso e reconciliação no mapa (4.2s)
+  1 passed (4.7s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ CargoRequested           |      3 |         3 |        3
+ DeliveryCompleted        |      1 |         1 |        1
+ DeliveryFailed           |      1 |         1 |        1
+ DeliveryPartial          |      1 |         1 |        1
+ DockPackageChecked       |      4 |         4 |        4
+ DockSlotOpened           |      2 |         2 |        2
+ DockVisitBooked          |      2 |         2 |        2
+ DockVisitCancelled       |      1 |         1 |        1
+ DockVisitShipped         |      1 |         1 |        1
+ DriverReported           |      1 |         1 |        1
+ FleetIntervalBooked      |      2 |         2 |        2
+ FleetRegistered          |      2 |         2 |        2
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ OrderDelivered           |      1 |         1 |        1
+ OrderDispatched          |      1 |         1 |        1
+ OrderPartiallyDelivered  |      1 |         1 |        1
+ PackageSealed            |      2 |         2 |        2
+ PackageShipped           |      2 |         2 |        2
+ PickingRequested         |      1 |         1 |        1
+ PickStaged               |      1 |         1 |        1
+ PickWaveStarted          |      1 |         1 |        1
+ PlanComputed             |     10 |        10 |       10
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ PutawayDecided           |      1 |         1 |        1
+ QualityPassed            |      1 |         1 |        1
+ RouteRequested           |      4 |         4 |        4
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |     13 |        13 |       13
+ StockReleased            |      6 |         6 |        6
+ StockReserved            |      7 |         7 |        7
+ StopArrived              |      2 |         2 |        2
+ StopServicing            |      1 |         1 |        1
+ TelemetrySampled         |      2 |         2 |        2
+ TransportLoadDrafted     |      2 |         2 |        2
+ TransportLoadInvalidated |      1 |         1 |        1
+ TransportLoadShipped     |      1 |         1 |        1
+ TripApproved             |      1 |         1 |        1
+ TripCompleted            |      1 |         1 |        1
+ TripDeparted             |      1 |         1 |        1
+ TripDispatched           |      1 |         1 |        1
+ TripPlanned              |      1 |         1 |        1
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+   state   | schedules | operations
+ SUCCEEDED |         1 |          2
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        1 |   8000 |    8000000
+DO
+ action | decisions | units
+ ACCEPT |         1 |    20
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    1 |     1 |            9200 |        9200
+DO
+  state  | tasks | transfers | units
+ SHIPPED |     1 |         1 |    12
+ state | shortages | missing
+DO
+  state  | packages | gross_g
+ SHIPPED |        2 |   13000
+DO
+   state   | visits | packages | verified
+ CANCELLED |      1 |        2 |        2
+ SHIPPED   |      1 |        2 |        2
+DO
+DO
+  state  | loads | units | claimed
+ INVALID |     1 |     2 |       0
+ SHIPPED |     1 |     2 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |          1
+ SUCCEEDED |          2
+DO
+   state   | route_runs
+ PARTIAL   |          1
+ SUCCEEDED |          3
+DO
+   state   | trips
+ COMPLETED |     1
+DO
+DO
+ CUSTODY |              1
+DO
+  action  | milestones
+ ARRIVE   |          2
+ COMPLETE |          1
+ DELIVER  |          2
+ DEPART   |          1
+ FAIL     |          1
+ SERVICE  |          1
+ DELIVERED |      12 |        12
+DO
+ SIMULATED_GRAPH |       2 |       2 |         1
+DO
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+  ✓  1 e2e/telemetry-gate.spec.ts:116:3 › Telemetria KIT persistida | ordem temporal após reinício (1.4s)
+  1 passed (1.9s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ CargoRequested           |      3 |         3 |        3
+ DeliveryCompleted        |      1 |         1 |        1
+ DeliveryFailed           |      1 |         1 |        1
+ DeliveryPartial          |      1 |         1 |        1
+ DockPackageChecked       |      4 |         4 |        4
+ DockSlotOpened           |      2 |         2 |        2
+ DockVisitBooked          |      2 |         2 |        2
+ DockVisitCancelled       |      1 |         1 |        1
+ DockVisitShipped         |      1 |         1 |        1
+ DriverReported           |      1 |         1 |        1
+ FleetIntervalBooked      |      2 |         2 |        2
+ FleetRegistered          |      2 |         2 |        2
+ GoodsReceived            |      6 |         6 |        6
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderConfirmed           |      2 |         2 |        2
+ OrderCreated             |      2 |         2 |        2
+ OrderDelivered           |      1 |         1 |        1
+ OrderDispatched          |      1 |         1 |        1
+ OrderPartiallyDelivered  |      1 |         1 |        1
+ PackageSealed            |      2 |         2 |        2
+ PackageShipped           |      2 |         2 |        2
+ PickingRequested         |      1 |         1 |        1
+ PickStaged               |      1 |         1 |        1
+ PickWaveStarted          |      1 |         1 |        1
+ PlanComputed             |     10 |        10 |       10
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ PutawayDecided           |      1 |         1 |        1
+ QualityPassed            |      1 |         1 |        1
+ RouteRequested           |      4 |         4 |        4
+ ScheduleRequested        |      1 |         1 |        1
+ StockMoved               |     13 |        13 |       13
+ StockReleased            |      6 |         6 |        6
+ StockReserved            |      7 |         7 |        7
+ StopArrived              |      2 |         2 |        2
+ StopServicing            |      1 |         1 |        1
+ TelemetrySampled         |      2 |         2 |        2
+ TransportLoadDrafted     |      2 |         2 |        2
+ TransportLoadInvalidated |      1 |         1 |        1
+ TransportLoadShipped     |      1 |         1 |        1
+ TripApproved             |      1 |         1 |        1
+ TripCompleted            |      1 |         1 |        1
+ TripDeparted             |      1 |         1 |        1
+ TripDispatched           |      1 |         1 |        1
+ TripPlanned              |      1 |         1 |        1
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+   state   | schedules | operations
+ SUCCEEDED |         1 |          2
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        1 |   8000 |    8000000
+DO
+ action | decisions | units
+ ACCEPT |         1 |    20
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    1 |     1 |            9200 |        9200
+DO
+  state  | tasks | transfers | units
+ SHIPPED |     1 |         1 |    12
+ state | shortages | missing
+DO
+  state  | packages | gross_g
+ SHIPPED |        2 |   13000
+DO
+   state   | visits | packages | verified
+ CANCELLED |      1 |        2 |        2
+ SHIPPED   |      1 |        2 |        2
+DO
+DO
+  state  | loads | units | claimed
+ INVALID |     1 |     2 |       0
+ SHIPPED |     1 |     2 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |          1
+ SUCCEEDED |          2
+DO
+   state   | route_runs
+ PARTIAL   |          1
+ SUCCEEDED |          3
+DO
+   state   | trips
+ COMPLETED |     1
+DO
+DO
+ CUSTODY |              1
+DO
+  action  | milestones
+ ARRIVE   |          2
+ COMPLETE |          1
+ DELIVER  |          2
+ DEPART   |          1
+ FAIL     |          1
+ SERVICE  |          1
+ DELIVERED |      12 |        12
+DO
+ SIMULATED_GRAPH |       2 |       2 |         1
+DO
+TWIN-04 cc9258fc-098b-4668-a50b-266e36c01626 matriz em m [
+  'eed16e03-e50d-4b6c-b0d2-a676d415f384',
+  0.10000000149011612,
+  0.15000000596046448,
+  0.10000000149011612,
+  0.20000000298023224,
+  0.30000001192092896,
+  0.20000000298023224
+] seleção 3D e teclado, perfis, câmera, paredes, aramado, transparência, explosão sem alteração do plano, omissão sem mesh, descarga, referência e perda de contexto.
+ALG-05 cc9258fc-098b-4668-a50b-266e36c01626 porta 199 mm PARTIAL, 200 mm SUCCEEDED, 1260 g, 12 L, acesso externo 404, replay e cancelamento conferidos.
+TWIN-04 WebGL bloqueado desde o início, histórico, hash e inspeção por teclado conferidos.
+TMS-02 0b77d497-bff0-403e-8aa1-44b91414b4f6 carga 1260 g, 12000000 mm³, concorrência 200/409, cancelamento e invalidação por reabertura.
+WMS-06 duas coletas, três lacres, dois QR e uma doca vencida.
+WMS-05 d9312bb7-f852-4a1a-ac67-65eb4030a8a1 janelas concorrentes 200/409, intervalos contíguos, massa e volume 422, QR inválido 422, preparação única e invalidação.
+WMS-04 fcb6d6ac-980c-4dec-bba5-ab22ac19cbec 5ac3e4d5-aff1-41f8-a3a3-c9650adc72d0 12 un., 2 lotes, 1260 g, corrida 200/409, cancelamento invalidou QR e liberou reservas.
+  ✓  1 e2e/packing.spec.ts:9:1 › WMS-04 WMS-05 WMS-06 TMS-02 | coleta comercial, lacre, etiqueta, reabertura e invalidação (28.8s)
+TWIN-03 picking 3ab08fe1-ec8c-484d-99b3-6383f77c1671 34 38 bc889414-11fa-456d-88e0-e6513446b801 64fe03b7-457f-42dd-9790-37939565dcd1
+WMS-06 2 coletas, 1 faltas aprovadas, 1 invalidadas, acurácia 0.6666666666666666
+WMS-03 3ab08fe1-ec8c-484d-99b3-6383f77c1671 PK-8B24EB1C 2 confirmações concorrentes, 1 transferência de 3, falta de 1, saldo da origem 4/3 → 3/0 e staging 3/3 → 3/0.
+  ✓  2 e2e/pick-execution.spec.ts:9:1 › WMS-03 WMS-06 | confirmação concorrente, falta, revisão e cancelamento (9.7s)
+WMS-03 pedidos 706b433c-479f-4e8e-878d-95860cd7ef4e 2 pedidos, início idempotente, edição bloqueada e cancelamentos antes e depois da coleta.
+ALG-06 97f98f5c-ff12-4bcf-8a9a-1272f3a0f1cf 77608216-76e7-4f7b-9ecb-8b27ecb41206 0bccc5aafb80c0df344ad484faeaab30d4a33e7759a3ee04eb6f2fd39c664552 4 reservas, 12000 → 8000 mm, duas viagens com limite de 3000 g, quatro omissões a 1400 g. Revisão antiga e reserva liberada 409.
+  ✓  3 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (7.7s)
+WMS-02 23651289-ba4b-4f21-95c9-9608688ef48b 99a370ac-4570-4fbc-a2b6-e5d1ec8e3c9d 39b7ec9f-642f-4afc-98f1-28efb0e4ce11 24 bloqueados, inspeção, consumo 12, reserva 2, alocações 6+4+2. Destino refrigerado excluído, repetição 200/200, versão antiga 409 e saldo final 12.
+  ✓  4 e2e/putaway.spec.ts:9:1 › WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idempotente (2.6s)
+TWIN-03 21ea3a1d-9304-47ec-839e-7e0938c252c5 3d55e588-b3fa-47e4-a21d-3bf44ef32ed3 e71b1d6b-bbcc-4e4d-977f-47af9fa3140a 36 elementos, cursor 19 → 20 8/10 kg e 80% após reload e perda do contexto
+  ✓  5 e2e/warehouse-twin.spec.ts:6:1 › TWIN-03 | seleção espacial, evento de entrada, saldo, recarga e perda do WebGL (6.0s)
+WMS-01 65b1949b-5fdf-48ac-8318-435db1339531 23b0be08-69cb-49b4-87a4-0720ea228b78 ec6deae7-39cd-4199-8145-496c0b2469ce dois lotes, 3000 g, 10000000 mm³. Disputa 200/409, isolamento 404, edição da doca na revisão 5.
+  ✓  6 e2e/warehouse.spec.ts:7:1 › WMS-01 | geometria, concorrência entre lotes, capacidade e isolamento (3.0s)
+  ✓  7 e2e/warehouse-fallback.spec.ts:5:1 › TWIN-03 | WebGL desabilitado desde o início mantém a planta operável (1.7s)
+  7 passed (1.0m)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_db_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_broker_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_core_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_auth_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_engine_1 healthy
+atlas_test_factory_wh_0b1c2d0_51f7bc2076_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+        46 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ CargoRequested           |      6 |         6 |        6
+ DeliveryCompleted        |      1 |         1 |        1
+ DeliveryFailed           |      1 |         1 |        1
+ DeliveryPartial          |      1 |         1 |        1
+ DockPackageChecked       |      6 |         6 |        6
+ DockSlotCancelled        |      1 |         1 |        1
+ DockSlotOpened           |      6 |         6 |        6
+ DockVisitBooked          |      4 |         4 |        4
+ DockVisitCancelled       |      1 |         1 |        1
+ DockVisitInvalidated     |      2 |         2 |        2
+ DockVisitShipped         |      1 |         1 |        1
+ DriverReported           |      1 |         1 |        1
+ FleetIntervalBooked      |      3 |         3 |        3
+ FleetRegistered          |      5 |         5 |        5
+ GoodsReceived            |     37 |        37 |       37
+ MachineCreated           |      2 |         2 |        2
+ MaterialNeedReleased     |      2 |         2 |        2
+ MaterialRequested        |      1 |         1 |        1
+ OperationFinished        |      2 |         2 |        2
+ OperationStarted         |      2 |         2 |        2
+ OrderAllocationRequested |      2 |         2 |        2
+ OrderCancelled           |      3 |         3 |        3
+ OrderConfirmed           |      5 |         5 |        5
+ OrderCreated             |      5 |         5 |        5
+ OrderDelivered           |      1 |         1 |        1
+ OrderDispatched          |      1 |         1 |        1
+ OrderPartiallyDelivered  |      1 |         1 |        1
+ PackageReopened          |      2 |         2 |        2
+ PackageSealed            |      5 |         5 |        5
+ PackageShipped           |      2 |         2 |        2
+ PackageVoided            |      1 |         1 |        1
+ PickingRequested         |      8 |         8 |        8
+ PickStaged               |      5 |         5 |        5
+ PickWaveStarted          |      4 |         4 |        4
+ PlanComputed             |     20 |        20 |       20
+ ProductionApplied        |      1 |         1 |        1
+ ProductionApproved       |      1 |         1 |        1
+ ProductionCompleted      |      1 |         1 |        1
+ PurchaseApproved         |      2 |         2 |        2
+ PurchaseOrdered          |      2 |         2 |        2
+ PurchaseReceived         |      2 |         2 |        2
+ PurchaseRequested        |      2 |         2 |        2
+ PutawayDecided           |      7 |         7 |        7
+ QualityPassed            |      1 |         1 |        1
+ RouteRequested           |      4 |         4 |        4
+ ScheduleRequested        |      1 |         1 |        1
+ ShortPickReported        |      2 |         2 |        2
+ StockMoved               |     30 |        30 |       30
+ StockReleased            |     19 |        19 |       19
+ StockReserved            |     23 |        23 |       23
+ StopArrived              |      2 |         2 |        2
+ StopServicing            |      1 |         1 |        1
+ TelemetrySampled         |      2 |         2 |        2
+ TransportLoadCancelled   |      1 |         1 |        1
+ TransportLoadDrafted     |      4 |         4 |        4
+ TransportLoadInvalidated |      2 |         2 |        2
+ TransportLoadShipped     |      1 |         1 |        1
+ TripApproved             |      1 |         1 |        1
+ TripCompleted            |      1 |         1 |        1
+ TripDeparted             |      1 |         1 |        1
+ TripDispatched           |      1 |         1 |        1
+ TripPlanned              |      1 |         1 |        1
+ WarehouseLayoutChanged   |     59 |        59 |       59
+ WorkOrderCreated         |      1 |         1 |        1
+ WorkOrderReleased        |      1 |         1 |        1
+   state   | schedules | operations
+ SUCCEEDED |         1 |          2
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  221 |       34 | 155740 | 1130875000
+DO
+ action | decisions | units
+ ACCEPT |         4 |    32
+ REJECT |         2 |     8
+ RESET  |         1 |     0
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ PARTIAL   |    1 |     4 |               0 |           0
+ SUCCEEDED |    7 |    19 |           85600 |       75600
+DO
+   state   | tasks | transfers | units
+ CANCELLED |     6 |         4 |    20
+ SHIPPED   |     1 |         1 |    12
+   state    | shortages | missing
+ RECONCILED |         1 |       1
+ STALE      |         1 |       1
+DO
+  state   | packages | gross_g
+ REOPENED |        2 |    1920
+ SHIPPED  |        2 |   13000
+ VOID     |        1 |    1260
+DO
+   state   | visits | packages | verified
+ CANCELLED |      1 |        2 |        2
+ INVALID   |      2 |        2 |        2
+ SHIPPED   |      1 |        2 |        2
+DO
+DO
+   state   | loads | units | claimed
+ CANCELLED |     1 |     1 |       0
+ INVALID   |     2 |     3 |       0
+ SHIPPED   |     1 |     2 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |          3
+ SUCCEEDED |          3
+DO
+   state   | route_runs
+ PARTIAL   |          1
+ SUCCEEDED |          3
+DO
+   state   | trips
+ COMPLETED |     1
+DO
+DO
+ CUSTODY |              1
+DO
+  action  | milestones
+ ARRIVE   |          2
+ COMPLETE |          1
+ DELIVER  |          2
+ DEPART   |          1
+ FAIL     |          1
+ SERVICE  |          1
+ DELIVERED |      12 |        12
+DO
+ SIMULATED_GRAPH |       2 |       2 |         1
+DO
+exit 0
