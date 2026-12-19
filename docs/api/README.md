@@ -102,3 +102,9 @@ Em `POST /api/v1/transport/routes`, network aceita MICRO (padrão) ou CAMPUS. De
 ```
 
 O retorno identifica a etapa. Formato inválido retorna 400. Uma versão desatualizada, janela inválida, quantidade indevida ou conflito de sequência retorna 409. Consulte execution.history e execution.parcels no detalhe da viagem. A linha do pedido inclui delivered. [ADR 046](../adr/046-trip-execution.md).
+
+## Telemetria simulada de uma viagem
+
+`GET /api/v1/transport/trips/{id}/telemetry?siteId={base}&page=0` traz segmentos iniciados, availableS e 50 posições por página em ordem de sequência decrescente. Leitura para ADMIN, TRANSPORT, PLANNER e AUDITOR autorizados na base.
+
+`POST /api/v1/transport/trips/{id}/telemetry` exige ADMIN ou TRANSPORT com acesso à base e Idempotency-Key. Envie siteId, leg, elapsedS e reason. Use a sequência de destino do trecho e um deslocamento inteiro entre zero e availableS. A chave identifica o comando e a combinação viagem e sequência identifica a posição. O Core calcula longitude, latitude, sampledAt, receivedAt, delayed e outOfOrder. Referência na [ADR 047](../adr/047-simulated-telemetry.md).
