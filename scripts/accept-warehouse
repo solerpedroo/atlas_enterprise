@@ -5,6 +5,7 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_RETURN_GATE:-0} == 1 ]]; then export ATLAS_DELIVERY_GATE=1; fi
 if [[ ${ATLAS_DRIVER_GATE:-0} == 1 && ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
  echo "Use clones separados para a falha bloqueante e a entrega" >&2
  exit 2
@@ -28,6 +29,7 @@ scripts/bootstrap
 port=38180
 if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then port=38182; fi
 if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then port=38181; fi
+if [[ ${ATLAS_RETURN_GATE:-0} == 1 ]]; then port=38183; fi
 sed -i "s/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=$port/" .env
 make doctor bootstrap
 trap 'scripts/compose down' EXIT
