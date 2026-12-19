@@ -47,6 +47,8 @@ Em Transporte, escolha a base e abra Indicadores. Confira período, hora e zona 
 
 A cobertura informa quantas viagens concluídas têm lançamento. A ausência de documentos deixa o custo por entrega indisponível. Confira a [origem das medidas](../adr/048-transport-indicators.md) antes de comparar períodos. Para a jornada de laboratório use um clone limpo e ATLAS_DELIVERY_GATE=1 timeout 1200 scripts/accept-warehouse.
 
+Em Indicadores, use a aba Simulações e escolha a execução pelo horário da base e pelo identificador. Confira primeiro as remessas sem rota e depois as tarifas previstas. A [ADR 053](../adr/053-route-indicators.md) descreve como comparar os picos de ocupação. Se o solver não produziu alternativa, aparece apenas a referência. Volte à aba Operação para consultar os lançamentos do período. As teclas de seta alternam entre abas. O ensaio de entrega acima verifica também a comparação após reinício.
+
 ## Tratar pane antes da partida
 
 Em Transporte, abra Ocorrências na base da viagem. A fila mostra falhas, atrasos e vias bloqueadas. Confirme placa interna, motorista e ID da viagem. Após o reparo físico no laboratório, informe uma ordem de serviço exclusiva como OS-0123 e a justificativa. Proponha a liberação. Outro usuário autorizado confere o documento e o relato e registra uma decisão fundamentada. Uma recusa preserva o bloqueio. Em caso de conflito atualize a fila e confira a revisão antes de tentar novamente.
