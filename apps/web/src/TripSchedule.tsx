@@ -62,7 +62,11 @@ export function TripSchedule({
     write &&
     trip.state === "IN_TRANSIT" &&
     next?.kind === "DROPOFF" &&
-    next.state === "PENDING";
+    next.state === "PENDING" &&
+    !detail.reports.some(
+      (r) =>
+        !r.resolved && (r.kind === "BREAKDOWN" || r.kind === "ROAD_CLOSED"),
+    );
   if (history.error) return <p role="alert">{history.error.message}</p>;
   if (!available && !latest) return null;
   return (
