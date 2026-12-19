@@ -70,7 +70,9 @@ function Create({
   });
   const trucks = fleet.data?.[0] ?? [],
     drivers = fleet.data?.[1] ?? [];
-  const van = trucks.find((r) => r.id === truck),
+  const van = trucks.find(
+      (r) => r.id === truck && r.availability !== "BREAKDOWN",
+    ),
     person = drivers.find((r) => r.id === driver);
   const shifts = useQuery({
     queryKey: [...scope, "shifts", driver],
@@ -200,8 +202,16 @@ function Create({
                 {trucks
                   .filter((v) => !pairs.some((p) => p.vehicleId === v.id))
                   .map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.code} · {v.payloadG / 1000} kg
+                    <option
+                      key={v.id}
+                      value={v.id}
+                      disabled={v.availability === "BREAKDOWN"}
+                    >
+                      {v.code}
+                      {v.availability === "BREAKDOWN"
+                        ? " · Falha em aberto"
+                        : ""}{" "}
+                      · {v.payloadG / 1000} kg
                     </option>
                   ))}
               </select>
