@@ -178,7 +178,7 @@ class Loads {
             .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
     if (vehicle.version != r.vehicleVersion
         || db.sql(
-                "select exists(select from driver_report where tenant_id=? and vehicle_id=? and kind='BREAKDOWN')")
+                "select exists(select from open_incident where tenant_id=? and vehicle_id=? and kind='BREAKDOWN')")
             .params(tenant, r.vehicleId)
             .query(Boolean.class)
             .single()) throw new ResponseStatusException(CONFLICT);
