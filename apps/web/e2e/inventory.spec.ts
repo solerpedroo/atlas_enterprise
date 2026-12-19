@@ -255,9 +255,7 @@ test("INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro 
   const sites = await (await worker.get("sites")).json();
   expect(sites).toHaveLength(1);
   const { id: siteId, mainLocation: locationId } = sites[0];
-  const dc = (await (await admin.get("sites")).json()).find(
-    (s: { code: string }) => s.code === "CD-01",
-  );
+  const dc = (await admin.sites()).find((s) => s.code === "CD-01")!;
   expect(
     (await worker.get("inventory/balances?siteId=" + dc.id)).status(),
   ).toBe(404);
@@ -495,7 +493,7 @@ test("INV-03 | receber, inspecionar e transferir pelo navegador", async ({
   page,
   request,
 }) => {
-  const { get, create } = client(request, await login(page));
+  const { sites, create } = client(request, await login(page));
   const sku = "U" + crypto.randomUUID().slice(0, 8).toUpperCase();
   const productId = await create("products", {
     sku,
@@ -513,9 +511,7 @@ test("INV-03 | receber, inspecionar e transferir pelo navegador", async ({
     perishable: false,
     maxStackG: 100,
   });
-  const dest = (await (await get("sites")).json()).find(
-    (s: { code: string }) => s.code === "CD-01",
-  );
+  const dest = (await sites()).find((s) => s.code === "CD-01")!;
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   const confirmMove = async (quantity: string, dialog = false) => {
