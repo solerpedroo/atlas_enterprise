@@ -11,7 +11,11 @@ export async function login(page: Page, name = "admin.demo") {
   const req = await get;
   await expect(
     page.getByRole("heading", {
-      name: name === "cliente.demo" ? "Meus pedidos" : "Execuções do motor",
+      name: name.startsWith("motorista")
+        ? "Minhas viagens"
+        : name === "cliente.demo"
+          ? "Meus pedidos"
+          : "Execuções do motor",
     }),
   ).toBeVisible();
   expect(
