@@ -40,3 +40,9 @@ Para reproduzir em clone limpo use `ATLAS_DELIVERY_GATE=1 timeout 1200 scripts/a
 ## Consultar a posição estimada
 
 Em Transporte → Rotas → Viagens da base, selecione uma viagem em trânsito ou concluída. Abra Ver telemetria simulada. Escolha o trecho e um segundo já transcorrido. Gere a amostra. A posição amarela é uma estimativa na rede sintética. A tabela identifica amostras atrasadas e recebidas fora de ordem. Clique na sequência para consultar uma posição histórica. A estimativa não autoriza a confirmação da chegada. O motorista precisa registrar cada etapa.
+
+## Indicadores e despesas
+
+Em Transporte, escolha a base e abra Indicadores. Confira período, hora e zona local. Atualizar busca outra leitura do Core. A tabela de despesas fica em Rotas na viagem concluída. Registre o valor em centavos e um código interno exclusivo. Confira a categoria, o código e a justificativa antes de gravar. O lançamento é permanente. Em caso de interrupção consulte a lista antes de reenviar com o mesmo código. Nunca gere outro código para repetir uma despesa já registrada.
+
+A cobertura informa quantas viagens concluídas têm lançamento. A ausência de documentos deixa o custo por entrega indisponível. Confira a [origem das medidas](../adr/048-transport-indicators.md) antes de comparar períodos. Para a jornada de laboratório use um clone limpo e ATLAS_DELIVERY_GATE=1 timeout 1200 scripts/accept-warehouse.
