@@ -25,4 +25,14 @@ INSERT INTO fleet_resource(tenant_id,id,site_id,code,kind,vehicle_class,ownershi
 INSERT INTO fleet_resource(tenant_id,id,site_id,code,kind,vehicle_class)
  SELECT tenant_id,md5(tenant_id::text||'DRV-'||suffix)::uuid,site_id,'DRV-'||suffix,'DRIVER',vehicle_class
  FROM fleet_seed ORDER BY n ON CONFLICT DO NOTHING;
+INSERT INTO membership(tenant_id,subject,role,display_name) VALUES
+ ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000011','DRIVER','motorista.demo'),
+ ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000012','DRIVER','motorista2.demo')
+ ON CONFLICT DO NOTHING;
+INSERT INTO driver_account(tenant_id,subject,driver_id)
+ SELECT r.tenant_id,m.subject,r.id FROM fleet_resource r JOIN membership m USING(tenant_id)
+ WHERE r.tenant_id='20000000-0000-4000-8000-000000000001' AND m.role='DRIVER' AND r.kind='DRIVER'
+ AND ((m.subject='10000000-0000-4000-8000-000000000011' AND r.code='DRV-01')
+ OR (m.subject='10000000-0000-4000-8000-000000000012' AND r.code='DRV-02'))
+ ON CONFLICT DO NOTHING;
 COMMIT;
