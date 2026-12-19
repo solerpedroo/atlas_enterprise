@@ -38,7 +38,9 @@ export function DriverNotes({
           <div>
             {note.kind === "CUSTODY" ? <PackageCheck /> : <TriangleAlert />}
             <b>{labels[note.kind as Kind]}</b>
-            {note.kind !== "CUSTODY" && <small>Em aberto</small>}
+            {note.kind !== "CUSTODY" && (
+              <small>{note.resolved ? "Reparo aprovado" : "Em aberto"}</small>
+            )}
           </div>
           <p>{note.reason}</p>
           <small>
@@ -87,7 +89,7 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
     zone = trip.zone!;
   const complete = trip.state === "COMPLETED";
   const received = reports.some((n) => n.kind === "CUSTODY");
-  const broken = reports.some((n) => n.kind === "BREAKDOWN");
+  const broken = reports.some((n) => n.kind === "BREAKDOWN" && !n.resolved);
   const choice =
     (received && kind === "CUSTODY") || (broken && kind === "BREAKDOWN")
       ? "DELAY"
