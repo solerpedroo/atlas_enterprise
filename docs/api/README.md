@@ -136,3 +136,9 @@ Em `/api/v1/transport/trips/{id}`, os comandos abaixo exigem X-Tenant-ID, Idempo
 - `POST /failure` recebe siteId, version da viagem, reason, skipped com sequências inteiras e retained com UUIDs dos volumes sem comprovante. Listas exatas e sem duplicações. O recibo identifica a viagem. O detalhe traz execution.failure com motivo, instante e contagens, além de execution.parcels com as identidades. A autorização não altera o saldo de estoque.
 
 Ver [horários](../adr/055-trip-schedule.md) e [custódia](../adr/056-trip-failure.md).
+
+### Equipe de socorro
+
+Em `GET /api/v1/transport/incidents/{id}/rescue?siteId=…`, use o identificador do relato de pane para consultar as decisões mais recentes primeiro. O campo ownReview identifica o autor da revisão consultada. A lista vazia equivale a revisão zero.
+
+O `POST /api/v1/transport/incidents/{id}/rescue` requer X-Tenant-ID e Idempotency-Key. Envie siteId, revision atual, decision, vehicleId, driverId, startsAt, endsAt e reason. Os instantes são ISO com fuso, com precisão de até microssegundos. Use PROPOSE para propor. Outra pessoa autorizada envia APPROVE ou REJECT com os mesmos recursos e intervalo, a nova revisão e sua justificativa. Um conflito de agenda impede aprovação. Apenas APPROVE reserva o intervalo. A revisão, a pane e a custódia têm históricos distintos. Consulte a [ADR 057](../adr/057-rescue-assignment.md).
