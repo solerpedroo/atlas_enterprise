@@ -1,3 +1,4 @@
+import TripTelemetry from "./TripTelemetry";
 import { TripProgress, stopStatus } from "./TripProgress";
 import { DriverNotes } from "./DriverPortal";
 import { useRef, useState } from "react";
@@ -325,6 +326,9 @@ function Review({
         <TripProgress execution={detail.data.execution} zone={zone} />
       )}
       {detail.data && <DriverNotes notes={detail.data.reports} zone={zone} />}
+      {["IN_TRANSIT", "COMPLETED"].includes(trip.state) && (
+        <TripTelemetry trip={trip} tenant={tenant} zone={zone} write={write} />
+      )}
       {trip.dispatchedAt && (
         <p role="status">
           Saída de estoque registrada em {local(trip.dispatchedAt, zone)} ·{" "}
