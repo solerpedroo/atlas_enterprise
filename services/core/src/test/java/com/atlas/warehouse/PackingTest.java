@@ -48,7 +48,13 @@ class PackingTest {
 
   @Test
   void offlineQrRoundtrip() throws Exception {
-    var value = PackageCode.value(UUID.randomUUID(), 1);
+    // Includes 869668f8-3af3-bb56-2d50-c1da048efcd4, missed by the detector with ECC L.
+    var source = new Random(42);
+    for (int i = 0; i < 400; i++) checkLabel(new UUID(source.nextLong(), source.nextLong()));
+  }
+
+  private void checkLabel(UUID id) throws Exception {
+    var value = PackageCode.value(id, 1);
     var rows = PackageCode.rows(value);
     int n = rows.size() * 6;
     int[] pixels = new int[n * n];
