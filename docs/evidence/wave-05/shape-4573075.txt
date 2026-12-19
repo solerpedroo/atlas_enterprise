@@ -1,0 +1,8 @@
+shape-4573075 · pilha lite · extratos sanitizados
+npm run lint, npm test e npm run build em diretório alternativo
+All matched files use Prettier code style!
+ Test Files  9 passed (9)
+      Tests  30 passed (30)
+✓ 2999 modules transformed.
+✓ built in 1.77s
+exit 0
