@@ -1,0 +1,22 @@
+local-6cfac62 · pilha lite · extratos sanitizados
+timeout 130 make doctor smoke
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.4s)
+  1 passed (3.2s)
+exit 0
+
+scripts/maven spotless:check package, imagens Core e engine, make migrate, make doctor smoke test-contract
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.941 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+b3adfde409230b14ea9d2c6ebb91edd04dce2bd1956e2a2d0ecb1e6c48e5f08f  services/core/target/atlas.jar
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.4s)
+  1 passed (4.0s)
+../../.local/core.json: OK
+exit 0
