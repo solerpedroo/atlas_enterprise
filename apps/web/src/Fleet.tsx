@@ -721,6 +721,7 @@ export default function Fleet({ member }: { member: Membership }) {
         />
       ) : kind === "REPORT" ? (
         <TransportIndicators
+          zone={active.zone}
           key={active.id}
           siteId={active.id}
           tenant={member.tenantId}
