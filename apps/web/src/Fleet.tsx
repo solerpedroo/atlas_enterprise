@@ -35,6 +35,7 @@ const labels: Record<string, string> = {
   TRUCK: "Caminhão",
   AVAILABLE: "Disponível",
   ASSIGNED: "Em viagem",
+  CUSTODY: "Custódia pendente",
   BREAKDOWN: "Falha em aberto",
   MAINTENANCE: "Manutenção",
   OFF_SHIFT: "Fora de turno",
