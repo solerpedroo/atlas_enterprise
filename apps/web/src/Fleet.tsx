@@ -1,3 +1,4 @@
+import TransportIncidents from "./TransportIncidents";
 import TransportIndicators from "./TransportIndicators";
 import { RoutePlanner } from "./RoutePlanner";
 import { Loads } from "./Loads";
@@ -5,6 +6,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChartColumn,
+  TriangleAlert,
   PackageCheck,
   Route,
   CalendarDays,
@@ -604,7 +606,9 @@ function Directory(props: Props & { kind: Kind; period: Period | null }) {
 }
 export default function Fleet({ member }: { member: Membership }) {
   const [site, select] = useState(""),
-    [kind, change] = useState<Kind | "LOADS" | "ROUTES" | "REPORT">("VEHICLE");
+    [kind, change] = useState<
+      Kind | "LOADS" | "ROUTES" | "REPORT" | "INCIDENTS"
+    >("VEHICLE");
   const [period, setPeriod] = useState<Period | null>(null);
   const sites = useLocations(member.tenantId);
   const depots =
@@ -616,13 +620,15 @@ export default function Fleet({ member }: { member: Membership }) {
         <div>
           <p className="eyebrow">Transporte · Recursos</p>
           <h1>
-            {kind === "REPORT"
-              ? "Indicadores de transporte"
-              : kind === "LOADS"
-                ? "Consolidação de cargas"
-                : kind === "ROUTES"
-                  ? "Planejamento de rotas"
-                  : "Frota e disponibilidade"}
+            {kind === "INCIDENTS"
+              ? "Ocorrências da frota"
+              : kind === "REPORT"
+                ? "Indicadores de transporte"
+                : kind === "LOADS"
+                  ? "Consolidação de cargas"
+                  : kind === "ROUTES"
+                    ? "Planejamento de rotas"
+                    : "Frota e disponibilidade"}
           </h1>
         </div>
         {active && (
@@ -638,7 +644,7 @@ export default function Fleet({ member }: { member: Membership }) {
           </label>
         )}
       </div>
-      {active && kind !== "REPORT" && kind !== "LOADS" && kind !== "ROUTES" && (
+      {active && (kind === "VEHICLE" || kind === "DRIVER") && (
         <Availability period={period} apply={setPeriod} />
       )}
       <div className="flex flex-wrap gap-2">
@@ -674,6 +680,13 @@ export default function Fleet({ member }: { member: Membership }) {
           <ChartColumn />
           Indicadores
         </button>
+        <button
+          aria-pressed={kind === "INCIDENTS"}
+          onClick={() => change("INCIDENTS")}
+        >
+          <TriangleAlert />
+          Ocorrências
+        </button>
       </div>
       {sites.isError ? (
         <p role="alert">{sites.error.message}</p>
@@ -681,6 +694,14 @@ export default function Fleet({ member }: { member: Membership }) {
         <p>Consultando unidades…</p>
       ) : !active ? (
         <p>Sem fábrica ou centro de distribuição no escopo.</p>
+      ) : kind === "INCIDENTS" ? (
+        <TransportIncidents
+          key={active.id}
+          siteId={active.id}
+          tenant={member.tenantId}
+          zone={active.zone}
+          write={active.active && ["ADMIN", "TRANSPORT"].includes(member.role)}
+        />
       ) : kind === "REPORT" ? (
         <TransportIndicators
           key={active.id}
