@@ -18,6 +18,12 @@ describe("Trajeto dirigido", () => {
     const scene = routeScene(frame, id, siteId);
     for (const p of [scene.plans.BASELINE, scene.plans.OR_TOOLS]) {
       const t = p!.trips[0]!;
+      expect(t).toMatchObject({
+        fixedCents: 2000,
+        distanceCents: 9576,
+        timeCents: 878,
+        costCents: 12454,
+      });
       expect(t.segments[1]!.coordinates).toEqual([
         [-47.08, -22.91],
         [-47.04, -22.92],
@@ -47,4 +53,21 @@ describe("Trajeto dirigido", () => {
     changed.result.solution.baseline.trips[0]!.visits[1]!.arrivalS++;
     expect(() => routeScene(changed, id, siteId)).toThrow();
   });
+});
+
+it("confere a versão, a semente e o custo antes de apresentar a alternativa", () => {
+  const data = structuredClone(frame);
+  data.result.solution.version = 2;
+  expect(routeScene(data, id, siteId).solution.version).toBe(2);
+  data.result.solution.version = 3;
+  expect(() => routeScene(data, id, siteId)).toThrow();
+  const changed = structuredClone(frame);
+  changed.result.solution.seed++;
+  expect(() => routeScene(changed, id, siteId)).toThrow();
+  const tariff = structuredClone(frame);
+  tariff.input.problem.vehicles[0]!.hourCents += 100;
+  expect(() => routeScene(tariff, id, siteId)).toThrow(/Tarifas/);
+  const inconsistent = structuredClone(frame);
+  inconsistent.result.solution.baseline.costCents++;
+  expect(() => routeScene(inconsistent, id, siteId)).toThrow(/alternativa/);
 });
