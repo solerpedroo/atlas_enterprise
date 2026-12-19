@@ -3,14 +3,15 @@ import { lazy, Suspense, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./session";
 import type { components } from "./schema";
-import { routeScene, type Alternative, type RouteScene } from "./routeScene";
+import type { Alternative, RouteScene } from "./routeScene";
+import { routeRoot as root, useRouteHistory } from "./useRouteHistory";
 import "./routes.css";
 const MapView = lazy(() => import("./RouteMap"));
 type M = components["schemas"];
 type Row<K extends keyof M> = Required<M[K]>;
 type Props = { siteId: string; tenant: string; zone: string; write: boolean };
 type Resource = Row<"FleetResource">;
-const root = "transport/routes";
+
 const brl = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const km = (meters: number) =>
@@ -603,28 +604,12 @@ export function RoutePlanner(props: Props) {
   const { siteId, tenant, zone } = props;
   const [page, turn] = useState(0),
     [selected, show] = useState("");
-  const scope = ["routes", tenant, siteId];
-  const q = "?siteId=" + siteId;
-  const history = useQuery({
-    queryKey: [...scope, "history", page],
-    queryFn: () => api<Row<"RouteRun">[]>(root + q + "&page=" + page, tenant),
-    refetchInterval: (q) =>
-      q.state.data?.some((r) => r.state === "QUEUED") ? 1000 : 20000,
-  });
-  const active =
-    history.data?.find((r) => r.id === selected) ?? history.data?.[0];
-  const detail = useQuery({
-    queryKey: [...scope, "detail", active?.id, active?.state],
-    enabled: !!active && ["SUCCEEDED", "PARTIAL"].includes(active.state),
-    queryFn: async () =>
-      routeScene(
-        await api<unknown>(root + "/" + active!.id + q, tenant),
-        active!.id,
-        siteId,
-      ),
-    retry: false,
-  });
-  const error = history.error ?? detail.error;
+  const { history, active, detail, error } = useRouteHistory(
+    tenant,
+    siteId,
+    page,
+    selected,
+  );
   return (
     <div className="loads">
       {props.write && (
