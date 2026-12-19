@@ -2,9 +2,10 @@ import TransportIncidents from "./TransportIncidents";
 import TransportIndicators from "./TransportIndicators";
 import { RoutePlanner } from "./RoutePlanner";
 import { Loads } from "./Loads";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  MapPinned,
   ChartColumn,
   TriangleAlert,
   PackageCheck,
@@ -21,6 +22,7 @@ import type { Membership } from "./Jobs";
 import type { components } from "./schema";
 import "./fleet.css";
 
+const NetworkCenter = lazy(() => import("./NetworkCenter"));
 type M = components["schemas"];
 type Resource = Required<M["FleetResource"]>;
 type Kind = M["RegisterResource"]["kind"];
@@ -607,7 +609,7 @@ function Directory(props: Props & { kind: Kind; period: Period | null }) {
 export default function Fleet({ member }: { member: Membership }) {
   const [site, select] = useState(""),
     [kind, change] = useState<
-      Kind | "LOADS" | "ROUTES" | "REPORT" | "INCIDENTS"
+      Kind | "LOADS" | "ROUTES" | "REPORT" | "INCIDENTS" | "MAP"
     >("VEHICLE");
   const [period, setPeriod] = useState<Period | null>(null);
   const sites = useLocations(member.tenantId);
@@ -620,15 +622,17 @@ export default function Fleet({ member }: { member: Membership }) {
         <div>
           <p className="eyebrow">Transporte · Recursos</p>
           <h1>
-            {kind === "INCIDENTS"
-              ? "Ocorrências da frota"
-              : kind === "REPORT"
-                ? "Indicadores de transporte"
-                : kind === "LOADS"
-                  ? "Consolidação de cargas"
-                  : kind === "ROUTES"
-                    ? "Planejamento de rotas"
-                    : "Frota e disponibilidade"}
+            {kind === "MAP"
+              ? "Central da rede"
+              : kind === "INCIDENTS"
+                ? "Ocorrências da frota"
+                : kind === "REPORT"
+                  ? "Indicadores de transporte"
+                  : kind === "LOADS"
+                    ? "Consolidação de cargas"
+                    : kind === "ROUTES"
+                      ? "Planejamento de rotas"
+                      : "Frota e disponibilidade"}
           </h1>
         </div>
         {active && (
@@ -687,6 +691,10 @@ export default function Fleet({ member }: { member: Membership }) {
           <TriangleAlert />
           Ocorrências
         </button>
+        <button aria-pressed={kind === "MAP"} onClick={() => change("MAP")}>
+          <MapPinned />
+          Mapa da rede
+        </button>
       </div>
       {sites.isError ? (
         <p role="alert">{sites.error.message}</p>
@@ -694,6 +702,15 @@ export default function Fleet({ member }: { member: Membership }) {
         <p>Consultando unidades…</p>
       ) : !active ? (
         <p>Sem fábrica ou centro de distribuição no escopo.</p>
+      ) : kind === "MAP" ? (
+        <Suspense fallback={<p>Abrindo mapa…</p>}>
+          <NetworkCenter
+            member={member}
+            base={active}
+            sites={sites.data}
+            key={active.id}
+          />
+        </Suspense>
       ) : kind === "INCIDENTS" ? (
         <TransportIncidents
           key={active.id}
