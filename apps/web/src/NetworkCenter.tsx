@@ -29,6 +29,7 @@ const states: Record<string, string> = {
   IN_TRANSIT: "Em trânsito",
   PLANNED: "Planejada",
   APPROVED: "Aprovada",
+  FAILED: "Encerrada por falha",
   COMPLETED: "Concluída",
   CANCELLED: "Cancelada",
 };
