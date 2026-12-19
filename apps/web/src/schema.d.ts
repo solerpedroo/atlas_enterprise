@@ -2442,6 +2442,8 @@ export interface components {
         DeliveryWindow: {
             /** Format: date */
             deliveryDay: string;
+            /** Format: uuid */
+            depotId?: string;
             /** Format: int32 */
             loadingS?: number;
             /** Format: int32 */
@@ -4206,6 +4208,8 @@ export interface components {
             solution?: components["schemas"]["RouteSolution"];
         };
         RoutePair: {
+            /** Format: uuid */
+            depotId?: string;
             /** Format: uuid */
             driverId: string;
             /** Format: int32 */
