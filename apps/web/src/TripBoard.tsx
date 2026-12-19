@@ -1,3 +1,4 @@
+import { DriverNotes } from "./DriverPortal";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./session";
@@ -240,6 +241,7 @@ function Review({
   const detail = useQuery({
     queryKey: ["trips", tenant, siteId, trip.id, trip.version],
     queryFn: () => api<Row<"TripDetail">>(path + "?siteId=" + siteId, tenant),
+    refetchInterval: trip.state === "DISPATCHED" ? 10000 : false,
   });
   const decision = useCommand(tenant);
   const [reason, type] = useState("");
@@ -314,6 +316,7 @@ function Review({
           </table>
         </div>
       )}
+      {detail.data && <DriverNotes notes={detail.data.reports} zone={zone} />}
       {trip.dispatchedAt && (
         <p role="status">
           Saída de estoque registrada em {local(trip.dispatchedAt, zone)} ·{" "}
