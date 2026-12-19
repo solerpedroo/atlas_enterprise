@@ -9,7 +9,12 @@ import {
 } from "maplibre-gl";
 import worker from "maplibre-gl/dist/maplibre-gl-csp-worker.js?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { position, type Site, type NetworkScene } from "./networkScene";
+import {
+  position,
+  type Site,
+  type WarehouseShape,
+  type NetworkScene,
+} from "./networkScene";
 import type { Point } from "./routeScene";
 
 setWorkerUrl(worker);
@@ -19,6 +24,7 @@ export type JourneyLayer = {
 };
 type Props = {
   scene: NetworkScene;
+  building?: WarehouseShape;
   selected?: Site;
   select: (id: string) => void;
   journey?: JourneyLayer;
@@ -27,6 +33,7 @@ type Props = {
 
 export default function NetworkMap({
   scene,
+  building,
   selected,
   select,
   journey,
@@ -232,8 +239,40 @@ export default function NetworkMap({
               labels.delete(id);
             }
         });
+        if (building) {
+          const box = new LngLatBounds();
+          for (const corner of building.geometry.coordinates[0]!)
+            box.extend(corner);
+          map.addSource("warehouse", { type: "geojson", data: building });
+          map.addLayer({
+            id: "warehouse",
+            source: "warehouse",
+            type: "fill-extrusion",
+            paint: {
+              "fill-extrusion-height": ["get", "height"],
+              "fill-extrusion-color": "#56dcc7",
+              "fill-extrusion-opacity": 0.92,
+            },
+          });
+          const camera = map.cameraForBounds(box, {
+            bearing: -27,
+            maxZoom: 20,
+            padding: Math.max(
+              8,
+              Math.min(120, host.clientWidth * 0.23, host.clientHeight * 0.28),
+            ),
+          });
+          if (camera) map.jumpTo({ ...camera, pitch: 52 });
+        }
         map.once("idle", () => {
           if (!live) return;
+          if (building) {
+            const [feature] = map.queryRenderedFeatures({
+              layers: ["warehouse"],
+            });
+            if (feature)
+              host.dataset.warehouse = JSON.stringify(feature.properties);
+          }
           host.dataset.sites = String(hubs.length);
           host.dataset.links = String(links.length);
           host.dataset.legs = String(paths.length);
@@ -258,13 +297,21 @@ export default function NetworkMap({
       labels.forEach((marker) => marker.remove());
       map.remove();
       instance.current = null;
-      for (const key of ["sites", "links", "legs", "groups"])
+      for (const key of [
+        "sites",
+        "links",
+        "legs",
+        "groups",
+        "warehouse",
+        "pitch",
+        "zoom",
+      ])
         delete host.dataset[key];
     };
-  }, [scene, failed, select, journey]);
+  }, [scene, failed, select, journey, building]);
   useEffect(() => {
     const map = instance.current;
-    if (!map || !selected || failed) return;
+    if (!map || !selected || failed || building) return;
     const badge = document.createElement("span");
     badge.className = "network-pin";
     badge.setAttribute("aria-hidden", "true");
@@ -279,7 +326,7 @@ export default function NetworkMap({
     return () => {
       marker.remove();
     };
-  }, [scene, selected, failed, journey]);
+  }, [scene, selected, failed, journey, building]);
   useEffect(() => {
     const map = instance.current,
       truck = journey?.truck;
@@ -300,7 +347,7 @@ export default function NetworkMap({
     return () => {
       marker.remove();
     };
-  }, [scene, failed, journey, inspect]);
+  }, [scene, failed, journey, inspect, building]);
   if (failed)
     return (
       <div role="status" className="network-offline">
