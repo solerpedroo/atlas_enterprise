@@ -52,3 +52,11 @@ A cobertura informa quantas viagens concluídas têm lançamento. A ausência de
 Em Transporte, abra Ocorrências na base da viagem. A fila mostra falhas, atrasos e vias bloqueadas. Confirme placa interna, motorista e ID da viagem. Após o reparo físico no laboratório, informe uma ordem de serviço exclusiva como OS-0123 e a justificativa. Proponha a liberação. Outro usuário autorizado confere o documento e o relato e registra uma decisão fundamentada. Uma recusa preserva o bloqueio. Em caso de conflito atualize a fila e confira a revisão antes de tentar novamente.
 
 Confira a ocorrência em Resolvidas. O veículo permanece em viagem. O motorista deve conferir a custódia e o turno antes de confirmar a partida. Se houver nova pane, registre outro relato. Não reutilize a ordem aprovada. Para o ensaio completo de pane use ATLAS_DRIVER_GATE=1 timeout 1200 scripts/accept-warehouse em clone separado do ensaio de entrega.
+
+## Conferir rede e caminho do pedido
+
+Em Transporte escolha a base e abra Mapa da rede. Filtre as ligações por operação e disponibilidade. Selecione uma unidade para conferir a planta local. Para inspecionar o transporte, escolha a viagem da base e, no painel Viagem, o pedido e a visita. O mapa destaca o percurso planejado com a remessa a bordo. Escolha Viagem completa para recuperar todos os trechos. Um marcador com a indicação Simulação representa a última amostra disponível do veículo. Confira o horário da estimativa. Ao perder o mapa, mantenha a consulta pela lista e use Reabrir mapa após recuperar o contexto gráfico.
+
+## Consolidar docas
+
+Use slots distintos com período comum, da mesma base e serviço. Na prévia, WINDOW exige rever a agenda. A aprovação ainda depende do arranjo, do turno e da rota. Em Viagens da base confira o fuso e o intervalo mostrado. A saída requer todas as docas abertas e deve ocorrer antes do fim da última coleta. O horário do servidor decide o aceite. Se o período expirar, consulte o estado da carga e da viagem antes de reprogramar.
