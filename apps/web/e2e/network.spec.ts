@@ -8,7 +8,12 @@ test("NET-01 e NET-02 | calendário, parceiros, versões e isolamento da rede", 
   request,
   browser,
 }) => {
-  const { create, get, post } = client(request, await login(page));
+  const {
+    create,
+    get,
+    post,
+    sites: listSites,
+  } = client(request, await login(page));
   const code = "0" + crypto.randomUUID().slice(0, 8).toUpperCase();
   const site = {
     code,
@@ -150,9 +155,7 @@ test("NET-01 e NET-02 | calendário, parceiros, versões e isolamento da rede", 
   ).toBe(404);
   expect(await (await lab.get("lanes")).text()).not.toContain(current.id);
   await otherPage.close();
-  const sites = (await (await get("sites")).json()) as Required<
-    Schema["Site"]
-  >[];
+  const sites = await listSites();
   const fab = sites.find((s) => s.code === "FAB-01")!;
   expect(
     (
