@@ -749,7 +749,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["approveSchedule"];
+        post: operations["approveSchedule_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1534,6 +1534,22 @@ export interface paths {
         get: operations["tripExpenses"];
         put?: never;
         post: operations["postTripExpense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/trips/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["scheduleHistory"];
+        put?: never;
+        post: operations["approveSchedule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4113,6 +4129,19 @@ export interface components {
             family?: string;
             shifts?: components["schemas"]["Shift"][];
         };
+        RetimeCommand: {
+            reason: string;
+            /** Format: int32 */
+            revision: number;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            tripVersion?: number;
+            /** Format: int32 */
+            waitS?: number;
+        };
         ReturnInput: {
             /** Format: int64 */
             quantity?: number;
@@ -4430,6 +4459,23 @@ export interface components {
             /** Format: uuid */
             siteId?: string;
             state?: string;
+        };
+        ScheduleRevision: {
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            reason?: string;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: int32 */
+            tripVersion?: number;
+            /** Format: int32 */
+            waitS?: number;
         };
         Score: {
             /** Format: int32 */
@@ -6501,7 +6547,7 @@ export interface operations {
             };
         };
     };
-    approveSchedule: {
+    approveSchedule_1: {
         parameters: {
             query?: never;
             header: {
@@ -8214,6 +8260,61 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ExpenseCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    scheduleHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScheduleRevision"][];
+                };
+            };
+        };
+    };
+    approveSchedule: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetimeCommand"];
             };
         };
         responses: {
