@@ -207,11 +207,37 @@ if (
   test("Socorro KIT persistido | pane, custódia e agenda após reinício", async ({
     page,
     request,
+    browser,
   }) => {
     const api = client(request, await login(page));
     await verify(api);
     const panel = await open(page);
     await expect(panel).toContainText("Reserva aprovada");
+    const trip = saved();
+    const url = await incident(api);
+    const mobile = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+    });
+    const relief = client(request, await login(mobile, "motorista2.demo"));
+    const command = {
+      siteId: trip.siteId,
+      version: 5,
+      kind: "CUSTODY",
+      reason: "Equipe sem transferência física",
+    };
+    const original = "driver/trips/" + trip.id;
+    expect((await relief.get(original)).status()).toBe(404);
+    expect((await relief.post(original + "/reports", command)).status()).toBe(
+      404,
+    );
+    expect((await relief.get(url + "?siteId=" + trip.siteId)).status()).toBe(
+      403,
+    );
+    await mobile.close();
+    await verify(api);
+    console.log(
+      "TMS-07 KIT-A equipe de socorro sem acesso à viagem original 404, custódia indevida 404, revisões restritas 403.",
+    );
     console.log(
       "TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, pane aberta, viagem FAILED v5 e dois volumes com os recursos originais.",
     );
