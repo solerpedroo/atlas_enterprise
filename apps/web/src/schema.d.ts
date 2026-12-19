@@ -1252,6 +1252,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["transportIncidents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/incidents/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reviewRepair"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/loads": {
         parameters: {
             query?: never;
@@ -2553,6 +2585,7 @@ export interface components {
             /** Format: date-time */
             occurredAt?: string;
             reason?: string;
+            resolved?: boolean;
         };
         DriverStop: {
             /** Format: date-time */
@@ -4012,6 +4045,16 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        RepairReview: {
+            /** @enum {string} */
+            decision: "PROPOSE" | "APPROVE" | "REJECT";
+            evidence: string;
+            reason: string;
+            /** Format: int32 */
+            revision: number;
+            /** Format: uuid */
+            siteId: string;
+        };
         Report: {
             applied?: boolean;
             /** Format: uuid */
@@ -4782,6 +4825,27 @@ export interface components {
             reason: string;
             /** Format: int64 */
             version?: number;
+        };
+        TransportIncident: {
+            decision?: string;
+            driver?: string;
+            evidence?: string;
+            /** Format: uuid */
+            id?: string;
+            justification?: string;
+            kind?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            ownReview?: boolean;
+            reason?: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+            /** Format: int32 */
+            revision?: number;
+            state?: string;
+            /** Format: uuid */
+            tripId?: string;
+            vehicle?: string;
         };
         TransportIndicators: {
             journeys?: components["schemas"]["JourneyTotals"];
@@ -7519,6 +7583,61 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CancelInterval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    transportIncidents: {
+        parameters: {
+            query: {
+                siteId: string;
+                resolved?: boolean;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TransportIncident"][];
+                };
+            };
+        };
+    };
+    reviewRepair: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepairReview"];
             };
         };
         responses: {
