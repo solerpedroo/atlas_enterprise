@@ -60,3 +60,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [054](adr/054-regional-routes.md) | Participação, autorização e elegibilidade em propostas com várias origens |
 | [055](adr/055-trip-schedule.md) | Revisão aprovada de horários com etapas executadas fixas |
 | [056](adr/056-trip-failure.md) | Encerramento com paradas autorizadas e custódia dos volumes restantes |
+| [057](adr/057-rescue-assignment.md) | Reserva de equipe de socorro e revalidação da agenda |
