@@ -191,7 +191,7 @@ class Plan(Value):
 
 class Proposal(Value):
     algorithmId: Literal["ALG-04"] = "ALG-04"
-    version: Literal[1] = 1
+    version: Literal[1, 2] = 2
     notice: Literal["Rede sintética — não utilizar para navegação"] = (
         "Rede sintética — não utilizar para navegação"
     )
