@@ -1,3 +1,4 @@
+import { TripProgress, stopStatus } from "./TripProgress";
 import { DriverNotes } from "./DriverPortal";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,6 +16,8 @@ const status: Record<string, string> = {
   PLANNED: "Planejada",
   APPROVED: "Aprovada",
   DISPATCHED: "Despachada",
+  IN_TRANSIT: "Em trânsito",
+  COMPLETED: "Concluída",
   CANCELLED: "Cancelada",
 };
 const alternativeName = (key: string) =>
@@ -241,7 +244,9 @@ function Review({
   const detail = useQuery({
     queryKey: ["trips", tenant, siteId, trip.id, trip.version],
     queryFn: () => api<Row<"TripDetail">>(path + "?siteId=" + siteId, tenant),
-    refetchInterval: trip.state === "DISPATCHED" ? 10000 : false,
+    refetchInterval: ["DISPATCHED", "IN_TRANSIT"].includes(trip.state)
+      ? 10000
+      : false,
   });
   const decision = useCommand(tenant);
   const [reason, type] = useState("");
@@ -309,18 +314,24 @@ function Review({
                     {local(s.serviceAt!, zone)}
                     <small>até {local(s.endsAt!, zone)}</small>
                   </td>
-                  <td>{s.state === "PENDING" ? "Pendente" : s.state}</td>
+                  <td>{stopStatus(s)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      {detail.data && (
+        <TripProgress execution={detail.data.execution} zone={zone} />
+      )}
       {detail.data && <DriverNotes notes={detail.data.reports} zone={zone} />}
       {trip.dispatchedAt && (
         <p role="status">
           Saída de estoque registrada em {local(trip.dispatchedAt, zone)} ·{" "}
-          {zone}. Entrega pendente.
+          {zone}.{" "}
+          {detail.data?.stops.every((s) => s.state === "DELIVERED")
+            ? "Volumes entregues."
+            : "Entrega pendente."}
         </p>
       )}
       {write && ["PLANNED", "APPROVED"].includes(trip.state) && (
