@@ -1,0 +1,34 @@
+.fleet .incident-queue article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.incident-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.incident-line h3 {
+  font-weight: 650;
+  font-size: 1.16rem;
+}
+.incident-decision {
+  background: var(--base);
+  border-inline-start: 3px solid var(--accent);
+  padding: 0.8rem 1rem;
+}
+.incident-decision small {
+  display: block;
+}
+.incident-queue .fleet-form {
+  overflow: visible;
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+}
+.incident-queue .fleet-form [role="alert"] {
+  color: var(--bad);
+}
