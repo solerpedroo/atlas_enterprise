@@ -86,7 +86,7 @@ class DriverPortal {
  cross join lateral (select count(*)::int packages,sum(h.gross_g)::bigint gross_g
  from transport_load_unit u join handling_unit h on h.tenant_id=u.tenant_id and h.id=u.unit_id
  where u.tenant_id=t.tenant_id and u.load_id=t.load_id) m
- where a.tenant_id=? and a.subject=? and t.state in ('APPROVED','DISPATCHED','IN_TRANSIT','COMPLETED')
+ where a.tenant_id=? and a.subject=? and t.state in ('APPROVED','DISPATCHED','IN_TRANSIT','COMPLETED','FAILED')
  """;
 
   private UUID actor(Jwt jwt, UUID tenant) {
@@ -112,7 +112,7 @@ class DriverPortal {
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
     return db.sql(
             LIST
-                + " order by t.state in ('DISPATCHED','IN_TRANSIT') desc,t.state='COMPLETED',case when t.state='COMPLETED' then t.starts_at end desc,t.starts_at,t.id limit 20 offset ?")
+                + " order by t.state in ('DISPATCHED','IN_TRANSIT','FAILED') desc,t.state='COMPLETED',case when t.state='COMPLETED' then t.starts_at end desc,t.starts_at,t.id limit 20 offset ?")
         .params(tenant, subject, page * 20)
         .query(DriverTrip.class)
         .list();
