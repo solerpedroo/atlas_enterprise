@@ -389,3 +389,22 @@ BEGIN
  THEN RAISE EXCEPTION 'delivery, quantity or milestone mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT source,count(*) samples,count(*) FILTER(WHERE delayed) delayed,count(*) FILTER(WHERE out_of_order) reordered
+ FROM telemetry_point GROUP BY source;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM telemetry_point p LEFT JOIN telemetry_leg l USING (tenant_id,trip_id,leg)
+ WHERE l.leg IS NULL OR p.sequence_no<>l.sequence_base+p.elapsed_s OR p.elapsed_s>l.seconds
+ OR p.sampled_at<>l.departed_at+p.elapsed_s*interval '1 second' OR p.sampled_at>l.blocked_at
+ OR p.out_of_order<>EXISTS(SELECT FROM telemetry_point prior WHERE prior.tenant_id=p.tenant_id
+ AND prior.trip_id=p.trip_id AND prior.sequence_no>p.sequence_no AND prior.received_at<p.received_at)
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry a ON a.tenant_id=e.tenant_id AND a.resource=e.aggregate_id
+ AND a.action=e.event_type AND a.command_key=e.causation_id AND a.correlation_id=e.correlation_id
+ WHERE e.tenant_id=p.tenant_id AND e.aggregate_id=p.id AND e.event_type='TelemetrySampled'
+ AND e.payload->>'sequence'=p.sequence_no::text AND e.payload->>'source'=p.source))
+ THEN RAISE EXCEPTION 'telemetry sequence, event or position time mismatch'; END IF;
+END $$;
+SQL
