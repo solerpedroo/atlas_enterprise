@@ -7158,6 +7158,134 @@
                 },
                 "type": "object"
             },
+            "TelemetryCommand": {
+                "properties": {
+                    "elapsedS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "leg": {
+                        "format": "int32",
+                        "maximum": 129,
+                        "minimum": 2,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "elapsedS",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "TelemetryFeed": {
+                "properties": {
+                    "legs": {
+                        "items": {
+                            "$ref": "#/components/schemas/TelemetryLeg"
+                        },
+                        "type": "array"
+                    },
+                    "points": {
+                        "items": {
+                            "$ref": "#/components/schemas/TelemetryPoint"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "TelemetryLeg": {
+                "properties": {
+                    "availableS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "departedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "destination": {
+                        "type": "string"
+                    },
+                    "leg": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "origin": {
+                        "type": "string"
+                    },
+                    "seconds": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "sequenceBase": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "TelemetryPoint": {
+                "properties": {
+                    "delayed": {
+                        "type": "boolean"
+                    },
+                    "elapsedS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "leg": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "longitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "outOfOrder": {
+                        "type": "boolean"
+                    },
+                    "quality": {
+                        "type": "string"
+                    },
+                    "receivedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "sampledAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "sequenceNo": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Ticket": {
                 "properties": {
                     "bomId": {
@@ -13878,6 +14006,122 @@
                 },
                 "tags": [
                     "trips"
+                ]
+            }
+        },
+        "/api/v1/transport/trips/{id}/telemetry": {
+            "get": {
+                "operationId": "readTelemetry",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TelemetryFeed"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "telemetry"
+                ]
+            },
+            "post": {
+                "operationId": "recordTelemetry",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TelemetryCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "telemetry"
                 ]
             }
         },
