@@ -51,3 +51,7 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [045](adr/045-driver-portal.md) | Vínculo do motorista, custódia e indisponibilidade por falha |
 | [046](adr/046-trip-execution.md) | Execução do trajeto, entrega por volume e nova tentativa |
 | [047](adr/047-simulated-telemetry.md) | Relógio, origem e ordenação de amostras de telemetria simulada |
+| [048](adr/048-transport-indicators.md) | Medição de viagens, despesas e entregas por período |
+| [049](adr/049-incident-review.md) | Revisão independente de reparo na base e reincidência |
+| [050](adr/050-network-center.md) | Ligações da rede, amostra simulada e trajeto por pedido |
+| [051](adr/051-dispatch-window.md) | Interseção das janelas de doca com a coleta planejada |
