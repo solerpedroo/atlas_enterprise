@@ -129,8 +129,12 @@ if (
     page,
   }) => {
     const {
+      state,
+      visitId,
       trip: { trip },
     } = JSON.parse(readFileSync("../../.local/kit-dispatch.json", "utf8")) as {
+      state: { orderId: string };
+      visitId: string;
       trip: { trip: Required<M["TripSummary"]> };
     };
     await login(page, "transporte.demo");
@@ -155,6 +159,20 @@ if (
     );
     await expect(side).toContainText("Recebimento da carga");
     await panel.screenshot({ path: "../../.local/network-truck.png" });
+    await side.getByLabel("Caminho do pedido").selectOption(visitId);
+    const path = side.getByRole("group", {
+      name: "Trajeto planejado do pedido",
+    });
+    await expect(path).toContainText(state.orderId);
+    await expect(path).toContainText("2 volumes · 0,12 km a bordo no plano");
+    await expect(path).toContainText("FAB-01 → DEST-01");
+    await expect(map).toHaveAttribute("data-legs", "1");
+    await panel.screenshot({ path: "../../.local/network-order.png" });
+    await side.getByLabel("Caminho do pedido").selectOption("");
+    await expect(path).toHaveCount(0);
+    console.log(
+      "TWIN-01 KIT-A pedido ligado à visita, 2 volumes e 120 m até DEST-01, retorno à viagem completa.",
+    );
     console.log(
       "TWIN-01 KIT-A sobreposição de viagem e amostra simulada persistida, seleção do veículo exibe a viagem, 120 m, carga e relato.",
     );
