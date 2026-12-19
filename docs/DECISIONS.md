@@ -50,3 +50,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [044](adr/044-domestic-dispatch.md) | Momento de baixa por expedição doméstica e integridade do ledger |
 | [045](adr/045-driver-portal.md) | Vínculo do motorista, custódia e indisponibilidade por falha |
 | [046](adr/046-trip-execution.md) | Execução do trajeto, entrega por volume e nova tentativa |
+| [047](adr/047-simulated-telemetry.md) | Relógio, origem e ordenação de amostras de telemetria simulada |
