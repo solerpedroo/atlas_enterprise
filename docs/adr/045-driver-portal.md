@@ -1,0 +1,7 @@
+# 045 · Custódia e ocorrências do motorista
+
+O papel DRIVER entra por OIDC. O Core exige participação ativa na organização e vínculo individual entre a identidade e o recurso de frota. A consulta de viagem aplica esse vínculo também no detalhe e na escrita. Um motorista sem vínculo não vê viagens. O papel não recebe os acessos genéricos da operação. A tela exibe a sequência, horários previstos, códigos, volumes e massa. Não expõe custos, pedidos de terceiros ou a lista da frota.
+
+A custódia confirma o recebimento da carga pelo motorista depois da baixa por expedição da [ADR 044](044-domestic-dispatch.md). O comando usa a versão da viagem e não a incrementa. Cada relato tem seu próprio identificador, diário e evento DriverReported com versão 1. A mesma chave com o mesmo conteúdo e autor recupera o recibo. Uma segunda custódia para a viagem é proibida inclusive com outra chave. O texto livre fica no histórico autorizado e no diário, fora do evento de distribuição.
+
+Uma falha trava o veículo para planejamento e saída. O banco serializa a escrita e as decisões de viagem pelo recurso. Uma reserva futura prévia continua visível e não autoriza o despacho do veículo com falha. Em V35 o bloqueio não expira. A recuperação precisa de um novo fato autorizado e de uma validação de disponibilidade. Atraso e bloqueio de via ficam em aberto para a equipe de transporte. Não existe reatribuição automática.
