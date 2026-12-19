@@ -1,5 +1,9 @@
 # Atlas Enterprise · PARTIAL · Onda 5
 
+Em 19/12/2026, a [matriz](TRACEABILITY.md) registra **8 de 12 requisitos aprovados** na Onda 5 (66,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-03, TMS-04, TMS-05 e TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Ponto de retomada](#retomada-de-19-de-dezembro-v40).
+
+## Histórico de implementação
+
 Base cead8b6, main. G0 PASS em 924316c, regressão no [clone f530bb3](evidence/wave-01/ci-f530bb3.txt), scripts/ci (0). [Ambiente](evidence/wave-00/initial.txt), [versões](architecture/dependencies.md). [G1 PASS](evidence/wave-01/gate-bb7c74c.txt) no recorte de aceite da seção 7, bb7c74c, scripts/browser e scripts/integration (0). [G2 PASS](evidence/wave-02/ci-b2e0781.txt) em b2e0781, scripts/accept-g2 (0). [G3 PASS](evidence/wave-03/production-118755e.txt) em 118755e, scripts/accept-production (0). [G4 PASS](evidence/wave-04/g4-57f2c38.txt) em 57f2c38, scripts/accept-warehouse (0). [G5 em validação](evidence/wave-05/g5.md). G6–G10 NOT_RUN. Sem deploy.
 
 V1–V8 aplicadas. 50 reservas, 10 aceites, 40 conflitos. 33 posições sem divergência. Leitura, gravação, exportação, arquivo, job e stream isolados nos casos de teste. [Propriedades do ledger](evidence/wave-01/ledger-properties.txt), scripts/test-ledger (0), 115 casos. [Renovação e expiração OIDC](evidence/wave-01/session.txt), scripts/browser -g IAM-01 (0). Aprovação do gate não certifica cobertura global, outros papéis, eventos ou domínio de produção. Consulte [matriz](TRACEABILITY.md) e [limites](KNOWN_LIMITATIONS.md).
@@ -64,11 +68,19 @@ V38 aplicada até 0b1c2d0. [Portal e pane em clone novo](evidence/wave-05/kit-8c
 
 A [regressão V38](evidence/wave-05/verify-0b1c2d0.txt) e o [clone limpo](evidence/wave-05/kit-0b1c2d0.txt) terminaram com 0. V39 até 2e6b259 com [despesas e indicadores](adr/048-transport-indicators.md). [Migração de clone existente](evidence/wave-05/kit-upgrade-2e6b259.txt) com lançamento, auditoria, isolamento e persistência (0). Conferir .local/build39.exit e .local/kit39.exit antes da conclusão. A etapa seguinte é o tratamento das ocorrências sem movimentar a carga. G5 NOT_RUN.
 
-## Retomada de 19 de dezembro · V40
+## Retomada de 19 de dezembro V40
 
 A pilha lite permanece na V40. Não há migração adicional para as janelas ou o desempate. G0 a G4 aprovados. G5 em validação segundo a [conferência por critério](evidence/wave-05/g5.md). G6 a G10 não executados. A [matriz](TRACEABILITY.md) separa os requisitos das ondas dos critérios do gate.
 
 - V39 e V40 em clones limpos com [entrega](evidence/wave-05/kit-2e6b259.txt), [indicadores](evidence/wave-05/performance-2e6b259.png), [revisão de reparo e nova pane](evidence/wave-05/kit-1009017.txt) e [tela de aprovação](evidence/wave-05/incident-1009017.png), comandos com saída 0.
 - [Rede e viagem](adr/050-network-center.md), [caminho do pedido](evidence/wave-05/kit-order-c95b689.txt) e [interseção das janelas das docas](adr/051-dispatch-window.md). Após dois erros em produção e compras, a [regressão](evidence/wave-05/verify-1bc8e08.txt) passou nos 40 casos de navegador (0). O [retorno à base](evidence/wave-05/kit-return-1bc8e08.txt) confirmou 240 m totais e 120 m vazios (0).
 - [ALG-04 v2](adr/052-routing-ties.md) em 6cfac62. [Doctor, smoke e contrato](evidence/wave-05/local-6cfac62.txt) (0). Primeira tentativa com duas vans (1) na referência v1. [Repetição e reinício](evidence/wave-05/kit-replay-6cfac62.txt) (0). Conservou a execução anterior para comparação, duas aprovações e estoque intacto.
-- Retomar em main com git status -sb, make doctor smoke, conferir .local/verifyV2.exit e .local/multiClean.exit para f65a657 e a validação de TWIN-01. Ainda faltam a falha terminal com tratamento de custódia, a autorização para pular uma parada, o replanejamento com paradas executadas fixas e o OTIF com pedidos vencidos. Preservar os dados dos clones e o banco de desenvolvimento.
+- [Regressão do ALG-04 v2](evidence/wave-05/verify-6cfac62.txt) em 6cfac62 com 40 testes de navegador (0). [Duas vans em clone limpo](evidence/wave-05/kit-double-f65a657.txt) em f65a657 com 22 kg, duas viagens aprovadas e R$ 249,08 por alternativa (0). [Planta 3D](evidence/wave-05/kit-shape-4573075.txt) e [OTIF positivo no PostGIS isolado](evidence/wave-05/otif-a3f62ba.txt) (0).
+- Em 4c6c514, [38 testes unitários do Core, oito integrações e quatro fluxos de navegador](evidence/wave-05/quality-4c6c514.txt), [19 testes de algoritmo](evidence/wave-05/algorithms-4c6c514.txt) e [releitura do histórico v1](evidence/wave-05/kit-cost-history-4c6c514.txt) (0).
+- Em 844e488, [TMS-08](adr/053-route-indicators.md) separa operação e simulações. [Build, lint da web, 34 testes, doctor, smoke, contrato e quatro fluxos na lite](evidence/wave-05/simulations-844e488.txt) e [cinco cenários com entrega preservada](evidence/wave-05/kit-simulations-844e488.txt) (0). Verificações dirigidas após a última execução integral de make verify. [Registro de falhas e correções](EXPERIMENT_LOG.md).
+
+### Próxima implementação
+
+Na main, conferir git status -sb e make doctor smoke com a lite ativa. Preservar volumes e clones. Retomar TMS-03 em RouteRuns, RouteValidation e RoutePlanner. O engine já aceita múltiplos depósitos. Levar esse suporte ao Core e à interface, com autorização por origem e testes de isolamento entre bases. Exercitar em clone separado duas origens na mesma execução, inclusive recusas de recursos e locais fora do escopo.
+
+Em seguida, cobrir replanejamento versionado com paradas executadas fixas (TMS-04), parada pulada com autorização e falha terminal com custódia explícita (TMS-05), validação e aprovação da reatribuição após incidente sem transferência instantânea (TMS-07). Reexecutar a regressão e os [cenários de G5](evidence/wave-05/g5.md) na versão candidata antes de promover o gate.
