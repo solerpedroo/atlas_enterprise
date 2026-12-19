@@ -172,4 +172,37 @@ if (
       "390 px, isolamento entre motoristas, custódia única, falha visível após recarga e veículo bloqueado.",
     );
   });
+
+  test("Motorista KIT persistido | custódia, falha e escopo após reinício", async ({
+    page,
+    browser,
+    request,
+  }) => {
+    const {
+      trip: { trip },
+    } = JSON.parse(readFileSync("../../.local/kit-dispatch.json", "utf8")) as {
+      trip: { trip: Row<"TripSummary"> };
+    };
+    const url = path + "/" + trip.id;
+    await page.setViewportSize({ width: 390, height: 844 });
+    const owner = client(request, await login(page, "motorista.demo"));
+    await page.getByLabel("Viagem atribuída").selectOption(trip.id);
+    await expect(
+      page.getByRole("heading", { name: "Carga recebida" }),
+    ).toBeVisible();
+    await expect(page.getByText("Falha de partida na doca")).toBeVisible();
+    await expect(
+      page.getByLabel("Registro", { exact: true }).locator("option"),
+    ).toHaveCount(2);
+    const data = (await (await owner.get(url)).json()) as Row<"DriverDetail">;
+    expect(data.trip.version).toBe(trip.version);
+    expect(data.reports.map((r) => r.kind)).toEqual(["BREAKDOWN", "CUSTODY"]);
+    const second = await browser.newPage();
+    const other = client(request, await login(second, "motorista2.demo"));
+    expect((await other.get(url)).status()).toBe(404);
+    await second.close();
+    console.log(
+      "TMS-06 KIT-A após reinício, custódia e falha únicas, acesso restrito ao titular.",
+    );
+  });
 }
