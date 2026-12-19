@@ -1,6 +1,6 @@
 # Atlas Enterprise · PARTIAL · Onda 5
 
-Em 19/12/2026, a [matriz](TRACEABILITY.md) registra **10 de 12 requisitos aprovados** na Onda 5 (83,3% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-05 e TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Ponto de retomada](#retomada-de-19-de-dezembro-v40).
+Em 19/12/2026, a [matriz](TRACEABILITY.md) registra **11 de 12 requisitos aprovados** na Onda 5 (91,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Ponto de retomada](#retomada-de-19-de-dezembro-v40).
 
 ## Histórico de implementação
 
@@ -84,6 +84,9 @@ A pilha lite passou da V40 para a V41 em 19/12. Não há migração adicional pa
 - V42 em 99999be. [Revisão de horário](adr/055-trip-schedule.md) com 43 s de espera aprovada, coleta imutável e serviço antecipado bloqueado. [Pilha lite](evidence/wave-05/schedule-99999be.txt) e [circuito do KIT-A com reinício](evidence/wave-05/kit-schedule-99999be.txt) (0). [Histórico no navegador](evidence/wave-05/schedule-99999be.png).
 - V43 em ba37407. [Custódia](adr/056-trip-failure.md) e [testes da pilha local](evidence/wave-05/failure-ba37407.txt) (0).
 
+  [Clone isolado](evidence/wave-05/kit-failure-ba37407.txt) com falha terminal após partida (0). Uma parada pulada, dois volumes retidos e saldo preservado após reinício.
+- V44 em 3783672. [Reserva de socorro](adr/057-rescue-assignment.md) e [testes locais de Core, web e contrato](evidence/wave-05/rescue-3783672.txt) (0). A recuperação da carga ainda não está implementada.
+
 ### Próxima implementação
 
-Na main, conferir git status -sb e make doctor smoke com a lite ativa. Preservar volumes e clones. Verificar o aceite em clone isolado de TMS-05 para a falha terminal com custódia explícita. TMS-07 exige validação e aprovação da reatribuição após incidente sem transferência instantânea. Reexecutar a regressão e os [cenários de G5](evidence/wave-05/g5.md) na versão candidata antes de promover o gate.
+Na main, conferir git status -sb e make doctor smoke com a lite ativa. Preservar volumes e clones. TMS-07 exige validação e aprovação da reatribuição após incidente sem transferência instantânea. Reexecutar a regressão e os [cenários de G5](evidence/wave-05/g5.md) na versão candidata antes de promover o gate.
