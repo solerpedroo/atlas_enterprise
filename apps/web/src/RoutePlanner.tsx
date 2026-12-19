@@ -1,3 +1,5 @@
+import regional from "../../../data/road-graph/micro.json";
+import { useLocations } from "./Network";
 import { LinkCargo, TripBoard } from "./TripBoard";
 import { lazy, Suspense, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +12,8 @@ const MapView = lazy(() => import("./RouteMap"));
 type M = components["schemas"];
 type Row<K extends keyof M> = Required<M[K]>;
 type Props = { siteId: string; tenant: string; zone: string; write: boolean };
+const regionalCodes = new Set(regional.nodes.map((n) => n.code));
+type Candidate = Row<"LoadCandidate"> & { depotId: string };
 type Resource = Row<"FleetResource">;
 
 const brl = (cents: number) =>
@@ -53,25 +57,54 @@ function Create({
   zone,
   show,
 }: { show: (id: string) => void } & Props) {
-  const q = "?siteId=" + siteId;
+  const sites = useLocations(tenant);
+  const bases = (sites.data ?? []).filter(
+    (s) =>
+      s.active &&
+      (s.kind === "FACTORY" || s.kind === "DC") &&
+      regionalCodes.has(s.code),
+  );
+  const code = (id: string) => sites.data?.find((s) => s.id === id)?.code;
+  const [extra, include] = useState<string[]>([]);
+  const ids = [siteId, ...extra];
+  const query = (id: string) => "?siteId=" + id;
   const scope = ["routes", tenant, siteId];
   const [pairs, setPairs] = useState<M["RoutePair"][]>([]),
     [truck, vehicle] = useState(""),
     [driver, pick] = useState(""),
     [shift, choose] = useState("");
-  const [selected, setSelected] = useState<Row<"LoadCandidate">[]>([]);
+  const [selected, setSelected] = useState<Candidate[]>([]);
   const visits = useQuery({
-    queryKey: [...scope, "visits"],
-    queryFn: () =>
-      pages<Row<"LoadCandidate">>("transport/loads/candidates" + q, tenant),
+    queryKey: [...scope, "visits", ids],
+    queryFn: async () =>
+      (
+        await Promise.all(
+          ids.map(async (depotId) => {
+            const rows = await pages<Row<"LoadCandidate">>(
+              "transport/loads/candidates" + query(depotId),
+              tenant,
+            );
+            return rows.map((v) => ({ ...v, depotId }));
+          }),
+        )
+      ).flat(),
     refetchInterval: 30000,
   });
   const fleet = useQuery({
-    queryKey: [...scope, "fleet"],
+    queryKey: [...scope, "fleet", ids],
     queryFn: () =>
       Promise.all(
-        ["VEHICLE", "DRIVER"].map((kind) =>
-          pages<Resource>("transport/fleet" + q + "&kind=" + kind, tenant),
+        ["VEHICLE", "DRIVER"].map(async (kind) =>
+          (
+            await Promise.all(
+              ids.map((id) =>
+                pages<Resource>(
+                  "transport/fleet" + query(id) + "&kind=" + kind,
+                  tenant,
+                ),
+              ),
+            )
+          ).flat(),
         ),
       ),
   });
@@ -82,10 +115,10 @@ function Create({
     ),
     person = drivers.find((r) => r.id === driver);
   const shifts = useQuery({
-    queryKey: [...scope, "shifts", driver],
+    queryKey: [...scope, "shifts", person?.siteId, driver],
     queryFn: () =>
       pages<Row<"CalendarEntry">>(
-        "transport/fleet/" + driver + "/calendar" + q,
+        "transport/fleet/" + driver + "/calendar" + query(person!.siteId),
         tenant,
       ),
     enabled: !!person,
@@ -112,7 +145,13 @@ function Create({
     },
     onSettled: () => cache.invalidateQueries({ queryKey: scope }),
   });
-  const error = visits.error ?? fleet.error ?? shifts.error ?? save.error;
+  const complete = ids.every(
+    (id) =>
+      pairs.some((p) => p.depotId === id) &&
+      selected.some((v) => v.depotId === id),
+  );
+  const error =
+    sites.error ?? visits.error ?? fleet.error ?? shifts.error ?? save.error;
   return (
     <section>
       <header>
@@ -138,6 +177,41 @@ function Create({
         Rede rodoviária sintética. Selecione visitas sem carga reservada, de um
         único serviço. O cálculo não bloqueia a frota.
       </p>
+      {bases.length > 1 && bases.some((b) => b.id === siteId) && (
+        <fieldset className="route-pairs">
+          <legend>Origens da rede regional</legend>
+          <strong>{code(siteId)} · base atual</strong>
+          {bases
+            .filter((b) => b.id !== siteId)
+            .map((b) => (
+              <label key={b.id}>
+                <input
+                  type="checkbox"
+                  checked={extra.includes(b.id)}
+                  disabled={save.isPending}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    include(
+                      checked
+                        ? [...extra, b.id]
+                        : extra.filter((id) => id !== b.id),
+                    );
+                    if (!checked) {
+                      setPairs(pairs.filter((p) => p.depotId !== b.id));
+                      setSelected(selected.filter((v) => v.depotId !== b.id));
+                    }
+                    vehicle("");
+                    pick("");
+                    choose("");
+                    save.reset();
+                  }}
+                />{" "}
+                Incluir {b.code}
+              </label>
+            ))}
+          <small>Selecione uma visita e uma dupla por origem, no mínimo.</small>
+        </fieldset>
+      )}
       {error && <p role="alert">{error.message}</p>}
       {visits.isPending ? (
         <p>Carregando visitas…</p>
@@ -150,7 +224,7 @@ function Create({
               <thead>
                 <tr>
                   <th>Incluir</th>
-                  <th>Destino e doca</th>
+                  <th>Origem, destino e doca</th>
                   <th>Janela de coleta</th>
                   <th>Promessa</th>
                   <th>Massa</th>
@@ -179,7 +253,7 @@ function Create({
                         />
                       </td>
                       <td>
-                        {v.destination} · {v.dock}
+                        {code(v.depotId)} → {v.destination} · {v.dock}
                         <small>{v.visitId}</small>
                       </td>
                       <td>
@@ -214,7 +288,7 @@ function Create({
                       value={v.id}
                       disabled={v.availability === "BREAKDOWN"}
                     >
-                      {v.code}
+                      {v.code} · {code(v.siteId)}
                       {v.availability === "BREAKDOWN"
                         ? " · Falha em aberto"
                         : ""}{" "}
@@ -237,6 +311,7 @@ function Create({
                 {drivers
                   .filter(
                     (d) =>
+                      d.siteId === van?.siteId &&
                       d.vehicleClass === van?.vehicleClass &&
                       !pairs.some((p) => p.driverId === d.id),
                   )
@@ -278,6 +353,7 @@ function Create({
                 setPairs([
                   ...pairs,
                   {
+                    depotId: van.siteId,
                     vehicleId: truck,
                     vehicleVersion: van.version,
                     driverId: driver,
@@ -297,6 +373,7 @@ function Create({
           {pairs.map((p) => (
             <div className="route-pairs" key={p.vehicleId}>
               <strong>
+                {code(p.depotId!)} ·{" "}
                 {trucks.find((t) => t.id === p.vehicleId)?.code} ·{" "}
                 {drivers.find((d) => d.id === p.driverId)?.code}
               </strong>
@@ -331,6 +408,7 @@ function Create({
                 siteId,
                 pairs,
                 deliveries: selected.map((v) => ({
+                  depotId: v.depotId,
                   visitId: v.visitId,
                   version: v.version,
                   deliveryDay: String(f.get("day")),
@@ -345,9 +423,11 @@ function Create({
           >
             <label>
               Rede do laboratório
-              <select name="network">
+              <select key={ids.length} name="network">
                 <option value="MICRO">Micro · regional</option>
-                <option value="CAMPUS">Campus · via interna</option>
+                <option value="CAMPUS" disabled={ids.length > 1}>
+                  Campus · via interna
+                </option>
               </select>
             </label>
             <label>
@@ -393,7 +473,9 @@ function Create({
             </label>
             <button
               className="primary"
-              disabled={save.isPending || !pairs.length || !selected.length}
+              disabled={
+                save.isPending || !complete || !!visits.error || !!fleet.error
+              }
             >
               Calcular rotas
             </button>
@@ -406,6 +488,8 @@ function Create({
 
 function Proposal({ scene, ...props }: Props & { scene: RouteScene }) {
   const { zone } = props;
+  const sites = useLocations(props.tenant);
+  const baseCode = sites.data?.find((s) => s.id === props.siteId)?.code;
   const [choice, select] = useState<Alternative>(scene.solution.selected),
     [index, move] = useState(0);
   const plan = scene.plans[choice]!,
@@ -494,7 +578,7 @@ function Proposal({ scene, ...props }: Props & { scene: RouteScene }) {
               >
                 {plan.trips.map((t, i) => (
                   <option key={t.vehicleId} value={i}>
-                    {t.vehicleId} · {t.driverId}
+                    {t.vehicleId} · {t.driverId} · {t.segments[0]?.source}
                   </option>
                 ))}
               </select>
@@ -583,7 +667,13 @@ function Proposal({ scene, ...props }: Props & { scene: RouteScene }) {
               </tbody>
             </table>
           </div>
-          {props.write && (
+          {props.write && baseCode && trip.segments[0]?.source !== baseCode && (
+            <p>
+              Selecione {trip.segments[0]?.source} em Base da frota para
+              vincular a carga deste trajeto.
+            </p>
+          )}
+          {props.write && trip.segments[0]?.source === baseCode && (
             <LinkCargo
               key={choice + trip.vehicleId}
               {...props}
