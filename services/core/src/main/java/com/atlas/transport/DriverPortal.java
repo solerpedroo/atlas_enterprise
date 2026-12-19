@@ -76,9 +76,10 @@ class DriverPortal {
 
   private static final String LIST =
       """
- select t.id,s.code base,s.zone,v.code vehicle,d.code driver,t.starts_at,t.ends_at,t.dispatched_at,t.state,t.version,
+ select t.id,s.code base,s.zone,v.code vehicle,d.code driver,t.starts_at,b.ends_at,t.dispatched_at,t.state,t.version,
  m.packages,m.gross_g from driver_account a
  join transport_trip t on a.tenant_id=t.tenant_id and a.driver_id=t.driver_id
+ join trip_schedule b on b.tenant_id=t.tenant_id and b.id=t.id
  join fleet_resource v on v.tenant_id=t.tenant_id and v.id=t.vehicle_id
  join fleet_resource d on d.tenant_id=t.tenant_id and d.id=t.driver_id and d.kind='DRIVER'
  join site s on s.tenant_id=t.tenant_id and s.id=t.site_id
@@ -129,7 +130,7 @@ class DriverPortal {
                 """
  select p.seq,p.site_code,s.name,p.kind,p.service_at,p.ends_at,p.state,
  (select count(*)::int from dock_check k where k.tenant_id=p.tenant_id and k.visit_id=p.visit_id) packages
- from trip_stop p join site s on s.tenant_id=p.tenant_id and s.code=p.site_code
+ from scheduled_stop p join site s on s.tenant_id=p.tenant_id and s.code=p.site_code
  where p.tenant_id=? and p.trip_id=? order by p.seq
  """)
             .params(tenant, id)
