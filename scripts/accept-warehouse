@@ -5,6 +5,7 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_RETIME_GATE:-0} == 1 ]]; then export ATLAS_RETURN_GATE=1; fi
 if [[ ${ATLAS_RETURN_GATE:-0} == 1 ]]; then export ATLAS_DELIVERY_GATE=1; fi
 if [[ ${ATLAS_DRIVER_GATE:-0} == 1 && ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
  echo "Use clones separados para a falha bloqueante e a entrega" >&2
