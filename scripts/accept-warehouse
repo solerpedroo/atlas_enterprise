@@ -60,6 +60,11 @@ if [[ ${ATLAS_DRIVER_GATE:-0} == 1 ]]; then
  scripts/compose down
  make up
  scripts/browser -g 'Motorista KIT persistido'
+ scripts/browser -g 'Reparo KIT integrado'
+ scripts/integration
+ scripts/compose down
+ make up
+ scripts/browser -g 'Reparo KIT persistido'
  scripts/integration
 fi
 if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
