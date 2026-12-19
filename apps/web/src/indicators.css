@@ -50,3 +50,53 @@
     grid-template-columns: 1fr;
   }
 }
+.indicator-views [role="tablist"] {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--edge);
+}
+.indicator-views [role="tab"] {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.indicator-views [aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+.transport-indicators header label,
+.transport-indicators select {
+  max-width: 100%;
+  min-width: 0;
+}
+.transport-indicators select {
+  width: min(20rem, 100%);
+}
+.route-comparison {
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.fleet .route-comparison :is(th, td) {
+  position: static;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 0.75rem clamp(0.35rem, 1.6vw, 1.6rem);
+}
+.route-comparison tr > :not(:first-child) {
+  text-align: right;
+}
+.route-comparison th:first-child {
+  width: 40%;
+}
+.route-comparison thead th {
+  color: var(--accent);
+}
+.route-comparison tbody th {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: inherit;
+}
+.route-comparison tbody tr:hover > * {
+  background: var(--tint);
+}
