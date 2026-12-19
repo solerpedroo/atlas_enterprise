@@ -253,9 +253,11 @@ function Review({
   const decision = useCommand(tenant);
   const [reason, type] = useState("");
   const [confirmed, confirm] = useState(false);
-  const cutoff = detail.data?.stops
-    .filter((s) => s.kind === "PICKUP")
-    .at(-1)?.endsAt;
+  const window = detail.data?.dispatchWindow;
+  const validWindow =
+    window?.startsAt &&
+    window.endsAt &&
+    Date.parse(window.startsAt) < Date.parse(window.endsAt);
   const submit = (action: "approve" | "cancel" | "dispatch") =>
     decision.mutate({
       path: path + "/" + action,
@@ -363,11 +365,16 @@ function Review({
           )}
           {trip.state === "APPROVED" && (
             <>
-              {cutoff && (
-                <small>
-                  Confirmar na doca antes de {local(cutoff, zone)} · {zone}
-                </small>
-              )}
+              {window?.startsAt &&
+                window.endsAt &&
+                (validWindow ? (
+                  <small>
+                    Confirmar na doca a partir de {local(window.startsAt, zone)}{" "}
+                    e antes de {local(window.endsAt, zone)} · {zone}
+                  </small>
+                ) : (
+                  <p role="alert">Sem intervalo comum para despacho.</p>
+                ))}
               <label>
                 <input
                   type="checkbox"
@@ -378,7 +385,7 @@ function Review({
               </label>
               <button
                 className="primary"
-                disabled={disabled || !confirmed}
+                disabled={disabled || !confirmed || !validWindow}
                 onClick={() => submit("dispatch")}
               >
                 Confirmar despacho
