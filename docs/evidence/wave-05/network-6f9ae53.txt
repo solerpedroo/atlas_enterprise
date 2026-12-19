@@ -1,0 +1,46 @@
+network-6f9ae53 · pilha lite · extratos sanitizados
+lint, 26 testes web e build Vite em saída separada
+All matched files use Prettier code style!
+ Test Files  8 passed (8)
+      Tests  26 passed (26)
+✓ 2998 modules transformed.
+✓ built in 1.17s
+exit 0
+
+imagem web verificada
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+imagem web verificada por index.html
+exit 0
+
+timeout 120 scripts/browser -g TWIN-01
+TWIN-01 terminais e ligações reais do laboratório, filtros marítimos, câmera, gêmeo local, acesso por teclado, sem solicitações externas e lista após perda de WebGL.
+  ✓  1 e2e/network-center.spec.ts:8:1 › TWIN-01 | rede autorizada, terminais, legenda e perda de contexto (6.1s)
+  1 passed (6.7s)
+exit 0
+
+lint, vitest, build, verificação da imagem, timeout 140 scripts/browser -g TWIN-01 ou TMS-06
+All matched files use Prettier code style!
+ Test Files  8 passed (8)
+      Tests  26 passed (26)
+✓ 2998 modules transformed.
+✓ built in 1.24s
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+imagem web verificada por index.html
+TMS-06 motorista em 390 px, rotas restritas 403, outra organização 403 e viagem desconhecida 404.
+  ✓  1 e2e/driver-portal.spec.ts:10:1 › TMS-06 | motorista móvel, isolamento de perfis e de organizações (2.4s)
+TWIN-01 terminais e ligações reais do laboratório, filtros marítimos, câmera, gêmeo local, acesso por teclado, sem solicitações externas e lista após perda de WebGL.
+  ✓  2 e2e/network-center.spec.ts:8:1 › TWIN-01 | rede autorizada, terminais, legenda e perda de contexto (6.0s)
+  2 passed (9.2s)
+exit 0
