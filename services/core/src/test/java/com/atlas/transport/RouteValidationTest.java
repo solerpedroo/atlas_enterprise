@@ -40,6 +40,15 @@ class RouteValidationTest {
   }
 
   @Test
+  void validateBothBaselineVersions() throws IOException {
+    var data = read();
+    ((ObjectNode) data.at("/output/solution")).put("version", 2);
+    replay(data);
+    reject("/output/solution", s -> s.put("version", 3));
+    reject("/output/solution", s -> s.put("version", 0));
+  }
+
+  @Test
   void scheduleAndInventory() throws IOException {
     String trip = "/output/solution/baseline/trips/0";
     reject(trip, t -> t.put("driverId", "D2"));
