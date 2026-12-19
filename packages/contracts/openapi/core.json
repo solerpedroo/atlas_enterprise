@@ -1073,6 +1073,56 @@
                 ],
                 "type": "object"
             },
+            "Command": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "DEPART",
+                            "ARRIVE",
+                            "SERVICE",
+                            "FAIL",
+                            "DELIVER",
+                            "COMPLETE"
+                        ],
+                        "type": "string"
+                    },
+                    "proof": {
+                        "pattern": "POD-[A-Z0-9-]{4,60}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "maximum": 128,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "units": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "maxItems": 500,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "action",
+                    "reason",
+                    "units"
+                ],
+                "type": "object"
+            },
             "DebitNote": {
                 "properties": {
                     "document": {
@@ -1624,6 +1674,9 @@
             },
             "DriverDetail": {
                 "properties": {
+                    "execution": {
+                        "$ref": "#/components/schemas/Execution"
+                    },
                     "reports": {
                         "items": {
                             "$ref": "#/components/schemas/DriverNote"
@@ -1846,6 +1899,23 @@
                     "version": {
                         "format": "int64",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Execution": {
+                "properties": {
+                    "history": {
+                        "items": {
+                            "$ref": "#/components/schemas/Milestone"
+                        },
+                        "type": "array"
+                    },
+                    "parcels": {
+                        "items": {
+                            "$ref": "#/components/schemas/Parcel"
+                        },
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -2455,6 +2525,10 @@
                         "format": "int64",
                         "type": "integer"
                     },
+                    "delivered": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
                     "id": {
                         "format": "uuid",
                         "type": "string"
@@ -2980,6 +3054,40 @@
                     },
                     "version": {
                         "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Milestone": {
+                "properties": {
+                    "action": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "proof": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
                         "type": "integer"
                     }
                 },
@@ -3756,6 +3864,30 @@
                         "type": "integer"
                     },
                     "uom": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Parcel": {
+                "properties": {
+                    "grossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "partial": {
+                        "type": "boolean"
+                    },
+                    "receipt": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "unitId": {
+                        "format": "uuid",
                         "type": "string"
                     }
                 },
@@ -5642,6 +5774,13 @@
                         "minItems": 0,
                         "type": "array"
                     },
+                    "network": {
+                        "enum": [
+                            "MICRO",
+                            "CAMPUS"
+                        ],
+                        "type": "string"
+                    },
                     "pairs": {
                         "items": {
                             "$ref": "#/components/schemas/RoutePair"
@@ -7211,6 +7350,9 @@
             },
             "TripDetail": {
                 "properties": {
+                    "execution": {
+                        "$ref": "#/components/schemas/Execution"
+                    },
                     "reports": {
                         "items": {
                             "$ref": "#/components/schemas/DriverNote"
@@ -8013,6 +8155,65 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/DriverDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "driver-portal"
+                ]
+            }
+        },
+        "/api/v1/driver/trips/{id}/execution": {
+            "post": {
+                "operationId": "executeTrip",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Command"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
                                 }
                             }
                         },
