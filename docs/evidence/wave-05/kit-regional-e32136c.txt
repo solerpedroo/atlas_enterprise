@@ -1,0 +1,159 @@
+kit-regional-e32136c · clone isolado · extratos sanitizados
+timeout 900 scripts/accept-depots em clone local limpo de e32136c
+TMS-03 e32136ca8d3522256f320fcad3c7b17f7045d495 atlas_test_depots_e32136c_97736ee6c2
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.501 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+✓ 3003 modules transformed.
+✓ built in 964ms
+imagem web verificada por index.html e 2 arquivos de inicialização
+DO
+DO
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20
+DO
+DO
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.2s)
+  1 passed (4.3s)
+../../.local/core.json: OK
+TMS-03 FAB-01 e CD-01 com pedidos, reservas, coletas, lacres, docas e turnos independentes.
+  ✓  1 e2e/depot-gate.spec.ts:215:3 › TMS-03 regional | preparar pedidos e docas em duas bases (2.5s)
+TMS-03 e82ea014-6e32-45de-bab0-f284094063de duas origens, duas alternativas sem omissões, viagens aprovadas. Consulta parcial 404 e histórico filtrado.
+  ✓  2 e2e/depot-gate.spec.ts:252:3 › TMS-03 regional | autorização, alternativas e aprovação por origem (6.1s)
+  2 passed (9.2s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+DO
+ positions | physical | reserved | blocked
+         8 |        0 |        0 |       0
+DO
+      event_type      | events | published | received
+ CargoRequested       |      2 |         2 |        2
+ DockPackageChecked   |      2 |         2 |        2
+ DockSlotOpened       |      2 |         2 |        2
+ DockVisitBooked      |      2 |         2 |        2
+ FleetIntervalBooked  |      2 |         2 |        2
+ GoodsReceived        |      6 |         6 |        6
+ OrderConfirmed       |      2 |         2 |        2
+ OrderCreated         |      2 |         2 |        2
+ PackageSealed        |      2 |         2 |        2
+ PickingRequested     |      2 |         2 |        2
+ PickStaged           |      2 |         2 |        2
+ PickWaveStarted      |      2 |         2 |        2
+ PlanComputed         |      6 |         6 |        6
+ RouteRequested       |      2 |         2 |        2
+ StockMoved           |      4 |         4 |        4
+ StockReleased        |      2 |         2 |        2
+ StockReserved        |      4 |         4 |        4
+ TransportLoadDrafted |      2 |         2 |        2
+ TripApproved         |      2 |         2 |        2
+ TripPlanned          |      2 |         2 |        2
+ state | schedules | operations
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        2 |   4000 |    4000000
+DO
+ action | decisions | units
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    2 |     2 |           44000 |       44000
+DO
+ state  | tasks | transfers | units
+ STAGED |     2 |         2 |     4
+ state | shortages | missing
+DO
+ state  | packages | gross_g
+ SEALED |        2 |    5000
+DO
+ state | visits | packages | verified
+ READY |      2 |        2 |        2
+DO
+DO
+ state | loads | units | claimed
+ DRAFT |     2 |     2 |       2
+DO
+   state   | cargo_runs
+ SUCCEEDED |          2
+DO
+   state   | route_runs
+ SUCCEEDED |          2
+DO
+  state   | trips
+ APPROVED |     2
+DO
+DO
+DO
+ action | milestones
+DO
+DO
+DO
+DO
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/depot-gate.spec.ts:454:3 › TMS-03 reinício regional | propostas e aprovações preservadas (1.4s)
+  1 passed (2.0s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+DO
+ positions | physical | reserved | blocked
+         8 |        0 |        0 |       0
+DO
+      event_type      | events | published | received
+ CargoRequested       |      2 |         2 |        2
+ DockPackageChecked   |      2 |         2 |        2
+ DockSlotOpened       |      2 |         2 |        2
+ DockVisitBooked      |      2 |         2 |        2
+ FleetIntervalBooked  |      2 |         2 |        2
+ GoodsReceived        |      6 |         6 |        6
+ OrderConfirmed       |      2 |         2 |        2
+ OrderCreated         |      2 |         2 |        2
+ PackageSealed        |      2 |         2 |        2
+ PickingRequested     |      2 |         2 |        2
+ PickStaged           |      2 |         2 |        2
+ PickWaveStarted      |      2 |         2 |        2
+ PlanComputed         |      6 |         6 |        6
+ RouteRequested       |      2 |         2 |        2
+ StockMoved           |      4 |         4 |        4
+ StockReleased        |      2 |         2 |        2
+ StockReserved        |      4 |         4 |        4
+ TransportLoadDrafted |      2 |         2 |        2
+ TripApproved         |      2 |         2 |        2
+ TripPlanned          |      2 |         2 |        2
+ state | schedules | operations
+DO
+ bins | occupied | mass_g | volume_mm3
+  180 |        2 |   4000 |    4000000
+DO
+ action | decisions | units
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ SUCCEEDED |    2 |     2 |           44000 |       44000
+DO
+ state  | tasks | transfers | units
+ STAGED |     2 |         2 |     4
+ state | shortages | missing
+DO
+ state  | packages | gross_g
+ SEALED |        2 |    5000
+DO
+ state | visits | packages | verified
+ READY |      2 |        2 |        2
+DO
+DO
+ state | loads | units | claimed
+ DRAFT |     2 |     2 |       2
+DO
+   state   | cargo_runs
+ SUCCEEDED |          2
+DO
+   state   | route_runs
+ SUCCEEDED |          2
+DO
+  state   | trips
+ APPROVED |     2
+DO
+DO
+DO
+ action | milestones
+DO
+DO
+DO
+DO
+exit 0
