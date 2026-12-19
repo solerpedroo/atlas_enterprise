@@ -13,12 +13,20 @@ if [[ ${ATLAS_DRIVER_GATE:-0} == 1 || ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then ex
 if [[ ${ATLAS_TRIP_GATE:-0} == 1 || ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
  export ATLAS_ROUTE_GATE=1 ATLAS_CARGO_GATE=1
 fi
+if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then
+ if [[ ${ATLAS_CARGO_GATE:-0} == 1 ]]; then
+  echo "Use outro clone para a consolidação com dois pedidos domésticos"
+  exit 2
+ fi
+ export ATLAS_ROUTE_GATE=1
+fi
 rev=$(git rev-parse --short HEAD)
 export COMPOSE_PROJECT_NAME=atlas_test_factory_wh_${rev}_$(python3 -c 'import secrets;print(secrets.token_hex(5))')
 export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1
 echo "Armazém $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
 scripts/bootstrap
 port=38180
+if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then port=38182; fi
 if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then port=38181; fi
 sed -i "s/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=$port/" .env
 make doctor bootstrap
@@ -81,6 +89,16 @@ if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
  scripts/browser -g 'Telemetria KIT persistida'
  scripts/browser -g 'Indicadores KIT persistidos'
  scripts/browser -g 'Central KIT persistida'
+ scripts/integration
+fi
+if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then
+ scripts/browser -g 'Dupla KIT preparada'
+ scripts/integration
+ scripts/browser -g 'Dupla KIT roteada'
+ scripts/integration
+ scripts/compose down
+ make up
+ scripts/browser -g 'Dupla KIT persistida'
  scripts/integration
 fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
