@@ -107,10 +107,10 @@ class TripExecution {
     return db.sql(
             """
     select s.seq,s.state,s.arrival_at,s.service_at,s.ends_at,p.ends_at previous_end,v.order_id
-    from trip_stop s join trip_stop p on p.tenant_id=s.tenant_id and p.trip_id=s.trip_id and p.seq=s.seq-1
+    from scheduled_stop s join scheduled_stop p on p.tenant_id=s.tenant_id and p.trip_id=s.trip_id and p.seq=s.seq-1
     join dock_visit v on s.tenant_id=v.tenant_id and v.id=s.visit_id
     where s.tenant_id=? and s.trip_id=? and s.kind='DROPOFF' and s.state<>'DELIVERED'
-    order by s.seq limit 1 for update of s
+    order by s.seq limit 1
     """)
         .params(tenant, trip)
         .query(Stop.class)
@@ -193,7 +193,7 @@ class TripExecution {
     } else if (c.action == Action.COMPLETE) {
       require(stop.isEmpty());
       var last =
-          db.sql("select max(ends_at) from trip_stop where tenant_id=? and trip_id=?")
+          db.sql("select max(ends_at) from scheduled_stop where tenant_id=? and trip_id=?")
               .params(tenant, id)
               .query(Instant.class)
               .single();
