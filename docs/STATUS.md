@@ -1,6 +1,6 @@
 # Atlas Enterprise · PARTIAL · Onda 5
 
-Em 19/12/2026, a [matriz](TRACEABILITY.md) registra **8 de 12 requisitos aprovados** na Onda 5 (66,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-03, TMS-04, TMS-05 e TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Ponto de retomada](#retomada-de-19-de-dezembro-v40).
+Em 19/12/2026, a [matriz](TRACEABILITY.md) registra **9 de 12 requisitos aprovados** na Onda 5 (75% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-04, TMS-05 e TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Ponto de retomada](#retomada-de-19-de-dezembro-v40).
 
 ## Histórico de implementação
 
@@ -70,7 +70,7 @@ A [regressão V38](evidence/wave-05/verify-0b1c2d0.txt) e o [clone limpo](eviden
 
 ## Retomada de 19 de dezembro V40
 
-A pilha lite permanece na V40. Não há migração adicional para as janelas ou o desempate. G0 a G4 aprovados. G5 em validação segundo a [conferência por critério](evidence/wave-05/g5.md). G6 a G10 não executados. A [matriz](TRACEABILITY.md) separa os requisitos das ondas dos critérios do gate.
+A pilha lite passou da V40 para a V41 em 19/12. Não há migração adicional para as janelas ou o desempate. G0 a G4 aprovados. G5 em validação segundo a [conferência por critério](evidence/wave-05/g5.md). G6 a G10 não executados. A [matriz](TRACEABILITY.md) separa os requisitos das ondas dos critérios do gate.
 
 - V39 e V40 em clones limpos com [entrega](evidence/wave-05/kit-2e6b259.txt), [indicadores](evidence/wave-05/performance-2e6b259.png), [revisão de reparo e nova pane](evidence/wave-05/kit-1009017.txt) e [tela de aprovação](evidence/wave-05/incident-1009017.png), comandos com saída 0.
 - [Rede e viagem](adr/050-network-center.md), [caminho do pedido](evidence/wave-05/kit-order-c95b689.txt) e [interseção das janelas das docas](adr/051-dispatch-window.md). Após dois erros em produção e compras, a [regressão](evidence/wave-05/verify-1bc8e08.txt) passou nos 40 casos de navegador (0). O [retorno à base](evidence/wave-05/kit-return-1bc8e08.txt) confirmou 240 m totais e 120 m vazios (0).
@@ -79,8 +79,8 @@ A pilha lite permanece na V40. Não há migração adicional para as janelas ou 
 - Em 4c6c514, [38 testes unitários do Core, oito integrações e quatro fluxos de navegador](evidence/wave-05/quality-4c6c514.txt), [19 testes de algoritmo](evidence/wave-05/algorithms-4c6c514.txt) e [releitura do histórico v1](evidence/wave-05/kit-cost-history-4c6c514.txt) (0).
 - Em 844e488, [TMS-08](adr/053-route-indicators.md) separa operação e simulações. [Build, lint da web, 34 testes, doctor, smoke, contrato e quatro fluxos na lite](evidence/wave-05/simulations-844e488.txt) e [cinco cenários com entrega preservada](evidence/wave-05/kit-simulations-844e488.txt) (0). Verificações dirigidas após a última execução integral de make verify. [Registro de falhas e correções](EXPERIMENT_LOG.md).
 
+- V41 e [roteamento regional](adr/054-regional-routes.md). [Clone limpo e32136c](evidence/wave-05/kit-regional-e32136c.txt), timeout 900 scripts/accept-depots (0), 41 testes unitários do Core, duas origens e aprovações preservadas após reinício. [Validação da lite](evidence/wave-05/regional-e32136c.txt) (0).
+
 ### Próxima implementação
 
-Na main, conferir git status -sb e make doctor smoke com a lite ativa. Preservar volumes e clones. Retomar TMS-03 em RouteRuns, RouteValidation e RoutePlanner. O engine já aceita múltiplos depósitos. Levar esse suporte ao Core e à interface, com autorização por origem e testes de isolamento entre bases. Exercitar em clone separado duas origens na mesma execução, inclusive recusas de recursos e locais fora do escopo.
-
-Em seguida, cobrir replanejamento versionado com paradas executadas fixas (TMS-04), parada pulada com autorização e falha terminal com custódia explícita (TMS-05), validação e aprovação da reatribuição após incidente sem transferência instantânea (TMS-07). Reexecutar a regressão e os [cenários de G5](evidence/wave-05/g5.md) na versão candidata antes de promover o gate.
+Na main, conferir git status -sb e make doctor smoke com a lite ativa. Preservar volumes e clones. Prosseguir com TMS-04, replanejamento versionado com paradas executadas fixas. TMS-05 ainda exige parada pulada com autorização e falha terminal com custódia explícita. TMS-07 exige validação e aprovação da reatribuição após incidente sem transferência instantânea. Reexecutar a regressão e os [cenários de G5](evidence/wave-05/g5.md) na versão candidata antes de promover o gate.
