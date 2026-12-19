@@ -51,7 +51,11 @@ test-e2e:
 	scripts/integration
 test-resilience:
 	scripts/restart-test
-verify: lint test-unit test-integration test-contract test-e2e
+.PHONY: test-traceability
+test-traceability:
+	python3 -B scripts/test_traceability.py
+	python3 -B scripts/check_traceability.py
+verify: test-traceability lint test-unit test-integration test-contract test-e2e
 down:
 	scripts/compose down
 
