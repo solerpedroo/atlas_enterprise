@@ -1,0 +1,52 @@
+.transport-indicators dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--edge);
+  border-block: 1px solid var(--edge);
+}
+.transport-indicators dl > div {
+  background: var(--surface);
+  padding: 1.2rem 1.6rem;
+  overflow-wrap: anywhere;
+}
+.transport-indicators dl:last-of-type {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.transport-indicators dd:first-of-type {
+  font-weight: 640;
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.transport-indicators dd.attention {
+  color: var(--bad);
+}
+.transport-indicators dd + dd {
+  font-size: 0.86rem;
+  color: var(--sub);
+}
+.transport-indicators h3 {
+  padding: 0.7rem 1.6rem;
+  background: var(--base);
+  font-size: 0.96rem;
+  font-weight: 620;
+}
+.transport-indicators details {
+  padding: 1rem 1.6rem;
+}
+.transport-indicators details p {
+  margin-top: 0.8rem;
+  max-width: 84ch;
+}
+@media (max-width: 960px) {
+  .transport-indicators dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .transport-indicators dl,
+  .transport-indicators dl:last-of-type {
+    grid-template-columns: 1fr;
+  }
+}
