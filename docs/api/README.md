@@ -108,3 +108,9 @@ O retorno identifica a etapa. Formato inválido retorna 400. Uma versão desatua
 `GET /api/v1/transport/trips/{id}/telemetry?siteId={base}&page=0` traz segmentos iniciados, availableS e 50 posições por página em ordem de sequência decrescente. Leitura para ADMIN, TRANSPORT, PLANNER e AUDITOR autorizados na base.
 
 `POST /api/v1/transport/trips/{id}/telemetry` exige ADMIN ou TRANSPORT com acesso à base e Idempotency-Key. Envie siteId, leg, elapsedS e reason. Use a sequência de destino do trecho e um deslocamento inteiro entre zero e availableS. A chave identifica o comando e a combinação viagem e sequência identifica a posição. O Core calcula longitude, latitude, sampledAt, receivedAt, delayed e outOfOrder. Referência na [ADR 047](../adr/047-simulated-telemetry.md).
+
+### Desempenho de transporte
+
+- GET `/api/v1/transport/performance?siteId=UUID&days=7` fornece janela, viagens e serviço segundo a [ADR 048](../adr/048-transport-indicators.md). Intervalos entre 1 e 90 dias. Acesso da base para administração, transporte, planejamento e auditoria.
+- GET `/api/v1/transport/trips/{id}/expenses?siteId=UUID&page=0` lista até 50 lançamentos em ordem decrescente.
+- POST `/api/v1/transport/trips/{id}/expenses` exige transporte ou administração, organização, chave idempotente e corpo com siteId, category, document, amountCents e reason. Categorias FREIGHT, FUEL, TOLL, PARKING e OTHER. Use um documento como EXP-0001 por lançamento. Repetir a mesma chave e o mesmo corpo recupera o recibo. Outra chave para o mesmo documento resulta em 409.
