@@ -254,6 +254,18 @@ SET search_path=operations,public;
 SELECT state,count(*) route_runs FROM route_run GROUP BY state ORDER BY state;
 DO $$
 BEGIN
+ IF EXISTS(SELECT FROM route_depot d WHERE
+   NOT EXISTS(SELECT FROM route_pair p WHERE (p.tenant_id,p.run_id,p.site_id)=(d.tenant_id,d.run_id,d.site_id))
+   OR NOT EXISTS(SELECT FROM route_visit v WHERE (v.tenant_id,v.run_id,v.site_id)=(d.tenant_id,d.run_id,d.site_id)))
+ OR EXISTS(SELECT FROM route_visit v JOIN route_run r ON r.tenant_id=v.tenant_id AND r.id=v.run_id
+   JOIN domain_outbox q ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
+   JOIN site origin ON origin.tenant_id=v.tenant_id AND origin.id=v.site_id
+   CROSS JOIN LATERAL jsonb_array_elements((q.payload->>'snapshot')::jsonb#>'{problem,shipments}') s
+   WHERE (s->>'id')::uuid=v.visit_id AND (s#>>'{pickup,site}' IS DISTINCT FROM origin.code
+     OR EXISTS(SELECT FROM jsonb_array_elements_text(s->'eligibleVehicles') eligible(code)
+       WHERE NOT EXISTS(SELECT FROM route_pair p JOIN fleet_resource f ON p.tenant_id=f.tenant_id AND p.vehicle_id=f.id
+          WHERE (p.tenant_id,p.run_id,p.site_id)=(v.tenant_id,v.run_id,v.site_id) AND f.code=eligible.code))))
+ THEN RAISE EXCEPTION 'route depot, pickup or eligibility mismatch'; END IF;
  IF EXISTS(SELECT FROM route_run r JOIN domain_outbox q ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event
  WHERE q.event_type<>'RouteRequested' OR q.aggregate_id<>r.id OR q.payload->>'inputHash'<>r.input_hash
  OR r.input_hash<>encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
