@@ -68,7 +68,7 @@ if (
         priority: 1,
         mode: quantity === 12 ? "DOMESTIC" : "EXPORT",
         terms: reason,
-        partial: false,
+        partial: quantity === 12 && process.env.ATLAS_DELIVERY_GATE === "1",
         lines: [{ productId, quantity }],
       });
       await admin.create("orders/" + id + "/confirm", { version: 1, reason });
