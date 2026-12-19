@@ -1,3 +1,4 @@
+import RescueAssignment from "./RescueAssignment";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
@@ -217,8 +218,21 @@ export default function TransportIncidents({
                     <p>{item.justification}</p>
                   </div>
                 )}
-                {write && !resolved && (
-                  <Repair tenant={tenant} item={item} siteId={siteId} />
+                {!resolved &&
+                item.state === "FAILED" &&
+                item.kind === "BREAKDOWN" ? (
+                  <RescueAssignment
+                    tenant={tenant}
+                    siteId={siteId}
+                    reportId={item.id}
+                    zone={zone}
+                    write={write}
+                  />
+                ) : (
+                  write &&
+                  !resolved && (
+                    <Repair tenant={tenant} item={item} siteId={siteId} />
+                  )
                 )}
               </article>
             ))
