@@ -1,0 +1,14 @@
+cost-4c6c514 · pilha lite · extratos sanitizados
+npm run lint, npm test e npm run build em diretório alternativo
+All matched files use Prettier code style!
+ Test Files  9 passed (9)
+      Tests  31 passed (31)
+✓ 2999 modules transformed.
+✓ built in 1.18s
+exit 0
+
+timeout 175 scripts/maven spotless:apply package
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.897 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
