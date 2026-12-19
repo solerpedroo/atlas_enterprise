@@ -30,9 +30,14 @@ export default function TripFailure({
     },
     onSettled: () =>
       Promise.all(
-        ["trips", "fleet", "routes", "performance", "loads", "incidents"].map(
-          (root) => cache.invalidateQueries({ queryKey: [root, tenant] }),
-        ),
+        [
+          "trips",
+          "fleet",
+          "routes",
+          "performance",
+          "loads",
+          "transport/incidents",
+        ].map((root) => cache.invalidateQueries({ queryKey: [root, tenant] })),
       ),
   });
   const pending = stops.filter(
