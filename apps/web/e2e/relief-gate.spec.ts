@@ -48,7 +48,9 @@ async function verify(admin: Api, driver: Api) {
   const phases = current.history.map((h) => Date.parse(h.occurredAt!));
   expect(phases[0]! - phases[1]!).toBeGreaterThanOrEqual(28000);
   expect(phases[1]! - phases[2]!).toBeGreaterThanOrEqual(4000);
-  expect(phases[3]! - phases[4]!).toBeGreaterThanOrEqual(15000);
+  expect(phases[3]! - phases[4]!).toBeGreaterThanOrEqual(
+    process.env.ATLAS_DISRUPTION === "ROAD_CLOSED" ? 28000 : 15000,
+  );
   expect(current.history[1]).toMatchObject({ proof, packages: 2 });
   const q = "?siteId=" + state.siteId;
   expect(await read(admin, path.replace("driver/", "transport/") + q)).toEqual(
@@ -254,7 +256,9 @@ if (
       await verify(admin, driver);
       await Promise.all([desk.close(), cab.close()]);
       console.log(
-        "TMS-07 KIT-A partida, 15 s de viagem, 4 s de serviço, 12 kits entregues, 28 s de retorno. Papéis 403/404, antecipação 409, etiqueta duplicada 400, lista parcial 409, cinco reenvios 200.",
+        "TMS-07 KIT-A partida, " +
+          (process.env.ATLAS_DISRUPTION === "ROAD_CLOSED" ? 28 : 15) +
+          " s de viagem, 4 s de serviço, 12 kits entregues, 28 s de retorno. Papéis 403/404, antecipação 409, etiqueta duplicada 400, lista parcial 409, cinco reenvios 200.",
       );
     });
     test("Execução de socorro persistida | recibo, saldo e histórico", async ({
