@@ -1,0 +1,243 @@
+lab-336ebab · extratos sanitizados
+
+timeout 1680 scripts/accept-port em clone limpo 336ebab, micro e demo
+PRT-01 PRT-04 336ebabc536c3f6dd8a5b64c15a68925455518ea
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+INSERT 0 2
+INSERT 0 6
+INSERT 0 8
+INSERT 0 12
+INSERT 0 8
+INSERT 0 16
+INSERT 0 4
+INSERT 0 4
+INSERT 0 4
+INSERT 0 2
+INSERT 0 2
+INSERT 0 6
+INSERT 0 1
+INSERT 0 1
+INSERT 0 3
+INSERT 0 3
+INSERT 0 3
+INSERT 0 1
+INSERT 0 2
+INSERT 0 0
+INSERT 0 1
+INSERT 0 3
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+INSERT 0 124
+INSERT 0 144
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 5
+INSERT 0 2
+micro pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1|2|60|2|2|1|72
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+micro pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 4|8|0|1|3|2|15|0|0|0|3|0|COMP-A=2,COMP-B=1|2|60|2|2|1|72
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 35
+INSERT 0 35
+INSERT 0 70
+INSERT 0 32
+INSERT 0 35
+INSERT 0 72
+INSERT 0 0
+INSERT 0 3
+INSERT 0 6
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 1
+INSERT 0 2
+INSERT 0 100
+INSERT 0 62
+INSERT 0 72
+INSERT 0 0
+INSERT 0 2
+INSERT 0 18
+INSERT 0 18
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 1
+INSERT 0 4
+INSERT 0 2
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|3|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|3|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.8s)
+  1 passed (4.0s)
+../../.local/core.json: OK
+PRT-01 LAB-1CC75913 24 posições, 20 pés no limite, 40 pés, +1 g e altura rejeitados, disputa 200/409, papéis 403 e isolamento 404.
+  ✓  1 e2e/port.spec.ts:23:1 › PRT-01 | terminal, compatibilidade e isolamento do operador (4.9s)
+ALG-07 CAIS-DBEE8841 42acc7eaf838ff7524c5818580ed82c77917791eb6cd3411202d3466fa4e49a0 aprovação 200/409, navio ocupado inviável, autoaprovação 403, CP-SAT 2 movimentos, espera 11 s, fim 71 s.
+  ✓  2 e2e/quay.spec.ts:12:1 › PRT-04 ALG-07 | agendamento real, concorrência e bloqueio de navio (6.8s)
+  2 passed (12.2s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+         4 |        0 |        0 |       0
+ QuayApproved            |      2 |         2 |        2
+ QuayRequested           |      5 |         5 |        5
+ assets | slots | containers | calls
+     15 |   168 |          9 |     5
+ quay_runs | feasible | bookings | lifts
+         5 |        4 |        3 |     3
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+PRT-01 LAB-1CC75913 contêiner, escala e 24 posições preservados
+  ✓  1 e2e/port.spec.ts:265:1 › restart | terminal, escala e compatibilidade física (1.9s)
+ALG-07 CAIS-DBEE8841 42acc7eaf838ff7524c5818580ed82c77917791eb6cd3411202d3466fa4e49a0 agenda aprovada preservada
+  ✓  2 e2e/quay.spec.ts:184:1 › restart | persistência da agenda de cais (1.2s)
+  2 passed (3.6s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+         4 |        0 |        0 |       0
+ QuayApproved            |      2 |         2 |        2
+ QuayRequested           |      5 |         5 |        5
+ assets | slots | containers | calls
+     15 |   168 |          9 |     5
+ quay_runs | feasible | bookings | lifts
+         5 |        4 |        3 |     3
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
+
+pilha lite, timeout 180 make lint test-unit, timeout 130 make doctor smoke test-contract test-traceability, timeout 115 scripts/integration
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 31 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+95 passed in 8.07s
+      Tests  34 passed (34)
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.3s)
+  1 passed (4.5s)
+../../.local/core.json: OK
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      4 |         4 |        4
+ QuayRequested            |     13 |        13 |       13
+ assets | slots | containers | calls
+     17 |   168 |         17 |    13
+ quay_runs | feasible | bookings | lifts
+        13 |       10 |        5 |     5
+exit 0
