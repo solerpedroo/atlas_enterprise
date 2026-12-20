@@ -1,0 +1,6 @@
+catalog-ccb2e2c · pilha lite · extratos sanitizados
+timeout 135 scripts/browser catalog.spec.ts && timeout 180 npm --prefix apps/web run lint
+  ✓  1 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (4.9s)
+  1 passed (5.3s)
+All matched files use Prettier code style!
+exit 0
