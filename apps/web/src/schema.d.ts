@@ -1604,6 +1604,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/rescues/{id}/permits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["authorizeRecovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/rescues/{id}/plans": {
         parameters: {
             query?: never;
@@ -3863,6 +3879,19 @@ export interface components {
             today?: string;
             zone?: string;
         };
+        PermitEntry: {
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: int32 */
+            executionVersion?: number;
+            /** @enum {string} */
+            kind?: "EXTEND" | "RETRY";
+            reason?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            /** Format: int32 */
+            revision?: number;
+        };
         PickCommand: {
             /** Format: int32 */
             layoutRevision?: number;
@@ -4390,7 +4419,7 @@ export interface components {
         };
         RecoveryAction: {
             /** @enum {string} */
-            action: "DEPART" | "ARRIVE" | "SERVICE" | "DELIVER" | "COMPLETE";
+            action: "DEPART" | "ARRIVE" | "SERVICE" | "REFUSED" | "DELIVER" | "COMPLETE";
             labels: string[];
             /** Format: uuid */
             planId: string;
@@ -4427,7 +4456,7 @@ export interface components {
         };
         RecoveryMilestone: {
             /** @enum {string} */
-            action?: "DEPART" | "ARRIVE" | "SERVICE" | "DELIVER" | "COMPLETE";
+            action?: "DEPART" | "ARRIVE" | "SERVICE" | "REFUSED" | "DELIVER" | "COMPLETE";
             /** Format: uuid */
             id?: string;
             /** Format: date-time */
@@ -4440,6 +4469,21 @@ export interface components {
             seq?: number;
             /** Format: int32 */
             version?: number;
+        };
+        RecoveryPermit: {
+            /** Format: date-time */
+            endsAt: string;
+            /** @enum {string} */
+            kind: "EXTEND" | "RETRY";
+            /** Format: uuid */
+            planId: string;
+            reason: string;
+            /** Format: int32 */
+            revision: number;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            version: number;
         };
         RecoveryPlan: {
             back?: components["schemas"]["RoadPath"];
@@ -4459,18 +4503,22 @@ export interface components {
         };
         RecoveryProgress: {
             /** Format: date-time */
+            deadline?: string;
+            /** Format: date-time */
             earliest?: string;
             history?: components["schemas"]["RecoveryMilestone"][];
             /** @enum {string} */
-            nextAction?: "DEPART" | "ARRIVE" | "SERVICE" | "DELIVER" | "COMPLETE";
+            nextAction?: "DEPART" | "ARRIVE" | "SERVICE" | "REFUSED" | "DELIVER" | "COMPLETE";
             /** Format: int32 */
             outstanding?: number;
             /** Format: int32 */
             packages?: number;
+            permits?: components["schemas"]["PermitEntry"][];
             /** Format: uuid */
             planId?: string;
             /** Format: date-time */
             releasedAt?: string;
+            retryRequired?: boolean;
             /** Format: int32 */
             seq?: number;
             /** Format: int32 */
@@ -8950,6 +8998,35 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ReceiveReturn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    authorizeRecovery: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryPermit"];
             };
         };
         responses: {
