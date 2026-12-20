@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/rescues/{id}/field-return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driveBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/rescues/{id}/handover": {
         parameters: {
             query?: never;
@@ -1540,6 +1556,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/rescues/{id}/field-return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["receiveOriginal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/rescues/{id}/plans": {
         parameters: {
             query?: never;
@@ -2790,6 +2822,13 @@ export interface components {
         DriverRecovery: {
             approved?: components["schemas"]["RecoveryPlan"];
         };
+        DriverReturn: {
+            /** @enum {string} */
+            action: "DEPART" | "ARRIVE";
+            reason: string;
+            /** Format: uuid */
+            repairId: string;
+        };
         DriverStop: {
             /** Format: date-time */
             endsAt?: string;
@@ -2918,6 +2957,20 @@ export interface components {
             skipped?: number;
             /** Format: date-time */
             transferredAt?: string;
+        };
+        FieldReturnStatus: {
+            /** Format: date-time */
+            arrivedAt?: string;
+            /** Format: date-time */
+            departedAt?: string;
+            /** Format: date-time */
+            receivedAt?: string;
+            /** Format: uuid */
+            repairId?: string;
+            /** Format: date-time */
+            repairedAt?: string;
+            route?: components["schemas"]["RoadPath"];
+            vehicle?: string;
         };
         FleetResource: {
             availability?: string;
@@ -4236,6 +4289,13 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        ReceiveReturn: {
+            reason: string;
+            /** Format: uuid */
+            repairId: string;
+            /** Format: uuid */
+            siteId: string;
+        };
         RecoveryAction: {
             /** @enum {string} */
             action: "DEPART" | "ARRIVE" | "SERVICE" | "DELIVER" | "COMPLETE";
@@ -4452,6 +4512,7 @@ export interface components {
             departedAt?: string;
             /** Format: date-time */
             endsAt?: string;
+            fieldReturn?: components["schemas"]["FieldReturnStatus"];
             /** Format: date-time */
             locatedAt?: string;
             /** Format: int32 */
@@ -5301,6 +5362,8 @@ export interface components {
             driver?: string;
             evidence?: string;
             /** Format: uuid */
+            fieldReviewId?: string;
+            /** Format: uuid */
             id?: string;
             justification?: string;
             kind?: string;
@@ -5696,6 +5759,35 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RecoveryAction"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    driveBack: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverReturn"];
             };
         };
         responses: {
@@ -8651,6 +8743,35 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RecoveryProgress"];
+                };
+            };
+        };
+    };
+    receiveOriginal: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiveReturn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
