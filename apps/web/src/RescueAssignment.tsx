@@ -1,3 +1,4 @@
+import { RecoveryDesk } from "./RecoveryPlan";
 import { RescueProgress } from "./DriverRescue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -136,6 +137,16 @@ export default function RescueAssignment({
               )}
               {mission.error && <p role="alert">{mission.error.message}</p>}
               {mission.data && <RescueProgress mission={mission.data} />}
+              {mission.data?.custody?.transferredAt && (
+                <RecoveryDesk
+                  key={latest.id}
+                  tenant={tenant}
+                  siteId={siteId}
+                  write={write}
+                  reviewId={latest.id}
+                  zone={zone}
+                />
+              )}
               {latest.decision === "APPROVE" && !reserved && (
                 <p>Reserva encerrada.</p>
               )}
