@@ -2,7 +2,7 @@
 
 20/12/2026 · laboratório local · **PARTIAL** · Onda 5
 
-O recorte atual acompanha uma falha antes do despacho. O G5 exige o fechamento de TMS-07 e uma execução conjunta dos critérios. Permanecem pendentes a Onda 6 de portos e transporte multimodal, planejamento integrado, simulação, finanças, experiência transversal e os controles finais de segurança e confiabilidade. A [matriz](TRACEABILITY.md) também registra os MUST ainda abertos das ondas anteriores.
+O recorte atual cobre as contingências antes do despacho e em trânsito, inclusive a recuperação de volumes e o prazo da equipe. O G5 exige o fechamento de TMS-07 e uma execução conjunta dos critérios. Permanecem pendentes a Onda 6 de portos e transporte multimodal, planejamento integrado, simulação, finanças, experiência transversal e os controles finais de segurança e confiabilidade. A [matriz](TRACEABILITY.md) também registra os MUST ainda abertos das ondas anteriores.
 
 ## Medição pelo contrato
 
@@ -34,6 +34,8 @@ Não há medição independente da versão exata do modelo, custos, tokens, tota
 | 05e27a3 | [Pane na base](evidence/wave-05/kit-depot-05e27a3.txt) | A baixa ainda não havia ocorrido. A viagem aprovada foi cancelada. Outro operador aprovou a substituta com o mesmo manifesto de dois volumes. O saldo foi preservado. A [tela](evidence/wave-05/depot-05e27a3.png) corresponde à situação após reinício. |
 | 05e27a3 | [Regressão após despacho](evidence/wave-05/kit-driver-05e27a3.txt) | O motorista não pôde partir com o veículo bloqueado. A revisão de reparo exigiu outra pessoa. A reincidência voltou a impedir o uso. |
 | b6a5dc4 | [Disputa pela carga](evidence/wave-05/lock-b6a5dc4.txt) | Durante o bloqueio da carga outra transação recebeu 55P03. A repetição após liberação cancelou os vínculos no interior da transação de teste. O rollback preservou o estado de entrada. |
+| ba77cdb | [V52](evidence/wave-05/detour-ba77cdb.txt) | 51 testes unitários do Core, oito de integração e 34 da web. A pilha foi atualizada após o [ensaio de restauração](evidence/wave-05/restore-v51.txt). |
+| 7b0d857 | [V53](evidence/wave-05/permit-7b0d857.txt) | 52 testes unitários do Core, oito de integração, 34 da web e 1.534 posições conciliadas. [Restauração da V52](evidence/wave-05/restore-v52.txt). |
 
 ## Regressão e cobertura
 
