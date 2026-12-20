@@ -52,11 +52,10 @@ final class RecoveryRoute {
             && pending.size() <= 64
             && departure.isAfter(duty.departedAt)
             && departure.isBefore(duty.until));
-    var original =
-        data.problem().vehicles().stream()
-            .filter(v -> v.id().equals(duty.vehicle) && v.depot().equals(duty.base))
-            .findFirst()
-            .orElseThrow(IllegalArgumentException::new);
+    data.problem().vehicles().stream()
+        .filter(v -> v.id().equals(duty.vehicle) && v.depot().equals(duty.base))
+        .findFirst()
+        .orElseThrow(IllegalArgumentException::new);
     var shipments = new HashMap<String, RouteStop>();
     for (var s : data.problem().shipments()) shipments.put(s.id(), s.dropoff());
     var cursor = departure;
@@ -85,12 +84,10 @@ final class RecoveryRoute {
       location = p.site;
       meters += leg.meters();
     }
-    RoadPath back = null;
-    if (original.returnToDepot()) {
-      back = path(data, location, duty.base);
-      cursor = cursor.plusSeconds(back.seconds());
-      meters += back.meters();
-    }
+    // The relief team must reach its own base even if the original route was one-way.
+    var back = path(data, location, duty.base);
+    cursor = cursor.plusSeconds(back.seconds());
+    meters += back.meters();
     long total = duty.accessMeters + meters;
     long seconds = Duration.between(duty.departedAt, cursor).toSeconds();
     if (duty.departedAt.plusSeconds(seconds).isBefore(cursor)) seconds++;
