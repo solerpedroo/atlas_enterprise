@@ -79,6 +79,7 @@ class RecoveryExecution {
       Instant earliest,
       int packages,
       int outstanding,
+      Instant releasedAt,
       List<RecoveryMilestone> history) {}
 
   record Progress(
@@ -88,7 +89,8 @@ class RecoveryExecution {
       Integer seq,
       Instant earliest,
       int packages,
-      int outstanding) {}
+      int outstanding,
+      Instant releasedAt) {}
 
   record Assignment(UUID tripId, UUID siteId, UUID planId) {}
 
@@ -130,8 +132,9 @@ class RecoveryExecution {
         db.sql(
                 """
  select n.plan_id,n.version,n.next_action,n.seq,n.earliest,n.packages,
- (select count(*)::int from recovery_parcel p where p.tenant_id=n.tenant_id and p.review_id=n.review_id and p.receipt is null) outstanding
+ (select count(*)::int from recovery_parcel p where p.tenant_id=n.tenant_id and p.review_id=n.review_id and p.receipt is null) outstanding, x.released_at
  from recovery_next n join rescue_review a on a.tenant_id=n.tenant_id and a.id=n.review_id
+ left join rescue_release x on x.tenant_id=n.tenant_id and x.review_id=n.review_id
  where n.tenant_id=? and n.review_id=? and a.site_id=?
  """)
             .params(tenant, id, site)
@@ -155,6 +158,7 @@ class RecoveryExecution {
         next.earliest,
         next.packages,
         next.outstanding,
+        next.releasedAt,
         events);
   }
 
@@ -267,6 +271,68 @@ class RecoveryExecution {
                   receipt.occurredAt,
                   "packages",
                   c.labels.size()));
+        });
+  }
+
+  record ReleaseRescue(
+      @NotNull UUID siteId, @NotNull UUID completionId, @NotBlank @Size(max = 200) String reason) {}
+
+  @PostMapping("/transport/rescues/{id}/release")
+  @Transactional(timeout = 12)
+  Journal.Receipt releaseRescue(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody ReleaseRescue c) {
+    var actor = transport.require(jwt, tenant, c.siteId, true);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "RescueReleased",
+        c.reason,
+        List.of(id, c),
+        () -> {
+          var trip =
+              db.sql(
+                      """
+ select t.id from rescue_mission m join transport_trip t on t.tenant_id=m.tenant_id and t.id=m.trip_id
+ where m.tenant_id=? and m.review_id=? and m.site_id=? for update of t
+ """)
+                  .params(tenant, id, c.siteId)
+                  .query(UUID.class)
+                  .optional()
+                  .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+          var receipt =
+              db.sql(
+                      """
+ insert into rescue_release(tenant_id,review_id,completion_id,actor,reason)
+ values(?,?,?,?,?) returning id,released_at occurred_at
+ """)
+                  .params(tenant, id, c.completionId, actor, c.reason.trim())
+                  .query(Receipt.class)
+                  .single();
+          db.sql(
+                  """
+ insert into domain_outbox(tenant_id,aggregate_id,aggregate_version,event_type,correlation_id,causation_id,payload)
+ values(?,?,1,'RescueReleased',current_setting('atlas.correlation_id')::uuid,?,
+ jsonb_build_object('siteId',?::uuid,'tripId',?::uuid,'reviewId',?::uuid,'completionId',?::uuid))
+ """)
+              .params(tenant, receipt.id, key, c.siteId, trip, id, c.completionId)
+              .update();
+          return new Journal.Change(
+              receipt.id,
+              null,
+              Map.of(
+                  "tripId",
+                  trip,
+                  "reviewId",
+                  id,
+                  "completionId",
+                  c.completionId,
+                  "releasedAt",
+                  receipt.occurredAt));
         });
   }
 }
