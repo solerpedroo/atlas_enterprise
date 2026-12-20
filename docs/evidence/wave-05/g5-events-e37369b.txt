@@ -1,0 +1,217 @@
+Conferência conjunta · e37369ba3ee19c26062a5c2d526396cfa231dd89
+timeout 26400 scripts/accept-g5 --revision e37369b
+Extratos dos dez laboratórios locais com dados sintéticos
+
+conflict
+TMS-03 KIT-A proposta enviada pelo formulário 46440c8b-1eda-4891-a524-5f44044216f3
+TMS-03 KIT-A 24c18a63-27a7-48a0-8244-3029bad4db17 71e98189-6d52-47b2-b0cc-66baa14b47fd 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TWIN-04 KIT-A b7c13995-9a25-43a5-84ef-8253462aa2c8 duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A 24c18a63-27a7-48a0-8244-3029bad4db17 fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TWIN-04 KIT-A parcial e completo preservados.
+TMS-05 KIT-A e81d5a4f-dabf-4246-b68a-866e695ef8b9 a329f73f-5018-49e2-ad10-11cb876078d0 carga e turno verificados, reserva dupla, manutenção 409, cancelamento, aprovação concorrente 200/409 e estoque preservado.
+TMS-05 KIT-A histórico preservado e viagem cancelada por liberação da carga.
+TMS-05 KIT-A f191b508-37dc-404f-80a5-1c1f2db47430 cffd2e7a-4bae-4cb5-b14d-0b48f8bff7d8 12 e 8 kits, veículos distintos e mesmo motorista, janelas sobrepostas, aprovações 200/409.
+exit 0
+
+delay
+TMS-03 KIT-A proposta enviada pelo formulário edcfea07-af8e-49d7-842e-0e69640f4666
+TMS-03 KIT-A 287d7349-ce47-4852-967f-1cf11286da24 6c796ba7-b80a-4f61-8169-b24115acd54d 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TWIN-04 KIT-A 3ac3dfd4-45dc-405e-8039-0b4f946a9355 duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A 287d7349-ce47-4852-967f-1cf11286da24 fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TWIN-04 KIT-A parcial e completo preservados.
+TMS-05 KIT-A 161d8cc6-83aa-4001-a792-29cd1fc8fb33 um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-07 KIT-A causa validada DELAY
+TMS-05 KIT-A 161d8cc6-83aa-4001-a792-29cd1fc8fb33 sem ocorrência 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.
+TMS-05 KIT-A 161d8cc6-83aa-4001-a792-29cd1fc8fb33 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A sem turno 409, autor 409, horário adulterado 409, manutenção concorrente 409, aprovação 200, replay 200, nova chave 409, calendário protegido.
+TMS-07 KIT-A portaria a 50 m, 9 s mínimos, papéis 403, ponto inválido 409, saída e chegada antecipadas 409, três reenvios 200.
+TMS-05 KIT-A 161d8cc6-83aa-4001-a792-29cd1fc8fb33 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A equipe de socorro sem acesso à viagem original 404, custódia indevida 404, revisões restritas 403.
+TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, ocorrência aberta, viagem FAILED v5 e dois volumes com os recursos originais.
+TMS-07 KIT-A chegada confirmada após reinício, sem transferência de carga.
+TMS-07 KIT-A lacres em duas etapas. Permissão 403, duplicação 400, lista parcial e versão errada 409, reenvios 200. Dois volumes transferidos sem nova baixa.
+TMS-07 KIT-A após reinício, DRV-02 e VEH-02 com custódia, equipe original em recuperação, sem entrega ou mudança de saldo.
+TMS-07 KIT-A DELAY retorno de 120 m, missão de 240 m. Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.
+TMS-07 KIT-A após reinício, plano aprovado na portaria, viagem FAILED v5 mantida, dois volumes sem entrega e saldo sem alteração.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A partida, 15 s de viagem, 4 s de serviço, 12 kits entregues, 28 s de retorno. Papéis 403/404, antecipação 409, etiqueta duplicada 400, lista parcial 409, reenvios 200.
+TMS-07 KIT-A após reinício, pedido entregue, comprovante único para dois volumes, viagem original FAILED v5, saldo preservado e frota em recuperação.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A motorista 403, motivo vazio 400, entrega sem conclusão 409, conferência 200, replay 200, duplicação 409. Substitutos livres no turno e equipe original em recuperação.
+TMS-07 KIT-A após reinício, painel e portal preservam a liberação, agenda disponível e ocorrência original aberta.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A ordem em campo, autor e troca de referência 409, papéis 403/404, chegada antecipada 409, retorno vazio de 50 m em pelo menos 11 s, três reenvios 200, equipe liberada somente após recepção.
+TMS-07 KIT-A após reinício, ocorrência em Resolvidas, disponibilidade dos originais, saldo e pedido preservados, viagem FAILED v5.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+exit 0
+
+depot
+TMS-03 KIT-A proposta enviada pelo formulário 8d1fa184-89f5-4abb-9702-18dc287765e5
+TMS-03 KIT-A 762303e9-901c-4922-8089-824bfa35d07d 2cfce3d6-32b0-4c69-a3ce-89b2e210e378 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TWIN-04 KIT-A 3d50e74d-876e-46f2-bb59-36dfd6ae70ed duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A 762303e9-901c-4922-8089-824bfa35d07d fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TWIN-04 KIT-A parcial e completo preservados.
+TMS-05 KIT-A 0c1fdd43-7b5e-45aa-91f5-58ff775c6a91 76bb50c7-3fb2-450f-9be3-2701ea268346 carga e turno verificados, reserva dupla, manutenção 409, cancelamento, aprovação concorrente 200/409 e estoque preservado.
+TMS-07 KIT-A pane na base | VEH-01 cancelada v3, VAN-KIT aprovada v2, 2 volumes iguais, saldo preservado, reparo v2
+TMS-07 KIT-A pane persistida | viagens, reparo, manifesto e saldo conferidos
+TMS-07 KIT-A conflito de despacho | 55P03, sem alteração parcial, repetição após liberação e rollback
+TMS-07 KIT-A limites | páginas -1 e 10001 recusadas, 10000 vazia, revisões -1 e máxima recusadas, histórico igual
+TMS-07 KIT-A segunda pane | 1 pendência, 1 reparo anterior, sem perda do vínculo após reinício
+exit 0
+
+driver
+TMS-03 KIT-A proposta enviada pelo formulário d4145077-b6bd-457d-a7ad-286167654055
+TMS-03 KIT-A e1111e6c-f655-443c-a197-bc4324a5f6ef 77eaaac4-2bb5-43dc-9f0b-489223940fb6 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TWIN-04 KIT-A ddda6a83-d2d8-4bfd-86ce-62d9add7ee4e duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A e1111e6c-f655-443c-a197-bc4324a5f6ef fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TWIN-04 KIT-A parcial e completo preservados.
+TMS-05 KIT-A 5c5193da-c77a-45f8-8b61-0c5fb5a24528 um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-06 KIT-A 5c5193da-c77a-45f8-8b61-0c5fb5a24528 390 px, isolamento entre motoristas, custódia única, falha visível após recarga e veículo bloqueado.
+TMS-07 KIT-A partida recusada 409, paradas pendentes, falha visível e veículo desabilitado em Cargas.
+TMS-06 KIT-A após reinício, custódia e falha únicas, acesso restrito ao titular.
+TMS-07 KIT-A propostas concorrentes 200/409, autoaprovação e ordem divergente 409, recusa, nova proposta, aprovação independente e replay 200. Veículo retido na viagem, paradas e execução inalteradas.
+TMS-07 KIT-A histórico e custódia após reinício, nova pane bloqueia o mesmo veículo, duplicação 409.
+exit 0
+
+field
+TMS-03 KIT-A proposta enviada pelo formulário 6312cf6e-ef7e-4cce-8197-2c9da829dd26
+TMS-03 KIT-A 96d821e3-8cde-4c07-8752-213e3ffebe0a e29c2d8a-bb34-48ff-8382-2b1a99718411 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TWIN-04 KIT-A 1dd7678e-396c-43af-bdce-1ee825a45026 duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A 96d821e3-8cde-4c07-8752-213e3ffebe0a fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TWIN-04 KIT-A parcial e completo preservados.
+TMS-05 KIT-A 62d691ab-dc31-4801-b913-05ac54d6a273 um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-07 KIT-A causa validada BREAKDOWN
+TMS-05 KIT-A 62d691ab-dc31-4801-b913-05ac54d6a273 sem ocorrência 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.
+TMS-05 KIT-A 62d691ab-dc31-4801-b913-05ac54d6a273 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A sem turno 409, autor 409, horário adulterado 409, manutenção concorrente 409, aprovação 200, replay 200, nova chave 409, calendário protegido.
+TMS-07 KIT-A portaria a 50 m, 9 s mínimos, papéis 403, ponto inválido 409, saída e chegada antecipadas 409, três reenvios 200.
+TMS-05 KIT-A 62d691ab-dc31-4801-b913-05ac54d6a273 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A equipe de socorro sem acesso à viagem original 404, custódia indevida 404, revisões restritas 403.
+TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, ocorrência aberta, viagem FAILED v5 e dois volumes com os recursos originais.
+TMS-07 KIT-A chegada confirmada após reinício, sem transferência de carga.
+TMS-07 KIT-A lacres em duas etapas. Permissão 403, duplicação 400, lista parcial e versão errada 409, reenvios 200. Dois volumes transferidos sem nova baixa.
+TMS-07 KIT-A após reinício, DRV-02 e VEH-02 com custódia, equipe original em recuperação, sem entrega ou mudança de saldo.
+TMS-07 KIT-A BREAKDOWN retorno de 120 m, missão de 240 m. Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.
+TMS-07 KIT-A após reinício, plano aprovado na portaria, viagem FAILED v5 mantida, dois volumes sem entrega e saldo sem alteração.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A partida, 15 s de viagem, 4 s de serviço, 12 kits entregues, 28 s de retorno. Papéis 403/404, antecipação 409, etiqueta duplicada 400, lista parcial 409, reenvios 200.
+TMS-07 KIT-A após reinício, pedido entregue, comprovante único para dois volumes, viagem original FAILED v5, saldo preservado e frota em recuperação.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A motorista 403, motivo vazio 400, entrega sem conclusão 409, conferência 200, replay 200, duplicação 409. Substitutos livres no turno e equipe original em recuperação.
+TMS-07 KIT-A após reinício, painel e portal preservam a liberação, agenda disponível e ocorrência original aberta.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A ordem em campo, autor e troca de referência 409, papéis 403/404, chegada antecipada 409, retorno vazio de 50 m em pelo menos 11 s, três reenvios 200, equipe liberada somente após recepção.
+TMS-07 KIT-A após reinício, ocorrência em Resolvidas, disponibilidade dos originais, saldo e pedido preservados, viagem FAILED v5.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+exit 0
+
+multi
+TMS-03 KIT-A proposta enviada pelo formulário ab206cc7-7fc0-4372-9563-2a046c159eaf
+TMS-03 KIT-A ba288359-08d6-4012-838b-2943f9673c68 bb3d75b2-c7b2-49ff-b5dc-e1ee559ec4e1 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A ba288359-08d6-4012-838b-2943f9673c68 fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TMS-02 KIT-A docas D-01 e D-02, remessas domésticas de 13 kg e 9 kg prontas.
+TMS-02 TMS-03 54195108-f58c-4ad3-92db-0f122dc5f4c9 22 kg em quatro volumes, cancelamento e duas viagens aprovadas. Baseline e OR-Tools 24908 24908 centavos. Despachos antecipados recusados.
+exit 0
+
+partial
+TMS-03 KIT-A proposta enviada pelo formulário 1f11a341-4094-4e03-b843-759272b4e390
+TMS-03 KIT-A 4efed83e-bd96-4159-96b2-bb9e1967aa9c 494d5c94-b022-4569-a938-da1472e9a046 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TWIN-04 KIT-A 41fd32ba-9631-4680-9ac9-bcc3cc745186 duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A 4efed83e-bd96-4159-96b2-bb9e1967aa9c fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TWIN-04 KIT-A parcial e completo preservados.
+TMS-05 KIT-A aedc111c-b40e-4837-ad7f-c7be42611f0a um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-04 revisão 1, coleta congelada, espera 40 s, viagem e horários atualizados. Reenvio 200, versão antiga 409, parada executada 409, turno excedido 409, motorista 403.
+TMS-05 KIT-A retorno obrigatório, conclusão antecipada recusada com 409, 28 segundos de espera após a entrega.
+TMS-05 KIT-A aedc111c-b40e-4837-ad7f-c7be42611f0a 120 m, 24 s, chegada antecipada 409, falha e nova tentativa, 6 de 12, replay 200, duplicações 409, 12 de 12, v11.
+TMS-04 horário mantido após reinício e alteração da viagem concluída recusada.
+TMS-05 KIT-A após reinício, viagem concluída, dois comprovantes, oito etapas e estoque idêntico ao despacho.
+TMS-06 KIT-A telemetria simulada, portaria aos 9 s após amostra de 14 s, atraso e ordem sinalizados, mapa e recibo conferidos, viagem inalterada.
+TMS-08 KIT-A 240 m, 120 m vazios, ocupação 13 kg e 12 L, uma falha, uma entrega, N/A antes da despesa, R$ 21,45 depois, replay 200, duplicações 409 e escopos conferidos.
+TMS-08 KIT-A 53.200 m e 26.600 m vazios nas duas alternativas, bloqueio com omissão, N/A sem entregas, teclado e 390 px. Nenhuma escrita de transporte, despesa operacional preservada.
+TWIN-01 KIT-A pedido ligado à visita, 2 volumes e 120 m até DEST-01, retorno à viagem completa.
+TWIN-01 KIT-A sobreposição de viagem e amostra simulada persistida, seleção do veículo exibe a viagem, 240 m, carga e relato.
+exit 0
+
+regional
+TMS-03 FAB-01 e CD-01 com pedidos, reservas, coletas, lacres, docas e turnos independentes.
+TMS-03 62c873c4-8bd7-49dd-aa6b-01d838ff0994 duas origens, duas alternativas sem omissões, viagens aprovadas. Consulta parcial 404 e histórico filtrado.
+exit 0
+
+retry
+TMS-03 KIT-A proposta enviada pelo formulário 55a27a08-4ccb-45ce-a4c8-36b045d780df
+TMS-03 KIT-A 0372b792-29fb-4170-80b2-4420051c96ff a06be741-03e7-4f9e-9cc9-e186094ed985 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TWIN-04 KIT-A 71fa8db0-b5cf-41ba-9d4e-ad0e22d00ba4 duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A 0372b792-29fb-4170-80b2-4420051c96ff fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TWIN-04 KIT-A parcial e completo preservados.
+TMS-05 KIT-A fd4e07e1-6c9a-4ab1-9d8c-ffe1fc85f961 um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-07 KIT-A causa validada BREAKDOWN
+TMS-05 KIT-A fd4e07e1-6c9a-4ab1-9d8c-ffe1fc85f961 sem ocorrência 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.
+TMS-05 KIT-A fd4e07e1-6c9a-4ab1-9d8c-ffe1fc85f961 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A sem turno 409, autor 409, horário adulterado 409, manutenção concorrente 409, aprovação 200, replay 200, nova chave 409, calendário protegido.
+TMS-07 KIT-A portaria a 50 m, 9 s mínimos, papéis 403, ponto inválido 409, saída e chegada antecipadas 409, três reenvios 200.
+TMS-05 KIT-A fd4e07e1-6c9a-4ab1-9d8c-ffe1fc85f961 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A equipe de socorro sem acesso à viagem original 404, custódia indevida 404, revisões restritas 403.
+TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, ocorrência aberta, viagem FAILED v5 e dois volumes com os recursos originais.
+TMS-07 KIT-A chegada confirmada após reinício, sem transferência de carga.
+TMS-07 KIT-A lacres em duas etapas. Permissão 403, duplicação 400, lista parcial e versão errada 409, reenvios 200. Dois volumes transferidos sem nova baixa.
+TMS-07 KIT-A após reinício, DRV-02 e VEH-02 com custódia, equipe original em recuperação, sem entrega ou mudança de saldo.
+TMS-07 KIT-A BREAKDOWN retorno de 120 m, missão de 240 m. Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.
+TMS-07 KIT-A após reinício, plano aprovado na portaria, viagem FAILED v5 mantida, dois volumes sem entrega e saldo sem alteração.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A prorrogação em 30 min, fora do turno 409, motorista 403, versão e revisão 409, replay 200.
+TMS-07 KIT-A janela vencida, partida 409, versão zero e duas unidades ainda sob custódia.
+TMS-07 KIT-A tentativa frustrada v4, comprovante 400, retomada sem autorização 409, custódia de dois volumes, atendimento repetido v5.
+TMS-07 KIT-A partida, 15 s de viagem, 4 s de serviço, 12 kits entregues, 28 s de retorno. Papéis 403/404, antecipação 409, etiqueta duplicada 400, lista parcial 409, reenvios 200.
+TMS-07 KIT-A após reinício, pedido entregue, comprovante único para dois volumes, viagem original FAILED v5, saldo preservado e frota em recuperação.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A motorista 403, motivo vazio 400, entrega sem conclusão 409, conferência 200, replay 200, duplicação 409. Substitutos livres no turno e equipe original em recuperação.
+TMS-07 KIT-A após reinício, painel e portal preservam a liberação, agenda disponível e ocorrência original aberta.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+TMS-07 KIT-A ordem em campo, autor e troca de referência 409, papéis 403/404, chegada antecipada 409, retorno vazio de 50 m em pelo menos 11 s, três reenvios 200, equipe liberada somente após recepção.
+TMS-07 KIT-A após reinício, ocorrência em Resolvidas, disponibilidade dos originais, saldo e pedido preservados, viagem FAILED v5.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 227 seconds, 25550 cents
+exit 0
+
+road
+TMS-03 KIT-A proposta enviada pelo formulário 58ab03a4-11ec-4eef-ad06-190f6d935d3c
+TMS-03 KIT-A 6fa6394f-4e38-407b-a8b0-9d04cd5038c9 6b9699b4-adcc-4f14-b295-7dddc28ee37e 53.200 m, pausa respeitada, entrega e retorno, via bloqueada, 404, 409, 422 e replay.
+TWIN-04 KIT-A 3dbb2a7f-1000-43e9-8fe4-c8feab438cec duas matrizes em 3D, porta 299 mm com omissão, 300 mm com 13 kg, corte e descarga.
+TMS-03 KIT-A alternativas e geometrias persistidas.
+TMS-04 KIT-A 6fa6394f-4e38-407b-a8b0-9d04cd5038c9 fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TWIN-04 KIT-A parcial e completo preservados.
+TMS-05 KIT-A 33bded19-c782-443e-a98c-3e56ef4a6e87 um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-07 KIT-A causa validada ROAD_CLOSED
+TMS-05 KIT-A 33bded19-c782-443e-a98c-3e56ef4a6e87 sem ocorrência 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.
+TMS-05 KIT-A 33bded19-c782-443e-a98c-3e56ef4a6e87 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A sem turno 409, autor 409, horário adulterado 409, manutenção concorrente 409, aprovação 200, replay 200, nova chave 409, calendário protegido.
+TMS-07 KIT-A portaria a 50 m, 9 s mínimos, papéis 403, ponto inválido 409, saída e chegada antecipadas 409, três reenvios 200.
+TMS-05 KIT-A 33bded19-c782-443e-a98c-3e56ef4a6e87 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A equipe de socorro sem acesso à viagem original 404, custódia indevida 404, revisões restritas 403.
+TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, ocorrência aberta, viagem FAILED v5 e dois volumes com os recursos originais.
+TMS-07 KIT-A chegada confirmada após reinício, sem transferência de carga.
+TMS-07 KIT-A lacres em duas etapas. Permissão 403, duplicação 400, lista parcial e versão errada 409, reenvios 200. Dois volumes transferidos sem nova baixa.
+TMS-07 KIT-A após reinício, DRV-02 e VEH-02 com custódia, equipe original em recuperação, sem entrega ou mudança de saldo.
+TMS-07 KIT-A ROAD_CLOSED retorno de 120 m, missão de 310 m. Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.
+TMS-07 KIT-A após reinício, plano aprovado na portaria, viagem FAILED v5 mantida, dois volumes sem entrega e saldo sem alteração.
+NOTICE:  recovery checked: 2 packages, 260 remaining meters, 310 mission meters, 240 seconds, 25614 cents
+TMS-07 KIT-A partida, 28 s de viagem, 4 s de serviço, 12 kits entregues, 28 s de retorno. Papéis 403/404, antecipação 409, etiqueta duplicada 400, lista parcial 409, reenvios 200.
+TMS-07 KIT-A após reinício, pedido entregue, comprovante único para dois volumes, viagem original FAILED v5, saldo preservado e frota em recuperação.
+NOTICE:  recovery checked: 2 packages, 260 remaining meters, 310 mission meters, 240 seconds, 25614 cents
+TMS-07 KIT-A motorista 403, motivo vazio 400, entrega sem conclusão 409, conferência 200, replay 200, duplicação 409. Substitutos livres no turno e equipe original em recuperação.
+TMS-07 KIT-A após reinício, painel e portal preservam a liberação, agenda disponível e ocorrência original aberta.
+NOTICE:  recovery checked: 2 packages, 260 remaining meters, 310 mission meters, 240 seconds, 25614 cents
+TMS-07 KIT-A ordem em campo, autor e troca de referência 409, papéis 403/404, chegada antecipada 409, retorno vazio de 50 m em pelo menos 11 s, três reenvios 200, equipe liberada somente após recepção.
+TMS-07 KIT-A após reinício, ocorrência em Resolvidas, disponibilidade dos originais, saldo e pedido preservados, viagem FAILED v5.
+NOTICE:  recovery checked: 2 packages, 260 remaining meters, 310 mission meters, 240 seconds, 25614 cents
+exit 0
+
+Total de execuções de navegador com repetições 261
+exit 0
