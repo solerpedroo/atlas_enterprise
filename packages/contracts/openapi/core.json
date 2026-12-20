@@ -30,6 +30,72 @@
                 },
                 "type": "object"
             },
+            "AffectedTrip": {
+                "properties": {
+                    "decision": {
+                        "type": "string"
+                    },
+                    "driver": {
+                        "type": "string"
+                    },
+                    "evidence": {
+                        "type": "string"
+                    },
+                    "faultId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "justification": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "ownProposal": {
+                        "type": "boolean"
+                    },
+                    "ownReview": {
+                        "type": "boolean"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "priorState": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "replacementId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "replacementState": {
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "substitute": {
+                        "type": "string"
+                    },
+                    "tripId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "vehicle": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Aisle": {
                 "properties": {
                     "front": {
@@ -5532,6 +5598,22 @@
                 ],
                 "type": "object"
             },
+            "Reassignment": {
+                "properties": {
+                    "faultId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "originalId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "ownProposal": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
             "Receipt": {
                 "properties": {
                     "id": {
@@ -6123,6 +6205,37 @@
                         "type": "integer"
                     }
                 },
+                "type": "object"
+            },
+            "ReportDepotFault": {
+                "properties": {
+                    "atBase": {
+                        "type": "boolean"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tripId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "siteId",
+                    "tripId"
+                ],
                 "type": "object"
             },
             "ReportStep": {
@@ -8619,6 +8732,9 @@
                     },
                     "execution": {
                         "$ref": "#/components/schemas/Execution"
+                    },
+                    "reassignment": {
+                        "$ref": "#/components/schemas/Reassignment"
                     },
                     "reports": {
                         "items": {
@@ -14261,6 +14377,175 @@
                 },
                 "tags": [
                     "network"
+                ]
+            }
+        },
+        "/api/v1/transport/depot-faults": {
+            "get": {
+                "operationId": "depotFaults",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "resolved",
+                        "required": false,
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/AffectedTrip"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "depot-faults"
+                ]
+            },
+            "post": {
+                "operationId": "reportDepotFault",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportDepotFault"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "depot-faults"
+                ]
+            }
+        },
+        "/api/v1/transport/depot-faults/{id}/reviews": {
+            "post": {
+                "operationId": "reviewDepotRepair",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RepairReview"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "depot-faults"
                 ]
             }
         },
