@@ -67,3 +67,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [061](adr/061-recovery-execution.md) | Execução pelo substituto com baixa única e comprovantes compartilhados |
 | [062](adr/062-rescue-release.md) | Conferência da volta à base e liberação da equipe substituta |
 | [063](adr/063-field-repair.md) | Reparo no ponto de encontro e volta do veículo original |
+| [064](adr/064-depot-fault.md) | Pane na base, bloqueio da frota e substituição antes do despacho |
