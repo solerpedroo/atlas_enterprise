@@ -85,6 +85,13 @@ if [[ ${ATLAS_TRIP_GATE:-0} == 1 ]]; then
   scripts/stop-stack
   make up
   scripts/browser depot-fault.spec.ts -g 'Pane na base persistida'
+  scripts/check-depot-lock
+  scripts/integration
+  scripts/browser depot-fault.spec.ts -g 'Pane na base sucessiva'
+  scripts/integration
+  scripts/stop-stack
+  make up
+  scripts/browser depot-fault.spec.ts -g 'Pane sucessiva persistida'
  else
   scripts/browser -g "Viagem KIT persistida"
   scripts/browser -g "Viagem KIT concorrente"
