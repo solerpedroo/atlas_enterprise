@@ -121,4 +121,12 @@ Após a aprovação, execute `scripts/check-recovery` no contexto da pilha de te
 
 Em Transporte → Ocorrências, abra a pane do veículo original. Expanda Equipe de socorro e consulte a última revisão aprovada. Confira o registro de retorno do motorista, o veículo vazio na base e os recibos. Com o papel de transporte ou administração, preencha Registro da conferência e confirme a presença de ambos. Escolha Liberar equipe de socorro. Confira o horário da liberação no painel e no portal do motorista e volte à Frota para consultar a escala. Um intervalo fora do turno, uma pausa ou uma manutenção ainda podem impedir a disponibilidade.
 
-Sem trecho de retorno à base, o formulário fica indisponível. Se a equipe não chegou, não confirme. Preserve a ocorrência, inclusive após a liberação dos substitutos. A recuperação dos recursos originais continua pendente. Na V49 o circuito ATLAS_RECOVERY_EXECUTION_GATE também executa a conferência e relê a agenda após outro reinício.
+Sem trecho de retorno à base, o formulário fica indisponível. Se a equipe não chegou, não confirme. Preserve a ocorrência, inclusive após a liberação dos substitutos. O veículo original ainda requer reparo e retorno. Na V49 o circuito ATLAS_RECOVERY_EXECUTION_GATE também executa a conferência e relê a agenda após outro reinício.
+
+### Reparo no encontro e volta do veículo original
+
+1. Confira a entrega dos volumes e a recepção da equipe de socorro. Se o veículo original foi reparado no encontro, abra a pane em Transporte → Ocorrências e informe a ordem sintética e o motivo. Escolha Propor reparo em campo. Outra pessoa com acesso de escrita à mesma unidade deve avaliar a evidência e aprovar ou recusar a proposta.
+2. No portal do motorista original, confira veículo, ponto e base. Examine o percurso de volta. Verifique o estado do veículo antes de registrar a saída vazio. Se faltar caminho ou se a escala não permitir o deslocamento, mantenha o bloqueio e contate o transporte.
+3. No destino, confirme a chegada à base. A duração mínima depende dos arcos do caminho de volta. Aguarde a conferência. No painel da unidade, expanda Equipe de socorro dentro da pane e confira o motorista e o veículo originais. Registre o recebimento.
+4. Confira a ocorrência em Resolvidas, os horários no portal e a agenda dos dois recursos. A viagem permanece encerrada por falha. Preserve o histórico de entrega e o saldo do despacho.
+5. Para executar desde a produção em um clone novo, use `ATLAS_FIELD_RETURN_GATE=1 timeout 1650 scripts/accept-warehouse`. O teste usa a porta 38189. Cada execução precisa de uma nova base sintética.
