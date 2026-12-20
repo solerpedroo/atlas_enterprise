@@ -55,10 +55,15 @@ function Repair({
         ),
       ),
   });
-  if (
-    item.kind !== "BREAKDOWN" ||
-    (item.state !== "DISPATCHED" && !item.fieldReviewId)
-  )
+  const returning = item.kind !== "BREAKDOWN";
+  if (returning && !item.fieldReviewId)
+    return (
+      <p>
+        Ocorrência em aberto. Confira a viagem e os volumes em Rotas antes de
+        decidir sobre a reatribuição.
+      </p>
+    );
+  if (item.state !== "DISPATCHED" && !item.fieldReviewId)
     return (
       <p>
         A ocorrência continua aberta. A revisão de reparo atende somente
@@ -74,7 +79,13 @@ function Repair({
     );
   return (
     <form
-      aria-label={item.fieldReviewId ? "Reparo no encontro" : "Reparo na base"}
+      aria-label={
+        returning
+          ? "Retorno no encontro"
+          : item.fieldReviewId
+            ? "Reparo no encontro"
+            : "Reparo na base"
+      }
       className="fleet-form"
       onSubmit={(e) => {
         e.preventDefault();
@@ -92,12 +103,14 @@ function Repair({
     >
       {!proposed && (
         <label>
-          Ordem de serviço
+          {returning ? "Autorização de retorno" : "Ordem de serviço"}
           <input
             name="evidence"
             required
-            pattern="OS-[A-Z0-9\-]{4,57}"
-            placeholder="OS-0123"
+            pattern={
+              (returning ? "RET-" : "OS-") + String.raw`[A-Z0-9\-]{4,57}`
+            }
+            placeholder={returning ? "RET-0123" : "OS-0123"}
             maxLength={60}
           />
         </label>
@@ -109,19 +122,23 @@ function Repair({
       {proposed ? (
         <>
           <button value="REJECT" disabled={review.isPending}>
-            Recusar reparo
+            {returning ? "Recusar retorno" : "Recusar reparo"}
           </button>
           <button
             value="APPROVE"
             className="primary"
             disabled={review.isPending}
           >
-            Aprovar reparo
+            {returning ? "Aprovar retorno" : "Aprovar reparo"}
           </button>
         </>
       ) : (
         <button value="PROPOSE" className="primary" disabled={review.isPending}>
-          {item.fieldReviewId ? "Propor reparo em campo" : "Propor liberação"}
+          {returning
+            ? "Propor retorno"
+            : item.fieldReviewId
+              ? "Propor reparo em campo"
+              : "Propor liberação"}
         </button>
       )}
       {review.error && <p role="alert">{review.error.message}</p>}
@@ -220,7 +237,11 @@ export default function TransportIncidents({
                     </h3>
                   </div>
                   <strong className={resolved ? "fleet-free" : "fleet-busy"}>
-                    {labels[item.decision]}
+                    {item.kind !== "BREAKDOWN" && item.decision === "APPROVE"
+                      ? "Retorno autorizado"
+                      : item.kind !== "BREAKDOWN" && item.decision === "REJECT"
+                        ? "Retorno recusado"
+                        : labels[item.decision]}
                   </strong>
                 </div>
                 <p>
@@ -236,7 +257,12 @@ export default function TransportIncidents({
                     <p>{item.justification}</p>
                   </div>
                 )}
-                {item.state === "FAILED" && item.kind === "BREAKDOWN" ? (
+                {item.blockedFrom && (
+                  <p>
+                    Sentido interditado · {item.blockedFrom} → {item.blockedTo}
+                  </p>
+                )}
+                {item.state === "FAILED" && item.recoveryCause ? (
                   <>
                     {write &&
                       !resolved &&
