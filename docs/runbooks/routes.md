@@ -87,4 +87,14 @@ O motorista relata a pane em trânsito. Se já houve chegada ou início de servi
 
 Após o encerramento por falha com custódia, abra Ocorrências na base da viagem e expanda Equipe de socorro. Indique início e fim futuros no fuso mostrado nos campos. Confira a classe, a capacidade, a temperatura e o turno de outro motorista. Selecione a dupla, justifique e proponha. Outro operador verifica a janela no fuso da base e decide. A aprovação repete as verificações de disponibilidade. Se houver conflito, verifique a agenda. Recuse a proposta inviável antes de apresentar outra.
 
-Confira a reserva na consulta de frota para o intervalo. A pane deve continuar aberta e os volumes permanecem com o responsável original. O fluxo ainda não autoriza partida ou transferência. A opção de teste em clone novo é `ATLAS_RESCUE_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38185, exclusiva com a variante de falha.
+Confira a reserva na consulta de frota para o intervalo. A pane deve continuar aberta e os volumes permanecem com o responsável original. A aprovação isolada não registra partida ou transferência. A opção de teste em clone novo é `ATLAS_RESCUE_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38185, exclusiva com a variante de falha.
+
+### Encontrar e conferir a carga retida
+
+1. No portal do motorista original, selecione o ponto de encontro real entre os vértices disponíveis do último trecho. Registre uma nota e confirme. Se não houver ponto correto, mantenha a custódia e informe o transporte.
+2. No portal do motorista substituto, atualize as viagens e confira a rota, o fuso e a janela. Registre a saída na hora da partida. Confirme a chegada efetiva apenas no local. A tela informa o horário mínimo. Consulte o progresso em Ocorrências da base → Equipe de socorro.
+3. Confira lacres e arranjo. O titular digita ou lê uma etiqueta por linha, informa o motivo, confirma e registra a conferência. O substituto confere a posição de cada volume no veículo, lê o conjunto de novo e aceita a custódia. Use os códigos originais da doca.
+4. Se a reserva vencer ou houver divergência, interrompa a transferência e mantenha a ocorrência aberta. Em caso de falha de comunicação, atualize a missão e verifique o horário do último ato antes de reenviar.
+5. Confira a frota. Antes do aceite, os recursos originais mantêm a carga. Depois do aceite, a equipe substituta fica em custódia e a original em recuperação. Não repita o despacho, a baixa de estoque ou a emissão de comprovante.
+
+Em clones novos separados, execute `ATLAS_TRAVEL_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38185 ou `ATLAS_HANDOVER_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38186. A segunda opção já inclui a primeira.
