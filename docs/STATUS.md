@@ -1,6 +1,6 @@
 # Atlas Enterprise · PARTIAL · Onda 5
 
-Em 19/12/2026, a [matriz](TRACEABILITY.md) registra **11 de 12 requisitos aprovados** na Onda 5 (91,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Ponto de retomada](#retomada-de-19-de-dezembro-v40).
+Em 19/12/2026, a [matriz](TRACEABILITY.md) registra **11 de 12 requisitos aprovados** na Onda 5 (91,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Relatório parcial](evidence/wave-05/checkpoint-1bf3cb3.md) e [próximo passo](#próxima-implementação).
 
 ## Histórico de implementação
 
@@ -68,9 +68,9 @@ V38 aplicada até 0b1c2d0. [Portal e pane em clone novo](evidence/wave-05/kit-8c
 
 A [regressão V38](evidence/wave-05/verify-0b1c2d0.txt) e o [clone limpo](evidence/wave-05/kit-0b1c2d0.txt) terminaram com 0. V39 até 2e6b259 com [despesas e indicadores](adr/048-transport-indicators.md). [Migração de clone existente](evidence/wave-05/kit-upgrade-2e6b259.txt) com lançamento, auditoria, isolamento e persistência (0). Conferir .local/build39.exit e .local/kit39.exit antes da conclusão. A etapa seguinte é o tratamento das ocorrências sem movimentar a carga. G5 NOT_RUN.
 
-## Retomada de 19 de dezembro V40
+## Retomada de 19 de dezembro
 
-A pilha lite passou da V40 para a V41 em 19/12. Não há migração adicional para as janelas ou o desempate. G0 a G4 aprovados. G5 em validação segundo a [conferência por critério](evidence/wave-05/g5.md). G6 a G10 não executados. A [matriz](TRACEABILITY.md) separa os requisitos das ondas dos critérios do gate.
+A pilha lite passou da V40 à V44 em 19/12. Não há migração adicional para as janelas ou o desempate. G0 a G4 aprovados. G5 em validação segundo a [conferência por critério](evidence/wave-05/g5.md). G6 a G10 não executados. A [matriz](TRACEABILITY.md) separa os requisitos das ondas dos critérios do gate.
 
 - V39 e V40 em clones limpos com [entrega](evidence/wave-05/kit-2e6b259.txt), [indicadores](evidence/wave-05/performance-2e6b259.png), [revisão de reparo e nova pane](evidence/wave-05/kit-1009017.txt) e [tela de aprovação](evidence/wave-05/incident-1009017.png), comandos com saída 0.
 - [Rede e viagem](adr/050-network-center.md), [caminho do pedido](evidence/wave-05/kit-order-c95b689.txt) e [interseção das janelas das docas](adr/051-dispatch-window.md). Após dois erros em produção e compras, a [regressão](evidence/wave-05/verify-1bc8e08.txt) passou nos 40 casos de navegador (0). O [retorno à base](evidence/wave-05/kit-return-1bc8e08.txt) confirmou 240 m totais e 120 m vazios (0).
@@ -82,11 +82,15 @@ A pilha lite passou da V40 para a V41 em 19/12. Não há migração adicional pa
 - V41 e [roteamento regional](adr/054-regional-routes.md). [Clone limpo e32136c](evidence/wave-05/kit-regional-e32136c.txt), timeout 900 scripts/accept-depots (0), 41 testes unitários do Core, duas origens e aprovações preservadas após reinício. [Validação da lite](evidence/wave-05/regional-e32136c.txt) (0).
 
 - V42 em 99999be. [Revisão de horário](adr/055-trip-schedule.md) com 43 s de espera aprovada, coleta imutável e serviço antecipado bloqueado. [Pilha lite](evidence/wave-05/schedule-99999be.txt) e [circuito do KIT-A com reinício](evidence/wave-05/kit-schedule-99999be.txt) (0). [Histórico no navegador](evidence/wave-05/schedule-99999be.png).
-- V43 em ba37407. [Custódia](adr/056-trip-failure.md) e [testes da pilha local](evidence/wave-05/failure-ba37407.txt) (0).
+- V43 em ba37407. [Custódia](adr/056-trip-failure.md) e [testes da pilha local](evidence/wave-05/failure-ba37407.txt) (0). [Clone isolado](evidence/wave-05/kit-failure-ba37407.txt) com falha terminal após partida (0). Uma parada pulada, dois volumes retidos e saldo preservado após reinício.
+- V44 em 3783672. [Reserva de socorro](adr/057-rescue-assignment.md) e [testes locais de Core, web e contrato](evidence/wave-05/rescue-3783672.txt) (0). [Atualização do banco isolado](evidence/wave-05/kit-rescue-3783672.txt) e [make verify](evidence/wave-05/verify-3783672.txt) (0). A recuperação da carga ainda não está implementada.
+- Interface em 1bf3cb3. [Pilha lite](evidence/wave-05/scope-1bf3cb3.txt) com lint, testes, build, make doctor smoke test-contract, quatro testes dirigidos e integração (0). [Escopo da equipe substituta](evidence/wave-05/kit-scope-1bf3cb3.txt) após reinício (0).
+- A partir de efe4b89, make test-traceability e python3 -B scripts/check_traceability.py --history (0). A matriz cobre 141 IDs e indica 24 PASS em 93 requisitos no produto. G0 a G4 são aceites históricos com escopo delimitado. Permanecem 31 requisitos iniciados e 38 sem início.
 
-  [Clone isolado](evidence/wave-05/kit-failure-ba37407.txt) com falha terminal após partida (0). Uma parada pulada, dois volumes retidos e saldo preservado após reinício.
-- V44 em 3783672. [Reserva de socorro](adr/057-rescue-assignment.md) e [testes locais de Core, web e contrato](evidence/wave-05/rescue-3783672.txt) (0). A recuperação da carga ainda não está implementada.
+- [Circuito de socorro](evidence/wave-05/kit-rescue-1bf3cb3.txt) em clone limpo 1bf3cb3 com ATLAS_RESCUE_GATE=1 timeout 1200 scripts/accept-warehouse (0). Houve SIGKILL no encerramento do Core. [Paradas ordenadas e releitura](evidence/wave-05/kit-stop-cb5de12.txt) em cb5de12 (0), sem SIGKILL. Na retomada, make doctor smoke test-traceability e scripts/integration (0).
 
 ### Próxima implementação
 
-Na main, conferir git status -sb e make doctor smoke com a lite ativa. Preservar volumes e clones. TMS-07 exige validação e aprovação da reatribuição após incidente sem transferência instantânea. Reexecutar a regressão e os [cenários de G5](evidence/wave-05/g5.md) na versão candidata antes de promover o gate.
+Na main, conferir git status -sb, make doctor smoke test-traceability com a lite ativa e o histórico de migrações até V44. Preservar volumes e clones. Não há bloqueio externo conhecido para continuar no laboratório.
+
+Retomar TMS-07 pela [ADR 057](adr/057-rescue-assignment.md). A reserva aprovada em rescue_review protege a agenda. Ainda não é um despacho. Registrar um ponto confirmado de encontro no grafo e calcular a ida da dupla substituta, revalidando turno, vias e janela. Exigir partida, tempo de percurso e confirmação de chegada antes da conferência física. Transferir apenas os volumes sem comprovante, sem repetir SHIP, com cadeia de custódia e revisão do plano de entregas. Testar concorrência, atraso, impossibilidade de acesso, rejeição de chegada antecipada e reinício. Tratar também incidentes de atraso e via bloqueada e a reatribuição pré-despacho. Reexecutar a regressão e os [cenários de G5](evidence/wave-05/g5.md) na versão candidata antes de promover o gate.
