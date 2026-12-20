@@ -88,12 +88,15 @@ class Trips {
       Instant endsAt,
       String state) {}
 
+  record Reassignment(UUID originalId, UUID faultId, boolean ownProposal) {}
+
   record TripDetail(
       TripSummary trip,
       List<TripStop> stops,
       List<DriverPortal.DriverNote> reports,
       TripExecution.Execution execution,
-      DispatchWindow dispatchWindow) {}
+      DispatchWindow dispatchWindow,
+      Reassignment reassignment) {}
 
   record Pair(UUID vehicleId, String vehicleCode, UUID driverId, String driverCode) {}
 
@@ -140,7 +143,7 @@ class Trips {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @RequestParam UUID siteId,
       @PathVariable UUID id) {
-    access.require(jwt, tenant, siteId, false);
+    var actor = access.require(jwt, tenant, siteId, false);
     var summary = find(tenant, siteId, id);
     var stops =
         db.sql(
@@ -160,7 +163,17 @@ class Trips {
             .list(),
         DriverPortal.notes(db, tenant, id),
         execution.read(tenant, id),
-        dispatchWindow(tenant, summary.loadId, summary.startsAt, stops));
+        dispatchWindow(tenant, summary.loadId, summary.startsAt, stops),
+        db.sql(
+                """
+ select p.original_id,i.fault_id,p.actor=? own_proposal from depot_proposal p
+ join depot_impact i on i.tenant_id=p.tenant_id and i.trip_id=p.original_id
+ where p.tenant_id=? and p.trip_id=?
+ """)
+            .params(actor, tenant, id)
+            .query(Reassignment.class)
+            .optional()
+            .orElse(null));
   }
 
   private DispatchWindow dispatchWindow(
@@ -357,6 +370,13 @@ class Trips {
     return new Journal.Change(id, before, next);
   }
 
+  private void identifyPlanner(UUID actor) {
+    db.sql("select set_config('atlas.trip_actor',?,true)")
+        .param(actor.toString())
+        .query(String.class)
+        .single();
+  }
+
   @PostMapping
   @Transactional(timeout = 15)
   Journal.Receipt planTrip(
@@ -373,6 +393,7 @@ class Trips {
         r.reason,
         r,
         () -> {
+          identifyPlanner(actor);
           var check = validate(jwt, tenant, r);
           var trip = check.trip;
           var id =
@@ -494,6 +515,7 @@ class Trips {
           if (before.version != r.version
               || !("PLANNED".equals(before.state) || (!approve && "APPROVED".equals(before.state))))
             throw conflict();
+          identifyPlanner(actor);
           if (approve)
             validate(
                 jwt,
