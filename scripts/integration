@@ -715,3 +715,50 @@ BEGIN
  THEN RAISE EXCEPTION 'field repair, return, vehicle hold or audit mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SET statement_timeout='25s';
+SELECT count(*) affected_trips, count(p.trip_id) proposals, count(p.trip_id) FILTER (WHERE t.state='APPROVED') approvals
+FROM depot_impact i LEFT JOIN depot_proposal p ON p.tenant_id=i.tenant_id AND p.original_id=i.trip_id
+LEFT JOIN transport_trip t ON t.tenant_id=p.tenant_id AND t.id=p.trip_id;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.depot_fault','UPDATE,DELETE,TRUNCATE')
+ OR has_table_privilege('atlas_app','operations.depot_repair','UPDATE,DELETE,TRUNCATE')
+ OR has_table_privilege('atlas_app','operations.depot_impact','INSERT,UPDATE,DELETE,TRUNCATE')
+ OR has_table_privilege('atlas_app','operations.depot_proposal','INSERT,UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM depot_fault f WHERE NOT EXISTS(
+ SELECT FROM depot_impact i WHERE i.tenant_id=f.tenant_id AND i.fault_id=f.id AND i.trip_id=f.source_trip
+ AND i.prior_version=f.source_version)
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
+ AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
+ WHERE e.tenant_id=f.tenant_id AND e.aggregate_id=f.id AND e.aggregate_version=1 AND e.event_type='DepotFaultReported'
+ AND j.actor=f.actor AND j.resource=f.id AND e.payload->>'vehicleId'=f.vehicle_id::text AND NOT (e.payload ? 'reason')
+ AND e.payload->>'affected'=(SELECT count(*)::text FROM depot_impact WHERE tenant_id=f.tenant_id AND fault_id=f.id)))
+ OR EXISTS(SELECT FROM depot_impact i JOIN depot_fault f ON f.tenant_id=i.tenant_id AND f.id=i.fault_id
+ JOIN transport_trip t ON t.tenant_id=i.tenant_id AND t.id=i.trip_id
+ JOIN transport_load l ON l.tenant_id=t.tenant_id AND l.id=t.load_id
+ WHERE t.vehicle_id<>f.vehicle_id OR t.site_id<>f.site_id OR t.state<>'CANCELLED' OR t.version<>i.prior_version+1
+ OR l.state<>'CANCELLED' OR t.dispatched_at IS NOT NULL OR EXISTS(SELECT FROM trip_shipment s WHERE s.tenant_id=t.tenant_id AND s.trip_id=t.id)
+ OR NOT EXISTS(SELECT FROM domain_outbox e WHERE e.tenant_id=f.tenant_id AND e.aggregate_id=l.id
+ AND e.event_type='TransportLoadCancelled' AND e.causation_id=f.id))
+ OR EXISTS(SELECT FROM depot_proposal p JOIN transport_trip t ON t.tenant_id=p.tenant_id AND t.id=p.trip_id
+ JOIN transport_trip old ON old.tenant_id=p.tenant_id AND old.id=p.original_id
+ WHERE t.vehicle_id=old.vehicle_id OR t.run_id=old.run_id OR t.site_id<>old.site_id
+ OR NOT EXISTS(SELECT FROM audit_entry j WHERE j.tenant_id=t.tenant_id AND j.resource=t.id AND j.actor=p.actor AND j.action='TripPlanned')
+ OR EXISTS(SELECT FROM audit_entry j WHERE j.tenant_id=t.tenant_id AND j.resource=t.id AND j.actor=p.actor AND j.action='TripApproved')
+ OR ARRAY(SELECT unit_id FROM transport_load_unit WHERE tenant_id=t.tenant_id AND load_id=t.load_id ORDER BY unit_id)
+ IS DISTINCT FROM ARRAY(SELECT unit_id FROM transport_load_unit WHERE tenant_id=t.tenant_id AND load_id=old.load_id ORDER BY unit_id))
+ OR EXISTS(SELECT FROM depot_repair r LEFT JOIN depot_repair prior ON prior.tenant_id=r.tenant_id AND prior.fault_id=r.fault_id
+ AND prior.revision=r.revision-1 WHERE (r.revision>1 AND prior.id IS NULL) OR prior.decision='APPROVE'
+ OR (r.decision='PROPOSE')<>(coalesce(prior.decision,'REJECT')='REJECT')
+ OR (r.decision<>'PROPOSE' AND (prior.actor=r.actor OR prior.evidence<>r.evidence))
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
+ AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
+ WHERE e.tenant_id=r.tenant_id AND e.aggregate_id=r.fault_id AND e.aggregate_version=r.revision+1
+ AND e.event_type='DepotRepairReviewed' AND j.resource=r.id AND j.actor=r.actor AND e.payload->>'reviewId'=r.id::text
+ AND e.payload->>'decision'=r.decision AND NOT (e.payload ?| array['reason','evidence'])))
+ THEN RAISE EXCEPTION 'pre-dispatch hold, reassignment or repair mismatch'; END IF;
+END $$;
+SQL
