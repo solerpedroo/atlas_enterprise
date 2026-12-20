@@ -149,7 +149,8 @@ export function Loads({ tenant, siteId, zone, write }: Props) {
   });
   const truck = vehicles.data?.find(
     (v) =>
-      v.id === vehicle && !["BREAKDOWN", "CUSTODY"].includes(v.availability),
+      v.id === vehicle &&
+      !["BREAKDOWN", "CUSTODY", "RECOVERY"].includes(v.availability),
   );
   const proposal = {
     siteId,
@@ -229,14 +230,18 @@ export function Loads({ tenant, siteId, zone, write }: Props) {
                 <option
                   key={v.id}
                   value={v.id}
-                  disabled={["BREAKDOWN", "CUSTODY"].includes(v.availability)}
+                  disabled={["BREAKDOWN", "CUSTODY", "RECOVERY"].includes(
+                    v.availability,
+                  )}
                 >
                   {v.code}
-                  {v.availability === "CUSTODY"
-                    ? " · Custódia pendente"
-                    : v.availability === "BREAKDOWN"
-                      ? " · Falha em aberto"
-                      : ""}{" "}
+                  {v.availability === "RECOVERY"
+                    ? " · Aguardando recuperação"
+                    : v.availability === "CUSTODY"
+                      ? " · Custódia pendente"
+                      : v.availability === "BREAKDOWN"
+                        ? " · Falha em aberto"
+                        : ""}{" "}
                   · {fmt(v.payloadG / 1000)} kg · {fmt(v.volumeMm3 / 1e9)} m³
                 </option>
               ))}
