@@ -188,6 +188,7 @@ export function RecoveryDesk({
             <RecoveryExecution
               tenant={tenant}
               siteId={siteId}
+              write={write}
               reviewId={reviewId}
               zone={zone}
               back={!!row.plan.back}
