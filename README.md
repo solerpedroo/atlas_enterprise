@@ -62,3 +62,7 @@ Para reproduzir o gate comercial, execute `scripts/accept-g2` na raiz de um clon
 Em um clone novo da revisão que deseja testar, sem `.env` ou `.local`, execute `timeout 1200 scripts/accept-production` para o G3 na porta 28180 ou `timeout 1200 scripts/accept-warehouse` para o G4 na porta 38180. Use um clone por execução. Ambos criam projetos de teste isolados, usam dados sintéticos e preservam volumes ao parar os serviços. O G4 produz o lote, armazena os 20 kits aprovados, aloca 12 e 8 e prepara o pedido doméstico em duas caixas. O roteiro inclui reinício e conferência de saldos e eventos.
 
 Na pilha local, abra **Estoque → Planta do armazém** em uma fábrica ou CD. Veja o [roteiro do armazém](docs/runbooks/warehouse.md) para operar endereçamento, coleta, embalagem, doca e indicadores. A preparação mantém as reservas. O despacho depende da verificação de carga e viagem na Onda 5.
+
+### Operações portuárias
+
+O [roteiro do porto](docs/runbooks/port.md) cobre cadastro, compatibilidade física, planejamento de berço e guindaste e aprovação em outra sessão. Use porto.demo para solicitar e admin.demo para revisar. Em clone limpo, `timeout 1680 scripts/accept-port` usa a porta 48181 e preserva os volumes de teste. A aprovação da agenda ainda não executa movimentações físicas. Veja o [aceite de transporte](docs/evidence/wave-05/g5.md) e a [matriz](docs/TRACEABILITY.md) para o escopo verificado.
