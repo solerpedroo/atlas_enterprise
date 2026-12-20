@@ -6,10 +6,39 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
   request,
   browser,
 }) => {
+  test.setTimeout(90000);
   const headers = await login(page);
-  const id = "A" + crypto.randomUUID().slice(0, 8).toUpperCase();
+  const id = "Z" + crypto.randomUUID().slice(0, 8).toUpperCase();
   const nav = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  const listing = async (
+    path: "sites" | "products",
+    n: number,
+    auth = headers,
+  ) => {
+    const result = await request.get("/api/v1/" + path + "?page=" + n, {
+      headers: auth,
+    });
+    expect(result.status()).toBe(200);
+    return (await result.json()) as { code?: string; sku?: string }[];
+  };
+  async function locate(path: "sites" | "products", value: string, from = 0) {
+    for (let n = from; n <= 10000; n++) {
+      const rows = await listing(path, n);
+      if (rows.some((r) => (r.code ?? r.sku) === value)) {
+        await expect(
+          page.getByRole("cell", { name: value, exact: true }),
+        ).toBeVisible();
+        return n;
+      }
+      expect(rows.length, value).toBe(50);
+      await nav("Próxima");
+      await expect(
+        page.getByText("Página " + (n + 2), { exact: true }),
+      ).toBeVisible();
+    }
+    throw new Error("Cadastro ausente: " + value);
+  }
   await nav("Cadastros");
   await nav("Unidades");
   await nav("Nova unidade");
@@ -18,7 +47,7 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
   await page.getByLabel("Longitude").fill("-47.1");
   await page.getByLabel("Latitude").fill("-22.9");
   await nav("Salvar unidade");
-  await expect(page.getByText(id, { exact: true })).toBeVisible();
+  await locate("sites", id);
   await nav("Produtos");
   await nav("Novo produto");
   await page.getByLabel("SKU", { exact: true }).fill(id);
@@ -32,7 +61,7 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
   ])
     await page.getByLabel(field, { exact: true }).fill("100");
   await nav("Salvar produto");
-  await expect(page.getByText(id, { exact: true })).toBeVisible();
+  const productPage = await locate("products", id);
   await nav("Importar CSV");
   const file = (csv: string) =>
     page.getByLabel("Arquivo de produtos").setInputFiles({
@@ -59,8 +88,18 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
   expect(await (await submit(invalid)).json()).toMatchObject({
     applied: false,
   });
-  const exported = async () =>
-    (await request.get("/api/v1/products/export", { headers })).text();
+  const exported = async (auth = headers) => {
+    const pages: string[] = [];
+    for (let n = 0; n <= 10000; n++) {
+      const result = await request.get("/api/v1/products/export?page=" + n, {
+        headers: auth,
+      });
+      expect(result.status()).toBe(200);
+      pages.push(await result.text());
+      if ((await listing("products", n, auth)).length < 50) break;
+    }
+    return pages.join("\n");
+  };
   expect(await exported()).not.toContain(id + "-B");
   await file(valid);
   await nav("Validar arquivo");
@@ -72,7 +111,17 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
   await nav("Importar 1 produto(s)");
   const applied = await importing;
   await expect(page.getByText(/Importação concluída/)).toBeVisible();
-  await expect(page.getByText(id + "-B", { exact: true })).toBeVisible();
+  const downloadPage = async () => {
+    const download = page.waitForEvent("download");
+    await nav("Exportar página");
+    return readFileSync(await (await download).path(), "utf-8");
+  };
+  const text = await downloadPage();
+  expect(text).toContain(id + ",'=1+1,");
+  const importedPage = await locate("products", id + "-B", productPage);
+  expect(importedPage === productPage ? text : await downloadPage()).toContain(
+    id + "-B",
+  );
   const key = await applied.request().headerValue("Idempotency-Key");
   expect(await (await submit(valid, key!)).json()).toEqual(
     await applied.json(),
@@ -83,11 +132,6 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
   const dup = valid.replace(id + "-B", id + "-D") + valid.split("\n")[1] + "\n";
   expect((await submit(dup)).status()).toBe(409);
   expect(await exported()).not.toContain(id + "-D");
-  const download = page.waitForEvent("download");
-  await nav("Exportar página");
-  const text = readFileSync(await (await download).path(), "utf-8");
-  expect(text).toContain(id + ",'=1+1,");
-  expect(text).toContain(id + "-B");
   await page.screenshot({ path: "../../.local/catalog.png", fullPage: true });
   const lab = await browser.newPage();
   const other = await login(lab, "admin.lab");
@@ -101,7 +145,7 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
       })
     ).status(),
   ).toBe(403);
-  expect(await (await get("products/export", other)).text()).not.toContain(id);
+  expect(await exported(other)).not.toContain(id);
   expect(await (await get("sites", other)).text()).not.toContain(id);
   await lab.close();
   await nav("Auditoria");
