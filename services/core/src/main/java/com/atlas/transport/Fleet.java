@@ -137,13 +137,13 @@ class Fleet {
   private static final String RESOURCES =
       FIELDS
           + """
- case when exists(select from rescue_custody c where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (c.custodian,c.carrier)
+ case when exists(select from rescue_custody c join rescue_duty d using(tenant_id,review_id) where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (c.custodian,c.carrier)
  and not exists(select from recovery_parcel p where p.tenant_id=c.tenant_id and p.review_id=c.review_id and p.receipt is not null
  group by p.tenant_id,p.review_id having count(*)=c.packages)) then 'CUSTODY'
- when exists(select from rescue_custody c where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (c.custodian,c.carrier)) then 'RECOVERY'
+ when exists(select from rescue_custody c join rescue_duty d using(tenant_id,review_id) where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (c.custodian,c.carrier)) then 'RECOVERY'
  when exists(select from rescue_custody c join transport_trip t on t.tenant_id=c.tenant_id and t.id=c.trip_id where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (t.driver_id,t.vehicle_id)) then 'RECOVERY'
  when exists(select from custody_hold h where h.tenant_id=r.tenant_id and r.id in (h.vehicle_id,h.driver_id)) then 'CUSTODY'
- when exists(select from rescue_mission u where u.tenant_id=r.tenant_id and u.departed_at is not null and r.id in (u.vehicle_id,u.driver_id)) then 'ASSIGNED'
+ when exists(select from rescue_duty u where u.tenant_id=r.tenant_id and r.id in (u.vehicle_id,u.driver_id)) then 'ASSIGNED'
  when exists(select from open_incident b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
  when exists(select from transport_trip t where t.tenant_id=r.tenant_id and t.state in ('DISPATCHED','IN_TRANSIT') and r.id in (t.vehicle_id,t.driver_id)) then 'ASSIGNED'
  when exists(select from fleet_assignment a where a.tenant_id=r.tenant_id and a.resource_id=r.id
@@ -156,13 +156,13 @@ class Fleet {
       FIELDS
           + """
  case when r.availability='INACTIVE' then 'INACTIVE'
- when exists(select from rescue_custody c where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (c.custodian,c.carrier)
+ when exists(select from rescue_custody c join rescue_duty d using(tenant_id,review_id) where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (c.custodian,c.carrier)
  and not exists(select from recovery_parcel p where p.tenant_id=c.tenant_id and p.review_id=c.review_id and p.receipt is not null
  group by p.tenant_id,p.review_id having count(*)=c.packages)) then 'CUSTODY'
- when exists(select from rescue_custody c where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (c.custodian,c.carrier)) then 'RECOVERY'
+ when exists(select from rescue_custody c join rescue_duty d using(tenant_id,review_id) where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (c.custodian,c.carrier)) then 'RECOVERY'
  when exists(select from rescue_custody c join transport_trip t on t.tenant_id=c.tenant_id and t.id=c.trip_id where c.tenant_id=r.tenant_id and c.transferred_at is not null and r.id in (t.driver_id,t.vehicle_id)) then 'RECOVERY'
  when exists(select from custody_hold h where h.tenant_id=r.tenant_id and r.id in (h.vehicle_id,h.driver_id)) then 'CUSTODY'
- when exists(select from rescue_mission u where u.tenant_id=r.tenant_id and u.departed_at is not null and r.id in (u.vehicle_id,u.driver_id)) then 'ASSIGNED'
+ when exists(select from rescue_duty u where u.tenant_id=r.tenant_id and r.id in (u.vehicle_id,u.driver_id)) then 'ASSIGNED'
  when exists(select from open_incident b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
  when exists(select from fleet_calendar c where c.tenant_id=r.tenant_id and c.resource_id=r.id
    and not c.cancelled and c.kind in ('MAINTENANCE','ABSENCE')
