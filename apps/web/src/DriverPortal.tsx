@@ -160,7 +160,9 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
             </p>
             <h2>
               {failed
-                ? "Custódia mantida"
+                ? detail.data.execution.failure?.transferredAt
+                  ? "Custódia transferida"
+                  : "Custódia mantida"
                 : complete
                   ? "Viagem concluída"
                   : received
