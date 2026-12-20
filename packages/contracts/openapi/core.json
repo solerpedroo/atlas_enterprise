@@ -5816,6 +5816,98 @@
                 ],
                 "type": "object"
             },
+            "RescueMission": {
+                "properties": {
+                    "arrivedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "base": {
+                        "type": "string"
+                    },
+                    "checkpoints": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "departedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "locatedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "meters": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "original": {
+                        "type": "boolean"
+                    },
+                    "point": {
+                        "type": "string"
+                    },
+                    "reviewId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "seconds": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "vehicle": {
+                        "type": "string"
+                    },
+                    "vertices": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "zone": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RescueMove": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "LOCATE",
+                            "DEPART",
+                            "ARRIVE"
+                        ],
+                        "type": "string"
+                    },
+                    "point": {
+                        "minLength": 1,
+                        "pattern": "[A-Z0-9_-]{1,40}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "action",
+                    "point",
+                    "reason"
+                ],
+                "type": "object"
+            },
             "RescueReview": {
                 "properties": {
                     "decision": {
@@ -8779,6 +8871,109 @@
                 },
                 "tags": [
                     "demand"
+                ]
+            }
+        },
+        "/api/v1/driver/rescues": {
+            "get": {
+                "operationId": "myRescues",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RescueMission"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "rescue-travel"
+                ]
+            }
+        },
+        "/api/v1/driver/rescues/{id}/steps": {
+            "post": {
+                "operationId": "moveRescue",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RescueMove"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "rescue-travel"
                 ]
             }
         },
@@ -13683,6 +13878,55 @@
                 },
                 "tags": [
                     "transport-incidents"
+                ]
+            }
+        },
+        "/api/v1/transport/incidents/{id}/mission": {
+            "get": {
+                "operationId": "rescueMission",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RescueMission"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "rescue-travel"
                 ]
             }
         },
