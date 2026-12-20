@@ -1,0 +1,9 @@
+05e27a3 · ensaio do backup anterior à migração V51, PostgreSQL isolado sem rede
+pg_dump -Fc e scripts/check-migration-dump .local/before51.dump <sha256 local> 50
+flyway|50
+positions|1396
+movements|3819|501c44af072abd45e111a78fa6a5a959c38509d21def5fa42247e1705705e503
+orders|203|7a0dd1a38d9e1d3b229085f1f373fb6b128ef33803957fa35b299fbaa09e3a9f
+jobs|128|79d99d3db0dc3202972c15d58ddf8b3bbb3dbaef0a579a8f1f9144dcf4325ed8
+Conferência do banco operacional em 6 s
+exit 0
