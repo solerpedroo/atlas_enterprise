@@ -73,13 +73,13 @@ class RecoveryRouteTest {
   @Test
   void preservesWindowAndRejectsImpossibleReturn() throws IOException {
     var route = input(false, List.of());
-    var plan = calculate(route, duty(120), T.plusSeconds(101), List.of(STOP));
-    assertNull(plan.back());
-    assertEquals(70, plan.meters());
-    assertEquals(T.plusSeconds(120), plan.finish());
+    var plan = calculate(route, duty(148), T.plusSeconds(101), List.of(STOP));
+    assertEquals("FAB-01", plan.back().target());
+    assertEquals(190, plan.meters());
+    assertEquals(T.plusSeconds(148), plan.finish());
     assertThrows(
         IllegalArgumentException.class,
-        () -> calculate(route, duty(130), T.plusSeconds(102), List.of(STOP)));
+        () -> calculate(route, duty(160), T.plusSeconds(102), List.of(STOP)));
     assertThrows(
         IllegalArgumentException.class,
         () -> calculate(input(true, List.of()), duty(121), T.plusSeconds(60), List.of(STOP)));
@@ -91,6 +91,20 @@ class RecoveryRouteTest {
                 duty(130),
                 T.plusSeconds(60),
                 List.of(STOP)));
+  }
+
+  @Test
+  void detoursOnTheBlockedDirectionOnly() throws IOException {
+    var graph = input(false, List.of(List.of("PORTARIA", "DEST-01")));
+    var plan = calculate(graph, duty(160), T.plusSeconds(70), List.of(STOP));
+    assertEquals(
+        List.of("PORTARIA", "DESVIO", "DEST-01"), plan.stops().getFirst().path().vertices());
+    assertEquals(List.of("DEST-01", "PORTARIA", "FAB-01"), plan.back().vertices());
+    assertEquals(310, plan.missionMeters());
+    assertEquals(T.plusSeconds(130), plan.finish());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> calculate(graph, duty(129), T.plusSeconds(70), List.of(STOP)));
   }
 
   @Test
@@ -109,7 +123,11 @@ class RecoveryRouteTest {
         IllegalArgumentException.class,
         () ->
             calculate(
-                input(false, List.of(List.of("PORTARIA", "DEST-01"))), work, time, List.of(STOP)));
+                input(
+                    false, List.of(List.of("PORTARIA", "DEST-01"), List.of("PORTARIA", "DESVIO"))),
+                work,
+                time,
+                List.of(STOP)));
     assertThrows(
         IllegalArgumentException.class,
         () ->
