@@ -30,7 +30,7 @@ public class Access {
 
   public Membership require(Jwt jwt, UUID tenant, boolean admin) {
     var membership = context(jwt, tenant);
-    if (Set.of("CUSTOMER", "DRIVER").contains(membership.role())
+    if (Set.of("CUSTOMER", "DRIVER", "PORT_OPERATOR").contains(membership.role())
         || admin && !membership.role().equals("ADMIN"))
       throw new ResponseStatusException(FORBIDDEN);
     return membership;
