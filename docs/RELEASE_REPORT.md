@@ -39,6 +39,8 @@ Não há medição independente da versão exata do modelo, custos, tokens, tota
 
 ## Regressão e cobertura
 
+Em V53, a [regressão na base de desenvolvimento](evidence/wave-05/lite-failure-7b0d857.txt) terminou com 39 de 41 testes do navegador. Os [pilotos de atraso e desvio](evidence/wave-05/attempts-ba77cdb.txt) conferiram os novos planos, mas não chegaram à entrega. Resultados posteriores devem identificar a revisão e o laboratório. O [estado de execução](STATUS.md) lista os processos e a forma de retomada.
+
 A [primeira execução de make verify](evidence/wave-05/verify-05e27a3.txt) e a [segunda execução](evidence/wave-05/verify-586100b.txt) retornaram 0. A segunda usou a aplicação de 586100b e executou 50 testes unitários do Core, oito integrações com PostGIS, 82 testes do motor, 34 da interface e 41 testes Playwright. O [cenário de panes sucessivas](evidence/wave-05/kit-successor-586100b.txt) confirmou, após reinício, a [referência à ocorrência seguinte](evidence/wave-05/successor-586100b.png), o saldo preservado e uma única reatribuição pendente. A [checagem da lite](evidence/wave-05/final-78a1305.txt) confirmou seis serviços saudáveis e 1.534 posições sem diferença física, reservada ou bloqueada.
 
 O [ensaio com JaCoCo no Core](evidence/wave-05/kit-coverage-ba4d7bb.txt) e a [extensão dos casos negativos](evidence/wave-05/kit-limits-901440c.txt) medem o processo atendendo a API. A classe DepotFaults atingiu 56/56 linhas e 7/8 ramos. Em transport, os resultados acumulados deste circuito foram 1.538/2.558 linhas e 499/1.231 ramos. As medições são parciais. Não há comprovação de cobertura integral do domínio. A segunda medição reutilizou o clone com as duas panes. A execução inicial do clone antecedeu os novos casos de limites.
