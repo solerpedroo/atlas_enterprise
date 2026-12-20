@@ -1,3 +1,4 @@
+import { DriverRecovery } from "./RecoveryPlan";
 import RescueHandover from "./RescueHandover";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -42,7 +43,7 @@ export function RescueProgress({ mission: m }: { mission: Mission }) {
               m.vehicle +
               " em " +
               time(m.custody.transferredAt) +
-              ". Aguarde o novo plano."
+              "."
             : "A carga permanece com o motorista original."}
         </p>
       )}
@@ -116,6 +117,9 @@ function MissionCard({
         </div>
       </div>
       <RescueProgress mission={m} />
+      {!m.original && m.custody?.transferredAt && (
+        <DriverRecovery tenant={tenant} reviewId={m.reviewId} zone={m.zone} />
+      )}
       {m.arrivedAt && <RescueHandover tenant={tenant} mission={m} />}
       {action && (
         <form
