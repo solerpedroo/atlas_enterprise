@@ -86,6 +86,10 @@
                     "substitute": {
                         "type": "string"
                     },
+                    "successorFaultId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "tripId": {
                         "format": "uuid",
                         "type": "string"
