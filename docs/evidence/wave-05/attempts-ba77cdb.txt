@@ -1,0 +1,51 @@
+TMS-07 · pilotos de ba77cdb · FAIL · extratos sanitizados
+
+ATLAS_DISRUPTION=ROAD_CLOSED timeout 1900 scripts/accept-warehouse
+Armazém ba77cdb0a6062939993bcb5a3a9a301f8186a419 atlas_test_factory_wh_ba77cdb_d36d35c1e1
+TMS-04 KIT-A 0b8a27ae-ef07-478b-8517-9a6c1aacf1a4 fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TMS-05 KIT-A 22f39ff8-78e5-4823-86f7-cbab18e3266e um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-07 KIT-A causa validada ROAD_CLOSED
+TMS-05 KIT-A 22f39ff8-78e5-4823-86f7-cbab18e3266e sem ocorrência 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.
+TMS-05 KIT-A 22f39ff8-78e5-4823-86f7-cbab18e3266e após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A sem turno 409, autor 409, horário adulterado 409, manutenção concorrente 409, aprovação 200, replay 200, nova chave 409, calendário protegido.
+TMS-07 KIT-A portaria a 50 m, 9 s mínimos, papéis 403, ponto inválido 409, saída e chegada antecipadas 409, três reenvios 200.
+TMS-05 KIT-A 22f39ff8-78e5-4823-86f7-cbab18e3266e após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A equipe de socorro sem acesso à viagem original 404, custódia indevida 404, revisões restritas 403.
+TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, ocorrência aberta, viagem FAILED v5 e dois volumes com os recursos originais.
+TMS-07 KIT-A chegada confirmada após reinício, sem transferência de carga.
+TMS-07 KIT-A lacres em duas etapas. Permissão 403, duplicação 400, lista parcial e versão errada 409, reenvios 200. Dois volumes transferidos sem nova baixa.
+TMS-07 KIT-A após reinício, DRV-02 e VEH-02 com custódia, equipe original em recuperação, sem entrega ou mudança de saldo.
+TMS-07 KIT-A ROAD_CLOSED retorno de 120 m, missão de 310 m. Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.
+TMS-07 KIT-A após reinício, plano aprovado na portaria, viagem FAILED v5 mantida, dois volumes sem entrega e saldo sem alteração.
+NOTICE:  recovery checked: 2 packages, 260 remaining meters, 310 mission meters, 300 seconds, 25722 cents
+  ✘  1 e2e/relief-gate.spec.ts:135:5 › Execução de socorro integrada | retorno vazio e comprovante único (7.6m)
+    TimeoutError: page.waitForResponse: Timeout 135000ms exceeded while waiting for event "response"
+    TimeoutError: locator.click: Timeout 130000ms exceeded.
+      - waiting for getByRole('form', { name: 'Executar rota de socorro' }).getByRole('button', { name: 'Confirmar chegada ao destino' })
+  1 failed
+exit 1
+
+ATLAS_DISRUPTION=DELAY timeout 1900 scripts/accept-warehouse
+Armazém ba77cdb0a6062939993bcb5a3a9a301f8186a419 atlas_test_factory_wh_ba77cdb_202dae8f22
+TMS-04 KIT-A dcb3eea3-d1e8-4214-8858-fae40a70ed8a fonte GeoJSON do MapLibre confere com ida e volta em ambas as alternativas, sem tráfego externo.
+TMS-05 KIT-A f8f389cf-6d0d-4b7a-b044-0933a23b9a99 um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-07 KIT-A causa validada DELAY
+TMS-05 KIT-A f8f389cf-6d0d-4b7a-b044-0933a23b9a99 sem ocorrência 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.
+TMS-05 KIT-A f8f389cf-6d0d-4b7a-b044-0933a23b9a99 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A sem turno 409, autor 409, horário adulterado 409, manutenção concorrente 409, aprovação 200, replay 200, nova chave 409, calendário protegido.
+TMS-07 KIT-A portaria a 50 m, 9 s mínimos, papéis 403, ponto inválido 409, saída e chegada antecipadas 409, três reenvios 200.
+TMS-05 KIT-A f8f389cf-6d0d-4b7a-b044-0933a23b9a99 após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.
+TMS-07 KIT-A equipe de socorro sem acesso à viagem original 404, custódia indevida 404, revisões restritas 403.
+TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, ocorrência aberta, viagem FAILED v5 e dois volumes com os recursos originais.
+TMS-07 KIT-A chegada confirmada após reinício, sem transferência de carga.
+TMS-07 KIT-A lacres em duas etapas. Permissão 403, duplicação 400, lista parcial e versão errada 409, reenvios 200. Dois volumes transferidos sem nova baixa.
+TMS-07 KIT-A após reinício, DRV-02 e VEH-02 com custódia, equipe original em recuperação, sem entrega ou mudança de saldo.
+TMS-07 KIT-A DELAY retorno de 120 m, missão de 240 m. Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.
+TMS-07 KIT-A após reinício, plano aprovado na portaria, viagem FAILED v5 mantida, dois volumes sem entrega e saldo sem alteração.
+NOTICE:  recovery checked: 2 packages, 190 remaining meters, 240 mission meters, 287 seconds, 25659 cents
+  ✘  1 e2e/relief-gate.spec.ts:135:5 › Execução de socorro integrada | retorno vazio e comprovante único (6.9m)
+    TimeoutError: page.waitForResponse: Timeout 135000ms exceeded while waiting for event "response"
+    TimeoutError: locator.click: Timeout 130000ms exceeded.
+      - waiting for getByRole('form', { name: 'Executar rota de socorro' }).getByRole('button', { name: 'Confirmar chegada ao destino' })
+  1 failed
+exit 1
