@@ -1,3 +1,4 @@
+import { DepotFaults } from "./DepotFaults";
 import RescueAssignment from "./RescueAssignment";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -133,6 +134,7 @@ export default function TransportIncidents({
   write,
   zone,
 }: Props) {
+  const cache = useQueryClient();
   const [page, turn] = useState(0);
   const [resolved, filter] = useState(false);
   const list = useQuery({
@@ -167,7 +169,12 @@ export default function TransportIncidents({
             </button>
           ))}
           <button
-            onClick={() => void list.refetch()}
+            onClick={() => {
+              void list.refetch();
+              void cache.invalidateQueries({
+                queryKey: ["transport/depot-faults", tenant, siteId],
+              });
+            }}
             disabled={list.isFetching}
             aria-label="Atualizar ocorrências"
           >
@@ -175,6 +182,14 @@ export default function TransportIncidents({
           </button>
         </div>
       </header>
+      <DepotFaults
+        key={siteId + String(resolved)}
+        tenant={tenant}
+        siteId={siteId}
+        zone={zone}
+        write={write}
+        resolved={resolved}
+      />
       {list.error ? (
         <p role="alert">{list.error.message}</p>
       ) : list.isPending ? (
@@ -186,8 +201,8 @@ export default function TransportIncidents({
               {page
                 ? "Fim da lista."
                 : resolved
-                  ? "Nenhuma ocorrência resolvida."
-                  : "Nenhuma ocorrência em aberto."}
+                  ? "Nenhuma ocorrência resolvida entre os relatos dos motoristas."
+                  : "Nenhuma ocorrência em aberto relatada por motoristas."}
             </p>
           ) : (
             list.data.map((item) => (
