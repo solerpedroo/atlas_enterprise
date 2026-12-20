@@ -63,3 +63,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [057](adr/057-rescue-assignment.md) | Reserva de equipe de socorro e revalidação da agenda |
 | [058](adr/058-rescue-travel.md) | Ponto de encontro, caminho dirigido e duração mínima do socorro |
 | [059](adr/059-rescue-handover.md) | Arranjo dos volumes retidos e transferência de custódia pelos dois motoristas |
+| [060](adr/060-recovery-route.md) | Replanejamento a partir do encontro e aprovação das entregas restantes |
