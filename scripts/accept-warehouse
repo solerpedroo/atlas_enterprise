@@ -48,7 +48,10 @@ export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1
 echo "Armazém $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
 scripts/bootstrap
 port=38180
-if [[ ${ATLAS_DEPOT_FAULT_GATE:-0} == 1 ]]; then port=38190; fi
+if [[ ${ATLAS_DEPOT_FAULT_GATE:-0} == 1 ]]; then
+ port=38190
+ if [[ ${ATLAS_GUIDED_DEMO:-0} == 1 ]]; then port=38191; fi
+fi
 if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then port=38182; fi
 if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then port=38181; fi
 if [[ ${ATLAS_RETURN_GATE:-0} == 1 ]]; then port=38183; fi
