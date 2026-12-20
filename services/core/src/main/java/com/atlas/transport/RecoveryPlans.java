@@ -87,7 +87,7 @@ class RecoveryPlans {
 
   @GetMapping("/transport/rescues/{id}/plans")
   @Transactional(readOnly = true, timeout = 8)
-  List<RecoveryReview> history(
+  List<RecoveryReview> recoveryHistory(
       @AuthenticationPrincipal Jwt jwt,
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @PathVariable UUID id,
