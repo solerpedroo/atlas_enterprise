@@ -12,6 +12,7 @@ type Props = {
   reviewId: string;
   zone: string;
   siteId?: string;
+  write?: boolean;
   back: boolean;
   endsAt?: string;
 };
@@ -206,10 +207,87 @@ function Execute({
     </form>
   );
 }
+function Release({
+  tenant,
+  reviewId,
+  siteId,
+  completionId,
+}: Pick<Props, "tenant" | "reviewId"> & {
+  siteId: string;
+  completionId: string;
+}) {
+  const [reason, explain] = useState("");
+  const [checked, confirm] = useState(false);
+  const cache = useQueryClient();
+  const receipt = useRef({ key: "", request: "" });
+  const send = useMutation({
+    mutationFn: (command: Required<Model["ReleaseRescue"]>) => {
+      const request = JSON.stringify(command);
+      if (request !== receipt.current.request)
+        receipt.current = { request, key: crypto.randomUUID() };
+      return api<{ id: string }>(
+        "transport/rescues/" + reviewId + "/release",
+        tenant,
+        command,
+        receipt.current.key,
+      );
+    },
+    onSettled: () =>
+      Promise.all(
+        ["recovery-execution", "rescue", "fleet", "routes", "performance"].map(
+          (key) => cache.invalidateQueries({ queryKey: [key, tenant] }),
+        ),
+      ),
+  });
+  const enabled = !send.isPending && !!reason.trim() && checked;
+  return (
+    <form
+      className="release-team"
+      aria-label="Conferência de retorno"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (enabled)
+          send.mutate({ siteId, completionId, reason: reason.trim() });
+      }}
+    >
+      <h4>Retorno da equipe de socorro</h4>
+      <label>
+        Registro da conferência
+        <textarea
+          required
+          maxLength={200}
+          value={reason}
+          onChange={(e) => {
+            explain(e.target.value);
+            confirm(false);
+          }}
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => confirm(e.target.checked)}
+        />
+        Conferi o retorno do motorista e do veículo vazio à base
+      </label>
+      <button type="submit" className="primary" disabled={!enabled}>
+        Liberar equipe de socorro
+      </button>
+      {send.error && (
+        <p role="alert">
+          {send.error.message} Confira a conclusão e o retorno da equipe.
+        </p>
+      )}
+    </form>
+  );
+}
+
 export default function RecoveryExecution({
   tenant,
   reviewId,
   siteId,
+  write,
   zone,
   back,
   endsAt,
@@ -221,7 +299,10 @@ export default function RecoveryExecution({
     queryFn: () =>
       api<Progress>(url + (siteId ? "?siteId=" + siteId : ""), tenant),
     refetchInterval: (q) =>
-      q.state.data && !q.state.data.nextAction ? false : 10000,
+      q.state.data?.releasedAt ||
+      (q.state.data && !q.state.data.nextAction && !back)
+        ? false
+        : 10000,
   });
   if (result.error) return <p role="alert">{result.error.message}</p>;
   if (result.isPending) return <p role="status">Consultando as etapas…</p>;
@@ -246,10 +327,34 @@ export default function RecoveryExecution({
           </p>
         )
       ) : (
-        <p role="status">
-          Rota de socorro concluída. A liberação da equipe depende do
-          transporte.
-        </p>
+        <>
+          <p role="status">
+            Rota de socorro concluída.{" "}
+            {data.releasedAt
+              ? "Equipe de socorro liberada em " +
+                new Date(data.releasedAt).toLocaleString("pt-BR", {
+                  timeZone: zone,
+                }) +
+                "."
+              : back
+                ? "A liberação da equipe depende da conferência do transporte."
+                : "Sem retorno previsto à base. A equipe permanece em recuperação."}
+          </p>
+          <p>A pane do veículo original continua aberta.</p>
+          {siteId &&
+            write &&
+            back &&
+            !data.releasedAt &&
+            data.history[0]?.action === "COMPLETE" &&
+            data.history[0].id && (
+              <Release
+                tenant={tenant}
+                siteId={siteId}
+                reviewId={reviewId}
+                completionId={data.history[0].id}
+              />
+            )}
+        </>
       )}
       {data.history.map((h) => (
         <article key={h.id}>
