@@ -1,3 +1,4 @@
+import type { GeoJSON } from "geojson";
 import { useEffect, useRef, useState } from "react";
 import {
   Map as RoadMap,
@@ -116,7 +117,7 @@ export default function RouteMap({
         void map
           .getSource<GeoJSONSource>("planned")
           ?.getData()
-          .then((source) => {
+          .then((source: GeoJSON) => {
             if (mounted && source.type === "FeatureCollection")
               host.dataset.paths = JSON.stringify(
                 source.features.map((f) =>
