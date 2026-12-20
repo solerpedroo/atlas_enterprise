@@ -1,0 +1,50 @@
+recovery-0574a37 · pilha lite · extratos sanitizados
+timeout 170 scripts/maven spotless:apply package && timeout 270 scripts/test-ledger
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.718 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.126 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+timeout 170 scripts/maven spotless:apply package
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.492 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+timeout 170 scripts/maven spotless:check package
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.884 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+cd apps/web && npm run lint && npm test && npm run build -- --outDir ../../.local/replan47/dist
+All matched files use Prettier code style!
+ Test Files  10 passed (10)
+      Tests  34 passed (34)
+✓ 3010 modules transformed.
+✓ built in 1.20s
+exit 0
+
+npm --prefix apps/web run lint
+All matched files use Prettier code style!
+exit 0
+
+cd apps/web && npm run lint && npm test && npm run build -- --outDir ../../.local/replan47/final
+All matched files use Prettier code style!
+ Test Files  10 passed (10)
+      Tests  34 passed (34)
+✓ 3011 modules transformed.
+✓ built in 648ms
+exit 0
+
+cd apps/web && npm install --save-dev --save-exact --ignore-scripts @types/geojson@7946.0.16 && npm audit && npm run lint && npm test && npm run build -- --outDir ../../.local/replan47/patched
+All matched files use Prettier code style!
+ Test Files  10 passed (10)
+      Tests  34 passed (34)
+✓ 3011 modules transformed.
+✓ built in 802ms
+exit 0
