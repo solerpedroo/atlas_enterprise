@@ -37,7 +37,10 @@ export function RescueProgress({ mission: m }: { mission: Mission }) {
       )}
       {m.arrivedAt && (
         <p role="status">
-          Equipe no ponto de encontro desde {time(m.arrivedAt)}.{" "}
+          {m.custody?.transferredAt
+            ? "Chegada ao ponto de encontro em "
+            : "Equipe no ponto de encontro desde "}
+          {time(m.arrivedAt)}.{" "}
           {m.custody?.transferredAt
             ? "Custódia transferida para " +
               m.vehicle +
