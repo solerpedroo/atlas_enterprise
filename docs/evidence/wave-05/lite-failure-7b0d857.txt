@@ -1,0 +1,23 @@
+Regressão V53 · pilha lite · FAIL · extratos sanitizados
+timeout 1700 make verify
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+82 passed in 4.98s
+      Tests  34 passed (34)
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+  ✘  28 e2e/pick-execution.spec.ts:9:1 › WMS-03 WMS-06 | confirmação concorrente, falta, revisão e cancelamento (8.4m)
+  ✘  34 e2e/release.spec.ts:9:1 › MFG-03 MFG-05 | duas alçadas, calendário obsoleto e reserva FEFO atômica (4.2s)
+    Test timeout of 90000ms exceeded.
+    Expected: 400
+    Received: 401
+    Error: manufacturing/factory/machines {"type":"about:blank","title":"Conflict","status":409,"instance":"/api/v1/manufacturing/factory/machines"}
+    Expected: 200
+    Received: 409
+  2 failed
+  39 passed (20.3m)
+make: *** [Makefile:50: test-e2e] Error 1
+exit 2
+
+Conferência em leitura de operations.machine por fábrica
+FAB-01|64
+exit 0
