@@ -2,7 +2,7 @@
 # Only a synthetic warehouse clone, after an approved depot replacement.
 set -euo pipefail
 if [[ ! ${COMPOSE_PROJECT_NAME:-} =~ ^atlas_test_factory_wh_[a-f0-9]+_[a-f0-9]+$ ]] ||
-   ! grep -qx 'ATLAS_ENV=test' .env || ! grep -qx 'ATLAS_PORT=38190' .env; then
+   ! grep -qx 'ATLAS_ENV=test' .env || ! grep -Eqx 'ATLAS_PORT=3819[01]' .env; then
   echo 'Use o clone isolado de pane na base após aprovação do substituto.' >&2
   exit 2
 fi
