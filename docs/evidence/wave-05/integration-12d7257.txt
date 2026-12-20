@@ -1,0 +1,211 @@
+12d7257 · lite V49 · timeout 1500 make verify
+All matched files use Prettier code style!
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+82 passed in 5.42s
+      Tests  34 passed (34)
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+  ✓   1 e2e/audit.spec.ts:6:1 › IAM-04 | recusa sem corpo e cadeia de auditoria do job (2.9s)
+  ✓   2 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (5.7s)
+  ✓   3 e2e/delays.spec.ts:6:1 › PUR-03 | prazo revisado afeta a promessa e preserva o preço e a data contratados (4.7s)
+  ✓   4 e2e/demand.spec.ts:6:1 › ORD-04 | revisão, previsão, consumo pelos pedidos e isolamento (4.2s)
+  ✓   5 e2e/driver-portal.spec.ts:10:1 › TMS-06 | motorista móvel, isolamento de perfis e de organizações (1.6s)
+  ✓   6 e2e/execution.spec.ts:7:1 › MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção (40.7s)
+  ✓   7 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (2.2s)
+  ✓   8 e2e/fleet.spec.ts:9:1 › TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente (5.7s)
+  ✓   9 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.3s)
+  ✓  10 e2e/foundation.spec.ts:44:1 › G0 | separação de empresas e auditor sem mutação (835ms)
+  ✓  11 e2e/inventory.spec.ts:12:1 › G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento (1.5s)
+  ✓  12 e2e/inventory.spec.ts:200:1 › G1 | estoque no navegador confere com saldo persistido e liberação (1.9s)
+  ✓  13 e2e/inventory.spec.ts:244:1 › INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro papel (1.8s)
+  ✓  14 e2e/inventory.spec.ts:348:1 › IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor (2.3s)
+expiry ms 65175 available 4 to 5
+  ✓  15 e2e/inventory.spec.ts:447:1 › INV-04 | expiração no relógio operacional libera a reserva uma vez (1.1m)
+  ✓  16 e2e/inventory.spec.ts:510:1 › INV-03 | receber, inspecionar e transferir pelo navegador (2.4s)
+  ✓  17 e2e/issues.spec.ts:6:1 › INV-06 | consumo, devolução vinculada, filtros, cobertura e descarte (2.0s)
+  ✓  18 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (6.7s)
+  ✓  19 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (1.6s)
+  ✓  20 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (3.5s)
+  ✓  21 e2e/mrp.spec.ts:8:1 › ALG-01 | dois pedidos, previsão, quarentena, material compartilhado e snapshot (5.3s)
+  ✓  22 e2e/network-center.spec.ts:8:1 › TWIN-01 | rede autorizada, terminais, legenda e perda de contexto (6.6s)
+  ✓  23 e2e/network-warehouse.spec.ts:6:1 › TWIN-01 | extrusão da planta cadastrada, revisão e seleção da unidade (4.7s)
+  ✓  24 e2e/network.spec.ts:6:1 › NET-01 e NET-02 | calendário, parceiros, versões e isolamento da rede (3.3s)
+  ✓  25 e2e/orders.spec.ts:4:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (4.2s)
+  ✓  26 e2e/packing.spec.ts:9:1 › WMS-04 WMS-05 WMS-06 TMS-02 | coleta comercial, lacre, etiqueta, reabertura e invalidação (22.9s)
+  ✓  27 e2e/permissions.spec.ts:6:1 › IAM-03 | delegação limitada, revogação e troca de contexto (21.0s)
+  ✓  28 e2e/pick-execution.spec.ts:9:1 › WMS-03 WMS-06 | confirmação concorrente, falta, revisão e cancelamento (11.2s)
+  ✓  29 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (7.6s)
+  ✓  30 e2e/purchases.spec.ts:13:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.8s)
+  ✓  31 e2e/purchases.spec.ts:209:1 › PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interface (4.0s)
+  ✓  32 e2e/putaway.spec.ts:9:1 › WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idempotente (3.2s)
+  ✓  33 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (3.1s)
+  ✓  34 e2e/release.spec.ts:9:1 › MFG-03 MFG-05 | duas alçadas, calendário obsoleto e reserva FEFO atômica (8.7s)
+  ✓  35 e2e/scene.spec.ts:6:1 › TWIN-02 | parada temporizada, revisão imutável e isolamento da cena (9.2s)
+  ✓  36 e2e/scene.spec.ts:84:1 › TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda do contexto (5.6s)
+  ✓  37 e2e/schedule.spec.ts:8:1 › MFG-02 | calendário, alternativas, conflito, versão e acesso por fábrica (7.0s)
+  ✓  38 e2e/session.spec.ts:3:1 › IAM-01 | renovação automática e rejeição da credencial expirada (6.0m)
+  ✓  39 e2e/warehouse-twin.spec.ts:6:1 › TWIN-03 | seleção espacial, evento de entrada, saldo, recarga e perda do WebGL (5.8s)
+  ✓  40 e2e/warehouse.spec.ts:7:1 › WMS-01 | geometria, concorrência entre lotes, capacidade e isolamento (3.7s)
+  ✓  41 e2e/warehouse-fallback.spec.ts:5:1 › TWIN-03 | WebGL desabilitado desde o início mantém a planta operável (2.1s)
+  41 passed (11.1m)
+A web em execução diverge de apps/web/dist. Refaça a imagem após o build e recrie a web.
+make: *** [Makefile:51: test-e2e] Error 1
+exit 2
+
+backup50 · precondição não satisfeita · ação não iniciada · exit 1
+lite50 · precondição não satisfeita · ação não iniciada · exit 1
+verify50 · precondição não satisfeita · ação não iniciada · exit 1
+
+integration-12d7257 · pilha lite · extratos sanitizados
+Clone 12d7257. curl --max-time 6 -fsS http://localhost:8180/ | cmp - apps/web/dist/index.html e timeout 130 scripts/integration
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+      1327 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ BomPublished             |    268 |       268 |      268
+ CapacityChanged          |    395 |       395 |      395
+ CargoRequested           |     51 |        51 |       51
+ DemandRevised            |    143 |       143 |      143
+ DockPackageChecked       |     51 |        51 |       51
+ DockSlotCancelled        |     25 |        25 |       25
+ DockSlotOpened           |    104 |       104 |      104
+ DockVisitBooked          |     52 |        52 |       52
+ DockVisitInvalidated     |     50 |        50 |       50
+ FleetIntervalBooked      |    106 |       106 |      106
+ FleetIntervalCancelled   |     21 |        21 |       21
+ FleetRegistered          |    108 |       108 |      108
+ GoodsReceived            |   1100 |      1100 |     1100
+ JobFailed                |     33 |        33 |       33
+ MachineCreated           |    257 |       257 |      257
+ MachineStopped           |    133 |       133 |      133
+ MaterialNeedReleased     |     57 |        57 |       57
+ MaterialRequested        |    120 |       120 |      120
+ OperationFinished        |     69 |        69 |       69
+ OperationPaused          |     69 |        69 |       69
+ OperationResumed         |     69 |        69 |       69
+ OperationStarted         |     69 |        69 |       69
+ OrderAllocationRequested |     17 |        17 |       17
+ OrderCancelled           |     95 |        95 |       95
+ OrderConfirmed           |    193 |       193 |      193
+ OrderCreated             |    193 |       193 |      193
+ PackageReopened          |     60 |        60 |       60
+ PackageSealed            |     90 |        90 |       90
+ PackageVoided            |     28 |        28 |       28
+ PickingRequested         |    152 |       152 |      152
+ PickStaged               |    102 |       102 |      102
+ PickWaveStarted          |     69 |        69 |       69
+ PlanComputed             |    446 |       446 |      446
+ ProductionApplied        |     47 |        47 |       47
+ ProductionApproved       |     64 |        64 |       64
+ ProductionCompleted      |     50 |        50 |       50
+ PurchaseApproved         |    129 |       129 |      129
+ PurchaseCancelled        |     23 |        23 |       23
+ PurchaseOrdered          |    102 |       102 |      102
+ PurchaseReceived         |     81 |        81 |       81
+ PurchaseRequested        |    171 |       171 |      171
+ PurchaseReturned         |     42 |        42 |       42
+ PutawayDecided           |    108 |       108 |      108
+ QualityFailed            |     30 |        30 |       30
+ QualityPassed            |     19 |        19 |       19
+ QualityScrapped          |     11 |        11 |       11
+ ReinspectionFailed       |     11 |        11 |       11
+ ReinspectionPassed       |     11 |        11 |       11
+ ReworkFinished           |     22 |        22 |       22
+ ReworkStarted            |     22 |        22 |       22
+ ScheduleRequested        |    156 |       156 |      156
+ ShortPickReported        |     37 |        37 |       37
+ StockMoved               |    767 |       767 |      767
+ StockReleased            |    737 |       737 |      737
+ StockReserved            |    817 |       817 |      817
+ SupplierDelayed          |     15 |        15 |       15
+ TransportLoadCancelled   |     22 |        22 |       22
+ TransportLoadDrafted     |     44 |        44 |       44
+ TransportLoadInvalidated |     20 |        20 |       20
+ WarehouseLayoutChanged   |   1188 |      1188 |     1188
+ WorkOrderCancelled       |     19 |        19 |       19
+ WorkOrderCreated         |    167 |       167 |      167
+ WorkOrderReleased        |     86 |        86 |       86
+ WorkOrderRescheduled     |     11 |        11 |       11
+       123 |       894 |    513000
+   state    | schedules | operations
+ INFEASIBLE |        33 |          0
+ SUCCEEDED  |       123 |        258
+              86 |   206 |      2460
+ FAILED  |      30 |   30 |    30 |         120000 |           300000
+ PASSED  |      19 |  380 |     0 |         760000 |           190000
+ PENDING |       1 |    1 |     1 |           4000 |            10000
+DO
+ bins | occupied | mass_g  | volume_mm3
+  971 |      590 | 2721460 | 20536625000
+DO
+ action | decisions | units
+ ACCEPT |        54 |   216
+ REJECT |        36 |   144
+ RESET  |        18 |     0
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ PARTIAL   |   21 |    84 |               0 |           0
+ SUCCEEDED |  131 |   386 |         1555600 |     1349600
+DO
+   state   | tasks | transfers | units
+ CANCELLED |   128 |        92 |   484
+ STAGED    |    10 |        10 |    60
+   state    | shortages | missing
+ RECONCILED |        19 |      19
+ STALE      |        18 |      18
+DO
+  state   | packages | gross_g
+ REOPENED |       60 |   55800
+ SEALED   |        2 |    2520
+ VOID     |       28 |   35280
+DO
+  state  | visits | packages | verified
+ INVALID |     50 |       50 |       49
+ READY   |      2 |        2 |        2
+DO
+DO
+   state   | loads | units | claimed
+ CANCELLED |    22 |    22 |       0
+ DRAFT     |     2 |     2 |       2
+ INVALID   |    20 |    20 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |         34
+ SUCCEEDED |         17
+DO
+ state | route_runs
+DO
+ state | trips
+DO
+DO
+DO
+DO
+ failed | skipped | retained
+      0 |       0 |        0
+DO
+ action | milestones
+DO
+DO
+DO
+ decision | reviews
+DO
+ decision | rescue_reviews
+DO
+ action | relief_steps
+DO
+ action | custody_changes
+DO
+ decision | recovery_revisions
+DO
+ action | recovery_actions
+DO
+DO
+exit 0
