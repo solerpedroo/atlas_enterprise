@@ -1,0 +1,161 @@
+lite-53-3d3bab7 · pilha lite · extratos sanitizados
+timeout 210 make doctor smoke test-traceability && timeout 110 scripts/integration && timeout 90 python3 -B scripts/check_traceability.py --history
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.8s)
+  1 passed (3.7s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+DO
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ BomPublished             |    316 |       316 |      316
+ CapacityChanged          |    398 |       398 |      398
+ CargoRequested           |     63 |        63 |       63
+ DemandRevised            |    175 |       175 |      175
+ DockPackageChecked       |     59 |        59 |       59
+ DockSlotCancelled        |     29 |        29 |       29
+ DockSlotOpened           |    120 |       120 |      120
+ DockVisitBooked          |     60 |        60 |       60
+ DockVisitInvalidated     |     58 |        58 |       58
+ FleetIntervalBooked      |    126 |       126 |      126
+ FleetIntervalCancelled   |     25 |        25 |       25
+ FleetRegistered          |    128 |       128 |      128
+ GoodsReceived            |   1334 |      1334 |     1334
+ JobFailed                |     40 |        40 |       40
+ MachineCreated           |    312 |       312 |      312
+ MachineStopped           |    164 |       164 |      164
+ MaterialNeedReleased     |     69 |        69 |       69
+ MaterialRequested        |    144 |       144 |      144
+ OperationFinished        |     85 |        85 |       85
+ OperationPaused          |     85 |        85 |       85
+ OperationResumed         |     85 |        85 |       85
+ OperationStarted         |     85 |        85 |       85
+ OrderAllocationRequested |     21 |        21 |       21
+ OrderCancelled           |    115 |       115 |      115
+ OrderConfirmed           |    233 |       233 |      233
+ OrderCreated             |    233 |       233 |      233
+ PackageReopened          |     68 |        68 |       68
+ PackageSealed            |    102 |       102 |      102
+ PackageVoided            |     32 |        32 |       32
+ PickingRequested         |    179 |       179 |      179
+ PickStaged               |    117 |       117 |      117
+ PickWaveStarted          |     80 |        80 |       80
+ PlanComputed             |    536 |       536 |      536
+ ProductionApplied        |     58 |        58 |       58
+ ProductionApproved       |     79 |        79 |       79
+ ProductionCompleted      |     62 |        62 |       62
+ PurchaseApproved         |    153 |       153 |      153
+ PurchaseCancelled        |     27 |        27 |       27
+ PurchaseOrdered          |    122 |       122 |      122
+ PurchaseReceived         |     97 |        97 |       97
+ PurchaseRequested        |    203 |       203 |      203
+ PurchaseReturned         |     50 |        50 |       50
+ PutawayDecided           |    132 |       132 |      132
+ QualityFailed            |     38 |        38 |       38
+ QualityPassed            |     23 |        23 |       23
+ QualityScrapped          |     15 |        15 |       15
+ ReinspectionFailed       |     15 |        15 |       15
+ ReinspectionPassed       |     15 |        15 |       15
+ ReworkFinished           |     30 |        30 |       30
+ ReworkStarted            |     30 |        30 |       30
+ ScheduleRequested        |    190 |       190 |      190
+ ShortPickReported        |     43 |        43 |       43
+ StockMoved               |    936 |       936 |      936
+ StockReleased            |    911 |       911 |      911
+ StockReserved            |   1001 |      1001 |     1001
+ SupplierDelayed          |     19 |        19 |       19
+ TransportLoadCancelled   |     26 |        26 |       26
+ TransportLoadDrafted     |     52 |        52 |       52
+ TransportLoadInvalidated |     24 |        24 |       24
+ WarehouseLayoutChanged   |   1424 |      1424 |     1424
+ WorkOrderCancelled       |     23 |        23 |       23
+ WorkOrderCreated         |    203 |       203 |      203
+ WorkOrderReleased        |    106 |       106 |      106
+ WorkOrderRescheduled     |     14 |        14 |       14
+       147 |      1062 |    613000
+   state    | schedules | operations
+ INFEASIBLE |        40 |          0
+ SUCCEEDED  |       150 |        313
+             106 |   254 |      3012
+ FAILED  |      38 |   38 |    38 |         152000 |           380000
+ PASSED  |      23 |  460 |     0 |         920000 |           230000
+ PENDING |       1 |    1 |     1 |           4000 |            10000
+DO
+ bins | occupied | mass_g  | volume_mm3
+ 1135 |      710 | 3312280 | 25027250000
+DO
+ action | decisions | units
+ ACCEPT |        66 |   264
+ REJECT |        44 |   176
+ RESET  |        22 |     0
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ PARTIAL   |   25 |   100 |               0 |           0
+ SUCCEEDED |  154 |   456 |         1834800 |     1588800
+DO
+   state   | tasks | transfers | units
+ CANCELLED |   150 |       107 |   558
+ STAGED    |    10 |        10 |    60
+   state    | shortages | missing
+ RECONCILED |        22 |      22
+ STALE      |        21 |      21
+DO
+  state   | packages | gross_g
+ REOPENED |       68 |   63480
+ SEALED   |        2 |    2520
+ VOID     |       32 |   40320
+DO
+  state  | visits | packages | verified
+ INVALID |     58 |       58 |       57
+ READY   |      2 |        2 |        2
+DO
+DO
+   state   | loads | units | claimed
+ CANCELLED |    26 |    26 |       0
+ DRAFT     |     2 |     2 |       2
+ INVALID   |    24 |    24 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |         42
+ SUCCEEDED |         21
+DO
+ state | route_runs
+DO
+ state | trips
+DO
+DO
+DO
+DO
+ failed | skipped | retained
+      0 |       0 |        0
+DO
+ action | milestones
+DO
+DO
+DO
+ decision | reviews
+DO
+ decision | rescue_reviews
+DO
+ action | relief_steps
+DO
+ action | custody_changes
+DO
+ decision | recovery_revisions
+DO
+ action | recovery_actions
+DO
+DO
+ action | original_returns
+DO
+              0 |         0 |         0
+DO
+DO
+DO
+exit 0
