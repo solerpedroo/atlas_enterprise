@@ -69,3 +69,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [063](adr/063-field-repair.md) | Reparo no ponto de encontro e volta do veículo original |
 | [064](adr/064-depot-fault.md) | Pane na base, bloqueio da frota e substituição antes do despacho |
 | [065](adr/065-incident-detour.md) | Reatribuição por atraso, interdição dirigida e retorno da missão |
+| [066](adr/066-recovery-permit.md) | Tentativa frustrada, retomada autorizada e prazo da equipe |
