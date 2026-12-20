@@ -27,7 +27,31 @@ class TripFailures {
     this.journal = journal;
   }
 
+  record ActiveRoad(String source, String target) {}
+
+  @GetMapping("/roads")
+  @Transactional(readOnly = true, timeout = 8)
+  List<ActiveRoad> activeRoads(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestParam UUID siteId,
+      @PathVariable UUID id) {
+    access.require(jwt, tenant, siteId, false);
+    return db.sql(
+            """
+      select source,target from disruption_edge where tenant_id=? and site_id=? and trip_id=? order by position
+      """)
+        .params(tenant, siteId, id)
+        .query(ActiveRoad.class)
+        .list();
+  }
+
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
   record FailTrip(
+      UUID reportId,
+      @Size(max = 100) String blockedFrom,
+      @Size(max = 100) String blockedTo,
       @NotNull UUID siteId,
       @Positive int version,
       @NotNull @Size(max = 64) List<@NotNull @Min(1) @Max(128) Integer> skipped,
@@ -65,10 +89,20 @@ class TripFailures {
               c.retained.stream().map(UUID::toString).sorted().collect(Collectors.joining(","));
           db.sql(
                   """
-        insert into trip_failure(tenant_id,trip_id,actor,trip_version,reason,skipped,retained)
-        values(?,?,?,?,?,string_to_array(?,',')::integer[],string_to_array(?,',')::uuid[])
+        insert into trip_failure(tenant_id,trip_id,actor,trip_version,reason,skipped,retained,cause_report,blocked_from,blocked_to)
+        values(?,?,?,?,?,string_to_array(?,',')::integer[],string_to_array(?,',')::uuid[],?,?,?)
         """)
-              .params(tenant, id, actor, version + 1, c.reason.trim(), stops, units)
+              .params(
+                  tenant,
+                  id,
+                  actor,
+                  version + 1,
+                  c.reason.trim(),
+                  stops,
+                  units,
+                  c.reportId,
+                  c.blockedFrom,
+                  c.blockedTo)
               .update();
           int skipped =
               db.sql(
