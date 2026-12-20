@@ -374,6 +374,38 @@ if (
       "TMS-07 KIT-A pane persistida | viagens, reparo, manifesto e saldo conferidos",
     );
   });
+  test("Pane na base limites | paginação e próxima revisão sem estouro", async ({
+    page,
+    request,
+  }) => {
+    const { siteId, faultId } = JSON.parse(
+      readFileSync(saved, "utf8"),
+    ) as Proof;
+    const api = client(request, await login(page, "transporte.demo"));
+    const history = faults + "?siteId=" + siteId + "&resolved=true";
+    const before = await read<Row<"AffectedTrip">[]>(api, history);
+    expect(before).toMatchObject([
+      { faultId, decision: "APPROVE", revision: 2 },
+    ]);
+    for (const index of [-1, 10001])
+      expect((await api.get(history + "&page=" + index)).status()).toBe(400);
+    expect(await read(api, history + "&page=10000")).toEqual([]);
+    const url = faults + "/" + faultId + "/reviews";
+    for (const revision of [-1, 2147483647]) {
+      const response = await api.post(url, {
+        siteId,
+        revision,
+        decision: "PROPOSE",
+        evidence: "OS-BASE-02",
+        reason: "Conferir os limites da revisão",
+      });
+      expect(response.status(), await response.text()).toBe(400);
+    }
+    expect(await read(api, history)).toEqual(before);
+    console.log(
+      "TMS-07 KIT-A limites | páginas -1 e 10001 recusadas, 10000 vazia, revisões -1 e máxima recusadas, histórico igual",
+    );
+  });
   test("Pane na base sucessiva | novo bloqueio preserva a ordem aprovada", async ({
     page,
     request,
