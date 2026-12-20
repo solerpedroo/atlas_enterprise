@@ -1,6 +1,6 @@
 # Atlas Enterprise · PARTIAL · Onda 5
 
-Em 20/12/2026, a [matriz](TRACEABILITY.md) registra **11 de 12 requisitos aprovados** na Onda 5 (91,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Relatório parcial](evidence/wave-05/checkpoint-1bf3cb3.md) e [próximo passo](#próxima-implementação).
+Em 20/12/2026, a [matriz](TRACEABILITY.md) registra **11 de 12 requisitos aprovados** na Onda 5 (91,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Relatório parcial](RELEASE_REPORT.md) e [próximo passo](#próxima-implementação).
 
 ## Histórico de implementação
 
@@ -108,8 +108,16 @@ A V49 acrescentou a [liberação da equipe substituta](adr/062-rescue-release.md
 
 A V50 inclui [reparo no encontro e retorno do veículo original](adr/063-field-repair.md). [Atualização do clone V48](evidence/wave-05/kit-upgrade-23af30c.txt) e [testes locais da V50](evidence/wave-05/field-ded9cfd.txt) com saída 0. O clone de 23af30c inclui os comandos e os testes. Em ded9cfd foi corrigida a descrição da reserva na consulta de ocorrências já resolvidas.
 
+### Conferência do reparo em campo
+
+Na retomada em e16f15f terminaram com 0 a [liberação da equipe substituta](evidence/wave-05/kit-release-12d7257.txt), o [reparo em campo](evidence/wave-05/kit-field-23af30c.txt) e a [regressão da V50](evidence/wave-05/verify-ded9cfd.txt). A lite estava na V50 com 1.396 posições reconciliadas. O [ensaio de restauração](evidence/wave-05/restore-298712b.txt) cobre apenas o banco do Core. [Instruções operacionais](runbooks/check-migration-dump.md).
+
+### Pane na base antes do despacho
+
+A [V51](adr/064-depot-fault.md) bloqueia o veículo e cancela os vínculos antes da saída. Em 05e27a3 passaram a [troca de veículo](evidence/wave-05/kit-depot-05e27a3.txt), a [regressão após despacho](evidence/wave-05/kit-driver-05e27a3.txt) e a [suíte geral](evidence/wave-05/verify-05e27a3.txt). O [conflito concorrente](evidence/wave-05/lock-b6a5dc4.txt) foi conferido com duas sessões reais. A [atualização](evidence/wave-05/successor-586100b.txt) em 586100b referencia a ocorrência seguinte quando a substituta também fica indisponível. A [captura](evidence/wave-05/successor-586100b.png) mostra a OS antiga preservada e uma referência à nova pane.
+
 ### Próxima implementação
 
-Na retomada em e16f15f terminaram com 0 a [liberação da equipe substituta](evidence/wave-05/kit-release-12d7257.txt), o [reparo em campo](evidence/wave-05/kit-field-23af30c.txt) e a [regressão da V50](evidence/wave-05/verify-ded9cfd.txt). A lite está na V50 com 1.396 posições reconciliadas. O [ensaio de restauração](evidence/wave-05/restore-298712b.txt) cobre apenas o banco do Core. [Instruções operacionais](runbooks/check-migration-dump.md).
+Retomar na main com git status -sb, make doctor smoke test-traceability, scripts/integration e python3 -B scripts/check_traceability.py --history. Conferir Flyway até V51. Verificar os resultados dos ensaios longos em .local/execute51b.exit, .local/verify51b.exit, .local/demo51.exit, .local/reopen51.exit e .local/cover51.exit. A ausência de um código não confirma sucesso.
 
-Retomar na main com git status -sb, make doctor smoke test-traceability, scripts/integration e python3 -B scripts/check_traceability.py --history. Conferir Flyway até a V50. Reproduzir os circuitos de transporte em clones distintos seguindo a [conferência do G5](evidence/wave-05/g5.md). Permanecem TMS-07, inclusive indisponibilidade pré-despacho do S03, reatribuição por atraso e interdição, tratamento de janela vencida ou entrega frustrada no socorro e validação conjunta. Não avançar para G6 antes do aceite.
+Em TMS-07, vincular o atraso e a via bloqueada à proposta versionada de reatribuição, preservar o executado e a custódia, revalidar recursos, grafo remanescente e janelas na aprovação. Cobrir janela vencida, entrega frustrada durante o socorro e a liberação sem retorno planejado. Repetir a [conferência conjunta do G5](evidence/wave-05/g5.md) em clones separados da revisão candidata. Manter S03 na Onda 8. Não avançar para G6 antes do aceite.
