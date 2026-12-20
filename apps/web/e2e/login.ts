@@ -15,7 +15,9 @@ export async function login(page: Page, name = "admin.demo") {
         ? "Minhas viagens"
         : name === "cliente.demo"
           ? "Meus pedidos"
-          : "Execuções do motor",
+          : name === "porto.demo"
+            ? "Operações portuárias"
+            : "Execuções do motor",
     }),
   ).toBeVisible();
   expect(
