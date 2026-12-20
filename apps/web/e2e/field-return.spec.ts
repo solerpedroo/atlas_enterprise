@@ -1,3 +1,5 @@
+const mechanical = !process.env.ATLAS_DISRUPTION;
+const reference = mechanical ? "OS-KIT-CAMPO" : "RET-KIT-CAMPO";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { login } from "./login";
@@ -24,7 +26,11 @@ async function incident(api: Api, resolved = false) {
     api,
     "transport/incidents?siteId=" + siteId + "&resolved=" + resolved,
   );
-  return rows.find((r) => r.kind === "BREAKDOWN" && r.tripId === id);
+  return rows.find(
+    (r) =>
+      r.kind === (process.env.ATLAS_DISRUPTION ?? "BREAKDOWN") &&
+      r.tripId === id,
+  );
 }
 async function mission(driver: Api) {
   const rows = await read<Row<"RescueMission">[]>(driver, "driver/rescues");
@@ -63,7 +69,7 @@ async function verify(admin: Api, driver: Api) {
   expect(await incident(admin, true)).toMatchObject({
     decision: "APPROVE",
     revision: 2,
-    evidence: "OS-KIT-CAMPO",
+    evidence: reference,
   });
   const m = await mission(driver);
   expect(m.original).toBe(true);
@@ -156,30 +162,49 @@ if (
     expect((await relief.post(drive, start)).status()).toBe(404);
     expect((await admin.post(drive, start)).status()).toBe(403);
     const item = await desk(page);
-    const form = item.getByRole("form", { name: "Reparo no encontro" });
-    await form.getByLabel("Ordem de serviço").fill("OS-KIT-CAMPO");
-    await form.getByLabel("Justificativa").fill("Reparo conferido na portaria");
-    await form.getByRole("button", { name: "Propor reparo em campo" }).click();
+    const form = item.getByRole("form", {
+      name: mechanical ? "Reparo no encontro" : "Retorno no encontro",
+    });
+    await form
+      .getByLabel(mechanical ? "Ordem de serviço" : "Autorização de retorno")
+      .fill(reference);
+    await form
+      .getByLabel("Justificativa")
+      .fill("Veículo conferido na portaria");
+    await form
+      .getByRole("button", {
+        name: mechanical ? "Propor reparo em campo" : "Propor retorno",
+      })
+      .click();
     await expect(item).toContainText("Outro operador precisa revisar");
     const approval = {
       decision: "APPROVE",
       siteId,
       revision: 1,
       reason: "Conferência da oficina",
-      evidence: "OS-KIT-CAMPO",
+      evidence: reference,
     };
     expect((await ops.post(reviews, approval)).status()).toBe(409);
     expect(
       (
-        await admin.post(reviews, { ...approval, evidence: "OS-OUTRA" })
+        await admin.post(reviews, {
+          ...approval,
+          evidence: mechanical ? "OS-OUTRA" : "RET-OUTRA",
+        })
       ).status(),
     ).toBe(409);
     const reviewer = await desk(office);
     await reviewer
       .getByLabel("Justificativa", { exact: true })
       .fill(approval.reason);
-    await reviewer.getByRole("button", { name: "Aprovar reparo" }).click();
-    await expect(reviewer).toContainText("Reparo aprovado");
+    await reviewer
+      .getByRole("button", {
+        name: mechanical ? "Aprovar reparo" : "Aprovar retorno",
+      })
+      .click();
+    await expect(reviewer).toContainText(
+      mechanical ? "Reparo aprovado" : "Retorno autorizado",
+    );
     const { fieldReturn: f } = await mission(driver);
     expect(f?.route).toMatchObject({
       meters: 50,
@@ -214,7 +239,7 @@ if (
     await verify(admin, driver);
     await Promise.all([mobile.close(), cab.close(), office.close()]);
     console.log(
-      "TMS-07 KIT-A ordem em campo, autor e troca de OS 409, papéis 403/404, chegada antecipada 409, retorno vazio de 50 m em pelo menos 11 s, três reenvios 200, equipe liberada somente após recepção.",
+      "TMS-07 KIT-A ordem em campo, autor e troca de referência 409, papéis 403/404, chegada antecipada 409, retorno vazio de 50 m em pelo menos 11 s, três reenvios 200, equipe liberada somente após recepção.",
     );
   });
   test("Reparo em campo persistido | pane resolvida sem reabrir a viagem", async ({
@@ -231,11 +256,11 @@ if (
     const item = await desk(page);
     await page.getByRole("button", { name: "Resolvidas", exact: true }).click();
     await item.getByText("Equipe de socorro", { exact: true }).click();
-    await expect(item).toContainText("Pane encerrada.");
+    await expect(item).toContainText("Ocorrência encerrada.");
     const region = mobile.getByRole("region", {
       name: "Recuperação do veículo original",
     });
-    await expect(region).toContainText("Pane encerrada.");
+    await expect(region).toContainText("Ocorrência encerrada.");
     await expect(region.getByRole("form")).toHaveCount(0);
     expect(
       await mobile.evaluate(() => document.documentElement.scrollWidth),
@@ -243,7 +268,7 @@ if (
     await region.screenshot({ path: "../../.local/field50.png" });
     await mobile.close();
     console.log(
-      "TMS-07 KIT-A após reinício, pane em Resolvidas, disponibilidade dos originais, saldo e pedido preservados, viagem FAILED v5.",
+      "TMS-07 KIT-A após reinício, ocorrência em Resolvidas, disponibilidade dos originais, saldo e pedido preservados, viagem FAILED v5.",
     );
   });
 }
