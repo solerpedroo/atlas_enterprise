@@ -1,0 +1,19 @@
+Regressão em clone limpo bc2d9f7 · FAIL · extratos sanitizados
+timeout 3450 scripts/verify-isolated bc2d9f7
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+  1 passed (4.2s)
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+82 passed, 2 warnings in 6.37s
+      Tests  34 passed (34)
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+  ✘   2 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (1.3s)
+  ✓  28 e2e/pick-execution.spec.ts:9:1 › WMS-03 WMS-06 | confirmação concorrente, falta, revisão e cancelamento (10.1s)
+  ✓  34 e2e/release.spec.ts:9:1 › MFG-03 MFG-05 | duas alçadas, calendário obsoleto e reserva FEFO atômica (8.5s)
+    Expected: 50
+    Received: 39
+  1 failed
+  40 passed (10.7m)
+make: *** [Makefile:50: test-e2e] Error 1
+Core · saída do contêiner 143 antes de parar as dependências
+exit 2
