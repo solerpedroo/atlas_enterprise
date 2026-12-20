@@ -6,6 +6,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import {
+  Anchor,
   Truck,
   Layers,
   Factory,
@@ -25,6 +26,7 @@ import { Jobs, type Membership } from "./Jobs";
 import "@fontsource-variable/inter/index.css";
 import "./theme.css";
 
+const Port = lazy(() => import("./Port"));
 const Fleet = lazy(() => import("./Fleet"));
 const Materials = lazy(() => import("./Materials"));
 const Permissions = lazy(() => import("./Permissions"));
@@ -88,6 +90,10 @@ function Shell() {
   });
   if (!tenant && members.data?.[0]) setTenant(members.data[0].tenantId);
   const member = members.data?.find((m) => m.tenantId === tenant);
+  const operator = member?.role === "PORT_OPERATOR";
+  const canPort =
+    !!member &&
+    ["ADMIN", "PORT_OPERATOR", "PLANNER", "AUDITOR"].includes(member.role);
   const driver = member?.role === "DRIVER";
   const portal = member?.role === "CUSTOMER";
   const canBuild =
@@ -104,7 +110,7 @@ function Shell() {
       <nav>
         <Logo />
         <div className="flex gap-2 flex-wrap">
-          {!portal && !driver && (
+          {!portal && !driver && !operator && (
             <>
               {" "}
               <button
@@ -130,7 +136,7 @@ function Shell() {
               </button>
             </>
           )}
-          {driver ? (
+          {operator ? null : driver ? (
             <button
               aria-pressed={section !== "profile"}
               onClick={() => navigate("driver")}
@@ -165,6 +171,17 @@ function Shell() {
             >
               <Truck />
               Transporte
+            </button>
+          )}
+          {canPort && (
+            <button
+              aria-pressed={
+                section === "port" || (operator && section !== "profile")
+              }
+              onClick={() => navigate("port")}
+            >
+              <Anchor />
+              Porto
             </button>
           )}
           {canBuy && (
@@ -227,6 +244,11 @@ function Shell() {
                 </button>
               ))}
             </section>
+          ) : canPort &&
+            (section === "port" || (operator && section !== "profile")) ? (
+            <Suspense fallback={<p>Carregando terminal…</p>}>
+              <Port key={scope} member={member} />
+            </Suspense>
           ) : driver && section !== "profile" ? (
             <Suspense fallback={<p>Carregando viagens…</p>}>
               <DriverPortal tenant={member.tenantId} />
@@ -286,11 +308,13 @@ function Shell() {
                               ? "Gestor de transporte"
                               : member.role === "BUYER"
                                 ? "Comprador"
-                                : driver
-                                  ? "Motorista"
-                                  : portal
-                                    ? "Cliente"
-                                    : "Auditor"}
+                                : operator
+                                  ? "Operador portuário"
+                                  : driver
+                                    ? "Motorista"
+                                    : portal
+                                      ? "Cliente"
+                                      : "Auditor"}
                   </p>
                 </div>
               </section>
