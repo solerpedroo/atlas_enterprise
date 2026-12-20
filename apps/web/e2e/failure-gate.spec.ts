@@ -1,3 +1,4 @@
+const incidentKind = process.env.ATLAS_DISRUPTION ?? "BREAKDOWN";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { client } from "./client";
@@ -12,7 +13,7 @@ const saved = () =>
     after: Row<"Balance">;
   };
 
-const reason = "Pane sem reparo em campo. Aguardar recuperação dos volumes.";
+const reason = "Viagem interrompida. Aguardar recuperação dos volumes.";
 async function verify(api: ReturnType<typeof client>) {
   const {
     trip: { trip },
@@ -37,7 +38,7 @@ async function verify(api: ReturnType<typeof client>) {
       .sort(),
   ).toEqual([...state.units].sort());
   expect(detail.reports).toContainEqual(
-    expect.objectContaining({ kind: "BREAKDOWN", resolved: false }),
+    expect.objectContaining({ kind: incidentKind, resolved: false }),
   );
   const balances = (await (
     await api.get(
@@ -89,7 +90,7 @@ if (
       units: [],
       reason: "Partida com carga lacrada",
     });
-    const cmd: Required<M["FailTrip"]> = {
+    const cmd: M["FailTrip"] = {
       siteId: state.siteId,
       version: 4,
       retained: state.units,
@@ -104,19 +105,50 @@ if (
         .poll(() => Date.now(), { timeout: 15000, intervals: [500] })
         .toBeGreaterThanOrEqual(reached);
     }
-    await driver.create(url + "/reports", {
-      kind: "BREAKDOWN",
+    const reportId = await driver.create(url + "/reports", {
+      kind: incidentKind,
       version: 4,
-      reason: "Pane mecânica em trânsito",
+      reason:
+        incidentKind === "DELAY"
+          ? "Atraso que exige troca de equipe"
+          : incidentKind === "ROAD_CLOSED"
+            ? "Interdição após a portaria"
+            : "Pane mecânica em trânsito",
     });
-    expect((await driver.post(end, cmd)).status()).toBe(403);
+    const fault = {
+      ...cmd,
+      reportId,
+      ...(incidentKind === "ROAD_CLOSED"
+        ? { blockedFrom: "PORTARIA", blockedTo: "DEST-01" }
+        : {}),
+    };
+    expect((await driver.post(end, fault)).status()).toBe(403);
+    expect(
+      (
+        await admin.post(end, { ...fault, reportId: crypto.randomUUID() })
+      ).status(),
+    ).toBe(409);
+    expect(
+      (
+        await admin.post(end, {
+          ...fault,
+          blockedFrom: "DEST-01",
+          blockedTo: "PORTARIA",
+        })
+      ).status(),
+    ).toBe(409);
+    if (incidentKind === "ROAD_CLOSED")
+      expect((await admin.post(end, { ...cmd, reportId })).status()).toBe(409);
+
     for (const change of [
       { version: 3 },
       { skipped: [] },
       { retained: state.units.slice(1) },
       { skipped: [2, 2] },
     ]) {
-      expect((await admin.post(end, { ...cmd, ...change })).status()).toBe(409);
+      expect((await admin.post(end, { ...fault, ...change })).status()).toBe(
+        409,
+      );
     }
     expect((await admin.post(end, { ...cmd, retained: [] })).status()).toBe(
       400,
@@ -126,10 +158,17 @@ if (
     await page.getByRole("button", { name: "Rotas", exact: true }).click();
     await page.getByLabel("Viagem registrada").selectOption(trip.id);
     const form = page.getByRole("form", { name: "Encerramento por falha" });
+    await expect(form.getByLabel("Ocorrência que motivou a troca")).toHaveValue(
+      reportId,
+    );
+    if (incidentKind === "ROAD_CLOSED")
+      await form
+        .getByLabel("Trecho interditado")
+        .selectOption({ label: "PORTARIA → DEST-01" });
     await form.getByLabel("Motivo do encerramento").fill(reason);
     await expect(
       page.getByRole("button", { name: "Aprovar novo horário" }),
-    ).toHaveCount(0);
+    ).toHaveCount(incidentKind === "DELAY" ? 1 : 0);
     const button = form.getByRole("button", {
       name: "Encerrar viagem por falha",
     });
@@ -150,6 +189,7 @@ if (
     await expect(notice).toContainText("2 vol. sob custódia");
     await notice.screenshot({ path: "../../.local/failure43.png" });
     await verify(admin);
+    console.log("TMS-07 KIT-A causa validada", incidentKind);
     expect(
       (
         await driver.post(url + "/execution", {
@@ -173,7 +213,7 @@ if (
     console.log(
       "TMS-05 KIT-A",
       trip.id,
-      "sem pane 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.",
+      "sem ocorrência 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.",
     );
   });
   test("Falha KIT persistida | saldo, pane, recursos e portal após reinício", async ({
@@ -202,7 +242,7 @@ if (
     console.log(
       "TMS-05 KIT-A",
       trip.id,
-      "após reinício, saldo inalterado, pane aberta, CUSTODY para motorista e veículo, sem comprovante.",
+      "após reinício, saldo inalterado, ocorrência aberta, CUSTODY para motorista e veículo, sem comprovante.",
     );
   });
 }
