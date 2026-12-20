@@ -1,3 +1,4 @@
+import { RescueProgress } from "./DriverRescue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import type { components } from "./schema";
@@ -44,8 +45,22 @@ export default function RescueAssignment({
   });
   const latest = history.data?.[0];
   const pending = latest?.decision === "PROPOSE";
+  const mission = useQuery({
+    queryKey: ["rescue", tenant, siteId, reportId, latest?.id],
+    queryFn: () =>
+      api<Required<M["RescueMission"]>>(
+        "transport/incidents/" + reportId + "/mission?siteId=" + siteId,
+        tenant,
+      ),
+    enabled: open && latest?.decision === "APPROVE",
+    refetchInterval: 10000,
+  });
   const reserved =
-    latest?.decision === "APPROVE" && Date.parse(latest.endsAt) > Date.now();
+    latest?.decision === "APPROVE" &&
+    (mission.isPending ||
+      !!mission.error ||
+      !!mission.data?.departedAt ||
+      Date.parse(latest.endsAt) > Date.now());
   const propose = !pending && !reserved;
   const valid = Date.parse(from) < Date.parse(until);
   const resources = useQuery({
@@ -119,6 +134,8 @@ export default function RescueAssignment({
               {pending && latest.ownReview && (
                 <p>Aguardando revisão de outro operador.</p>
               )}
+              {mission.error && <p role="alert">{mission.error.message}</p>}
+              {mission.data && <RescueProgress mission={mission.data} />}
               {latest.decision === "APPROVE" && !reserved && (
                 <p>Reserva encerrada.</p>
               )}
