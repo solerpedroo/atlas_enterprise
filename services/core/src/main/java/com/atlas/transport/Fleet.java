@@ -138,6 +138,7 @@ class Fleet {
       FIELDS
           + """
  case when exists(select from custody_hold h where h.tenant_id=r.tenant_id and r.id in (h.vehicle_id,h.driver_id)) then 'CUSTODY'
+ when exists(select from rescue_mission u where u.tenant_id=r.tenant_id and u.departed_at is not null and r.id in (u.vehicle_id,u.driver_id)) then 'ASSIGNED'
  when exists(select from open_incident b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
  when exists(select from transport_trip t where t.tenant_id=r.tenant_id and t.state in ('DISPATCHED','IN_TRANSIT') and r.id in (t.vehicle_id,t.driver_id)) then 'ASSIGNED'
  when exists(select from fleet_assignment a where a.tenant_id=r.tenant_id and a.resource_id=r.id
@@ -151,6 +152,7 @@ class Fleet {
           + """
  case when r.availability='INACTIVE' then 'INACTIVE'
  when exists(select from custody_hold h where h.tenant_id=r.tenant_id and r.id in (h.vehicle_id,h.driver_id)) then 'CUSTODY'
+ when exists(select from rescue_mission u where u.tenant_id=r.tenant_id and u.departed_at is not null and r.id in (u.vehicle_id,u.driver_id)) then 'ASSIGNED'
  when exists(select from open_incident b where b.tenant_id=r.tenant_id and b.vehicle_id=r.id and b.kind='BREAKDOWN') then 'BREAKDOWN'
  when exists(select from fleet_calendar c where c.tenant_id=r.tenant_id and c.resource_id=r.id
    and not c.cancelled and c.kind in ('MAINTENANCE','ABSENCE')
