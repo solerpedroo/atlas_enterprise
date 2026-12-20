@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Run the distinct G5 journeys against a pinned, local main commit."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+# Prefixes of passing Playwright titles. Each mission includes all preceding steps.
+RESCUE = ("Falha KIT persistida", "Socorro KIT persistido", "Deslocamento KIT persistido",
+          "Transbordo KIT persistido", "Plano de socorro KIT persistido",
+          "Execução de socorro persistida", "Liberação de socorro persistida",
+          "Reparo em campo persistido")
+CASES = {
+    "retry": ("RETRY_GATE=1", ("Socorro vencido", *RESCUE)),
+    "road": ("DISRUPTION=ROAD_CLOSED", RESCUE),
+    "delay": ("DISRUPTION=DELAY", RESCUE),
+    "field": ("FIELD_RETURN_GATE=1", RESCUE),
+    "conflict": ("TRIP_GATE=1", ("Viagem KIT concorrente",)),
+    "depot": ("DEPOT_FAULT_GATE=1", ("Pane sucessiva persistida",)),
+    "driver": ("DRIVER_GATE=1", ("Reparo KIT persistido",)),
+    "partial": ("RETIME_GATE=1", ("Entrega KIT persistida", "Indicadores KIT persistidos")),
+    "multi": ("MULTI_GATE=1", ("Dupla KIT persistida",)),
+    "regional": ("", ("TMS-03 reinício regional",)),
+}
+
+
+def git(*args):
+    return subprocess.check_output(("git", *args), text=True, timeout=60).strip()
+
+
+def facts(name, log, rev):
+    content = log.read_bytes()
+    lines = content.decode("utf-8", errors="replace").splitlines()
+    if not lines or not lines[0].startswith(("Armazém " + rev + " ", "TMS-03 " + rev + " ")):
+        raise ValueError("revisão divergente")
+    titles = [s.split(" › ")[-1] for s in lines if "✓" in s and " › " in s]
+    selector, required = CASES[name]
+    if selector:
+        required += ("G4 integrado", "WMS-01", "TWIN-03")
+    for prefix in required:
+        if not any(title.startswith(prefix) for title in titles):
+            raise ValueError("sem resultado para " + prefix)
+    if name in ("delay", "road", "field", "retry"):
+        kind = selector.split("=")[1] if name in ("road", "delay") else "BREAKDOWN"
+        if "TMS-07 KIT-A causa validada " + kind not in lines:
+            raise ValueError("causa ausente")
+        if not any("recovery checked:" in s for s in lines):
+            raise ValueError("reconciliação da rota ausente")
+    if name == "retry" and not any("tentativa frustrada v4" in s for s in lines):
+        raise ValueError("nova tentativa ausente")
+    return dict(case=name, revision=rev, tests=len(titles), sha256=hashlib.sha256(content).hexdigest())
+
+
+def result(name, folder, rev):
+    if not (folder / "result.json").is_file():
+        return False
+    try:
+        saved = json.loads((folder / "result.json").read_text())
+        return saved["exit"] == 0 and saved["facts"] == facts(name, folder / "run.log", rev)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def run(name, base, rev):
+    folder = Path(tempfile.mkdtemp(prefix=name + "-", dir=base))
+    checkout = folder / "atlas"
+    print("Início", name, folder, flush=True)
+    git("clone", "-q", "--local", "--no-checkout", ".", str(checkout))
+    git("-C", str(checkout), "checkout", "-q", "--detach", rev)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("ATLAS_", "COMPOSE_", "GIT_"))}
+    selector = CASES[name][0]
+    if selector:
+        key, value = selector.split("=")
+        env["ATLAS_" + key] = value
+    script = "scripts/accept-warehouse" if selector else "scripts/accept-depots"
+    log = folder / "run.log"
+    with log.open("xb") as output:
+        code = subprocess.call(["timeout", "-k", "180", "2400", script], cwd=checkout,
+                               stdout=output, stderr=subprocess.STDOUT, env=env)
+    record = {"exit": code}
+    if code == 0:
+        try:
+            record["facts"] = facts(name, log, rev)
+        except ValueError as exc:
+            print("Evidência incompleta", name, exc)
+            code = 3
+    (folder / "result.json").write_text(json.dumps(record) + "\n")
+    print(name, json.dumps(record), flush=True)
+    return code
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--revision", help="commit local na main, padrão HEAD")
+    parser.add_argument("--case", choices=CASES, help="executar apenas este circuito")
+    parser.add_argument("--check", action="store_true", help="somente conferir os resultados")
+    args = parser.parse_args()
+    os.umask(0o077)
+    if git("branch", "--show-current") != "main" or git("rev-parse", "--show-prefix"):
+        parser.error("execute na raiz da main")
+    if args.revision and not re.fullmatch("[0-9a-f]{7,40}", args.revision):
+        parser.error("revisão inválida")
+    rev = git("rev-parse", "--verify", (args.revision or "HEAD") + "^{commit}")
+    git("merge-base", "--is-ancestor", rev, "main")
+    base = Path(".local/g5") / rev
+    base.mkdir(parents=True, exist_ok=True)
+    names = [args.case] if args.case else list(CASES)
+    pending = []
+    print("G5", rev)
+    for name in names:
+        with (base.parent / (name + ".lock")).open("a") as lock:
+            if not args.check:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    print(name, "em execução")
+                    return 4
+            if any(result(name, folder, rev) for folder in base.glob(name + "-*")):
+                print(name, "conferido")
+            elif args.check:
+                pending.append(name)
+            else:
+                code = run(name, base, rev)
+                if code:
+                    return code
+    if pending:
+        print("Pendentes", *pending)
+        return 1
+    print("Circuitos conferidos", len(names), "de", len(CASES))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
