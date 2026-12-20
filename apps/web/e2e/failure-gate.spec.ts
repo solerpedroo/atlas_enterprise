@@ -97,6 +97,13 @@ if (
       reason,
     };
     expect((await admin.post(end, cmd)).status()).toBe(409);
+    if (process.env.ATLAS_TRAVEL_GATE === "1") {
+      // The intermediate checkpoint is nine seconds from the base on the campus graph.
+      const reached = Date.now() + 10000;
+      await expect
+        .poll(() => Date.now(), { timeout: 15000, intervals: [500] })
+        .toBeGreaterThanOrEqual(reached);
+    }
     await driver.create(url + "/reports", {
       kind: "BREAKDOWN",
       version: 4,
