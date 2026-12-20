@@ -1,3 +1,4 @@
+import "./recovery.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import type { components } from "./schema";
@@ -17,44 +18,80 @@ const decisions = {
 };
 
 function Itinerary({ plan, zone }: { plan: Plan; zone: string }) {
+  const clock = (value: string) =>
+    new Date(value).toLocaleTimeString("pt-BR", { timeZone: zone });
+  const interval = (a: string, b: string) =>
+    new Date(a).toLocaleDateString("pt-BR", { timeZone: zone }) ===
+    new Date(b).toLocaleDateString("pt-BR", { timeZone: zone })
+      ? clock(b)
+      : time(b, zone);
+  const cost = (plan.costCents / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
   return (
-    <section aria-label="Plano das entregas restantes">
-      <p>
-        Partida prevista em {time(plan.departure, zone)} · {zone}
-      </p>
+    <div
+      role="region"
+      className="recovery-plan"
+      aria-label="Plano das entregas restantes"
+    >
+      <header>
+        <small>Partida prevista · {zone}</small>
+        <strong>{time(plan.departure, zone)}</strong>
+      </header>
       <ol>
         {plan.stops.map((stop) => (
           <li key={stop.seq}>
-            <b>{stop.path!.vertices!.join(" → ")}</b> · {stop.path!.meters} m ·{" "}
-            {stop.packages} volume(s)
-            <small>
-              Chegada em {time(stop.arrivalAt!, zone)} · Serviço de{" "}
-              {time(stop.serviceAt!, zone)} a {time(stop.endsAt!, zone)}
-            </small>
+            <b>{stop.path!.vertices!.join(" → ")}</b>
+            {stop.path!.meters!.toLocaleString("pt-BR")} m · {stop.packages}{" "}
+            {stop.packages === 1 ? "volume" : "volumes"}
+            <dl>
+              <div>
+                <dt>Chegada</dt>
+                <dd>{interval(plan.departure, stop.arrivalAt!)}</dd>
+              </div>
+              <div>
+                <dt>Atendimento</dt>
+                <dd>
+                  {interval(plan.departure, stop.serviceAt!)} –{" "}
+                  {interval(plan.departure, stop.endsAt!)}
+                </dd>
+              </div>
+            </dl>
           </li>
         ))}
       </ol>
       {plan.back && (
-        <p>
+        <div>
           Retorno · {plan.back.vertices!.join(" → ")} · {plan.back.meters} m
-        </p>
+        </div>
       )}
-      <p>
-        Fim previsto em {time(plan.finish, zone)} ·{" "}
-        {plan.meters.toLocaleString("pt-BR")} m restantes
-      </p>
+      <dl>
+        <div>
+          <dt>Fim previsto</dt>
+          <dd>{interval(plan.departure, plan.finish)}</dd>
+        </div>
+        <div>
+          <dt>Percurso</dt>
+          <dd>{plan.meters.toLocaleString("pt-BR")} m restantes</dd>
+        </div>
+        <div>
+          <dt>Missão completa</dt>
+          <dd>
+            {plan.missionMeters.toLocaleString("pt-BR")} m ·{" "}
+            {plan.missionSeconds} s
+          </dd>
+        </div>
+        <div>
+          <dt>Custo previsto</dt>
+          <dd>{cost}</dd>
+        </div>
+      </dl>
       <small>
-        Missão com o percurso de socorro ·{" "}
-        {plan.missionMeters.toLocaleString("pt-BR")} m · {plan.missionSeconds} s
-        ·{" "}
-        {(plan.costCents / 100).toLocaleString("pt-BR", {
-          style: "currency",
-          currency: "BRL",
-        })}{" "}
-        previstos
+        Inclui o trajeto até o encontro. Rede sintética. A aprovação não
+        registra saída nem entrega.
       </small>
-      <p>Rede sintética. O plano não registra saída nem entrega.</p>
-    </section>
+    </div>
   );
 }
 
