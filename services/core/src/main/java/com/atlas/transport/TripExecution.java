@@ -54,7 +54,8 @@ class TripExecution {
       int skipped,
       int retained,
       Instant transferredAt,
-      String reliefVehicle) {}
+      String reliefVehicle,
+      int outstanding) {}
 
   record Execution(List<Milestone> history, List<Parcel> parcels, FailureNotice failure) {}
 
@@ -83,7 +84,7 @@ class TripExecution {
     var units =
         db.sql(
                 """
-      select s.seq,u.unit_id,h.gross_g,o.partial,d.execution_id receipt from transport_trip t
+      select s.seq,u.unit_id,h.gross_g,o.partial,coalesce(d.execution_id,d.recovery_id) receipt from transport_trip t
       join trip_stop s on s.tenant_id=t.tenant_id and s.trip_id=t.id and s.kind='DROPOFF'
       join transport_load_unit u on u.tenant_id=t.tenant_id and u.load_id=t.load_id and u.visit_id=s.visit_id
       join handling_unit h on h.tenant_id=t.tenant_id and h.id=u.unit_id
@@ -97,7 +98,9 @@ class TripExecution {
     var failure =
         db.sql(
                 """
-            select f.reason,f.recorded_at,cardinality(f.skipped) skipped,cardinality(f.retained) retained,c.transferred_at,v.code relief_vehicle
+            select f.reason,f.recorded_at,cardinality(f.skipped) skipped,cardinality(f.retained) retained,c.transferred_at,v.code relief_vehicle,
+            (select count(*)::int from unnest(f.retained) h(unit_id) where not exists(
+            select from delivery_unit du where du.tenant_id=f.tenant_id and du.unit_id=h.unit_id)) outstanding
             from trip_failure f left join rescue_custody c on c.tenant_id=f.tenant_id and c.trip_id=f.trip_id and c.transferred_at is not null
             left join fleet_resource v on v.tenant_id=c.tenant_id and v.id=c.carrier where f.tenant_id=? and f.trip_id=?
             """)
@@ -291,13 +294,7 @@ class TripExecution {
   }
 
   private String deliver(UUID tenant, UUID id, Stop stop, UUID receipt, List<UUID> units) {
-    boolean partial =
-        db.sql(
-                "select partial from sales_order where tenant_id=? and id=? and stage in ('FULFILLING','PARTIALLY_DELIVERED') for update")
-            .params(tenant, stop.orderId)
-            .query(Boolean.class)
-            .optional()
-            .orElseThrow(() -> new ResponseStatusException(CONFLICT));
+    var partial = lockOrder(tenant, stop.orderId);
     require(
         db.sql(
                     """
@@ -310,6 +307,21 @@ class TripExecution {
                 .param("units", units)
                 .update()
             == units.size());
+    return settle(tenant, id, stop.orderId, receipt, partial)
+        ? change(tenant, id, stop.seq, "DELIVERED", "DeliveryCompleted")
+        : "DeliveryPartial";
+  }
+
+  boolean lockOrder(UUID tenant, UUID orderId) {
+    return db.sql(
+            "select partial from sales_order where tenant_id=? and id=? and stage in ('FULFILLING','PARTIALLY_DELIVERED') for update")
+        .params(tenant, orderId)
+        .query(Boolean.class)
+        .optional()
+        .orElseThrow(() -> new ResponseStatusException(CONFLICT));
+  }
+
+  boolean settle(UUID tenant, UUID id, UUID orderId, UUID receipt, boolean partial) {
     var balance =
         db.sql(
                 """
@@ -317,7 +329,7 @@ class TripExecution {
       from order_line l left join delivered_line d on l.tenant_id=d.tenant_id and l.id=d.order_line_id
       where l.tenant_id=? and l.order_id=?
       """)
-            .params(tenant, stop.orderId)
+            .params(tenant, orderId)
             .query(Balance.class)
             .single();
     require(balance.valid && (partial || balance.complete));
@@ -333,16 +345,14 @@ class TripExecution {
                 .params(
                     stage,
                     tenant,
-                    stop.orderId,
+                    orderId,
                     balance.complete ? "OrderDelivered" : "OrderPartiallyDelivered",
                     receipt,
                     id,
                     receipt)
                 .update()
             == 1);
-    return balance.complete
-        ? change(tenant, id, stop.seq, "DELIVERED", "DeliveryCompleted")
-        : "DeliveryPartial";
+    return balance.complete;
   }
 
   record Balance(boolean valid, boolean complete) {}
