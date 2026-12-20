@@ -39,10 +39,17 @@ export function TripProgress({
       {execution.failure && (
         <article role="status">
           <b>
-            Encerrada por falha · {execution.failure.retained} vol. sob custódia
+            Encerrada por falha · {execution.failure.outstanding} vol. sob
+            custódia
             {execution.failure.transferredAt &&
               " da equipe de socorro · " + execution.failure.reliefVehicle}
           </b>
+          {execution.failure.retained !== execution.failure.outstanding && (
+            <p>
+              Volumes entregues pelo socorro ·{" "}
+              {execution.failure.retained! - execution.failure.outstanding!}
+            </p>
+          )}
           <p>{execution.failure.reason}</p>
           <small>
             {execution.failure.skipped} parada(s) sem atendimento por
