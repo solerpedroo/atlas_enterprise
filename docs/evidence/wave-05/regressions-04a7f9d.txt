@@ -1,0 +1,18 @@
+regressions-04a7f9d · pilha lite · extratos sanitizados
+4a95d30 · timeout 270 scripts/browser --output=../../.local/recheck46-results -g 'E2E-01|ORD-01 a ORD-03|TWIN-02.*seleção no piso'
+  ✓  1 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (5.2s)
+  ✓  2 e2e/orders.spec.ts:4:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (4.3s)
+TWIN-02 e5213f6c-ec5e-4864-8998-3a652b24b0d8 seis máquinas, seleção por raycast, falha MON-02, revisão 7 recarga e fallback a 390 px
+  ✓  3 e2e/scene.spec.ts:84:1 › TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda do contexto (6.2s)
+  3 passed (16.6s)
+exit 0
+
+04a7f9d · timeout 200 scripts/browser --output=../../.local/scene47-results --repeat-each=3 -g 'TWIN-02.*seleção no piso'
+TWIN-02 e7316a32-cc61-491e-a881-d78597f5eb70 seis máquinas, seleção por raycast, falha MON-02, revisão 7 recarga e fallback a 390 px
+  ✓  1 e2e/scene.spec.ts:84:1 › TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda do contexto (6.0s)
+TWIN-02 516c6331-9985-4336-bee5-c5d21d039341 seis máquinas, seleção por raycast, falha MON-02, revisão 7 recarga e fallback a 390 px
+  ✓  2 e2e/scene.spec.ts:84:1 › TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda do contexto (5.9s)
+TWIN-02 d7781ddd-3073-4059-a4cb-a06f3a905c4f seis máquinas, seleção por raycast, falha MON-02, revisão 7 recarga e fallback a 390 px
+  ✓  3 e2e/scene.spec.ts:84:1 › TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda do contexto (6.0s)
+  3 passed (20.3s)
+exit 0
