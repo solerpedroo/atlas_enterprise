@@ -1,0 +1,28 @@
+19/12/2026 · MapLibre GL JS · revisões 0882608 → 0574a37
+npm --prefix apps/web audit --json
+maplibre-gl 5.18.0 · critical · <5.24.1
+https://github.com/advisories/GHSA-jrc7-96c5-q579
+exit 1
+
+npm install --save-exact --ignore-scripts maplibre-gl@5.24.2 && npm audit && npm run lint
+removed 4 packages, changed 2 packages, and audited 329 packages in 3s
+found 0 vulnerabilities
+found 0 vulnerabilities
+All matched files use Prettier code style!
+src/RouteMap.tsx(122,38): error TS7006: Parameter 'f' implicitly has an 'any' type.
+exit 2
+
+npm install --save-dev --save-exact --ignore-scripts @types/geojson@7946.0.16 && npm audit && npm run lint && npm test && npm run build -- --outDir ../../.local/replan47/patched
+found 0 vulnerabilities
+found 0 vulnerabilities
+All matched files use Prettier code style!
+Tests  34 passed (34)
+(!) Some chunks are larger than 500 kB after minification. Consider:
+exit 0
+
+npm ci && npm audit · clone isolado atualizado, ver kit-map-0574a37.txt
+added 322 packages, and audited 329 packages in 5s
+found 0 vulnerabilities
+found 0 vulnerabilities
+(!) Some chunks are larger than 500 kB after minification. Consider:
+exit 0
