@@ -1780,6 +1780,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/trips/{id}/failure/roads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["activeRoads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/trips/{id}/schedule": {
         parameters: {
             query?: never;
@@ -2225,6 +2241,10 @@ export interface components {
             subject?: string;
             /** Format: int64 */
             version?: number;
+        };
+        ActiveRoad: {
+            source?: string;
+            target?: string;
         };
         AffectedTrip: {
             decision?: string;
@@ -2997,7 +3017,11 @@ export interface components {
             promisedOn?: string;
         };
         FailTrip: {
+            blockedFrom?: string;
+            blockedTo?: string;
             reason: string;
+            /** Format: uuid */
+            reportId?: string;
             retained: string[];
             /** Format: uuid */
             siteId: string;
@@ -5436,6 +5460,8 @@ export interface components {
             version?: number;
         };
         TransportIncident: {
+            blockedFrom?: string;
+            blockedTo?: string;
             decision?: string;
             driver?: string;
             evidence?: string;
@@ -5449,6 +5475,7 @@ export interface components {
             occurredAt?: string;
             ownReview?: boolean;
             reason?: string;
+            recoveryCause?: boolean;
             /** Format: date-time */
             reviewedAt?: string;
             /** Format: int32 */
@@ -9346,6 +9373,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    activeRoads: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ActiveRoad"][];
                 };
             };
         };
