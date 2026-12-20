@@ -61,7 +61,60 @@ class RescueTravel {
       Instant locatedAt,
       Instant departedAt,
       Instant arrivedAt,
-      List<String> checkpoints) {}
+      List<String> checkpoints,
+      TransferStatus custody) {}
+
+  record Stowage(
+      int positionNo,
+      int x,
+      int y,
+      int z,
+      int widthMm,
+      int heightMm,
+      int depthMm,
+      String rotation,
+      long grossG) {}
+
+  record TransferStatus(
+      int packages, Instant offeredAt, Instant transferredAt, List<Stowage> positions) {}
+
+  enum TransferAction {
+    OFFER,
+    ACCEPT
+  }
+
+  record HandOver(
+      @NotNull TransferAction action,
+      @NotEmpty @Size(max = 200)
+          List<
+                  @NotBlank
+                  @Pattern(
+                      regexp =
+                          "ATLAS-HU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-V[1-9][0-9]{0,9}")
+                  String>
+              labels,
+      @NotBlank @Size(max = 200) String reason) {}
+
+  record Custody(int packages, Instant offeredAt, Instant transferredAt) {}
+
+  private TransferStatus custody(UUID tenant, UUID review) {
+    var state =
+        db.sql(
+                "select packages,offered_at,transferred_at from rescue_custody where tenant_id=? and review_id=?")
+            .params(tenant, review)
+            .query(Custody.class)
+            .single();
+    var positions =
+        db.sql(
+                """
+      select position_no::int,x,y,z,width_mm,height_mm,depth_mm,rotation,gross_g
+      from rescue_manifest where tenant_id=? and review_id=? order by position_no
+      """)
+            .params(tenant, review)
+            .query(Stowage.class)
+            .list();
+    return new TransferStatus(state.packages, state.offeredAt, state.transferredAt, positions);
+  }
 
   record Assignment(
       UUID reviewId,
@@ -124,7 +177,8 @@ class RescueTravel {
         m.locatedAt,
         m.departedAt,
         m.arrivedAt,
-        checkpoints);
+        checkpoints,
+        m.arrivedAt == null ? null : custody(tenant, m.reviewId));
   }
 
   @GetMapping("/driver/rescues")
@@ -256,6 +310,58 @@ class RescueTravel {
                   route.meters(),
                   "seconds",
                   route.seconds()));
+        });
+  }
+
+  @PostMapping("/driver/rescues/{id}/handover")
+  @Transactional(timeout = 10)
+  Journal.Receipt transferRescue(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody HandOver c) {
+    var actor = driver(jwt, tenant);
+    if (new HashSet<>(c.labels).size() != c.labels.size())
+      throw new ResponseStatusException(BAD_REQUEST);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "RescueHandoverRecorded",
+        c.reason,
+        List.of(id, c),
+        () -> {
+          var m =
+              db.sql(OWN + " and m.review_id=?")
+                  .params(tenant, actor, id)
+                  .query(Assignment.class)
+                  .optional()
+                  .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+          if (m.original != (c.action == TransferAction.OFFER))
+            throw new ResponseStatusException(FORBIDDEN);
+          var labels = String.join(",", c.labels.stream().sorted().toList());
+          var transfer =
+              db.sql(
+                      """
+        insert into rescue_handover(tenant_id,review_id,actor,action,labels,reason)
+        values(?,?,?,?,string_to_array(?,','),?) returning id
+        """)
+                  .params(tenant, id, actor, c.action.name(), labels, c.reason.trim())
+                  .query(UUID.class)
+                  .single();
+          db.sql(
+                  """
+        insert into domain_outbox(tenant_id,aggregate_id,aggregate_version,event_type,correlation_id,causation_id,payload)
+        values(?,?,1,'RescueHandoverRecorded',current_setting('atlas.correlation_id')::uuid,?,
+          jsonb_build_object('reviewId',?::uuid,'action',?::text,'packages',?::int))
+        """)
+              .params(tenant, transfer, key, id, c.action.name(), c.labels.size())
+              .update();
+          return new Journal.Change(
+              transfer,
+              null,
+              Map.of("reviewId", id, "action", c.action, "packages", c.labels.size()));
         });
   }
 }
