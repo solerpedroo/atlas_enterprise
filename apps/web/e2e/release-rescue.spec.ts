@@ -160,6 +160,18 @@ if (
       driver,
     );
     expect(initial.releasedAt).toBeTruthy();
+    const incidents = await read<Row<"TransportIncident">[]>(
+      admin,
+      "transport/incidents?siteId=" + siteId,
+    );
+    expect(
+      incidents.some(
+        (item) =>
+          item.kind === "BREAKDOWN" &&
+          item.vehicle === vehicleCode &&
+          !!item.fieldReviewId,
+      ),
+    ).toBe(true);
     expect(initial.outstanding).toBe(0);
     await availability(true);
     const section = await open(page, siteId, vehicleCode);
@@ -168,7 +180,7 @@ if (
     const screen = mobile.getByRole("region", { name: "Execução do socorro" });
     await expect(screen).toContainText("Equipe de socorro liberada");
     await expect(screen).toContainText(
-      "pane do veículo original continua aberta",
+      "reparo do veículo original tem conferência própria",
     );
     expect(
       await mobile.evaluate(() => document.documentElement.scrollWidth),
