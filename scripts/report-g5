@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Print a sanitized G5 report, without exporting raw logs or browser sessions."""
+import argparse
+from collections import Counter
+from pathlib import Path
+import re
+import runpy
+
+READER = runpy.run_path(str(Path(__file__).with_name("accept-g5")))
+CASES = READER["CASES"]
+git = READER["git"]
+
+
+def summarize(name, folder, revision):
+    if not READER["result"](name, folder, revision):
+        raise ValueError("resultado ausente, incompleto ou divergente")
+    log = folder / "run.log"
+    data = READER["facts"](name, log, revision)
+    text = log.read_text(errors="replace")
+    # Keep only known suite names, counts and numeric route metrics.
+    suites = Counter(re.findall(r"^ +✓ +[0-9]+ e2e/([a-z0-9-]+\.spec\.ts):", text, re.M))
+    if not suites or sum(suites.values()) != data["tests"]:
+        raise ValueError("contagem dos testes inconsistente")
+    paths = set(re.findall(
+        r"^NOTICE:  recovery checked: (\d+) packages, (\d+) remaining meters, "
+        r"(\d+) mission meters, (\d+) seconds, (\d+) cents$", text, re.M
+    ))
+    selector, required = CASES[name]
+    if name in ("delay", "road", "field", "retry") and len(paths) != 1:
+        raise ValueError("reconciliação ausente ou inconsistente")
+    command = "ATLAS_" + selector + " scripts/accept-warehouse" if selector else "scripts/accept-depots"
+    lines = [
+        f"{name} · {data['tests']} testes de navegador · exit 0",
+        command,
+        "SHA-256 do log privado " + data["sha256"],
+        "Casos conferidos · " + ", ".join(required),
+    ]
+    for units, remaining, total, seconds, cents in sorted(paths):
+        lines.append(f"Plano conferido · {units} volumes · {remaining} m restantes · "
+                     f"{total} m de missão · {seconds} s · {cents} centavos")
+    lines.extend(f"  {suite} · {count}" for suite, count in sorted(suites.items()))
+    return lines
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("revision")
+    parser.add_argument("--case", choices=CASES)
+    args = parser.parse_args()
+    if git("rev-parse", "--show-prefix") or not re.fullmatch("[0-9a-f]{7,40}", args.revision):
+        parser.error("informe o commit na raiz do projeto")
+    rev = git("rev-parse", "--verify", args.revision + "^{commit}")
+    git("merge-base", "--is-ancestor", rev, "main")
+    names = [args.case] if args.case else list(CASES)
+    root = Path(".local/g5") / rev
+    pending = []
+    print("Conferência de transporte · revisão", rev)
+    for name in names:
+        for folder in sorted(root.glob(name + "-*"), key=lambda item: item.stat().st_mtime, reverse=True):
+            try:
+                lines = summarize(name, folder, rev)
+            except (OSError, ValueError):
+                continue
+            print()
+            print(*lines, sep="\n")
+            break
+        else:
+            pending.append(name)
+    print("\nCircuitos conferidos", len(names) - len(pending), "de", len(CASES))
+    if pending:
+        print("Pendentes", *pending)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
