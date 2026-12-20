@@ -7,6 +7,8 @@ import type { components } from "../src/schema";
 type Model = components["schemas"];
 type Row<T extends keyof Model> = Required<Model[T]>;
 type Api = ReturnType<typeof client>;
+const detour = process.env.ATLAS_DISRUPTION === "ROAD_CLOSED";
+const distance = detour ? 260 : 190;
 const returning = process.env.ATLAS_RECOVERY_EXECUTION_GATE === "1";
 const saved = () =>
   JSON.parse(readFileSync("../../.local/kit-dispatch.json", "utf8")) as {
@@ -60,25 +62,30 @@ async function verify(admin: Api, driver: Api) {
     (await read<Model["DriverRecovery"]>(driver, mobile)).approved,
   ).toEqual(plan);
   expect(plan).toMatchObject({
-    meters: returning ? 190 : 70,
-    missionMeters: returning ? 240 : 120,
+    meters: distance,
+    missionMeters: distance + 50,
     stops: [
       {
         seq: 2,
         packages: 2,
-        path: { vertices: ["PORTARIA", "DEST-01"], meters: 70, seconds: 15 },
+        path: detour
+          ? {
+              vertices: ["PORTARIA", "DESVIO", "DEST-01"],
+              meters: 140,
+              seconds: 28,
+            }
+          : { vertices: ["PORTARIA", "DEST-01"], meters: 70, seconds: 15 },
       },
     ],
   });
-  if (returning)
-    expect(plan.back).toMatchObject({
-      vertices: ["DEST-01", "PORTARIA", "FAB-01"],
-      seconds: 28,
-      meters: 120,
-    });
-  else expect(plan.back).toBeFalsy();
+  expect(plan.back).toMatchObject({
+    vertices: ["DEST-01", "PORTARIA", "FAB-01"],
+    seconds: 28,
+    meters: 120,
+  });
+
   expect(Date.parse(plan.finish!) - Date.parse(plan.departure!)).toBe(
-    returning ? 47000 : 19000,
+    detour ? 60000 : 47000,
   );
   expect(Date.parse(plan.departure!)).toBeGreaterThan(
     Date.parse(m.custody!.transferredAt!),
@@ -182,9 +189,7 @@ if (
       "Aguardando revisão por outro operador",
     );
     const manager = await desk(office);
-    await expect(manager).toContainText(
-      returning ? "190 m restantes" : "70 m restantes",
-    );
+    await expect(manager).toContainText(distance + " m restantes");
     await manager
       .getByLabel("Justificativa do plano")
       .fill("Conferidos janela, custo e destino");
@@ -224,7 +229,10 @@ if (
     const plan = mobile.getByRole("region", {
       name: "Plano das entregas restantes",
     });
-    await expect(plan).toContainText("PORTARIA → DEST-01", { timeout: 18000 });
+    await expect(plan).toContainText(
+      detour ? "PORTARIA → DESVIO → DEST-01" : "PORTARIA → DEST-01",
+      { timeout: 18000 },
+    );
     expect(
       await mobile.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(390);
@@ -232,9 +240,11 @@ if (
     await plan.screenshot({ path: "../../.local/plan47.png" });
     await Promise.all([mobile.close(), office.close(), cab.close()]);
     console.log(
-      (returning
-        ? "TMS-07 KIT-A novo plano com retorno de 120 m, missão de 240 m, partida antecipada 409."
-        : "TMS-07 KIT-A novo plano de 70 m, missão de 120 m, 15 s e 4 s de serviço.") +
+      "TMS-07 KIT-A " +
+        (process.env.ATLAS_DISRUPTION ?? "BREAKDOWN") +
+        " retorno de 120 m, missão de " +
+        (distance + 50) +
+        " m." +
         " Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.",
     );
   });
@@ -251,7 +261,7 @@ if (
     await verify(admin, relief);
     await expect(
       cab.getByRole("region", { name: "Plano das entregas restantes" }),
-    ).toContainText(returning ? "190 m restantes" : "70 m restantes");
+    ).toContainText(distance + " m restantes");
     const plan = cab.getByRole("region", {
       name: "Plano das entregas restantes",
     });
