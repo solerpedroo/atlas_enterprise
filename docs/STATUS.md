@@ -1,6 +1,6 @@
 # Atlas Enterprise · PARTIAL · Onda 6
 
-Em 20/12/2026, **G5 aprovado em e37369b**. A [matriz](TRACEABILITY.md) registra 12 de 12 requisitos aprovados na Onda 5 e 0 de 8 na Onda 6. A contagem mede requisitos aceitos, sem estimativa de esforço. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
+Em 20/12/2026, **G5 aprovado em e37369b**. A [matriz](TRACEABILITY.md) registra 12 de 12 requisitos aprovados na Onda 5 e 1 de 8 na Onda 6. A contagem mede requisitos aceitos, sem estimativa de esforço. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
 
 ## Histórico de implementação
 
@@ -128,6 +128,14 @@ A [V52](adr/065-incident-detour.md) identifica o relato que levou ao encerrament
 
 A [conferência dos onze critérios](evidence/wave-05/g5.md) aprovou as dez variantes em e37369b. A [regressão isolada](evidence/wave-05/verify-ccb2e2c.txt) passou com o mesmo produto. A única diferença entre ccb2e2c e e37369b é a comparação de instantes no teste de recuperação. [Reinício ordenado](evidence/wave-05/kit-restart-0234d5d.txt) após correção do encerramento do Core. O [diário](EXPERIMENT_LOG.md) conserva os ensaios interrompidos e repetidos.
 
+### Onda 6 · terminal
+
+A V54 registrou o terminal, o pátio, os blocos, os equipamentos, os navios, os contêineres e as escalas da [ADR 067](adr/067-port-registry.md). [Cadastro](evidence/wave-06/terminal-cb0a99f.png), [testes](evidence/wave-06/registry-cb0a99f.txt) e [regressão isolada](evidence/wave-06/verify-cb0a99f.txt) em cb0a99f. A V55 inclui cálculo e reserva de recursos de cais com aprovação independente. [ADR 068](adr/068-quay-schedule.md), [resultados e reenvio](evidence/wave-06/quay-336ebab.txt) e [clone com reinício](evidence/wave-06/lab-336ebab.txt) em 336ebab. PRT-01 aprovado. PRT-04 e ALG-07 parciais. Em 3e4f6dd, a [proposta de pátio](adr/069-yard-rearrangement.md) passou nos [testes do motor](evidence/wave-06/yard-3e4f6dd.txt) sem conexão operacional. PRT-03 parcial. [Operação do porto](runbooks/port.md).
+
 ### Próxima implementação
 
-Retomar pela PRT-01 em main. Executar git status -sb, make doctor smoke test-traceability, scripts/integration e python3 -B scripts/check_traceability.py --history. Pilha lite em 8180 na V53. Usar scripts/verify-isolated com a revisão a validar em clone novo pois FAB-01 chegou às 64 máquinas na lite. Não limpar a base existente. A demonstração d2eb0d9 na porta 38191 foi pausada durante os testes. Consultar o [roteiro](DEMO_SCRIPT.md). O ciclo de engenharia está configurado para 30 minutos nesta conversa e depende da máquina ligada e do Codex ativo. Conferir processos em curso antes de iniciar outra execução.
+Em main, confira git status -sb, make doctor smoke test-traceability, scripts/integration e python3 -B scripts/check_traceability.py --history. Pilha lite em 8180 na V55. A demonstração doméstica d2eb0d9 está novamente disponível em 38191. Evite mais de três pilhas simultâneas. Use scripts/verify-isolated com a revisão a validar em clone novo pois FAB-01 chegou às 64 máquinas na lite. Não limpar a base existente.
+
+Em 20/12 às 17h59 BRT começou a regressão completa de 3e4f6dd pelo serviço de usuário atlas-clean55. Conferir .local/clean55.log e .local/clean55.exit. Sem o código de saída, consultar systemctl --user show -p ActiveState -p SubState -p ExecMainStatus atlas-clean55.service. Não duplicar o ensaio. O clone .local/verify-pX6zW7yF usa a porta 18180. O ciclo de engenharia está configurado para 30 minutos nesta conversa e depende da máquina ligada e do Codex ativo.
+
+Prosseguir em PRT-02. A segunda ordem de oito kits em kit.spec.ts é EXPORT. A preparação de G4 usa a primeira de doze kits. Ampliar o circuito para preparar os oito mantendo as reservas. Vincular uma carga selada a contêiner, origem, terminal, lane SEA e destino. Revalidar tara, massa e packing interno. Dispatch.java só permite DOMESTIC. Preservar a baixa única e separar recepção no terminal de entrega ao cliente. Não simular chegada por edição de estado. O G6 requer a cadeia completa e mantém a Onda 7 bloqueada até o aceite.
