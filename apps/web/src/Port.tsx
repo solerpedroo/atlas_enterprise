@@ -1,3 +1,4 @@
+import Quay from "./Quay";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Anchor, Boxes, Container, Plus, RefreshCw, Ship } from "lucide-react";
@@ -247,6 +248,18 @@ function Registry({
           </div>
         )}
       </section>
+      <Quay
+        site={site}
+        tenant={tenant}
+        zone={terminal.zone}
+        calls={calls}
+        boxes={containers}
+        names={names}
+        write={
+          terminal.active && ["ADMIN", "PORT_OPERATOR"].includes(member.role)
+        }
+        admin={member.role === "ADMIN"}
+      />
       <div className="port-lists">
         <RegisterTable
           title="Infraestrutura e navios"
