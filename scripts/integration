@@ -586,3 +586,34 @@ BEGIN
  THEN RAISE EXCEPTION 'custody chain, manifest or evidence mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT decision,count(*) recovery_revisions FROM recovery_review GROUP BY decision ORDER BY decision;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.recovery_review','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM recovery_review p LEFT JOIN rescue_custody c ON c.tenant_id=p.tenant_id AND c.review_id=p.review_id
+ LEFT JOIN recovery_review a ON a.tenant_id=p.tenant_id AND a.review_id=p.review_id AND a.revision=p.revision-1
+ JOIN rescue_review r ON r.tenant_id=p.tenant_id AND r.id=p.review_id
+ WHERE c.transferred_at IS NULL OR c.transferred_at>p.recorded_at OR p.finish>r.ends_at
+ OR (p.decision<>'REJECT' AND p.departure<=p.recorded_at)
+ OR (p.decision='PROPOSE' AND p.revision>1 AND a.decision IS DISTINCT FROM 'REJECT')
+ OR (p.decision<>'PROPOSE' AND (a.decision IS DISTINCT FROM 'PROPOSE' OR p.actor=a.actor OR p.plan<>a.plan))
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
+ AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
+ WHERE e.tenant_id=p.tenant_id AND e.aggregate_id=p.id AND e.aggregate_version=1 AND e.event_type='RecoveryReviewed'
+ AND e.payload->>'reviewId'=p.review_id::text AND e.payload->>'decision'=p.decision
+ AND e.payload->>'revision'=p.revision::text AND e.payload->>'tripId'=c.trip_id::text
+ AND j.resource=p.id AND j.actor=p.actor AND NOT (e.payload ?| array['reason','plan'])))
+ OR EXISTS(SELECT FROM recovery_review p JOIN rescue_mission m ON m.tenant_id=p.tenant_id AND m.review_id=p.review_id
+ CROSS JOIN LATERAL jsonb_array_elements(p.plan->'stops') WITH ORDINALITY h(leg,n)
+ WHERE (leg->>'endsAt')::timestamptz<=(leg->>'serviceAt')::timestamptz
+ OR (leg->>'serviceAt')::timestamptz<(leg->>'arrivalAt')::timestamptz
+ OR (leg->>'arrivalAt')::timestamptz<>coalesce((p.plan->'stops'->(n::int-2)->>'endsAt')::timestamptz,p.departure)
+ +make_interval(secs=>(leg#>>'{path,seconds}')::int) AND n>1
+ OR n=1 AND (leg#>>'{path,source}'<>m.point OR (leg->>'arrivalAt')::timestamptz<>p.departure
+ +make_interval(secs=>(leg#>>'{path,seconds}')::int)))
+ THEN RAISE EXCEPTION 'recovery plan, custody or review mismatch'; END IF;
+END $$;
+SQL
