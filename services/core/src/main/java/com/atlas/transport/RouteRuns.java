@@ -251,7 +251,7 @@ class RouteRuns {
     where v.tenant_id=? and v.site_id=? and v.id=? and d.id=? and w.id=? and v.version=? and d.version=?
     and not exists(select from rescue_duty u where u.tenant_id=v.tenant_id and (u.vehicle_id=v.id or u.driver_id=d.id))
     and not exists(select from custody_hold h where h.tenant_id=v.tenant_id and (h.vehicle_id=v.id or h.driver_id=d.id))
-    and not exists(select from open_incident b where b.tenant_id=v.tenant_id and b.vehicle_id=v.id and b.kind='BREAKDOWN')
+    and not exists(select from vehicle_breakdown b where b.tenant_id=v.tenant_id and b.vehicle_id=v.id)
     and v.kind='VEHICLE' and d.kind='DRIVER' and w.kind='SHIFT' and not w.cancelled for share of v,d
     """)
             .params(
