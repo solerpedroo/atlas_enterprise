@@ -13,7 +13,7 @@ DECLARE
  cursor_at timestamptz; service_at timestamptz; approved int:=0; units int; destination text;
 BEGIN
  FOR p IN
- SELECT a.plan,a.departure,a.finish,a.review_id,a.tenant_id,m.point,m.base,m.departed_at,m.meters access_meters,
+ SELECT a.plan,a.departure,a.finish,a.review_id,a.tenant_id,m.trip_id,m.point,m.base,m.departed_at,m.meters access_meters,
  m.ends_at,c.packages,c.transferred_at,v.km_cents,v.hour_cents,v.fixed_cents,r.origin,
  (q.payload->>'snapshot')::jsonb data,o.code original
  FROM recovery_review a
@@ -31,7 +31,7 @@ BEGIN
    OR p.finish>p.ends_at OR p.departed_at IS NULL
   THEN RAISE EXCEPTION 'unverified graph, duty or handover'; END IF;
   SELECT x INTO STRICT container FROM jsonb_array_elements(p.data#>'{problem,vehicles}') x WHERE x->>'id'=p.original;
-  IF (container->>'returnToDepot')::boolean IS DISTINCT FROM (p.plan->>'back' IS NOT NULL)
+  IF p.plan->>'back' IS NULL AND ((container->>'returnToDepot')::boolean OR EXISTS(SELECT FROM trip_failure f WHERE f.tenant_id=p.tenant_id AND f.trip_id=p.trip_id AND f.cause_report IS NOT NULL))
   THEN RAISE EXCEPTION 'return policy differs'; END IF;
   IF ARRAY(SELECT (s.value->>'seq')::int FROM jsonb_array_elements(p.plan->'stops') WITH ORDINALITY s(value,ord) ORDER BY s.ord)
    IS DISTINCT FROM ARRAY(SELECT seq FROM recovery_stop WHERE tenant_id=p.tenant_id AND review_id=p.review_id ORDER BY seq)
@@ -49,6 +49,7 @@ BEGIN
     IF previous IS NOT NULL THEN
      SELECT x INTO STRICT road FROM jsonb_array_elements(p.data#>'{graph,roads}') x
      WHERE x->>'source'=previous AND x->>'target'=node
+     AND NOT EXISTS(SELECT FROM trip_failure f WHERE f.tenant_id=p.tenant_id AND f.trip_id=p.trip_id AND f.blocked_from=previous AND f.blocked_to=node)
      AND NOT EXISTS(SELECT FROM jsonb_array_elements(p.data->'closed') c WHERE c->>0=previous AND c->>1=node);
      distance:=distance+(road->>'meters')::int;
      duration:=duration+(road->>'seconds')::int;
