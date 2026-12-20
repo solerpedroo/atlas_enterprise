@@ -142,3 +142,14 @@ Ver [horários](../adr/055-trip-schedule.md) e [custódia](../adr/056-trip-failu
 Em `GET /api/v1/transport/incidents/{id}/rescue?siteId=…`, use o identificador do relato de pane para consultar as decisões mais recentes primeiro. O campo ownReview identifica o autor da revisão consultada. A lista vazia equivale a revisão zero.
 
 O `POST /api/v1/transport/incidents/{id}/rescue` requer X-Tenant-ID e Idempotency-Key. Envie siteId, revision atual, decision, vehicleId, driverId, startsAt, endsAt e reason. Os instantes são ISO com fuso, com precisão de até microssegundos. Use PROPOSE para propor. Outra pessoa autorizada envia APPROVE ou REJECT com os mesmos recursos e intervalo, a nova revisão e sua justificativa. Um conflito de agenda impede aprovação. Apenas APPROVE reserva o intervalo. A revisão, a pane e a custódia têm históricos distintos. Consulte a [ADR 057](../adr/057-rescue-assignment.md).
+
+### Deslocamento e custódia do socorro
+
+Use X-Tenant-ID e, nos comandos, Idempotency-Key UUID. A chave identifica a requisição inteira. Reenvie o mesmo corpo para recuperar o recibo. Uma chave nova para uma etapa já concluída provoca conflito.
+
+- `GET /api/v1/driver/rescues?page=0` lista até 20 missões próprias, com paginação a partir de zero. O motorista original recebe os pontos admissíveis antes da escolha. Após a chegada, custody contém o total de volumes, posições em milímetros e horários da conferência e do aceite.
+- `GET /api/v1/transport/incidents/{id}/mission?siteId=…` consulta a missão por ocorrência na base autorizada.
+- `POST /api/v1/driver/rescues/{reviewId}/steps` recebe action, point e reason. O motorista original informa LOCATE. O substituto usa DEPART e ARRIVE com o mesmo ponto. O banco registra os horários.
+- `POST /api/v1/driver/rescues/{reviewId}/handover` recebe action, labels e reason. O titular envia OFFER e o substituto envia ACCEPT com as etiquetas físicas completas da doca. Cada lista admite de 1 a 200 códigos únicos no formato ATLAS-HU-uuid-Vn. A ordem de leitura pode diferir entre motoristas.
+
+Use o reviewId da reserva aprovada nos dois comandos e informe um motivo não vazio de até 200 caracteres. Códigos repetidos ou malformados retornam 400. A troca de papéis retorna 403. Uma missão fora do escopo do motorista retorna 404. Ação fora de ordem, divergência de manifesto ou chegada antecipada retornam 409. Consulte as ADRs [058](../adr/058-rescue-travel.md) e [059](../adr/059-rescue-handover.md).
