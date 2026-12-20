@@ -17,6 +17,7 @@ from .cargo_events import CargoRequest, arrange
 from .jobs import Request, compute
 from .material_events import MaterialRequest, plan
 from .picking_events import PickRequest, route
+from .quay_events import QuayRequest, arrange_quay
 from .route_events import RouteRequest, itinerary
 from .schedule_events import ScheduleRequest, program
 
@@ -31,6 +32,7 @@ def persist(
     | ScheduleRequest
     | PickRequest
     | CargoRequest
+    | QuayRequest
     | RouteRequest,
 ) -> bytes:
     with db.transaction():
@@ -41,7 +43,9 @@ def persist(
         if existing:
             return str(existing[0]).encode()
         result = (
-            itinerary(request)
+            arrange_quay(request)
+            if isinstance(request, QuayRequest)
+            else itinerary(request)
             if isinstance(request, RouteRequest)
             else arrange(request)
             if isinstance(request, CargoRequest)
@@ -113,6 +117,7 @@ def consume(stop: threading.Event) -> None:
                             | ScheduleRequest
                             | PickRequest
                             | CargoRequest
+                            | QuayRequest
                             | RouteRequest
                         )
                         raw = json.loads(body)
@@ -141,6 +146,10 @@ def consume(stop: threading.Event) -> None:
                             and raw.get("type") == "RouteRequested"
                         ):
                             request = RouteRequest.model_validate_json(body)
+                        elif (
+                            isinstance(raw, dict) and raw.get("type") == "QuayRequested"
+                        ):
+                            request = QuayRequest.model_validate_json(body)
                         elif len(body) <= 16384:
                             request = Request.model_validate_json(body)
                         else:
@@ -162,6 +171,8 @@ def consume(stop: threading.Event) -> None:
                         if isinstance(request, CargoRequest)
                         else "atlas.route.result"
                         if isinstance(request, RouteRequest)
+                        else "atlas.quay.result"
+                        if isinstance(request, QuayRequest)
                         else "atlas.result",
                         body=response,
                         mandatory=True,
