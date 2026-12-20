@@ -41,13 +41,14 @@ class RecoveryExecution {
     DEPART,
     ARRIVE,
     SERVICE,
+    REFUSED,
     DELIVER,
     COMPLETE
   }
 
   record RecoveryAction(
       @NotNull UUID planId,
-      @NotNull @Min(0) @Max(193) Integer version,
+      @NotNull @Min(0) @Max(449) Integer version,
       @NotNull Step action,
       @Min(1) @Max(128) Integer seq,
       @NotBlank @Size(max = 200) String reason,
@@ -80,6 +81,9 @@ class RecoveryExecution {
       int packages,
       int outstanding,
       Instant releasedAt,
+      Instant deadline,
+      boolean retryRequired,
+      List<PermitEntry> permits,
       List<RecoveryMilestone> history) {}
 
   record Progress(
@@ -90,7 +94,31 @@ class RecoveryExecution {
       Instant earliest,
       int packages,
       int outstanding,
-      Instant releasedAt) {}
+      Instant releasedAt,
+      Instant deadline,
+      boolean retryRequired) {}
+
+  enum PermitKind {
+    EXTEND,
+    RETRY
+  }
+
+  record PermitEntry(
+      int revision,
+      int executionVersion,
+      PermitKind kind,
+      Instant endsAt,
+      Instant recordedAt,
+      String reason) {}
+
+  record RecoveryPermit(
+      @NotNull UUID siteId,
+      @NotNull UUID planId,
+      @NotNull @Min(0) @Max(449) Integer version,
+      @NotNull @Min(0) @Max(255) Integer revision,
+      @NotNull PermitKind kind,
+      @NotNull Instant endsAt,
+      @NotBlank @Size(max = 200) String reason) {}
 
   record Assignment(UUID tripId, UUID siteId, UUID planId) {}
 
@@ -132,8 +160,9 @@ class RecoveryExecution {
         db.sql(
                 """
  select n.plan_id,n.version,n.next_action,n.seq,n.earliest,n.packages,
- (select count(*)::int from recovery_parcel p where p.tenant_id=n.tenant_id and p.review_id=n.review_id and p.receipt is null) outstanding, x.released_at
+ (select count(*)::int from recovery_parcel p where p.tenant_id=n.tenant_id and p.review_id=n.review_id and p.receipt is null) outstanding, x.released_at, i.ends_at deadline, n.retry_required
  from recovery_next n join rescue_review a on a.tenant_id=n.tenant_id and a.id=n.review_id
+ join rescue_interval i on i.tenant_id=a.tenant_id and i.id=a.id
  left join rescue_release x on x.tenant_id=n.tenant_id and x.review_id=n.review_id
  where n.tenant_id=? and n.review_id=? and a.site_id=?
  """)
@@ -145,7 +174,7 @@ class RecoveryExecution {
         db.sql(
                 """
  select id,version,action,seq,occurred_at,cardinality(labels) packages,proof,reason
- from recovery_execution where tenant_id=? and plan_id=? order by version desc limit 194
+ from recovery_execution where tenant_id=? and plan_id=? order by version desc limit 450
  """)
             .params(tenant, next.planId)
             .query(RecoveryMilestone.class)
@@ -159,6 +188,16 @@ class RecoveryExecution {
         next.packages,
         next.outstanding,
         next.releasedAt,
+        next.deadline,
+        next.retryRequired,
+        db.sql(
+                """
+ select revision,execution_version,kind,ends_at,recorded_at,reason from recovery_permit
+ where tenant_id=? and plan_id=? order by revision desc limit 256
+ """)
+            .params(tenant, next.planId)
+            .query(PermitEntry.class)
+            .list(),
         events);
   }
 
@@ -271,6 +310,90 @@ class RecoveryExecution {
                   receipt.occurredAt,
                   "packages",
                   c.labels.size()));
+        });
+  }
+
+  @PostMapping("/transport/rescues/{id}/permits")
+  @Transactional(timeout = 12)
+  Journal.Receipt authorizeRecovery(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @PathVariable UUID id,
+      @Valid @RequestBody RecoveryPermit c) {
+    var actor = transport.require(jwt, tenant, c.siteId, true);
+    if (!Fleet.validTime(c.endsAt)) throw new ResponseStatusException(BAD_REQUEST);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "RecoveryAuthorized",
+        c.reason,
+        List.of(id, c),
+        () -> {
+          var trip =
+              db.sql(
+                      """
+ select t.id from rescue_mission m join transport_trip t on t.tenant_id=m.tenant_id and t.id=m.trip_id
+ where m.tenant_id=? and m.review_id=? and m.site_id=? for update of t
+ """)
+                  .params(tenant, id, c.siteId)
+                  .query(UUID.class)
+                  .optional()
+                  .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+          var receipt =
+              db.sql(
+                      """
+ insert into recovery_permit(tenant_id,plan_id,review_id,actor,revision,execution_version,kind,ends_at,reason)
+ values(?,?,?,?,?,?,?,?,?) returning id,recorded_at occurred_at
+ """)
+                  .params(
+                      tenant,
+                      c.planId,
+                      id,
+                      actor,
+                      c.revision + 1,
+                      c.version,
+                      c.kind.name(),
+                      c.endsAt.atOffset(java.time.ZoneOffset.UTC),
+                      c.reason.trim())
+                  .query(Receipt.class)
+                  .single();
+          db.sql(
+                  """
+ insert into domain_outbox(tenant_id,aggregate_id,aggregate_version,event_type,correlation_id,causation_id,payload)
+ values(?,?,1,'RecoveryAuthorized',current_setting('atlas.correlation_id')::uuid,?,
+ jsonb_build_object('siteId',?::uuid,'tripId',?::uuid,'reviewId',?::uuid,'planId',?::uuid,'revision',?::int,'kind',?::text))
+ """)
+              .params(
+                  tenant,
+                  receipt.id,
+                  key,
+                  c.siteId,
+                  trip,
+                  id,
+                  c.planId,
+                  c.revision + 1,
+                  c.kind.name())
+              .update();
+          return new Journal.Change(
+              receipt.id,
+              null,
+              Map.of(
+                  "tripId",
+                  trip,
+                  "reviewId",
+                  id,
+                  "planId",
+                  c.planId,
+                  "revision",
+                  c.revision + 1,
+                  "version",
+                  c.version,
+                  "kind",
+                  c.kind,
+                  "endsAt",
+                  c.endsAt));
         });
   }
 
