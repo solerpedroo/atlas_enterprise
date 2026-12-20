@@ -112,7 +112,7 @@ async function authorize(
   );
   expect((await admin.post(url, body)).status()).toBe(409);
   const after = await progress();
-  expect(after.deadline).toBe(body.endsAt);
+  expect(Date.parse(after.deadline)).toBe(Date.parse(body.endsAt));
   expect(after.permits[0]).toMatchObject({
     kind,
     reason,
