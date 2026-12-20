@@ -4,7 +4,6 @@ import static org.springframework.http.HttpStatus.*;
 
 import com.atlas.audit.Journal;
 import com.atlas.identity.Access;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -25,14 +24,21 @@ class RescueTravel {
   private final Access access;
   private final TransportAccess transport;
   private final ObjectMapper json;
+  private final FieldReturn returns;
 
   RescueTravel(
-      JdbcClient db, Journal journal, Access access, TransportAccess transport, ObjectMapper json) {
+      JdbcClient db,
+      Journal journal,
+      Access access,
+      TransportAccess transport,
+      ObjectMapper json,
+      FieldReturn returns) {
     this.db = db;
     this.journal = journal;
     this.access = access;
     this.transport = transport;
     this.json = json;
+    this.returns = returns;
   }
 
   enum TravelAction {
@@ -62,7 +68,8 @@ class RescueTravel {
       Instant departedAt,
       Instant arrivedAt,
       List<String> checkpoints,
-      TransferStatus custody) {}
+      TransferStatus custody,
+      FieldReturn.FieldReturnStatus fieldReturn) {}
 
   record Stowage(
       int positionNo,
@@ -151,7 +158,7 @@ class RescueTravel {
     return UUID.fromString(jwt.getSubject());
   }
 
-  private RescueMission detail(UUID tenant, Assignment m) {
+  private RescueMission detail(UUID tenant, Assignment m, boolean desk) {
     var checkpoints =
         m.original && m.point == null
             ? db.sql(
@@ -178,7 +185,8 @@ class RescueTravel {
         m.departedAt,
         m.arrivedAt,
         checkpoints,
-        m.arrivedAt == null ? null : custody(tenant, m.reviewId));
+        m.arrivedAt == null ? null : custody(tenant, m.reviewId),
+        m.arrivedAt != null && (desk || m.original) ? returns.status(tenant, m.reviewId) : null);
   }
 
   @GetMapping("/driver/rescues")
@@ -197,7 +205,7 @@ class RescueTravel {
         .query(Assignment.class)
         .list()
         .stream()
-        .map(m -> detail(tenant, m))
+        .map(m -> detail(tenant, m, false))
         .toList();
   }
 
@@ -217,29 +225,7 @@ class RescueTravel {
             .query(Assignment.class)
             .optional()
             .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
-    return detail(tenant, row);
-  }
-
-  private RouteValidation.RoadPath path(UUID tenant, Assignment m, String point) {
-    var snapshot =
-        db.sql(
-                """
-      select q.payload->>'snapshot' from rescue_mission m join route_run r on r.tenant_id=m.tenant_id and r.id=m.run_id
-      join domain_outbox q on q.tenant_id=r.tenant_id and q.event_id=r.request_event
-      where m.tenant_id=? and m.review_id=? and q.aggregate_id=r.id
-      and r.input_hash=encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
-      """)
-            .params(tenant, m.reviewId)
-            .query(String.class)
-            .optional()
-            .orElseThrow(() -> new ResponseStatusException(CONFLICT));
-    try {
-      return RescuePath.access(
-              json.readValue(snapshot, RouteValidation.RouteInput.class), m.base, point)
-          .orElseThrow(() -> new ResponseStatusException(CONFLICT));
-    } catch (JsonProcessingException | IllegalArgumentException ex) {
-      throw new ResponseStatusException(CONFLICT);
-    }
+    return detail(tenant, row, true);
   }
 
   @PostMapping("/driver/rescues/{id}/steps")
@@ -269,7 +255,7 @@ class RescueTravel {
             throw new ResponseStatusException(FORBIDDEN);
           if (c.action != TravelAction.LOCATE && !c.point.equals(m.point))
             throw new ResponseStatusException(CONFLICT);
-          var route = path(tenant, m, c.point);
+          var route = FieldReturn.path(db, json, tenant, m.reviewId, m.base, c.point);
           var step =
               db.sql(
                       """
