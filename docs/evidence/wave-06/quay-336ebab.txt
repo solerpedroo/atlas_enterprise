@@ -1,0 +1,161 @@
+quay-336ebab · extratos sanitizados
+
+pg_dump -Fc, pg_restore --list, timeout 360 scripts/check-migration-dump V54
+a13d988b480ef3a96c01163166848b496f29f92c8bbbae023cf04b52dfa6ec6e  backup privado
+flyway|54
+positions|1600
+movements|4382|6fd51d36804f9b38394f898d40a653bec11aab5db2935efdaf426e72126f56e0
+orders|233|f6769f1a180c737e0309d8975ae3d6dcc464530826a5bd9cfecbef03f57794da
+jobs|147|091c0092861e232d556ed50caee8a0cb02da5370b0c39796ae6f9a039aab30f2
+Conferência do banco operacional em 6 s
+exit 0
+
+timeout 160 scripts/maven spotless:apply package e timeout 315 scripts/test-ledger antes da revisão administrativa
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+uv run --frozen ruff check, mypy, python -m pytest -q e scripts/compose build engine antes da correção do objetivo
+All checks passed!
+Success: no issues found in 31 source files
+94 passed in 7.75s
+exit 0
+
+scripts/maven spotless:apply package, scripts/compose build core, scripts/stop-stack, make up contracts test-contract e scripts/integration
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+../../.local/core.json: OK
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ assets | slots | containers | calls
+     14 |   168 |          5 |     1
+ quay_runs | feasible | bookings | lifts
+         0 |        0 |        0 |     0
+exit 0
+
+npm run lint, npm test, npm run build, scripts/compose build web, scripts/stop-stack, make up doctor smoke test-contract test-traceability
+All matched files use Prettier code style!
+      Tests  34 passed (34)
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.1s)
+  1 passed (3.7s)
+../../.local/core.json: OK
+exit 0
+
+reexecução da entrada rejeitada, ruff, mypy, pytest, pacote do Core, build de Core e engine, parada, make up contracts test-contract e scripts/integration ainda com mensagem pendente
+ALG-07 7e1d69a6b817a91bf4a9712c1cb4b7ed59a54ddea7dd48aa95096bfe075b6f72 OPTIMAL waitingS=0 movements=1 makespanS=60 60.0
+All checks passed!
+Success: no issues found in 31 source files
+95 passed in 7.50s
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+../../.local/core.json: OK
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      2 |         2 |        2
+ QuayRequested            |      8 |         8 |        7
+exit 3
+
+timeout 210 make up
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+exit 0
+
+timeout 52 scripts/replay-quay para o evento pendente e timeout 145 scripts/integration
+ALG-07 3b400b21-f558-484d-8d47-92e57fa024c9 7e1d69a6b817a91bf4a9712c1cb4b7ed59a54ddea7dd48aa95096bfe075b6f72 reenvio confirmado
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      2 |         2 |        2
+ QuayRequested            |      8 |         8 |        8
+ assets | slots | containers | calls
+     16 |   168 |         13 |     9
+ quay_runs | feasible | bookings | lifts
+         8 |        6 |        2 |     2
+exit 0
+
+timeout 40 scripts/replay-quay para o mesmo evento. Esperada recusa com 1
+ALG-07 reenvio repetido com saída 1
+exit 0
+
+timeout 165 scripts/browser -g PRT-04, timeout 135 scripts/integration
+ALG-07 CAIS-80C5A8F9 9e3b68ceb60df403b16e394bbd213d85d2b199096709d5ec15111818b44ec486 aprovação 200/409, navio ocupado inviável, autoaprovação 403, CP-SAT 2 movimentos, espera 11 s, fim 71 s.
+  ✓  1 e2e/quay.spec.ts:12:1 › PRT-04 ALG-07 | agendamento real, concorrência e bloqueio de navio (7.1s)
+  1 passed (7.8s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      4 |         4 |        4
+ QuayRequested            |     13 |        13 |       13
+ assets | slots | containers | calls
+     17 |   168 |         17 |    13
+ quay_runs | feasible | bookings | lifts
+        13 |       10 |        5 |     5
+exit 0
