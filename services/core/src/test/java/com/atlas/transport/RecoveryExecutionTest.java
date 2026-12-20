@@ -34,6 +34,14 @@ class RecoveryExecutionTest {
   }
 
   @Test
+  void refusalNeedsStopAndCannotCarryReceiptOrLabels() {
+    check(Step.REFUSED, 2, null);
+    assertThrows(ResponseStatusException.class, () -> check(Step.REFUSED, null, null));
+    assertThrows(ResponseStatusException.class, () -> check(Step.REFUSED, 2, "POD-TEST"));
+    assertThrows(ResponseStatusException.class, () -> check(Step.REFUSED, 2, null, LABEL));
+  }
+
+  @Test
   void deliveryRequiresUniqueLabelsAndReceipt() {
     assertThrows(ResponseStatusException.class, () -> check(Step.DELIVER, 2, null, LABEL));
     assertThrows(ResponseStatusException.class, () -> check(Step.DELIVER, 2, "POD-TEST"));
