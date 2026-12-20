@@ -1,0 +1,169 @@
+kit-restart-0234d5d · clone isolado · extratos sanitizados
+clone ccb2e2c com scripts/restart-test 0234d5d, timeout 240 make up, timeout 430 make test-resilience, timeout 150 scripts/stop-stack
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (3.4s)
+TMS-01 dfe088c0-cc10-4494-8c1a-c7fb2560ec34 38259766-280f-4048-86d4-7cc6d1cd6af7 turno 200/409, pausa, ausência, cancelamento, manutenção, intervalo contínuo e limites, 8,1 m³, permissão 403, isolamento 404.
+  ✓  2 e2e/fleet.spec.ts:9:1 › TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente (7.0s)
+  ✓  3 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.1s)
+  ✓  4 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (5.7s)
+  ✓  5 e2e/purchases.spec.ts:13:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.5s)
+WMS-02 2ae290fa-27a0-4f16-8ed7-b668b3fede05 4e6240e6-afdf-4bce-86fd-3ebc70d08b74 aeeadc8f-a0ed-4faa-aad1-4ba9e668686f 24 bloqueados, inspeção, consumo 12, reserva 2, alocações 6+4+2. Destino refrigerado excluído, repetição 200/200, versão antiga 409 e saldo final 12.
+  ✓  6 e2e/putaway.spec.ts:9:1 › WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idempotente (2.6s)
+  ✓  7 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.5s)
+  7 passed (25.6s)
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/files.spec.ts:73:1 › restart | arquivo preserva conteúdo e checksum (1.2s)
+TMS-01 reinício preservou cadastros, versões e quatro intervalos.
+  ✓  2 e2e/fleet.spec.ts:284:1 › restart | persistência de frota, turnos e manutenção (921ms)
+  ✓  3 e2e/foundation.spec.ts:78:1 › restart | resultado permanece após reinício (443ms)
+  ✓  4 e2e/purchases.spec.ts:196:1 › restart | custos, situação e movimentos de compra persistem (409ms)
+  ✓  5 e2e/putaway.spec.ts:258:1 › restart | planta, fila e saldos dos lotes endereçados (435ms)
+  5 passed (3.9s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+DO
+ positions | physical | reserved | blocked
+        83 |        0 |        0 |       0
+DO
+        event_type        | events | published | received
+ BomPublished             |     12 |        12 |       12
+ CapacityChanged          |      1 |         1 |        1
+ CargoRequested           |      3 |         3 |        3
+ DemandRevised            |     12 |        12 |       12
+ DockPackageChecked       |      2 |         2 |        2
+ DockSlotCancelled        |      1 |         1 |        1
+ DockSlotOpened           |      4 |         4 |        4
+ DockVisitBooked          |      2 |         2 |        2
+ DockVisitInvalidated     |      2 |         2 |        2
+ FleetIntervalBooked      |     13 |        13 |       13
+ FleetIntervalCancelled   |      3 |         3 |        3
+ FleetRegistered          |      9 |         9 |        9
+ GoodsReceived            |     71 |        71 |       71
+ JobFailed                |      2 |         2 |        2
+ MachineCreated           |     14 |        14 |       14
+ MachineStopped           |      8 |         8 |        8
+ MaterialNeedReleased     |      9 |         9 |        9
+ MaterialRequested        |     14 |        14 |       14
+ OperationFinished        |      4 |         4 |        4
+ OperationPaused          |      4 |         4 |        4
+ OperationResumed         |      4 |         4 |        4
+ OperationStarted         |      4 |         4 |        4
+ OrderAllocationRequested |      1 |         1 |        1
+ OrderCancelled           |      5 |         5 |        5
+ OrderConfirmed           |     10 |        10 |       10
+ OrderCreated             |     10 |        10 |       10
+ PackageReopened          |      2 |         2 |        2
+ PackageSealed            |      3 |         3 |        3
+ PackageVoided            |      1 |         1 |        1
+ PickingRequested         |      7 |         7 |        7
+ PickStaged               |      4 |         4 |        4
+ PickWaveStarted          |      3 |         3 |        3
+ PlanComputed             |     31 |        31 |       31
+ ProductionApplied        |      3 |         3 |        3
+ ProductionApproved       |      4 |         4 |        4
+ ProductionCompleted      |      3 |         3 |        3
+ PurchaseApproved         |     14 |        14 |       14
+ PurchaseCancelled        |      3 |         3 |        3
+ PurchaseOrdered          |     11 |        11 |       11
+ PurchaseReceived         |      8 |         8 |        8
+ PurchaseRequested        |     20 |        20 |       20
+ PurchaseReturned         |      4 |         4 |        4
+ PutawayDecided           |     18 |        18 |       18
+ QualityFailed            |      2 |         2 |        2
+ QualityPassed            |      1 |         1 |        1
+ QualityScrapped          |      1 |         1 |        1
+ ReinspectionFailed       |      1 |         1 |        1
+ ReinspectionPassed       |      1 |         1 |        1
+ ReworkFinished           |      2 |         2 |        2
+ ReworkStarted            |      2 |         2 |        2
+ ScheduleRequested        |      9 |         9 |        9
+ ShortPickReported        |      2 |         2 |        2
+ StockMoved               |     61 |        61 |       61
+ StockReleased            |     45 |        45 |       45
+ StockReserved            |     49 |        49 |       49
+ SupplierDelayed          |      1 |         1 |        1
+ TransportLoadCancelled   |      1 |         1 |        1
+ TransportLoadDrafted     |      2 |         2 |        2
+ TransportLoadInvalidated |      1 |         1 |        1
+ WarehouseLayoutChanged   |     67 |        67 |       67
+ WorkOrderCancelled       |      1 |         1 |        1
+ WorkOrderCreated         |      9 |         9 |        9
+ WorkOrderReleased        |      5 |         5 |        5
+ WorkOrderRescheduled     |      1 |         1 |        1
+        12 |        98 |     53000
+   state    | schedules | operations
+ INFEASIBLE |         2 |          0
+ SUCCEEDED  |         7 |         14
+               5 |    12 |       138
+ FAILED  |       2 |    2 |     2 |           8000 |            20000
+ PASSED  |       1 |   20 |     0 |          40000 |            10000
+DO
+ bins | occupied | mass_g | volume_mm3
+  227 |       37 | 171740 | 1314875000
+DO
+ action | decisions | units
+ ACCEPT |         9 |    36
+ REJECT |         6 |    24
+ RESET  |         3 |     0
+DO
+   state   | runs | tasks | registration_mm | proposed_mm
+ PARTIAL   |    1 |     4 |               0 |           0
+ SUCCEEDED |    6 |    18 |           76400 |       66400
+DO
+   state   | tasks | transfers | units
+ CANCELLED |     6 |         4 |    20
+   state    | shortages | missing
+ RECONCILED |         1 |       1
+ STALE      |         1 |       1
+DO
+  state   | packages | gross_g
+ REOPENED |        2 |    1920
+ VOID     |        1 |    1260
+DO
+  state  | visits | packages | verified
+ INVALID |      2 |        2 |        2
+DO
+DO
+   state   | loads | units | claimed
+ CANCELLED |     1 |     1 |       0
+ INVALID   |     1 |     1 |       0
+DO
+   state   | cargo_runs
+ PARTIAL   |          2
+ SUCCEEDED |          1
+DO
+ state | route_runs
+DO
+ state | trips
+DO
+DO
+DO
+DO
+ failed | skipped | retained
+      0 |       0 |        0
+DO
+ action | milestones
+DO
+DO
+DO
+ decision | reviews
+DO
+ decision | rescue_reviews
+DO
+ action | relief_steps
+DO
+ action | custody_changes
+DO
+ decision | recovery_revisions
+DO
+ action | recovery_actions
+DO
+DO
+ action | original_returns
+DO
+              0 |         0 |         0
+DO
+DO
+DO
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
