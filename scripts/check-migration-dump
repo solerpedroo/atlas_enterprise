@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Check an Atlas Core lab dump in a new, disconnected database. Retain its stopped volume.
+set -euo pipefail
+umask 077
+if [[ $# != 3 || ! $1 =~ ^\.local/[A-Za-z0-9_-]+\.dump$ || ! $2 =~ ^[0-9a-f]{64}$ || ! $3 =~ ^[1-9][0-9]{0,4}$ ]]; then
+  echo "Uso: scripts/check-migration-dump .local/arquivo.dump sha256 versao_flyway" >&2
+  exit 2
+fi
+dump=$1
+[[ -f $dump && -O $dump && ! -L $dump && -s $dump ]] || exit 2
+if [[ $(sha256sum "$dump" | cut -d' ' -f1) != "$2" ]]; then
+  echo "Checksum divergente. Restauração não iniciada." >&2
+  exit 3
+fi
+runtime=podman
+if command -v docker >/dev/null; then runtime=docker; fi
+image=$(awk '/^  db:$/ {db=1;next} db && /^    image: / {print $2;exit}' compose.yaml)
+[[ $image =~ ^docker.io/postgis/postgis@sha256:[0-9a-f]{64}$ ]] || exit 2
+name=atlas_restore_$(python3 -c 'import secrets; print(secrets.token_hex(10))')
+started=$SECONDS
+# No host mounts, exposed ports or credentials from the source stack.
+POSTGRES_PASSWORD=$(python3 -c 'import secrets;print(secrets.token_hex(32))')
+export POSTGRES_PASSWORD
+timeout 60 "$runtime" run --pull=never --name "$name" -d --network=none --memory=1g --cpus=2 \
+  --volume "${name}_database:/var/lib/postgresql/data" --env POSTGRES_PASSWORD \
+  "$image" postgres -c listen_addresses= >/dev/null
+unset POSTGRES_PASSWORD
+stop_restore_database() {
+  timeout 65 "$runtime" stop -t 45 "$name" >/dev/null
+}
+trap stop_restore_database EXIT
+echo "Laboratório isolado $name"
+db_exec() { timeout 100 "$runtime" exec -i "$name" "$@"; }
+# The entrypoint's temporary server also accepts local sockets. Wait for PID 1.
+for _ in {1..60}; do
+  if db_exec sh -ec 'test "$(cat /proc/1/comm)" = postgres && pg_isready -q -U postgres'; then break; fi
+  sleep 1
+done
+db_exec sh -ec 'test "$(cat /proc/1/comm)" = postgres && pg_isready -q -U postgres'
+db_exec psql -Xq -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+CREATE ROLE migrator NOLOGIN;
+CREATE ROLE atlas_app NOLOGIN;
+CREATE ROLE engine NOLOGIN;
+CREATE ROLE keycloak NOLOGIN;
+CREATE DATABASE atlas TEMPLATE template0;
+SQL
+db_exec pg_restore --exit-on-error --single-transaction -U postgres -d atlas <"$dump"
+db_exec psql -XqAt -U postgres -d atlas -v ON_ERROR_STOP=1 -v expected="$3" <<'SQL'
+BEGIN READ ONLY;
+SET LOCAL search_path=operations,public;
+SET LOCAL statement_timeout='45s';
+SET LOCAL TIME ZONE 'UTC';
+SELECT set_config('atlas.expected_version', :'expected', true) AS expected_version \gset
+DO $$
+BEGIN
+ IF (SELECT version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1) IS DISTINCT FROM current_setting('atlas.expected_version') OR EXISTS(SELECT FROM flyway_schema_history WHERE NOT success)
+ OR EXISTS(SELECT FROM reconciliation WHERE physical_gap<>0 OR reserved_gap<>0 OR blocked_gap<>0)
+ OR has_table_privilege('atlas_app','operations.stock_movement','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM job j WHERE state='SUCCEEDED' AND total_g IS DISTINCT FROM (SELECT sum(x) FROM unnest(j.masses) x))
+ THEN RAISE EXCEPTION 'migration, ledger, permissions or job mismatch'; END IF;
+END $$;
+SELECT 'flyway|' || version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1;
+SELECT 'positions|' || count(*) FROM reconciliation;
+SELECT 'movements',count(*),encode(sha256(convert_to(coalesce(string_agg(to_jsonb(m)::text,E'\n' ORDER BY tenant_id,id),''),'UTF8')),'hex') FROM stock_movement m;
+SELECT 'orders',count(*),encode(sha256(convert_to(coalesce(string_agg(to_jsonb(o)::text,E'\n' ORDER BY tenant_id,id),''),'UTF8')),'hex') FROM sales_order o;
+SELECT 'jobs',count(*),encode(sha256(convert_to(coalesce(string_agg(to_jsonb(j)::text,E'\n' ORDER BY tenant_id,id),''),'UTF8')),'hex') FROM job j;
+COMMIT;
+SQL
+stop_restore_database
+trap - EXIT
+[[ $("$runtime" inspect --format '{{.State.ExitCode}}' "$name") == 0 ]]
+echo "Conferência do banco operacional em $((SECONDS-started)) s"
