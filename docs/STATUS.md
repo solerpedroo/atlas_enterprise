@@ -110,6 +110,6 @@ A V50 inclui [reparo no encontro e retorno do veículo original](adr/063-field-r
 
 ### Próxima implementação
 
-Conferir .local/execute49.exit, .local/execute50.exit e .local/full50.exit e seus logs. Os serviços correspondem a ATLAS_RECOVERY_EXECUTION_GATE=1 em 12d7257, ATLAS_FIELD_RETURN_GATE=1 em 23af30c e timeout 1500 make verify na lite em ded9cfd. Não atribuir resultado até o término. Preservar os dumps locais, as bases e os clones de teste.
+Na retomada em e16f15f terminaram com 0 a [liberação da equipe substituta](evidence/wave-05/kit-release-12d7257.txt), o [reparo em campo](evidence/wave-05/kit-field-23af30c.txt) e a [regressão da V50](evidence/wave-05/verify-ded9cfd.txt). A lite está na V50 com 1.396 posições reconciliadas. O [ensaio de restauração](evidence/wave-05/restore-298712b.txt) cobre apenas o banco do Core. [Instruções operacionais](runbooks/check-migration-dump.md).
 
 Retomar na main com git status -sb, make doctor smoke test-traceability, scripts/integration e python3 -B scripts/check_traceability.py --history. Conferir Flyway até a V50. Reproduzir os circuitos de transporte em clones distintos seguindo a [conferência do G5](evidence/wave-05/g5.md). Permanecem TMS-07, inclusive indisponibilidade pré-despacho do S03, reatribuição por atraso e interdição, tratamento de janela vencida ou entrega frustrada no socorro e validação conjunta. Não avançar para G6 antes do aceite.
