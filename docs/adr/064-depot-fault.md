@@ -17,3 +17,7 @@ O operador calcula outra rota com a visita original, cria a carga no substituto 
 ## Limites
 
 O fluxo cobre os volumes originais ainda lacrados. Se o armazém reabrir volumes, a conferência manual da divergência continua necessária e a pendência antiga permanece visível. O laboratório não considera um veículo em trânsito como se estivesse na base. S03 como cenário de simulação comparável permanece na Onda 8. Atraso e interdição de via exigem tratamento próprio.
+
+## Outra pane antes da saída
+
+Se uma viagem substituta também sofrer uma pane na base, o cancelamento transfere a pendência de reatribuição para a nova ocorrência. A fila encontra essa sucessora pela chave única da viagem afetada em depot_impact. A linha anterior continua mostrando a viagem cancelada e indica o novo identificador. Depois da aprovação do reparo anterior, fica no histórico. Caso o primeiro veículo ainda esteja bloqueado, a linha permanece aberta para sua ordem de serviço. A nova pane tem revisão de reparo própria. Cancelamento comum sem nova pane continua exigindo uma proposta para a ocorrência original. Assim cada manifesto exige uma única nova proposta por vez.
