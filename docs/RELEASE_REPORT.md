@@ -35,10 +35,18 @@ Não há medição independente da versão exata do modelo, custos, tokens, tota
 | 05e27a3 | [Regressão após despacho](evidence/wave-05/kit-driver-05e27a3.txt) | O motorista não pôde partir com o veículo bloqueado. A revisão de reparo exigiu outra pessoa. A reincidência voltou a impedir o uso. |
 | b6a5dc4 | [Disputa pela carga](evidence/wave-05/lock-b6a5dc4.txt) | Durante o bloqueio da carga outra transação recebeu 55P03. A repetição após liberação cancelou os vínculos no interior da transação de teste. O rollback preservou o estado de entrada. |
 
+## Regressão e cobertura
+
+A [primeira execução de make verify](evidence/wave-05/verify-05e27a3.txt) e a [segunda execução](evidence/wave-05/verify-586100b.txt) retornaram 0. A segunda usou a aplicação de 586100b e executou 50 testes unitários do Core, oito integrações com PostGIS, 82 testes do motor, 34 da interface e 41 testes Playwright. O [cenário de panes sucessivas](evidence/wave-05/kit-successor-586100b.txt) confirmou, após reinício, a [referência à ocorrência seguinte](evidence/wave-05/successor-586100b.png), o saldo preservado e uma única reatribuição pendente. A [checagem da lite](evidence/wave-05/final-78a1305.txt) confirmou seis serviços saudáveis e 1.534 posições sem diferença física, reservada ou bloqueada.
+
+O [ensaio com JaCoCo no Core](evidence/wave-05/kit-coverage-ba4d7bb.txt) e a [extensão dos casos negativos](evidence/wave-05/kit-limits-901440c.txt) medem o processo atendendo a API. A classe DepotFaults atingiu 56/56 linhas e 7/8 ramos. Em transport, os resultados acumulados deste circuito foram 1.538/2.558 linhas e 499/1.231 ramos. As medições são parciais. Não há comprovação de cobertura integral do domínio. A segunda medição reutilizou o clone com as duas panes. A execução inicial do clone antecedeu os novos casos de limites.
+
 ## Segurança e integridade
 
 A [decisão de bloqueio](adr/064-depot-fault.md) separa confirmação na base, cancelamento, nova atribuição e reparo. As recusas exercitadas incluem tenant alheio, papel de motorista, versão obsoleta, tentativa de despacho, autoaprovação e troca da evidência de reparo. O [backup pré-migração](evidence/wave-05/restore-v50-05e27a3.txt) foi restaurado em uma instância isolada. Permanecem pendentes a restauração conjunta com identidade e arquivos, a validação de recuperação completa e a revisão independente de segurança.
 
 ## Reprodução e limites
+
+O lançador de make demo foi alterado durante a primeira preparação e a execução terminou com código 2 após o ensaio. A correção passou pela [reabertura da base anterior](evidence/wave-05/kit-reopen-d2eb0d9.txt) e pela [repetição completa em um novo clone](evidence/wave-05/kit-guided-d2eb0d9.txt), ambas com código 0 e resposta HTTP 200. O laboratório de d2eb0d9 executou o circuito sintético e confirmou o histórico no navegador. A revisão de testes 901440c acrescentou os limites da paginação e da revisão. O código de aplicação e os contratos permanecem iguais aos de 586100b.
 
 Para executar cada variante sem misturar históricos, siga a [conferência de G5](evidence/wave-05/g5.md) e o [roteiro do laboratório](DEMO_SCRIPT.md). Para retomar a implementação, consulte o [estado atual](STATUS.md) e os [limites conhecidos](KNOWN_LIMITATIONS.md). A indisponibilidade da operação na base contribui para testar a regra de S03. O cenário de simulação exige relógio, comparação e isolamento da operação na Onda 8.
