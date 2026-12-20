@@ -25,7 +25,9 @@ async function incident(api: Api) {
     path + "?siteId=" + trip.siteId,
   );
   const report = rows.find(
-    (r) => r.tripId === trip.id && r.kind === "BREAKDOWN",
+    (r) =>
+      r.tripId === trip.id &&
+      r.kind === (process.env.ATLAS_DISRUPTION ?? "BREAKDOWN"),
   )!;
   expect(report.state).toBe("FAILED");
   return path + "/" + report.id + "/rescue";
@@ -242,7 +244,7 @@ if (
       "TMS-07 KIT-A equipe de socorro sem acesso à viagem original 404, custódia indevida 404, revisões restritas 403.",
     );
     console.log(
-      "TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, pane aberta, viagem FAILED v5 e dois volumes com os recursos originais.",
+      "TMS-07 KIT-A reserva VEH-02 e DRV-02 persistida, ocorrência aberta, viagem FAILED v5 e dois volumes com os recursos originais.",
     );
   });
 }
