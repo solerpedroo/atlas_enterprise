@@ -55,7 +55,7 @@ class RescueAssignments {
     return db.sql(
             """
     select t.id from driver_report r join transport_trip t on t.tenant_id=r.tenant_id and t.id=r.trip_id
-    where t.tenant_id=? and t.site_id=? and r.id=? and r.kind='BREAKDOWN'
+    where t.tenant_id=? and t.site_id=? and r.id=? and (r.kind='BREAKDOWN' or exists(select from rescue_cause c where c.tenant_id=r.tenant_id and c.report_id=r.id))
     """
                 + (lock ? " for update of t" : ""))
         .params(tenant, site, id)
