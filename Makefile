@@ -62,3 +62,7 @@ down:
 .PHONY: reset-demo
 reset-demo:
 	scripts/reset-demo
+
+.PHONY: demo
+demo:
+	scripts/demo
