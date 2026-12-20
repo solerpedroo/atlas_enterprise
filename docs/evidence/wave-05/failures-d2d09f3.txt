@@ -1,0 +1,20 @@
+19/12/2026 · pilha lite V46 · componentes de aplicação d2d09f3
+src/DriverRescue.tsx · npm run lint durante a V45
+[warn] src/DriverRescue.tsx
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+exit 1
+prettier --write src/DriverRescue.tsx, nova execução em travel-265f496.txt
+
+timeout 1350 make verify
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+82 passed in 5.26s
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+  ✘   2 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (14.0s)
+  ✘  25 e2e/orders.spec.ts:6:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (511ms)
+  ✘  36 e2e/scene.spec.ts:84:1 › TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda do contexto (10.5s)
+  3 failed
+  38 passed (11.4m)
+make: *** [Makefile:50: test-e2e] Error 1
+exit 2
+Repetições dirigidas em regressions-04a7f9d.txt.
