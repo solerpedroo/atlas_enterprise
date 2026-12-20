@@ -96,7 +96,7 @@ function RecordReturn({
           onChange={(e) => confirm(e.target.checked)}
         />
         {step === "DEPART"
-          ? "Conferi o reparo e a saída sem carga"
+          ? "Conferi a liberação e a saída sem carga"
           : step === "ARRIVE"
             ? "Estou na base com o veículo reparado"
             : "Conferi o veículo original e o motorista na base"}
@@ -145,9 +145,9 @@ export default function FieldReturn({
     >
       <h3>Volta à base · {s.vehicle}</h3>
       {s.repairedAt ? (
-        <p>Reparo aprovado em {time(s.repairedAt)}</p>
+        <p>Retorno autorizado em {time(s.repairedAt)}</p>
       ) : (
-        <p>Aguardando a aprovação do reparo no ponto de encontro.</p>
+        <p>Aguardando a autorização de retorno no ponto de encontro.</p>
       )}
       {s.route ? (
         <p>
@@ -164,7 +164,8 @@ export default function FieldReturn({
       {s.arrivedAt && <p>Chegada à base · {time(s.arrivedAt)}</p>}
       {s.receivedAt ? (
         <p role="status">
-          Equipe original recebida em {time(s.receivedAt)}. Pane encerrada.
+          Equipe original recebida em {time(s.receivedAt)}. Ocorrência
+          encerrada.
         </p>
       ) : (
         <p>A dupla permanece bloqueada até a conferência na base.</p>
