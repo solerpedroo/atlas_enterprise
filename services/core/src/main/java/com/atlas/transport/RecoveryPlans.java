@@ -164,7 +164,7 @@ class RecoveryPlans {
     var network =
         db.sql(
                 """
- select q.payload->>'snapshot' snapshot,st_x(s.coordinates) lon,st_y(s.coordinates) lat
+ select relief_graph(q.payload->>'snapshot',m.tenant_id,m.review_id) snapshot,st_x(s.coordinates) lon,st_y(s.coordinates) lat
  from rescue_mission m join route_run r on r.tenant_id=m.tenant_id and r.id=m.run_id
  join domain_outbox q on q.tenant_id=r.tenant_id and q.event_id=r.request_event and q.aggregate_id=r.id
  join site s on s.tenant_id=m.tenant_id and s.id=m.site_id and s.active
