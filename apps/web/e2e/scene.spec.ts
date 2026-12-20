@@ -130,13 +130,19 @@ test("TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda
   await expect(canvas).toBeVisible();
   await expect(detail).toContainText("PRO-01");
   await page.getByTitle("Vista superior").click();
-  const bounds = (await canvas.boundingBox())!;
-  const zoom = 0.91 * Math.min(bounds.width / 26, bounds.height / 18);
-  const pt = { x: bounds.width / 2 + 2 * zoom, y: bounds.height / 2 };
+  // The canvas can resize between mounting, camera setup and the first frame.
+  const tooltip = page.getByTestId("factory-canvas").getByRole("tooltip");
   await expect(async () => {
-    await canvas.click({ position: pt, timeout: 1500 });
-    await expect(detail).toContainText("MON-02", { timeout: 450 });
-  }).toPass({ timeout: 8500 });
+    await canvas.scrollIntoViewIfNeeded({ timeout: 1500 });
+    const bounds = (await canvas.boundingBox())!;
+    const zoom = 0.91 * Math.min(bounds.width / 26, bounds.height / 18);
+    const position = { x: bounds.width / 2 + 2 * zoom, y: bounds.height / 2 };
+    await page.mouse.move(0, 0);
+    await canvas.hover({ position, timeout: 1500 });
+    await expect(tooltip).toContainText("MON-02", { timeout: 900 });
+    await canvas.click({ position, timeout: 1500 });
+    await expect(detail).toContainText("MON-02", { timeout: 1500 });
+  }).toPass({ timeout: 12000 });
   await page.getByTitle("Vista isométrica inicial").click();
   await click("Registrar parada");
   const reason = "Vibração no eixo de montagem";
