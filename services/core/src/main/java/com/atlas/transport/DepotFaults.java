@@ -155,7 +155,8 @@ class DepotFaults {
       @PathVariable UUID id,
       @Valid @RequestBody RepairReview c) {
     var actor = access.require(jwt, tenant, c.siteId(), true);
-    if (c.revision() == Integer.MAX_VALUE) throw new ResponseStatusException(BAD_REQUEST);
+    if (!c.evidence().startsWith("OS-") || c.revision() == Integer.MAX_VALUE)
+      throw new ResponseStatusException(BAD_REQUEST);
     return journal.run(
         tenant,
         actor,
