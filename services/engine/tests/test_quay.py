@@ -153,3 +153,14 @@ def test_bounded_search_and_larger_schedule():
     assert expired.status in ("UNKNOWN", "FEASIBLE")
     assert expired.reason == "TIME_LIMIT"
     assert bool(expired.missing) == (expired.status == "UNKNOWN")
+
+
+def test_exact_units_with_multiple_resource_choices():
+    data = fixture(60)
+    data.horizon = data.calls[0].latestEnd = 300
+    data.berths.append(Berth(id="C", lengthMm=210000, unavailable=[]))
+    data.cranes[0].berths.append("C")
+    data.cranes.append(Crane(id="R", liftG=32000000, berths=["B", "C"], unavailable=[]))
+    solution = run(data)
+    assert solution.score.makespanS == solution.objectiveBound == 60
+    assert solution.score.waitingS == 0
