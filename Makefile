@@ -54,6 +54,7 @@ test-resilience:
 .PHONY: test-traceability
 test-traceability:
 	python3 -B scripts/test_traceability.py
+	python3 -B scripts/test_accept_g5.py
 	python3 -B scripts/check_traceability.py
 verify: test-traceability lint test-unit test-integration test-contract test-e2e
 down:
