@@ -1,0 +1,10 @@
+Restauro isolado do Core V52 antes da próxima migração
+pg_dump -Fc, pg_restore --list, scripts/check-migration-dump com checksum de origem
+sha256 498b2cd3d78bb0a35963fa1e1d4306151d1ecb7774a92d3ced5578823ee3ddc8
+flyway|52
+positions|1534
+movements|4203|3ed1142232dd8652ae0d21db81a8caf235a308f7cd53fc0fd6ff6a31cbd2376c
+orders|223|72f722bacd28de9152cdec7b82ee873e0aa202a7341cd080fd0d07d0cb7e9bef
+jobs|140|e8a6e615e6c664a699f5163dd88486a63204de22ebf6878a54722c244e94c10f
+Conferência do banco operacional em 7 s
+exit 0
