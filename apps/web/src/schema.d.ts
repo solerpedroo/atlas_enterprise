@@ -1092,6 +1092,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/quay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["quayHistory"];
+        put?: never;
+        post: operations["computeQuay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/quay/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveQuay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/port/terminals": {
         parameters: {
             query?: never;
@@ -4541,6 +4573,75 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        QuayAllocation: {
+            /** Format: uuid */
+            berth?: string;
+            /** Format: uuid */
+            call?: string;
+            /** Format: uuid */
+            crane?: string;
+            /** Format: int32 */
+            end?: number;
+            /** Format: int32 */
+            start?: number;
+        };
+        QuayApproval: {
+            reason: string;
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        QuayPlan: {
+            algorithmId?: string;
+            allocations?: components["schemas"]["QuayAllocation"][];
+            baseline?: components["schemas"]["QuayAllocation"][];
+            baselineScore?: components["schemas"]["QuayScore"];
+            /** Format: int64 */
+            durationMs?: number;
+            inputHash?: string;
+            missing?: string[];
+            /** Format: double */
+            objectiveBound?: number;
+            reason?: string;
+            score?: components["schemas"]["QuayScore"];
+            /** Format: int32 */
+            seed?: number;
+            selected?: string;
+            status?: string;
+            /** Format: int32 */
+            timeLimitMs?: number;
+            /** Format: int32 */
+            version?: number;
+        };
+        QuayRequest: {
+            reason: string;
+            services: components["schemas"]["ServiceOrder"][];
+            /** Format: uuid */
+            siteId: string;
+        };
+        QuayRun: {
+            approved?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            /** Format: date-time */
+            originAt?: string;
+            ownRequest?: boolean;
+            result?: components["schemas"]["QuayPlan"];
+            services?: components["schemas"]["ServiceOrder"][];
+            state?: string;
+        };
+        QuayScore: {
+            /** Format: int32 */
+            makespanS?: number;
+            /** Format: int32 */
+            movements?: number;
+            /** Format: int64 */
+            waitingS?: number;
+        };
         QueueEntry: {
             orderCode?: string;
             /** Format: uuid */
@@ -5285,6 +5386,13 @@ export interface components {
             makespanS?: number;
             /** Format: int32 */
             tardinessS?: number;
+        };
+        ServiceOrder: {
+            /** Format: uuid */
+            callId: string;
+            containerIds: string[];
+            /** Format: int32 */
+            secondsPerLift?: number;
         };
         ServiceTotals: {
             /** Format: int64 */
@@ -8176,6 +8284,85 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NewPortContainer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    quayHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuayRun"][];
+                };
+            };
+        };
+    };
+    computeQuay: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuayRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    approveQuay: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuayApproval"];
             };
         };
         responses: {
