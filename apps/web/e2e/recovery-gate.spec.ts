@@ -216,6 +216,14 @@ if (
     await expect(
       cab.getByRole("region", { name: "Plano das entregas restantes" }),
     ).toContainText("70 m restantes");
+    const plan = cab.getByRole("region", {
+      name: "Plano das entregas restantes",
+    });
+    await expect(plan.getByText("Atendimento", { exact: true })).toBeVisible();
+    expect(
+      await cab.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+    await plan.screenshot({ path: "../../.local/plan47-persisted.png" });
     await cab.close();
     console.log(
       "TMS-07 KIT-A após reinício, plano aprovado na portaria, viagem FAILED v5 mantida, dois volumes sem entrega e saldo sem alteração.",
