@@ -235,7 +235,10 @@ if (
           vehicleId,
           vehicleVersion: 1,
           shiftId,
-          returnToDepot: !campus || process.env.ATLAS_RETURN_GATE === "1",
+          returnToDepot:
+            !campus ||
+            process.env.ATLAS_RETURN_GATE === "1" ||
+            process.env.ATLAS_RECOVERY_EXECUTION_GATE === "1",
         },
       ],
       deliveries: [
