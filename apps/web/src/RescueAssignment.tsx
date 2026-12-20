@@ -1,3 +1,4 @@
+import FieldReturn from "./FieldReturn";
 import { RecoveryDesk } from "./RecoveryPlan";
 import { RescueProgress } from "./DriverRescue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -137,6 +138,16 @@ export default function RescueAssignment({
               )}
               {mission.error && <p role="alert">{mission.error.message}</p>}
               {mission.data && <RescueProgress mission={mission.data} />}
+              {mission.data?.fieldReturn && (
+                <FieldReturn
+                  tenant={tenant}
+                  reviewId={latest.id}
+                  zone={zone}
+                  status={mission.data.fieldReturn}
+                  siteId={siteId}
+                  write={write}
+                />
+              )}
               {mission.data?.custody?.transferredAt && (
                 <RecoveryDesk
                   key={latest.id}
