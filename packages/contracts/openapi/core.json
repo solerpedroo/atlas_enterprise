@@ -3609,6 +3609,206 @@
                 ],
                 "type": "object"
             },
+            "NewPortAsset": {
+                "properties": {
+                    "code": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "enum": [
+                            "YARD",
+                            "GATE",
+                            "BERTH",
+                            "CRANE",
+                            "VESSEL"
+                        ],
+                        "type": "string"
+                    },
+                    "lanes": {
+                        "format": "int32",
+                        "maximum": 64,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "lengthMm": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 1000,
+                        "type": "integer"
+                    },
+                    "liftG": {
+                        "format": "int32",
+                        "maximum": 200000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "teu": {
+                        "format": "int32",
+                        "maximum": 50000,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "code",
+                    "kind",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "NewPortBlock": {
+                "properties": {
+                    "bays": {
+                        "format": "int32",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "code": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxGrossG": {
+                        "format": "int32",
+                        "maximum": 100000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "maxHeightMm": {
+                        "format": "int32",
+                        "maximum": 4000,
+                        "minimum": 2591,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "rows": {
+                        "format": "int32",
+                        "maximum": 32,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tiers": {
+                        "format": "int32",
+                        "maximum": 10,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "yardId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "reason",
+                    "siteId",
+                    "yardId"
+                ],
+                "type": "object"
+            },
+            "NewPortCall": {
+                "properties": {
+                    "code": {
+                        "pattern": "[A-Z0-9_-]{1,32}",
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "vesselId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "endsAt",
+                    "reason",
+                    "siteId",
+                    "startsAt",
+                    "vesselId"
+                ],
+                "type": "object"
+            },
+            "NewPortContainer": {
+                "properties": {
+                    "code": {
+                        "pattern": "CX-[A-Z0-9_-]{1,29}",
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "maximum": 100000000,
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tareG": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "code",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "NewProduct": {
                 "properties": {
                     "costCents": {
@@ -4878,6 +5078,148 @@
                         "type": "integer"
                     },
                     "z": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PortAsset": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "enum": [
+                            "YARD",
+                            "GATE",
+                            "BERTH",
+                            "CRANE",
+                            "VESSEL"
+                        ],
+                        "type": "string"
+                    },
+                    "lanes": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "lengthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "liftG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "teu": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PortBlock": {
+                "properties": {
+                    "bays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "maxGrossG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxHeightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "rows": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "slots": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tiers": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "yardId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PortCall": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "vesselId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PortContainer": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lengthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tareG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "widthMm": {
                         "format": "int32",
                         "type": "integer"
                     }
@@ -8563,6 +8905,27 @@
                         "type": "integer"
                     },
                     "source": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TerminalSite": {
+                "properties": {
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "zone": {
                         "type": "string"
                     }
                 },
@@ -13416,6 +13779,463 @@
                 },
                 "tags": [
                     "permissions"
+                ]
+            }
+        },
+        "/api/v1/port/assets": {
+            "get": {
+                "operationId": "assets",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PortAsset"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
+                ]
+            },
+            "post": {
+                "operationId": "asset",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewPortAsset"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/blocks": {
+            "get": {
+                "operationId": "blocks",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "containerId",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PortBlock"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
+                ]
+            },
+            "post": {
+                "operationId": "block",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewPortBlock"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/calls": {
+            "get": {
+                "operationId": "calls",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PortCall"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
+                ]
+            },
+            "post": {
+                "operationId": "call",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewPortCall"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/containers": {
+            "get": {
+                "operationId": "containers",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PortContainer"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
+                ]
+            },
+            "post": {
+                "operationId": "container",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewPortContainer"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/terminals": {
+            "get": {
+                "operationId": "terminals",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/TerminalSite"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-registry"
                 ]
             }
         },
