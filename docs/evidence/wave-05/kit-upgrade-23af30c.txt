@@ -1,0 +1,26 @@
+kit-upgrade-23af30c · clone isolado · extratos sanitizados
+Clone V48 de 3b3d4b9, pg_dump -Fc atlas e pg_restore --list com conferência de recovery_execution
+exit 0
+
+Jar do Core da V50 na imagem do clone V48. scripts/compose up -d broker core, prontidão, make contracts test-contract
+0a38d3c2bcf57fe484488a03f2724ba995b55195bcf85a44061cbdf26cc1e8ff  services/core/target/atlas.jar
+../../.local/core.json: OK
+../../.local/core.json: OK
+exit 0
+
+psql -At · consulta local antes da parada
+set search_path=operations,public;
+select version,success from flyway_schema_history order by installed_rank desc limit 1;
+select count(*) from recovery_parcel where receipt is not null;
+select count(*) from custody_hold;
+select count(*) from field_repair;
+SET
+50|t
+2
+1
+0
+exit 0
+
+timeout 95 scripts/stop-stack
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
