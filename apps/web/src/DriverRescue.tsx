@@ -118,7 +118,12 @@ function MissionCard({
       </div>
       <RescueProgress mission={m} />
       {!m.original && m.custody?.transferredAt && (
-        <DriverRecovery tenant={tenant} reviewId={m.reviewId} zone={m.zone} />
+        <DriverRecovery
+          endsAt={m.endsAt}
+          tenant={tenant}
+          reviewId={m.reviewId}
+          zone={m.zone}
+        />
       )}
       {m.arrivedAt && <RescueHandover tenant={tenant} mission={m} />}
       {action && (
