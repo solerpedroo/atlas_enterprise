@@ -106,7 +106,10 @@ if (
     const url = await incident(ops);
     const vehicle = await fleet(ops, "VEHICLE", "VEH-02");
     const driver = await fleet(ops, "DRIVER", "DRV-02");
-    const start = Math.ceil(Date.now() / 60000) * 60000 + 3600000;
+    const start =
+      process.env.ATLAS_TRAVEL_GATE === "1"
+        ? Math.ceil((Date.now() + 25000) / 60000) * 60000
+        : Math.ceil(Date.now() / 60000) * 60000 + 3600000;
     const startsAt = new Date(start).toISOString();
     const endsAt = new Date(start + 3600000).toISOString();
     const reason = "Reserva da equipe para atendimento em campo";
