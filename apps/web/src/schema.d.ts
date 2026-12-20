@@ -2250,6 +2250,8 @@ export interface components {
             startsAt?: string;
             substitute?: string;
             /** Format: uuid */
+            successorFaultId?: string;
+            /** Format: uuid */
             tripId?: string;
             vehicle?: string;
         };
