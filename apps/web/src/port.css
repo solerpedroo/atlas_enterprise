@@ -120,3 +120,30 @@
     font-size: 1.55rem;
   }
 }
+.quay summary {
+  cursor: pointer;
+  padding: 1rem 1.6rem;
+  font-weight: 550;
+  border-bottom: 1px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+.quay details[open] summary {
+  color: var(--accent);
+  background: var(--tint);
+}
+.quay .detail {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.quay .detail small {
+  font-family: ui-monospace, monospace;
+}
+.quay .detail > button {
+  justify-self: start;
+}
+.quay select[multiple] {
+  height: 7rem;
+}
