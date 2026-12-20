@@ -11,6 +11,17 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
   const id = "Z" + crypto.randomUUID().slice(0, 8).toUpperCase();
   const nav = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  const save = async (path: "sites" | "products", name: string) => {
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" &&
+          new URL(r.url()).pathname === "/api/v1/" + path,
+      ),
+      nav(name),
+    ]);
+    expect(response.status(), await response.text()).toBe(200);
+  };
   const listing = async (
     path: "sites" | "products",
     n: number,
@@ -46,7 +57,7 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
   await page.getByLabel("Nome da unidade").fill("CD " + id);
   await page.getByLabel("Longitude").fill("-47.1");
   await page.getByLabel("Latitude").fill("-22.9");
-  await nav("Salvar unidade");
+  await save("sites", "Salvar unidade");
   await locate("sites", id);
   await nav("Produtos");
   await nav("Novo produto");
@@ -60,7 +71,7 @@ test("E2E-01 | site, produto, prévia e importação atômica de CSV", async ({
     "Custo (centavos)",
   ])
     await page.getByLabel(field, { exact: true }).fill("100");
-  await nav("Salvar produto");
+  await save("products", "Salvar produto");
   const productPage = await locate("products", id);
   await nav("Importar CSV");
   const file = (csv: string) =>
