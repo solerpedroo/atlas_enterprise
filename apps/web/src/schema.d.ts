@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/rescues/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["driverPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/rescues/{id}/steps": {
         parameters: {
             query?: never;
@@ -1492,6 +1508,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/rescues/{id}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recoveryHistory"];
+        put?: never;
+        post: operations["reviewRecovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/routes": {
         parameters: {
             query?: never;
@@ -2706,6 +2738,9 @@ export interface components {
             occurredAt?: string;
             reason?: string;
             resolved?: boolean;
+        };
+        DriverRecovery: {
+            approved?: components["schemas"]["RecoveryPlan"];
         };
         DriverStop: {
             /** Format: date-time */
@@ -4151,6 +4186,58 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        RecoveryCommand: {
+            /** @enum {string} */
+            decision: "PROPOSE" | "APPROVE" | "REJECT";
+            /** Format: date-time */
+            departure: string;
+            reason: string;
+            /** Format: int32 */
+            revision: number;
+            /** Format: uuid */
+            siteId: string;
+        };
+        RecoveryLeg: {
+            /** Format: date-time */
+            arrivalAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: int32 */
+            packages?: number;
+            path?: components["schemas"]["RoadPath"];
+            /** Format: int32 */
+            seq?: number;
+            /** Format: date-time */
+            serviceAt?: string;
+        };
+        RecoveryPlan: {
+            back?: components["schemas"]["RoadPath"];
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: date-time */
+            departure?: string;
+            /** Format: date-time */
+            finish?: string;
+            /** Format: int64 */
+            meters?: number;
+            /** Format: int64 */
+            missionMeters?: number;
+            /** Format: int64 */
+            missionSeconds?: number;
+            stops?: components["schemas"]["RecoveryLeg"][];
+        };
+        RecoveryReview: {
+            decision?: string;
+            /** Format: uuid */
+            id?: string;
+            ownReview?: boolean;
+            plan?: components["schemas"]["RecoveryPlan"];
+            reason?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            /** Format: int32 */
+            revision?: number;
+        };
         RegisterResource: {
             code: string;
             /** @enum {string} */
@@ -5490,6 +5577,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    driverPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DriverRecovery"];
                 };
             };
         };
@@ -8356,6 +8467,62 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TransportIndicators"];
+                };
+            };
+        };
+    };
+    recoveryHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecoveryReview"][];
+                };
+            };
+        };
+    };
+    reviewRecovery: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
