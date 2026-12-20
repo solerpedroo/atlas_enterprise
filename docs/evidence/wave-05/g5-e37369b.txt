@@ -1,0 +1,224 @@
+Conferência de transporte · revisão e37369ba3ee19c26062a5c2d526396cfa231dd89
+
+retry · 37 testes de navegador · exit 0
+ATLAS_RETRY_GATE=1 scripts/accept-warehouse
+SHA-256 do log privado cbb3c008106ef27952641fb1a69eb505caa6ef42d4da13b6020a4acf2cbea3dc
+Casos conferidos · Socorro vencido, Falha KIT persistida, Socorro KIT persistido, Deslocamento KIT persistido, Transbordo KIT persistido, Plano de socorro KIT persistido, Execução de socorro persistida, Liberação de socorro persistida, Reparo em campo persistido
+Plano conferido · 2 volumes · 190 m restantes · 240 m de missão · 227 s · 25550 centavos
+  cargo-gate.spec.ts · 2
+  dispatch-gate.spec.ts · 2
+  failure-gate.spec.ts · 3
+  field-return.spec.ts · 2
+  foundation.spec.ts · 1
+  handover-gate.spec.ts · 2
+  kit.spec.ts · 2
+  packing.spec.ts · 1
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  recovery-gate.spec.ts · 2
+  release-rescue.spec.ts · 2
+  relief-gate.spec.ts · 3
+  rescue-gate.spec.ts · 2
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  travel-gate.spec.ts · 2
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+road · 36 testes de navegador · exit 0
+ATLAS_DISRUPTION=ROAD_CLOSED scripts/accept-warehouse
+SHA-256 do log privado f23aad98afa32de1820f50112103ec855cd910b439ee190888a2aa61c2c32fd5
+Casos conferidos · Falha KIT persistida, Socorro KIT persistido, Deslocamento KIT persistido, Transbordo KIT persistido, Plano de socorro KIT persistido, Execução de socorro persistida, Liberação de socorro persistida, Reparo em campo persistido
+Plano conferido · 2 volumes · 260 m restantes · 310 m de missão · 240 s · 25614 centavos
+  cargo-gate.spec.ts · 2
+  dispatch-gate.spec.ts · 2
+  failure-gate.spec.ts · 3
+  field-return.spec.ts · 2
+  foundation.spec.ts · 1
+  handover-gate.spec.ts · 2
+  kit.spec.ts · 2
+  packing.spec.ts · 1
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  recovery-gate.spec.ts · 2
+  release-rescue.spec.ts · 2
+  relief-gate.spec.ts · 2
+  rescue-gate.spec.ts · 2
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  travel-gate.spec.ts · 2
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+delay · 36 testes de navegador · exit 0
+ATLAS_DISRUPTION=DELAY scripts/accept-warehouse
+SHA-256 do log privado ff6a6ac7a0e4b37fdac9bebdb0e55c2bc6b157ce5a5a2f6f0f4083d500c227f7
+Casos conferidos · Falha KIT persistida, Socorro KIT persistido, Deslocamento KIT persistido, Transbordo KIT persistido, Plano de socorro KIT persistido, Execução de socorro persistida, Liberação de socorro persistida, Reparo em campo persistido
+Plano conferido · 2 volumes · 190 m restantes · 240 m de missão · 227 s · 25550 centavos
+  cargo-gate.spec.ts · 2
+  dispatch-gate.spec.ts · 2
+  failure-gate.spec.ts · 3
+  field-return.spec.ts · 2
+  foundation.spec.ts · 1
+  handover-gate.spec.ts · 2
+  kit.spec.ts · 2
+  packing.spec.ts · 1
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  recovery-gate.spec.ts · 2
+  release-rescue.spec.ts · 2
+  relief-gate.spec.ts · 2
+  rescue-gate.spec.ts · 2
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  travel-gate.spec.ts · 2
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+field · 36 testes de navegador · exit 0
+ATLAS_FIELD_RETURN_GATE=1 scripts/accept-warehouse
+SHA-256 do log privado 9cb49d012737b70643928d8fc78fb3712550f3f54dd542eb33d0e6811dd0fe36
+Casos conferidos · Falha KIT persistida, Socorro KIT persistido, Deslocamento KIT persistido, Transbordo KIT persistido, Plano de socorro KIT persistido, Execução de socorro persistida, Liberação de socorro persistida, Reparo em campo persistido
+Plano conferido · 2 volumes · 190 m restantes · 240 m de missão · 227 s · 25550 centavos
+  cargo-gate.spec.ts · 2
+  dispatch-gate.spec.ts · 2
+  failure-gate.spec.ts · 3
+  field-return.spec.ts · 2
+  foundation.spec.ts · 1
+  handover-gate.spec.ts · 2
+  kit.spec.ts · 2
+  packing.spec.ts · 1
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  recovery-gate.spec.ts · 2
+  release-rescue.spec.ts · 2
+  relief-gate.spec.ts · 2
+  rescue-gate.spec.ts · 2
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  travel-gate.spec.ts · 2
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+conflict · 20 testes de navegador · exit 0
+ATLAS_TRIP_GATE=1 scripts/accept-warehouse
+SHA-256 do log privado 175c8e978e523c4ed35c352eefe13f388a97d20a9458312e5ea12645a5f96d92
+Casos conferidos · Viagem KIT concorrente
+  cargo-gate.spec.ts · 2
+  foundation.spec.ts · 1
+  kit.spec.ts · 2
+  packing.spec.ts · 1
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  trip-conflict.spec.ts · 1
+  trip-gate.spec.ts · 2
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+depot · 23 testes de navegador · exit 0
+ATLAS_DEPOT_FAULT_GATE=1 scripts/accept-warehouse
+SHA-256 do log privado f3e8c180e360a9fbf33f0cb7fd8af5423bba5a2edc71ff07c873970bf36ca629
+Casos conferidos · Pane sucessiva persistida
+  cargo-gate.spec.ts · 2
+  depot-fault.spec.ts · 5
+  foundation.spec.ts · 1
+  kit.spec.ts · 2
+  packing.spec.ts · 1
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  trip-gate.spec.ts · 1
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+driver · 24 testes de navegador · exit 0
+ATLAS_DRIVER_GATE=1 scripts/accept-warehouse
+SHA-256 do log privado 3a75f81f9369c9057aa4e5d2f40f023808a99d67651025f47f4ab691a6d93d39
+Casos conferidos · Reparo KIT persistido
+  cargo-gate.spec.ts · 2
+  dispatch-gate.spec.ts · 2
+  driver-portal.spec.ts · 3
+  foundation.spec.ts · 1
+  incident-gate.spec.ts · 2
+  kit.spec.ts · 2
+  packing.spec.ts · 1
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+partial · 27 testes de navegador · exit 0
+ATLAS_RETIME_GATE=1 scripts/accept-warehouse
+SHA-256 do log privado d96b1aa795199fce8052f375288abf08632bd45f80d55bff7d91f6243822c7b9
+Casos conferidos · Entrega KIT persistida, Indicadores KIT persistidos
+  cargo-gate.spec.ts · 2
+  delivery-gate.spec.ts · 2
+  dispatch-gate.spec.ts · 2
+  foundation.spec.ts · 1
+  kit.spec.ts · 2
+  network-center.spec.ts · 1
+  packing.spec.ts · 1
+  performance-gate.spec.ts · 3
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  telemetry-gate.spec.ts · 2
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+multi · 18 testes de navegador · exit 0
+ATLAS_MULTI_GATE=1 scripts/accept-warehouse
+SHA-256 do log privado 656d490956e02d4ae121b4639d48be2df86f8d9b3e936fbc2e680312411361b7
+Casos conferidos · Dupla KIT persistida
+  foundation.spec.ts · 1
+  kit.spec.ts · 2
+  multi-gate.spec.ts · 3
+  packing.spec.ts · 1
+  pick-execution.spec.ts · 1
+  picking.spec.ts · 1
+  putaway.spec.ts · 1
+  route-gate.spec.ts · 2
+  route-map.spec.ts · 1
+  warehouse-fallback.spec.ts · 1
+  warehouse-gate.spec.ts · 2
+  warehouse-twin.spec.ts · 1
+  warehouse.spec.ts · 1
+
+regional · 4 testes de navegador · exit 0
+scripts/accept-depots
+SHA-256 do log privado a069e5f02b612277e353c2de060839234ee27300923b8269b62068f9dde4f0a4
+Casos conferidos · TMS-03 reinício regional
+  depot-gate.spec.ts · 3
+  foundation.spec.ts · 1
+
+Circuitos conferidos 10 de 10
