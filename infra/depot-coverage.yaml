@@ -1,0 +1,7 @@
+# Apply only to an isolated warehouse test. No coverage service is exposed.
+services:
+  core:
+    volumes:
+      - ./.local/depot-agent.jar:/opt/depot-agent.jar:ro,Z
+    environment:
+      JAVA_TOOL_OPTIONS: "-javaagent:/opt/depot-agent.jar=includes=com.atlas.*,destfile=/var/lib/atlas/.depot.exec,append=true,output=file"
