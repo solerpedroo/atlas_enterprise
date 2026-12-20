@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { login } from "./login";
 import { client } from "./client";
@@ -13,6 +13,7 @@ const saved = () =>
     trip: { trip: Row<"TripSummary"> };
     after: Row<"Balance">;
   };
+const retry = process.env.ATLAS_RETRY_GATE === "1";
 const proof = "POD-KIT-RESCUE";
 const read = async <T>(api: Api, url: string) => {
   const response = await api.get(url);
@@ -27,6 +28,103 @@ async function execution(api: Api) {
   const progress = () => read<Row<"RecoveryProgress">>(api, path);
   return { mission, path, progress };
 }
+async function authorize(
+  page: Page,
+  admin: Api,
+  driver: Api,
+  kind: "EXTEND" | "RETRY",
+) {
+  const {
+    state,
+    trip: { trip },
+  } = saved();
+  const { mission, progress } = await execution(driver);
+  const current = await progress();
+  const url = "transport/rescues/" + mission.reviewId + "/permits";
+  const reason =
+    kind === "EXTEND"
+      ? "Turno contínuo e janela conferidos"
+      : "Destinatário retornou ao local";
+  const body: Row<"RecoveryPermit"> = {
+    siteId: state.siteId,
+    version: current.version,
+    planId: current.planId,
+    revision: current.permits.length,
+    kind,
+    reason,
+    endsAt:
+      kind === "EXTEND"
+        ? new Date(Date.parse(current.deadline) + 1800000).toISOString()
+        : current.deadline,
+  };
+  expect((await driver.post(url, body)).status()).toBe(403);
+  expect(
+    (await admin.post(url, { ...body, revision: body.revision + 1 })).status(),
+  ).toBe(409);
+  expect(
+    (await admin.post(url, { ...body, version: body.version + 1 })).status(),
+  ).toBe(409);
+  expect(
+    (
+      await admin.post(url, {
+        ...body,
+        endsAt: new Date(Date.parse(current.deadline) + 7200000).toISOString(),
+      })
+    ).status(),
+  ).toBe(409);
+  expect(
+    (
+      await admin.post(url, {
+        ...body,
+        kind: "EXTEND",
+        endsAt: current.deadline,
+      })
+    ).status(),
+  ).toBe(409);
+  expect(await progress()).toEqual(current);
+  const nav = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await nav("Transporte");
+  await page.getByLabel("Base da frota").selectOption(state.siteId);
+  await nav("Ocorrências");
+  const item = page.getByRole("article", {
+    name: "Ocorrência de " + trip.vehicleCode,
+  });
+  await item.getByText("Equipe de socorro", { exact: true }).click();
+  const form = item.getByRole("form", { name: "Autorização de socorro" });
+  await expect(form).toBeVisible();
+  if (kind === "EXTEND") await form.getByLabel("Minutos adicionais").fill("30");
+  await form.getByLabel("Justificativa da autorização").fill(reason);
+  const button = form.getByRole("button", {
+    name: kind === "EXTEND" ? "Prorrogar reserva" : "Autorizar nova tentativa",
+  });
+  await expect(button).toBeDisabled();
+  await form.getByRole("checkbox").check();
+  const wait = page.waitForResponse(
+    (r) => r.url().endsWith("/" + url) && r.request().method() === "POST",
+  );
+  await button.click();
+  const res = await wait;
+  expect(res.status(), await res.text()).toBe(200);
+  const key = (await res.request().headerValue("idempotency-key"))!;
+  expect(await admin.create(url, res.request().postDataJSON(), key)).toBe(
+    (await res.json()).id,
+  );
+  expect((await admin.post(url, body)).status()).toBe(409);
+  const after = await progress();
+  expect(after.deadline).toBe(body.endsAt);
+  expect(after.permits[0]).toMatchObject({
+    kind,
+    reason,
+    executionVersion: body.version,
+  });
+  expect(after).toMatchObject({
+    version: current.version,
+    outstanding: 2,
+    retryRequired: false,
+  });
+  await expect(item).toContainText(reason);
+}
 async function verify(admin: Api, driver: Api) {
   const {
     state,
@@ -35,20 +133,25 @@ async function verify(admin: Api, driver: Api) {
   } = saved();
   const { progress, path } = await execution(driver);
   const current = await progress();
-  expect(current.version).toBe(5);
+  expect(current.version).toBe(retry ? 7 : 5);
+  expect(current.permits.map((p) => p.kind)).toEqual(
+    retry ? ["RETRY", "EXTEND"] : [],
+  );
   expect(current.outstanding).toBe(0);
   expect(current.nextAction).toBeFalsy();
   expect(current.history.map((h) => h.action)).toEqual([
     "COMPLETE",
     "DELIVER",
     "SERVICE",
+    ...(retry ? ["REFUSED", "SERVICE"] : []),
     "ARRIVE",
     "DEPART",
   ]);
   const phases = current.history.map((h) => Date.parse(h.occurredAt!));
   expect(phases[0]! - phases[1]!).toBeGreaterThanOrEqual(28000);
   expect(phases[1]! - phases[2]!).toBeGreaterThanOrEqual(4000);
-  expect(phases[3]! - phases[4]!).toBeGreaterThanOrEqual(
+  if (retry) expect(phases[3]! - phases[4]!).toBeGreaterThanOrEqual(4000);
+  expect(phases.at(-2)! - phases.at(-1)!).toBeGreaterThanOrEqual(
     process.env.ATLAS_DISRUPTION === "ROAD_CLOSED" ? 28000 : 15000,
   );
   expect(current.history[1]).toMatchObject({ proof, packages: 2 });
@@ -105,6 +208,7 @@ if (
   if (process.env.ATLAS_EXPIRED_RECOVERY_GATE === "1") {
     test("Socorro vencido | partida tardia não movimenta carga", async ({
       page,
+      browser,
       request,
     }) => {
       const api = client(request, await login(page, "motorista2.demo"));
@@ -126,6 +230,15 @@ if (
       });
       expect(res.status(), await res.text()).toBe(409);
       expect(await progress()).toEqual(before);
+      if (retry) {
+        const office = await browser.newPage();
+        const admin = client(request, await login(office));
+        await authorize(office, admin, api, "EXTEND");
+        await office.close();
+        console.log(
+          "TMS-07 KIT-A prorrogação em 30 min, fora do turno 409, motorista 403, versão e revisão 409, replay 200.",
+        );
+      }
       console.log(
         "TMS-07 KIT-A janela vencida, partida 409, versão zero e duas unidades ainda sob custódia.",
       );
@@ -245,20 +358,89 @@ if (
         ).status(),
       ).toBe(409);
       expect((await progress()).outstanding).toBe(2);
-      await act("Confirmar entrega dos volumes", "DELIVER", 3);
+      if (retry) {
+        const refused = {
+          ...start,
+          action: "REFUSED",
+          seq: 2,
+          version: 3,
+          reason: "Portaria sem recebedor",
+        };
+        expect((await driver.post(path, { ...refused, proof })).status()).toBe(
+          400,
+        );
+        await form
+          .getByRole("button", { name: "Não consegui entregar" })
+          .click();
+        await form.getByLabel("Registro da etapa").fill(refused.reason);
+        await form.getByRole("checkbox").check();
+        const post = page.waitForResponse(
+          (r) =>
+            r.url().endsWith("/" + path) && r.request().method() === "POST",
+        );
+        await form
+          .getByRole("button", { name: "Registrar entrega frustrada" })
+          .click();
+        const res = await post;
+        expect(res.status(), await res.text()).toBe(200);
+        expect(
+          await driver.create(
+            path,
+            res.request().postDataJSON(),
+            (await res.request().headerValue("idempotency-key"))!,
+          ),
+        ).toBe((await res.json()).id);
+        await expect(page.getByText(/Nova tentativa pendente/)).toBeVisible();
+        expect(await progress()).toMatchObject({
+          version: 4,
+          outstanding: 2,
+          retryRequired: true,
+          nextAction: "SERVICE",
+        });
+        expect((await driver.post(path, deliver)).status()).toBe(409);
+        expect(
+          (
+            await driver.post(path, {
+              ...refused,
+              version: 4,
+              action: "SERVICE",
+            })
+          ).status(),
+        ).toBe(409);
+        const order = await read<Row<"Detail">>(
+          admin,
+          "orders/" + saved().state.orderId,
+        );
+        expect(order.lines[0]?.delivered).toBe(0);
+        await authorize(desk, admin, driver, "RETRY");
+        await expect(form).toBeVisible({ timeout: 20000 });
+        await act("Iniciar atendimento", "SERVICE", 4);
+        expect(
+          (await driver.post(path, { ...deliver, version: 5 })).status(),
+        ).toBe(409);
+        console.log(
+          "TMS-07 KIT-A tentativa frustrada v4, comprovante 400, retomada sem autorização 409, custódia de dois volumes, atendimento repetido v5.",
+        );
+      }
+      const version = retry ? 5 : 3;
+      await act("Confirmar entrega dos volumes", "DELIVER", version);
       expect(
         (
-          await driver.post(path, { ...start, action: "COMPLETE", version: 4 })
+          await driver.post(path, {
+            ...start,
+            action: "COMPLETE",
+            version: version + 1,
+          })
         ).status(),
       ).toBe(409);
-      await act("Concluir rota de socorro", "COMPLETE", 4);
+      await act("Concluir rota de socorro", "COMPLETE", version + 1);
       await expect(form).toHaveCount(0);
       await verify(admin, driver);
       await Promise.all([desk.close(), cab.close()]);
       console.log(
         "TMS-07 KIT-A partida, " +
           (process.env.ATLAS_DISRUPTION === "ROAD_CLOSED" ? 28 : 15) +
-          " s de viagem, 4 s de serviço, 12 kits entregues, 28 s de retorno. Papéis 403/404, antecipação 409, etiqueta duplicada 400, lista parcial 409, cinco reenvios 200.",
+          " s de viagem, 4 s de serviço, 12 kits entregues, 28 s de retorno. Papéis 403/404, antecipação 409, etiqueta duplicada 400, lista parcial 409, reenvios 200.",
       );
     });
     test("Execução de socorro persistida | recibo, saldo e histórico", async ({
