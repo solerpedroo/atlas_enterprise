@@ -86,7 +86,8 @@ class Orders {
 
   private Scope scope(Jwt jwt, UUID tenant) {
     var role = access.context(jwt, tenant).role();
-    if (role.equals("DRIVER")) throw new ResponseStatusException(FORBIDDEN);
+    if (role.equals("DRIVER") || role.equals("PORT_OPERATOR"))
+      throw new ResponseStatusException(FORBIDDEN);
     return new Scope(tenant, UUID.fromString(jwt.getSubject()), role.equals("CUSTOMER"));
   }
 
