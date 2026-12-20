@@ -133,6 +133,13 @@ if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
      scripts/browser relief-gate.spec.ts -g 'Execução de socorro persistida'
      scripts/integration
      scripts/check-recovery
+     scripts/browser release-rescue.spec.ts -g 'Liberação de socorro integrada'
+     scripts/integration
+     scripts/stop-stack
+     make up
+     scripts/browser release-rescue.spec.ts -g 'Liberação de socorro persistida'
+     scripts/integration
+     scripts/check-recovery
     fi
    fi
   fi
