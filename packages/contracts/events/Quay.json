@@ -1,0 +1,303 @@
+{
+  "$defs": {
+    "Berth": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "lengthMm": {
+          "maximum": 1000000,
+          "minimum": 1000,
+          "title": "Lengthmm",
+          "type": "integer"
+        },
+        "unavailable": {
+          "items": {
+            "$ref": "#/$defs/Window"
+          },
+          "maxItems": 128,
+          "title": "Unavailable",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "unavailable",
+        "lengthMm"
+      ],
+      "title": "Berth",
+      "type": "object"
+    },
+    "Call": {
+      "additionalProperties": false,
+      "properties": {
+        "arrival": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Arrival",
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "latestEnd": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Latestend",
+          "type": "integer"
+        },
+        "lifts": {
+          "items": {
+            "$ref": "#/$defs/Lift"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "title": "Lifts",
+          "type": "array"
+        },
+        "vessel": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Vessel",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "vessel",
+        "arrival",
+        "latestEnd",
+        "lifts"
+      ],
+      "title": "Call",
+      "type": "object"
+    },
+    "Crane": {
+      "additionalProperties": false,
+      "properties": {
+        "berths": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Berths",
+          "type": "array"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "liftG": {
+          "maximum": 200000000,
+          "minimum": 1,
+          "title": "Liftg",
+          "type": "integer"
+        },
+        "unavailable": {
+          "items": {
+            "$ref": "#/$defs/Window"
+          },
+          "maxItems": 128,
+          "title": "Unavailable",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "unavailable",
+        "liftG",
+        "berths"
+      ],
+      "title": "Crane",
+      "type": "object"
+    },
+    "Lift": {
+      "additionalProperties": false,
+      "properties": {
+        "container": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Container",
+          "type": "string"
+        },
+        "feet": {
+          "enum": [
+            20,
+            40
+          ],
+          "title": "Feet",
+          "type": "integer"
+        },
+        "grossG": {
+          "maximum": 100000000,
+          "minimum": 1,
+          "title": "Grossg",
+          "type": "integer"
+        },
+        "seconds": {
+          "maximum": 86400,
+          "minimum": 1,
+          "title": "Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "container",
+        "feet",
+        "grossG",
+        "seconds"
+      ],
+      "title": "Lift",
+      "type": "object"
+    },
+    "Vessel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "lengthMm": {
+          "maximum": 1000000,
+          "minimum": 1000,
+          "title": "Lengthmm",
+          "type": "integer"
+        },
+        "teu": {
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Teu",
+          "type": "integer"
+        },
+        "unavailable": {
+          "items": {
+            "$ref": "#/$defs/Window"
+          },
+          "maxItems": 128,
+          "title": "Unavailable",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "unavailable",
+        "lengthMm",
+        "teu"
+      ],
+      "title": "Vessel",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "start": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "berths": {
+      "items": {
+        "$ref": "#/$defs/Berth"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Berths",
+      "type": "array"
+    },
+    "calls": {
+      "items": {
+        "$ref": "#/$defs/Call"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Calls",
+      "type": "array"
+    },
+    "cranes": {
+      "items": {
+        "$ref": "#/$defs/Crane"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Cranes",
+      "type": "array"
+    },
+    "horizon": {
+      "maximum": 2678400,
+      "minimum": 1,
+      "title": "Horizon",
+      "type": "integer"
+    },
+    "seed": {
+      "maximum": 999999999,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "timeLimitMs": {
+      "maximum": 30000,
+      "minimum": 1,
+      "title": "Timelimitms",
+      "type": "integer"
+    },
+    "vessels": {
+      "items": {
+        "$ref": "#/$defs/Vessel"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Vessels",
+      "type": "array"
+    }
+  },
+  "required": [
+    "horizon",
+    "seed",
+    "timeLimitMs",
+    "berths",
+    "cranes",
+    "vessels",
+    "calls"
+  ],
+  "title": "Quay",
+  "type": "object"
+}
