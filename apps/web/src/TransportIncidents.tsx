@@ -49,12 +49,15 @@ function Repair({
     },
     onSettled: () =>
       Promise.all(
-        [path, "fleet", "trips", "performance"].map((prefix) =>
+        [path, "fleet", "trips", "performance", "rescue"].map((prefix) =>
           cache.invalidateQueries({ queryKey: [prefix, tenant] }),
         ),
       ),
   });
-  if (item.kind !== "BREAKDOWN" || item.state !== "DISPATCHED")
+  if (
+    item.kind !== "BREAKDOWN" ||
+    (item.state !== "DISPATCHED" && !item.fieldReviewId)
+  )
     return (
       <p>
         A ocorrência continua aberta. A revisão de reparo atende somente
@@ -70,7 +73,7 @@ function Repair({
     );
   return (
     <form
-      aria-label="Reparo na base"
+      aria-label={item.fieldReviewId ? "Reparo no encontro" : "Reparo na base"}
       className="fleet-form"
       onSubmit={(e) => {
         e.preventDefault();
@@ -117,7 +120,7 @@ function Repair({
         </>
       ) : (
         <button value="PROPOSE" className="primary" disabled={review.isPending}>
-          Propor liberação
+          {item.fieldReviewId ? "Propor reparo em campo" : "Propor liberação"}
         </button>
       )}
       {review.error && <p role="alert">{review.error.message}</p>}
@@ -218,16 +221,22 @@ export default function TransportIncidents({
                     <p>{item.justification}</p>
                   </div>
                 )}
-                {!resolved &&
-                item.state === "FAILED" &&
-                item.kind === "BREAKDOWN" ? (
-                  <RescueAssignment
-                    tenant={tenant}
-                    siteId={siteId}
-                    reportId={item.id}
-                    zone={zone}
-                    write={write}
-                  />
+                {item.state === "FAILED" && item.kind === "BREAKDOWN" ? (
+                  <>
+                    {write &&
+                      !resolved &&
+                      item.fieldReviewId &&
+                      item.decision !== "APPROVE" && (
+                        <Repair tenant={tenant} item={item} siteId={siteId} />
+                      )}
+                    <RescueAssignment
+                      tenant={tenant}
+                      siteId={siteId}
+                      reportId={item.id}
+                      zone={zone}
+                      write={write && !resolved}
+                    />
+                  </>
                 ) : (
                   write &&
                   !resolved && (
