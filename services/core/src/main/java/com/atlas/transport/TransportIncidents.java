@@ -37,7 +37,7 @@ class TransportIncidents {
       @NotNull UUID siteId,
       @Min(0) @NotNull Integer revision,
       @NotNull ReviewDecision decision,
-      @NotBlank @Pattern(regexp = "OS-[A-Z0-9-]{4,57}") String evidence,
+      @NotBlank @Pattern(regexp = "(OS|RET)-[A-Z0-9-]{4,57}") String evidence,
       @NotBlank @Size(max = 200) String reason) {}
 
   record TransportIncident(
@@ -55,7 +55,10 @@ class TransportIncidents {
       String justification,
       Instant reviewedAt,
       UUID fieldReviewId,
-      boolean ownReview) {}
+      boolean ownReview,
+      boolean recoveryCause,
+      String blockedFrom,
+      String blockedTo) {}
 
   @GetMapping
   @Transactional(readOnly = true, timeout = 8)
@@ -71,10 +74,11 @@ class TransportIncidents {
             """
       select r.id,t.id trip_id,v.code vehicle,d.code driver,t.state,r.kind,r.reason,r.occurred_at,
       coalesce(a.revision,0) revision,coalesce(a.decision,'OPEN') decision,a.evidence,a.reason justification,
-      a.recorded_at reviewed_at,f.review_id field_review_id,coalesce(a.actor=?,false) own_review
+      a.recorded_at reviewed_at,f.review_id field_review_id,coalesce(a.actor=?,false) own_review, c.report_id is not null recovery_cause,c.blocked_from,c.blocked_to
       from driver_report r join transport_trip t on t.tenant_id=r.tenant_id and t.id=r.trip_id
       join fleet_resource v on v.tenant_id=r.tenant_id and v.id=r.vehicle_id
       join fleet_resource d on d.tenant_id=r.tenant_id and d.id=r.driver_id
+      left join rescue_cause c on c.tenant_id=r.tenant_id and c.report_id=r.id
       left join field_repair f on f.tenant_id=r.tenant_id and f.report_id=r.id
       left join lateral(select * from incident_review x where x.tenant_id=r.tenant_id and x.report_id=r.id
        order by revision desc limit 1) a on true
