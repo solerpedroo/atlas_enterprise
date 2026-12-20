@@ -5,6 +5,7 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_FIELD_RETURN_GATE:-0} == 1 ]]; then export ATLAS_RECOVERY_EXECUTION_GATE=1; fi
 if [[ ${ATLAS_RECOVERY_EXECUTION_GATE:-0} == 1 ]]; then export ATLAS_RECOVERY_GATE=1; fi
 if [[ ${ATLAS_RECOVERY_GATE:-0} == 1 ]]; then export ATLAS_HANDOVER_GATE=1; fi
 if [[ ${ATLAS_HANDOVER_GATE:-0} == 1 ]]; then export ATLAS_TRAVEL_GATE=1; fi
@@ -47,6 +48,7 @@ if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then port=38185; fi
 if [[ ${ATLAS_HANDOVER_GATE:-0} == 1 ]]; then port=38186; fi
 if [[ ${ATLAS_RECOVERY_GATE:-0} == 1 ]]; then port=38187; fi
 if [[ ${ATLAS_RECOVERY_EXECUTION_GATE:-0} == 1 ]]; then port=38188; fi
+if [[ ${ATLAS_FIELD_RETURN_GATE:-0} == 1 ]]; then port=38189; fi
 sed -i "s/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=$port/" .env
 make doctor bootstrap
 trap 'scripts/stop-stack' EXIT
@@ -140,6 +142,15 @@ if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
      scripts/browser release-rescue.spec.ts -g 'Liberação de socorro persistida'
      scripts/integration
      scripts/check-recovery
+     if [[ ${ATLAS_FIELD_RETURN_GATE:-0} == 1 ]]; then
+      scripts/browser field-return.spec.ts -g 'Reparo em campo integrado'
+      scripts/integration
+      scripts/stop-stack
+      make up
+      scripts/browser field-return.spec.ts -g 'Reparo em campo persistido'
+      scripts/integration
+      scripts/check-recovery
+     fi
     fi
    fi
   fi
