@@ -520,7 +520,8 @@ BEGIN
  OR (a.decision<>'PROPOSE' AND (a.actor=b.actor OR
  (a.driver_id,a.vehicle_id,a.starts_at,a.ends_at)<>(b.driver_id,b.vehicle_id,b.starts_at,b.ends_at)))
  OR (a.decision='APPROVE' AND 2<>(SELECT count(*) FROM fleet_assignment f WHERE f.tenant_id=t.tenant_id AND f.trip_id=t.id
- AND f.resource_id IN (a.driver_id,a.vehicle_id) AND f.starts_at=a.starts_at AND f.ends_at=a.ends_at))
+ AND f.resource_id IN (a.driver_id,a.vehicle_id) AND f.starts_at=a.starts_at AND f.ends_at=least(a.ends_at,
+ (SELECT x.released_at FROM rescue_release x WHERE x.tenant_id=a.tenant_id AND x.review_id=a.id))))
  OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
  AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
  WHERE e.tenant_id=a.tenant_id AND e.aggregate_id=a.id AND e.aggregate_version=1 AND e.event_type='RescueReviewed'
@@ -555,7 +556,7 @@ BEGIN
  AND e.payload->>'reviewId'=a.id::text AND e.payload->>'action'=x.action AND e.payload->>'meters'=x.meters::text
  AND e.payload->>'seconds'=x.seconds::text AND NOT (e.payload ?| array['reason','point'])
  AND j.actor=x.actor AND j.resource=x.id AND j.after_data#>>'{request,1,point}'=x.point))
- OR EXISTS(SELECT FROM rescue_mission m WHERE m.departed_at IS NOT NULL AND EXISTS(
+ OR EXISTS(SELECT FROM rescue_duty m WHERE EXISTS(
  SELECT FROM transport_trip t WHERE t.tenant_id=m.tenant_id AND t.state IN ('DISPATCHED','IN_TRANSIT')
  AND (t.driver_id=m.driver_id OR t.vehicle_id=m.vehicle_id)))
  THEN RAISE EXCEPTION 'relief movement or driver mismatch'; END IF;
@@ -653,5 +654,34 @@ BEGIN
  AND o.payload->>'packages'=cardinality(e.labels)::text AND NOT (o.payload ?| array['proof','labels','reason'])
  AND j.resource=e.id AND j.actor=e.actor))
  THEN RAISE EXCEPTION 'recovery delivery, progress, proof or event mismatch'; END IF;
+END $$;
+SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT count(*) released_teams FROM rescue_release;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.rescue_release','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM rescue_release x
+ JOIN recovery_execution e ON e.tenant_id=x.tenant_id AND e.id=x.completion_id
+ JOIN recovery_review p ON p.tenant_id=e.tenant_id AND p.id=e.plan_id
+ JOIN rescue_review a ON a.tenant_id=x.tenant_id AND a.id=x.review_id
+ JOIN site s ON s.tenant_id=a.tenant_id AND s.id=a.site_id
+ JOIN driver_report r ON r.tenant_id=a.tenant_id AND r.id=a.report_id
+ JOIN trip_failure t ON t.tenant_id=r.tenant_id AND t.trip_id=r.trip_id
+ WHERE e.action<>'COMPLETE' OR e.occurred_at>x.released_at OR p.review_id<>x.review_id
+ OR p.plan#>>'{back,vertices,-1}' IS DISTINCT FROM s.code
+ OR EXISTS(SELECT FROM rescue_duty d WHERE d.tenant_id=x.tenant_id AND d.review_id=x.review_id)
+ OR cardinality(t.retained)<>(SELECT count(*) FROM delivery_unit u JOIN recovery_execution y
+ ON y.tenant_id=u.tenant_id AND y.id=u.recovery_id WHERE u.tenant_id=x.tenant_id
+ AND y.plan_id=e.plan_id AND u.unit_id=ANY(t.retained))
+ OR NOT EXISTS(SELECT FROM domain_outbox o JOIN audit_entry j ON j.tenant_id=o.tenant_id AND j.action=o.event_type
+ AND j.correlation_id=o.correlation_id AND j.command_key=o.causation_id
+ WHERE o.tenant_id=x.tenant_id AND o.aggregate_id=x.id AND o.aggregate_version=1 AND o.event_type='RescueReleased'
+ AND o.payload->>'reviewId'=x.review_id::text AND o.payload->>'completionId'=x.completion_id::text
+ AND o.payload->>'siteId'=a.site_id::text AND o.payload->>'tripId'=r.trip_id::text AND NOT (o.payload ? 'reason')
+ AND j.resource=x.id AND j.actor=x.actor))
+ THEN RAISE EXCEPTION 'relief release, completion, manifest or event mismatch'; END IF;
 END $$;
 SQL
