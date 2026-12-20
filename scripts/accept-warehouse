@@ -5,6 +5,10 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_DEPOT_COVERAGE:-0} == 1 && ( ${ATLAS_DEPOT_FAULT_GATE:-0} != 1 || ${ATLAS_GUIDED_DEMO:-0} == 1 ) ]]; then
+ echo "Use cobertura com a pane na base em laboratório separado." >&2
+ exit 2
+fi
 if [[ ${ATLAS_FIELD_RETURN_GATE:-0} == 1 ]]; then export ATLAS_RECOVERY_EXECUTION_GATE=1; fi
 if [[ ${ATLAS_RECOVERY_EXECUTION_GATE:-0} == 1 ]]; then export ATLAS_RECOVERY_GATE=1; fi
 if [[ ${ATLAS_RECOVERY_GATE:-0} == 1 ]]; then export ATLAS_HANDOVER_GATE=1; fi
@@ -62,6 +66,10 @@ if [[ ${ATLAS_RECOVERY_EXECUTION_GATE:-0} == 1 ]]; then port=38188; fi
 if [[ ${ATLAS_FIELD_RETURN_GATE:-0} == 1 ]]; then port=38189; fi
 sed -i "s/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=$port/" .env
 make doctor bootstrap
+if [[ ${ATLAS_DEPOT_COVERAGE:-0} == 1 ]]; then
+ scripts/coverage-depot prepare
+ export COMPOSE_PATH_SEPARATOR=: COMPOSE_FILE=compose.yaml:infra/depot-coverage.yaml
+fi
 trap 'scripts/stop-stack' EXIT
 make up
 scripts/check-fixture demo
@@ -95,6 +103,7 @@ if [[ ${ATLAS_TRIP_GATE:-0} == 1 ]]; then
   scripts/stop-stack
   make up
   scripts/browser depot-fault.spec.ts -g 'Pane sucessiva persistida'
+  if [[ ${ATLAS_DEPOT_COVERAGE:-0} == 1 ]]; then scripts/coverage-depot report; fi
  else
   scripts/browser -g "Viagem KIT persistida"
   scripts/browser -g "Viagem KIT concorrente"
