@@ -142,8 +142,8 @@ class DriverPortal {
   static List<DriverNote> notes(JdbcClient db, UUID tenant, UUID id) {
     return db.sql(
             """
- select * from (select r.id,r.kind,r.reason,r.occurred_at,exists(
- select from incident_review a where a.tenant_id=r.tenant_id and a.report_id=r.id and a.decision='APPROVE') resolved
+ select * from (select r.id,r.kind,r.reason,r.occurred_at,(r.kind<>'CUSTODY' and not exists(
+ select from open_incident a where a.tenant_id=r.tenant_id and a.id=r.id)) resolved
  from driver_report r where r.tenant_id=? and r.trip_id=?
  order by kind='CUSTODY' desc, resolved, kind='BREAKDOWN' desc,occurred_at desc,id limit 50) n order by occurred_at desc,id
  """)
