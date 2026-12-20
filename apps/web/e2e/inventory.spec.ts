@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { components } from "../src/schema";
 import { login } from "./login";
 import { client } from "./client";
 async function openComponent(page: Page) {
@@ -448,13 +449,30 @@ test("INV-04 | expiração no relógio operacional libera a reserva uma vez", as
   request,
 }) => {
   test.setTimeout(105000);
-  const { get, create } = client(request, await login(page, "estoque.demo"));
-  const [site] = await (await get("sites")).json();
-  const balances = async () =>
-    (await (await get("inventory/balances?siteId=" + site.id)).json()).find(
-      (b: { sku: string }) => b.sku === "COMP-B",
+  const { get, create, sites } = client(
+    request,
+    await login(page, "estoque.demo"),
+  );
+  const site = (await sites()).find((s) => s.code === "FAB-01")!;
+  expect(site).toBeDefined();
+  async function balance(stockId?: string) {
+    const response = await get(
+      "inventory/balances?siteId=" + site.id + "&sku=COMP-B&lot=ABERTURA",
     );
-  const before = await balances();
+    expect(response.status()).toBe(200);
+    const rows = (await response.json()) as Required<
+      components["schemas"]["Balance"]
+    >[];
+    const row = rows.find(
+      (b) =>
+        b.sku === "COMP-B" &&
+        b.lot === "ABERTURA" &&
+        (stockId ? b.id === stockId : b.available > 0),
+    );
+    expect(row, "Posição de abertura de COMP-B em FAB-01").toBeDefined();
+    return row!;
+  }
+  const before = await balance();
   const start = Date.now();
   const id = await create("reservations", {
     siteId: site.id,
@@ -462,9 +480,9 @@ test("INV-04 | expiração no relógio operacional libera a reserva uma vez", as
     quantity: 1,
     minutes: 1,
   });
-  expect((await balances()).available).toBe(before.available - 1);
+  expect((await balance(before.id)).available).toBe(before.available - 1);
   await expect
-    .poll(async () => (await balances()).available, {
+    .poll(async () => (await balance(before.id)).available, {
       intervals: [5000],
       timeout: 85000,
     })
