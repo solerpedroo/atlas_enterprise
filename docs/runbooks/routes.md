@@ -105,6 +105,14 @@ Em Transporte → Ocorrências → Equipe de socorro, consulte Entregas restante
 
 Outro operador deve conferir horários no fuso da base, volumes, caminhos, distância e custo da missão antes de aprovar. Recuse a proposta se a saída já passou ou se a programação se tornou inviável. Registre a razão para permitir nova proposta. A revisão aprovada é consultável no portal do substituto. Confira também o histórico original e o saldo. Mantenha a pane aberta enquanto houver impedimentos.
 
-O circuito em clone limpo usa `ATLAS_RECOVERY_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38187. A variante inclui a transferência e a persistência do plano. O registro de saída da nova rota ainda está pendente.
+O circuito em clone limpo usa `ATLAS_RECOVERY_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38187. A variante inclui a transferência e a persistência do plano. A execução pelo substituto tem um circuito separado na V48.
 
 Após a aprovação, execute `scripts/check-recovery` no contexto da pilha de teste com a missão. A consulta é somente leitura e recalcula o custo da missão, vias, tempo por trecho, janelas, serviço, número de volumes, sequência e retorno previsto. A saída inclui a duração total desde a partida da equipe de socorro. A duração depende do tempo de espera observado. O script recusa uma base sem nenhum plano aprovado. O circuito com ATLAS_RECOVERY_GATE inclui a conferência após o reinício desde ad12519.
+
+### Registrar a execução da entrega de socorro
+
+1. Com o motorista substituto, consulte o plano aprovado. Verifique o ponto, a sequência e o horário de partida. Registre a saída no encontro. Se a janela já venceu, mantenha os volumes com o titular e contate a equipe de transporte.
+2. Confirme a chegada ao destino efetivo e registre o início do atendimento. O relógio do banco limita cada etapa. No laboratório, a posição é declaratória.
+3. Após o atendimento, confira os volumes da parada e leia as etiquetas originais. Informe um comprovante sintético único, uma nota e a confirmação do recebimento. Verifique o pedido e o total pendente. Não gere outro despacho.
+4. Repita a operação nas demais visitas. Se houver retorno previsto, aguarde a chegada efetiva à base para concluir a rota. Confira os atos em Transporte → Ocorrências → Equipe de socorro. O encerramento da rota não libera a frota nem comprova o reparo.
+5. Para reproduzir em clone limpo, use `ATLAS_RECOVERY_EXECUTION_GATE=1 timeout 1350 scripts/accept-warehouse` na porta 38188. Para verificar a regressão da entrega parcial em outro clone use `ATLAS_RETIME_GATE=1 timeout 1300 scripts/accept-warehouse`. Não reutilize um estoque já despachado para iniciar um novo teste.
