@@ -363,7 +363,9 @@ function Review({
           {detail.data?.stops.every((s) => s.state === "DELIVERED")
             ? "Volumes entregues."
             : trip.state === "FAILED"
-              ? "Custódia pendente de recuperação."
+              ? detail.data?.execution.failure?.transferredAt
+                ? "Custódia transferida à equipe de socorro."
+                : "Custódia pendente de recuperação."
               : "Entrega pendente."}
         </p>
       )}
