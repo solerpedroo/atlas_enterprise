@@ -8,9 +8,10 @@ O recorte atual cobre as contingências antes do despacho e em trânsito, inclus
 
 | Grupo | Aceitos | Demais estados |
 | --- | ---: | --- |
-| Gates | 6/11 | G6 a G10 sem execução formal |
+| Gates | 6/11 | G6 em curso e G7 a G10 sem execução formal |
 | Requisitos da Onda 5 | 12/12 | G5 aprovado em e37369b |
-| MUST do produto | 25/93 | 30 em curso e 38 sem início |
+| Requisitos da Onda 6 | 1/8 | PRT-03, PRT-04 e ALG-07 em curso |
+| MUST do produto | 26/93 | 33 em curso e 34 sem início |
 | Fluxos de aceitação E2E | 3/19 | 5 em curso, 11 sem execução formal, nenhum classificado como FAIL ou BLOCKED |
 | Metas PERF | 4/8 | PERF-01, 05, 06 e 07 sem execução formal |
 | Cenários de simulação | 0/10 | S00 a S09 sem execução formal |
@@ -44,6 +45,12 @@ Em V53, a [regressão na base de desenvolvimento](evidence/wave-05/lite-failure-
 A [primeira execução de make verify](evidence/wave-05/verify-05e27a3.txt) e a [segunda execução](evidence/wave-05/verify-586100b.txt) retornaram 0. A segunda usou a aplicação de 586100b e executou 50 testes unitários do Core, oito integrações com PostGIS, 82 testes do motor, 34 da interface e 41 testes Playwright. O [cenário de panes sucessivas](evidence/wave-05/kit-successor-586100b.txt) confirmou, após reinício, a [referência à ocorrência seguinte](evidence/wave-05/successor-586100b.png), o saldo preservado e uma única reatribuição pendente. A [checagem da lite](evidence/wave-05/final-78a1305.txt) confirmou seis serviços saudáveis e 1.534 posições sem diferença física, reservada ou bloqueada.
 
 O [ensaio com JaCoCo no Core](evidence/wave-05/kit-coverage-ba4d7bb.txt) e a [extensão dos casos negativos](evidence/wave-05/kit-limits-901440c.txt) medem o processo atendendo a API. A classe DepotFaults atingiu 56/56 linhas e 7/8 ramos. Em transport, os resultados acumulados deste circuito foram 1.538/2.558 linhas e 499/1.231 ramos. As medições são parciais. Não há comprovação de cobertura integral do domínio. A segunda medição reutilizou o clone com as duas panes. A execução inicial do clone antecedeu os novos casos de limites.
+
+## Onda 6 em curso
+
+O [cadastro do terminal](evidence/wave-06/registry-cb0a99f.txt) passou com filtro de compatibilidade por posição. A [regressão da V54](evidence/wave-06/verify-cb0a99f.txt) concluiu 42 testes de navegador e oito antes e seis após o reinício. O [laboratório da V55](evidence/wave-06/lab-336ebab.txt) usou micro e demo com duas cargas de cada conjunto. Houve uma reserva e um conflito na disputa pelo navio. O CP-SAT encontrou uma sequência viável que a primeira janela disponível não encontrou. A [aprovação](evidence/wave-06/quay-336ebab.png) preservou dois movimentos previstos e espera de 11 segundos. A [recuperação da mensagem](evidence/wave-06/quay-336ebab.txt) manteve o mesmo hash de entrada.
+
+Em 3e4f6dd os [testes do motor](evidence/wave-06/yard-3e4f6dd.txt) cobrem proposta e validação do pátio em isolamento. O [roteiro do porto](runbooks/port.md) detalha operação e limites. Continuam pendentes o vínculo à carga e ao trecho terrestre, o portão, o armazenamento operacional, a execução do carregamento, os custos, a travessia, a entrega de exportação e a cena 3D. G6, E2E-06 e controles de liberação permanecem sem aceite.
 
 ## Segurança e integridade
 
