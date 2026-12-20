@@ -1742,6 +1742,32 @@
                 },
                 "type": "object"
             },
+            "DriverReturn": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "DEPART",
+                            "ARRIVE"
+                        ],
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "repairId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "action",
+                    "reason",
+                    "repairId"
+                ],
+                "type": "object"
+            },
             "DriverStop": {
                 "properties": {
                     "endsAt": {
@@ -2094,6 +2120,37 @@
                     },
                     "transferredAt": {
                         "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "FieldReturnStatus": {
+                "properties": {
+                    "arrivedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "departedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "receivedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "repairId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "repairedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "route": {
+                        "$ref": "#/components/schemas/RoadPath"
+                    },
+                    "vehicle": {
                         "type": "string"
                     }
                 },
@@ -5529,6 +5586,29 @@
                 ],
                 "type": "object"
             },
+            "ReceiveReturn": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "repairId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "repairId",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "RecoveryAction": {
                 "properties": {
                     "action": {
@@ -6196,6 +6276,9 @@
                     "endsAt": {
                         "format": "date-time",
                         "type": "string"
+                    },
+                    "fieldReturn": {
+                        "$ref": "#/components/schemas/FieldReturnStatus"
                     },
                     "locatedAt": {
                         "format": "date-time",
@@ -8447,6 +8530,10 @@
                     "evidence": {
                         "type": "string"
                     },
+                    "fieldReviewId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "id": {
                         "format": "uuid",
                         "type": "string"
@@ -9433,6 +9520,65 @@
                 },
                 "tags": [
                     "recovery-execution"
+                ]
+            }
+        },
+        "/api/v1/driver/rescues/{id}/field-return": {
+            "post": {
+                "operationId": "driveBack",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DriverReturn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "field-return"
                 ]
             }
         },
@@ -15291,6 +15437,65 @@
                 },
                 "tags": [
                     "recovery-execution"
+                ]
+            }
+        },
+        "/api/v1/transport/rescues/{id}/field-return": {
+            "post": {
+                "operationId": "receiveOriginal",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReceiveReturn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "field-return"
                 ]
             }
         },
