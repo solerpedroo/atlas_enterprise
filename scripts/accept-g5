@@ -30,7 +30,9 @@ CASES = {
 
 
 def git(*args):
-    return subprocess.check_output(("git", *args), text=True, timeout=60).strip()
+    # A private lab directory and log surround a normal checkout. Files mounted
+    # read-only into PostgreSQL or Keycloak must remain readable by their UID.
+    return subprocess.check_output(("git", *args), text=True, timeout=60, umask=0o022).strip()
 
 
 def facts(name, log, rev):
@@ -81,7 +83,7 @@ def run(name, base, rev):
     log = folder / "run.log"
     with log.open("xb") as output:
         code = subprocess.call(["timeout", "-k", "180", "2400", script], cwd=checkout,
-                               stdout=output, stderr=subprocess.STDOUT, env=env)
+                               stdout=output, stderr=subprocess.STDOUT, env=env, umask=0o022)
     record = {"exit": code}
     if code == 0:
         try:
@@ -113,7 +115,8 @@ def main():
     pending = []
     print("G5", rev)
     for name in names:
-        with (base.parent / (name + ".lock")).open("a") as lock:
+        resource = "38180" if name in ("conflict", "driver") else name
+        with (base.parent / (resource + ".lock")).open("a") as lock:
             if not args.check:
                 try:
                     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
