@@ -153,3 +153,11 @@ Use X-Tenant-ID e, nos comandos, Idempotency-Key UUID. A chave identifica a requ
 - `POST /api/v1/driver/rescues/{reviewId}/handover` recebe action, labels e reason. O titular envia OFFER e o substituto envia ACCEPT com as etiquetas físicas completas da doca. Cada lista admite de 1 a 200 códigos únicos no formato ATLAS-HU-uuid-Vn. A ordem de leitura pode diferir entre motoristas.
 
 Use o reviewId da reserva aprovada nos dois comandos e informe um motivo não vazio de até 200 caracteres. Códigos repetidos ou malformados retornam 400. A troca de papéis retorna 403. Uma missão fora do escopo do motorista retorna 404. Ação fora de ordem, divergência de manifesto ou chegada antecipada retornam 409. Consulte as ADRs [058](../adr/058-rescue-travel.md) e [059](../adr/059-rescue-handover.md).
+
+### Entregas restantes após o transbordo
+
+- `GET /api/v1/transport/rescues/{reviewId}/plans?siteId=…&page=0` consulta as revisões mais recentes primeiro. Cada página contém até dez atos, do índice 0 ao 9. O identificador é o da reserva aprovada.
+- `POST /api/v1/transport/rescues/{reviewId}/plans` exige X-Tenant-ID, Idempotency-Key e um corpo com siteId, revision, decision, departure e reason. A primeira proposta usa revision 0, PROPOSE e partida futura com fuso. A resposta é o recibo do comando. Consulte o histórico para obter o plano calculado. A outra pessoa envia APPROVE ou REJECT com a revisão atual e a mesma partida. A aprovação refaz o cálculo e exige igualdade.
+- `GET /api/v1/driver/rescues/{reviewId}/plan` é exclusivo do substituto com custódia aceita. O campo approved contém o plano somente após aprovação. Uma consulta pelo motorista original retorna 404.
+
+O plano usa instantes absolutos, distâncias em metros, durações em segundos e custo em centavos. O campo meters soma os trechos restantes, inclusive o retorno quando exigido. missionMeters inclui a ida do socorro. Em conflito de agenda, revisão, custódia ou itinerário, atualize o histórico. Uma divergência de coordenadas exige revisão do cadastro. Ver [ADR 060](../adr/060-recovery-route.md).
