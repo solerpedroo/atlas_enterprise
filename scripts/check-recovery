@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Independently replay approved recovery plans from the frozen graph, with no mutations.
+set -euo pipefail
+timeout 45 scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SET LOCAL search_path=operations,public;
+SET LOCAL statement_timeout='20s';
+SET LOCAL lock_timeout='3s';
+DO $$
+DECLARE
+ p record; job record; node text; previous text; leg jsonb; road jsonb; shipment jsonb; container jsonb;
+ distance bigint; duration bigint; meters bigint; seconds bigint; cents bigint;
+ cursor_at timestamptz; service_at timestamptz; approved int:=0; units int; destination text;
+BEGIN
+ FOR p IN
+ SELECT a.plan,a.departure,a.finish,a.review_id,a.tenant_id,m.point,m.base,m.departed_at,m.meters access_meters,
+ m.ends_at,c.packages,c.transferred_at,v.km_cents,v.hour_cents,v.fixed_cents,r.origin,
+ (q.payload->>'snapshot')::jsonb data,o.code original
+ FROM recovery_review a
+ LEFT JOIN rescue_mission m USING(tenant_id,review_id)
+ LEFT JOIN rescue_custody c USING(tenant_id,review_id)
+ LEFT JOIN transport_trip t ON t.tenant_id=m.tenant_id AND t.id=m.trip_id
+ LEFT JOIN fleet_resource o ON o.tenant_id=t.tenant_id AND o.id=t.vehicle_id
+ LEFT JOIN fleet_resource v ON v.tenant_id=m.tenant_id AND v.id=m.vehicle_id
+ LEFT JOIN route_run r ON r.tenant_id=m.tenant_id AND r.id=m.run_id
+ LEFT JOIN domain_outbox q ON q.tenant_id=r.tenant_id AND q.event_id=r.request_event AND q.aggregate_id=r.id
+ AND r.input_hash=encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
+ WHERE a.decision='APPROVE'
+ LOOP
+  IF p.data IS NULL OR p.transferred_at IS NULL OR p.transferred_at>=p.departure
+   OR p.finish>p.ends_at OR p.departed_at IS NULL
+  THEN RAISE EXCEPTION 'unverified graph, duty or handover'; END IF;
+  SELECT x INTO STRICT container FROM jsonb_array_elements(p.data#>'{problem,vehicles}') x WHERE x->>'id'=p.original;
+  IF (container->>'returnToDepot')::boolean IS DISTINCT FROM (p.plan->>'back' IS NOT NULL)
+  THEN RAISE EXCEPTION 'return policy differs'; END IF;
+  IF ARRAY(SELECT (s.value->>'seq')::int FROM jsonb_array_elements(p.plan->'stops') WITH ORDINALITY s(value,ord) ORDER BY s.ord)
+   IS DISTINCT FROM ARRAY(SELECT seq FROM recovery_stop WHERE tenant_id=p.tenant_id AND review_id=p.review_id ORDER BY seq)
+  THEN RAISE EXCEPTION 'recovery stop order differs'; END IF;
+  destination:=p.point; cursor_at:=p.departure; units:=0; meters:=0;
+  FOR job IN
+   SELECT s.value->'path' path,s.value stop,s.ord FROM jsonb_array_elements(p.plan->'stops') WITH ORDINALITY s(value,ord)
+   UNION ALL SELECT p.plan->'back',NULL,1000 WHERE p.plan->>'back' IS NOT NULL ORDER BY ord
+  LOOP
+   leg:=job.path; previous:=NULL; distance:=0; duration:=0;
+   IF leg->>'source' IS DISTINCT FROM destination OR leg#>>'{vertices,0}' IS DISTINCT FROM destination
+   THEN RAISE EXCEPTION 'disconnected itinerary'; END IF;
+   FOR node IN SELECT jsonb_array_elements_text(leg->'vertices')
+   LOOP
+    IF previous IS NOT NULL THEN
+     SELECT x INTO STRICT road FROM jsonb_array_elements(p.data#>'{graph,roads}') x
+     WHERE x->>'source'=previous AND x->>'target'=node
+     AND NOT EXISTS(SELECT FROM jsonb_array_elements(p.data->'closed') c WHERE c->>0=previous AND c->>1=node);
+     distance:=distance+(road->>'meters')::int;
+     duration:=duration+(road->>'seconds')::int;
+    END IF;
+    previous:=node;
+   END LOOP;
+   IF (previous,distance,duration) IS DISTINCT FROM (leg->>'target',(leg->>'meters')::bigint,(leg->>'seconds')::bigint)
+   THEN RAISE EXCEPTION 'directed road mismatch'; END IF;
+   meters:=meters+distance; destination:=previous; cursor_at:=cursor_at+make_interval(secs=>duration);
+   IF job.stop IS NULL THEN
+    IF destination IS DISTINCT FROM p.base THEN RAISE EXCEPTION 'wrong return'; END IF;
+   ELSE
+    SELECT x->'dropoff' INTO STRICT shipment FROM recovery_stop s
+    JOIN LATERAL jsonb_array_elements(p.data#>'{problem,shipments}') x ON x->>'id'=s.visit_id::text
+    WHERE s.tenant_id=p.tenant_id AND s.review_id=p.review_id AND s.seq=(job.stop->>'seq')::int
+    AND s.packages=(job.stop->>'packages')::int AND s.site_code=destination;
+    units:=units+(job.stop->>'packages')::int;
+    service_at:=(job.stop->>'serviceAt')::timestamptz;
+    IF cursor_at IS DISTINCT FROM (job.stop->>'arrivalAt')::timestamptz OR service_at<cursor_at
+     OR service_at<p.origin+make_interval(secs=>(shipment#>>'{window,startS}')::int)
+    THEN RAISE EXCEPTION 'early arrival or service'; END IF;
+    cursor_at:=service_at+make_interval(secs=>(shipment->>'serviceS')::int);
+    IF cursor_at IS DISTINCT FROM (job.stop->>'endsAt')::timestamptz
+     OR cursor_at>p.origin+make_interval(secs=>(shipment#>>'{window,endS}')::int)
+    THEN RAISE EXCEPTION 'invalid service end'; END IF;
+   END IF;
+  END LOOP;
+  seconds:=ceil(extract(epoch FROM cursor_at-p.departed_at));
+  cents:=p.fixed_cents+ceil(p.km_cents*(meters+p.access_meters)/1000.0)+ceil(p.hour_cents*seconds/3600.0);
+  IF (cursor_at,units,meters,meters+p.access_meters,seconds,cents) IS DISTINCT FROM
+   (p.finish,p.packages,(p.plan->>'meters')::bigint,(p.plan->>'missionMeters')::bigint,
+   (p.plan->>'missionSeconds')::bigint,(p.plan->>'costCents')::bigint)
+  THEN RAISE EXCEPTION 'recovery duration, packages, distance or price mismatch'; END IF;
+  approved:=approved+1;
+  RAISE NOTICE 'recovery checked: % packages, % remaining meters, % mission meters, % seconds, % cents',
+   units,meters,meters+p.access_meters,seconds,cents;
+ END LOOP;
+ IF approved=0 THEN RAISE EXCEPTION 'no approved recovery to check'; END IF;
+END $$;
+COMMIT;
+SQL
