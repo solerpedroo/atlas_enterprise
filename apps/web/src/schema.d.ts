@@ -36,6 +36,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/rescues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myRescues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/rescues/{id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moveRescue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/trips": {
         parameters: {
             query?: never;
@@ -1260,6 +1292,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["transportIncidents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/incidents/{id}/mission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["rescueMission"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4177,6 +4225,37 @@ export interface components {
             /** Format: uuid */
             vehicleId: string;
         };
+        RescueMission: {
+            /** Format: date-time */
+            arrivedAt?: string;
+            base?: string;
+            checkpoints?: string[];
+            /** Format: date-time */
+            departedAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            locatedAt?: string;
+            /** Format: int32 */
+            meters?: number;
+            original?: boolean;
+            point?: string;
+            /** Format: uuid */
+            reviewId?: string;
+            /** Format: int32 */
+            seconds?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            vehicle?: string;
+            vertices?: string[];
+            zone?: string;
+        };
+        RescueMove: {
+            /** @enum {string} */
+            action: "LOCATE" | "DEPART" | "ARRIVE";
+            point: string;
+            reason: string;
+        };
         RescueReview: {
             decision?: string;
             driver?: string;
@@ -5294,6 +5373,59 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Reading"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    myRescues: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RescueMission"][];
+                };
+            };
+        };
+    };
+    moveRescue: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescueMove"];
             };
         };
         responses: {
@@ -7765,6 +7897,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TransportIncident"][];
+                };
+            };
+        };
+    };
+    rescueMission: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RescueMission"];
                 };
             };
         };
