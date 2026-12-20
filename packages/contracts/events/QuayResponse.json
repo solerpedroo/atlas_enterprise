@@ -1,0 +1,286 @@
+{
+  "$defs": {
+    "Allocation": {
+      "additionalProperties": false,
+      "properties": {
+        "berth": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Berth",
+          "type": "string"
+        },
+        "call": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Call",
+          "type": "string"
+        },
+        "crane": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Crane",
+          "type": "string"
+        },
+        "end": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "start": {
+          "maximum": 2678400,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "call",
+        "berth",
+        "crane",
+        "start",
+        "end"
+      ],
+      "title": "Allocation",
+      "type": "object"
+    },
+    "QuayPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmId": {
+          "const": "ALG-07-QUAY",
+          "default": "ALG-07-QUAY",
+          "title": "Algorithmid",
+          "type": "string"
+        },
+        "allocations": {
+          "items": {
+            "$ref": "#/$defs/Allocation"
+          },
+          "title": "Allocations",
+          "type": "array"
+        },
+        "baseline": {
+          "items": {
+            "$ref": "#/$defs/Allocation"
+          },
+          "title": "Baseline",
+          "type": "array"
+        },
+        "baselineScore": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuayScore"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durationMs": {
+          "title": "Durationms",
+          "type": "integer"
+        },
+        "inputHash": {
+          "title": "Inputhash",
+          "type": "string"
+        },
+        "missing": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "type": "string"
+          },
+          "title": "Missing",
+          "type": "array"
+        },
+        "objectiveBound": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Objectivebound"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "TIME_LIMIT",
+                "NO_SCHEDULE",
+                "BASELINE_BETTER"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuayScore"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "selected": {
+          "anyOf": [
+            {
+              "enum": [
+                "FIRST_AVAILABLE",
+                "CP_SAT"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected"
+        },
+        "status": {
+          "enum": [
+            "OPTIMAL",
+            "FEASIBLE",
+            "INFEASIBLE",
+            "UNKNOWN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "timeLimitMs": {
+          "title": "Timelimitms",
+          "type": "integer"
+        },
+        "version": {
+          "const": 1,
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "inputHash",
+        "durationMs",
+        "seed",
+        "timeLimitMs",
+        "status",
+        "reason",
+        "selected",
+        "allocations",
+        "baseline",
+        "score",
+        "baselineScore",
+        "missing",
+        "objectiveBound"
+      ],
+      "title": "QuayPlan",
+      "type": "object"
+    },
+    "QuayScore": {
+      "additionalProperties": false,
+      "properties": {
+        "makespanS": {
+          "title": "Makespans",
+          "type": "integer"
+        },
+        "movements": {
+          "title": "Movements",
+          "type": "integer"
+        },
+        "waitingS": {
+          "title": "Waitings",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "waitingS",
+        "movements",
+        "makespanS"
+      ],
+      "title": "QuayScore",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "aggregateId": {
+      "format": "uuid",
+      "title": "Aggregateid",
+      "type": "string"
+    },
+    "aggregateVersion": {
+      "const": 2,
+      "title": "Aggregateversion",
+      "type": "integer"
+    },
+    "causationId": {
+      "format": "uuid",
+      "title": "Causationid",
+      "type": "string"
+    },
+    "correlationId": {
+      "format": "uuid",
+      "title": "Correlationid",
+      "type": "string"
+    },
+    "eventId": {
+      "format": "uuid",
+      "title": "Eventid",
+      "type": "string"
+    },
+    "occurredAt": {
+      "format": "date-time",
+      "title": "Occurredat",
+      "type": "string"
+    },
+    "payload": {
+      "$ref": "#/$defs/QuayPlan"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "tenantId": {
+      "format": "uuid",
+      "title": "Tenantid",
+      "type": "string"
+    },
+    "type": {
+      "const": "QuayCalculated",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "schemaVersion",
+    "tenantId",
+    "aggregateId",
+    "occurredAt",
+    "correlationId",
+    "causationId",
+    "type",
+    "aggregateVersion",
+    "payload"
+  ],
+  "title": "QuayResponse",
+  "type": "object"
+}
