@@ -91,6 +91,10 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
   const failed = trip.state === "FAILED";
   const complete = trip.state === "COMPLETED";
   const received = reports.some((n) => n.kind === "CUSTODY");
+  const closed =
+    reports.some((n) => n.kind === "ROAD_CLOSED" && !n.resolved) &&
+    trip.state === "IN_TRANSIT" &&
+    stops.find((s) => s.state !== "DELIVERED")?.state === "PENDING";
   const broken = reports.some((n) => n.kind === "BREAKDOWN" && !n.resolved);
   const choice =
     (received && kind === "CUSTODY") || (broken && kind === "BREAKDOWN")
@@ -171,7 +175,13 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
             </h2>
           </div>
         </header>
-        {received && !broken && !failed && !complete && (
+        {closed && (
+          <p className="driver-blocked" role="status">
+            Via bloqueada. Aguarde a orientação do transporte antes de
+            prosseguir.
+          </p>
+        )}
+        {received && !closed && !broken && !failed && !complete && (
           <DriverStep key={trip.version} tenant={tenant} detail={detail.data} />
         )}
         {broken && (
