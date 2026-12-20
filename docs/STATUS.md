@@ -1,6 +1,6 @@
 # Atlas Enterprise · PARTIAL · Onda 5
 
-Em 19/12/2026, a [matriz](TRACEABILITY.md) registra **11 de 12 requisitos aprovados** na Onda 5 (91,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Relatório parcial](evidence/wave-05/checkpoint-1bf3cb3.md) e [próximo passo](#próxima-implementação).
+Em 20/12/2026, a [matriz](TRACEABILITY.md) registra **11 de 12 requisitos aprovados** na Onda 5 (91,7% pela contagem de requisitos, sem estimativa de esforço). O G5 permanece aberto. Faltam TMS-07 e a validação final antes de iniciar a Onda 6 de operações portuárias e multimodais. [Relatório parcial](evidence/wave-05/checkpoint-1bf3cb3.md) e [próximo passo](#próxima-implementação).
 
 ## Histórico de implementação
 
@@ -94,8 +94,16 @@ A pilha lite passou da V40 à V44 em 19/12. Não há migração adicional para a
 - V47. [Plano a partir do encontro](adr/060-recovery-route.md), [testes de cálculo e web](evidence/wave-05/recovery-0574a37.txt), [migração a partir da V45](evidence/wave-05/kit-migration-ce9b480.txt) e [aprovação em base V46 atualizada](evidence/wave-05/kit-plan-c6e78e9.txt) com saída 0. Revisão 4, mais 70 m e dois volumes, sem despachar novamente. [Tela móvel](evidence/wave-05/plan-0882608.png) [verificada após reinício](evidence/wave-05/kit-screen-0882608.txt) em 0882608.
 - A primeira regressão da lite V46 falhou em três testes de navegador. [Repetição dirigida dos três casos e mais três seleções consecutivas](evidence/wave-05/regressions-04a7f9d.txt) com saída 0. A atualização do MapLibre está na [lista de dependências](architecture/dependencies.md).
 
+## Retomada de 20 de dezembro
+
+Os serviços pendentes de 19/12 terminaram com saída 0. [Regressão V47](evidence/wave-05/verify-0574a37.txt) com 47 testes do Core, 8 de integração, 82 do motor, 34 da web e 41 do navegador. [Clone limpo 36fa079](evidence/wave-05/kit-recovery-36fa079.txt) com transferência dos dois volumes e aprovação do plano. A conferência independente recalculou 120 m e 25.646 centavos em 319 s. [Regional em 70fe07f](evidence/wave-05/kit-regional-70fe07f.txt) com duas origens e verificação após reinício.
+
+Na retomada em 70fe07f a main estava limpa e os seis serviços da lite estavam saudáveis. make doctor smoke test-traceability, scripts/integration e python3 -B scripts/check_traceability.py --history terminaram com 0. Antes da V48 foi feito um dump local com índice legível pelo pg_restore. A restauração completa continua pendente.
+
+A V48 introduz a [execução pelo substituto](adr/061-recovery-execution.md). [Testes locais](evidence/wave-05/recovery-execution-3b3d4b9.txt) e [janela vencida](evidence/wave-05/kit-expired-3b3d4b9.txt) com saída 0. A partida foi recusada com 409 e o plano manteve a versão zero e dois volumes pendentes.
+
 ### Próxima implementação
 
-Na main, conferir git status -sb, make doctor smoke test-traceability com a lite ativa e o histórico do Flyway. Preservar volumes e clones, inclusive as bases com registros de falha, transbordo e aprovação. Os horários dos ensaios expiram. Para obter uma nova missão válida, usar o [circuito do G5](evidence/wave-05/g5.md) em clone novo.
+Em 3b3d4b9 foram iniciados timeout 1400 make verify, ATLAS_RECOVERY_EXECUTION_GATE=1 timeout 1350 scripts/accept-warehouse e ATLAS_RETIME_GATE=1 timeout 1300 scripts/accept-warehouse. Verificar .local/verify48.exit, .local/execute48.exit e .local/partial48.exit e seus logs antes de atribuir resultado. Preservar os volumes, clones e o dump local.
 
-Retomar TMS-07 pela [ADR 060](adr/060-recovery-route.md). A aprovação da rota não registra execução. Implementar saída do ponto, chegada e serviço no destino, entrega dos volumes conferidos e retorno quando previsto. Exigir horário válido e revalidação de disponibilidades, usar tempo mínimo de cada trecho e impedir comprovante duplicado entre viagens. Manter a viagem FAILED original e a baixa SHIP. Tratar vencimento de janela, liberação da equipe após retorno e recuperação do veículo avariado. Seguem pendentes a reatribuição pré-despacho de S03, as respostas a atraso e bloqueio de via e a validação conjunta do G5 na versão candidata. G6–G10 continuam sem execução.
+Retomar pela [ADR 061](adr/061-recovery-execution.md). Conferir git status -sb, make doctor smoke test-traceability com a lite ativa e Flyway até V48. A equipe substituta continua bloqueada após a entrega. Faltam liberação operacional mediante retorno confirmado, recuperação do veículo avariado e da equipe original, tratamento de missão vencida ou entrega frustrada, indisponibilidade pré-despacho S03, reatribuição por atraso ou interdição e validação conjunta de G5. Não avançar para G6 antes do aceite.
