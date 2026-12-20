@@ -106,7 +106,8 @@ def _solve(
     makespan = model.new_int_var(0, horizon, "")
     model.add_max_equality(makespan, ends)
     total_wait = sum(starts) - sum(c.arrival for c in data.calls)
-    model.minimize(total_wait * (horizon + 1) + makespan)
+    objective = total_wait * (horizon + 1) + makespan
+    model.minimize(objective)
     solver = cp.CpSolver()
     solver.parameters.num_search_workers = 1
     solver.parameters.random_seed = data.seed
@@ -124,12 +125,16 @@ def _solve(
         if solver.boolean_value(use)
     ]
     score = check_quay(data, plan)
-    if score.waitingS * (horizon + 1) + score.makespanS != solver.objective_value:
+    # The double-valued display objective can be below an exact integer by one ULP.
+    exact = solver.value(objective)
+    if score.waitingS * (horizon + 1) + score.makespanS != exact:
         raise ValueError("inconsistent objective")
     return (
         status,
         sorted(plan, key=lambda s: (s.start, s.call)),
-        solver.best_objective_bound,
+        float(exact)
+        if status == cp.OPTIMAL
+        else max(0.0, float(int(solver.best_objective_bound))),
     )
 
 
