@@ -19,6 +19,10 @@ Abra [localhost:8180](http://localhost:8180) pelo hostname localhost. Use admin.
 
 Apenas o gateway fica acessível no host. O core usa 8080, o IdP 8080, o worker 8000, PostgreSQL 5432 e RabbitMQ 5672 na rede privada. O perfil padrão é lite. O pipeline usa test em 18180. Full e obs pendentes. Sem dados reais.
 
+## Cenário doméstico isolado
+
+Execute `make demo` em uma cópia limpa, sem COMPOSE_PROJECT_NAME, para preparar e abrir um laboratório na porta 38191. O [roteiro](docs/DEMO_SCRIPT.md) acompanha o KIT-A até duas panes antes do despacho. A preparação inclui os ensaios de integração e os reinícios. Cada nova preparação cria um clone em .local e conserva os volumes. Para reabrir o mesmo laboratório e para encerrar a pilha, use os comandos impressos no terminal do clone. O roteiro cobre a Onda 5 parcialmente. A [conferência do gate](docs/evidence/wave-05/g5.md) registra quais casos foram executados.
+
 ## Operação
 
 - `make build migrate seed` recompila, recria os contêineres, executa Flyway e reaplica os seeds idempotentes. Preserve backup antes de upgrades. `make down` mantém volumes.
