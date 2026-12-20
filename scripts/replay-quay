@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Redeliver the unmodified local request after a worker fix, retaining the dead letter.
+set -euo pipefail
+source .env
+[[ $ATLAS_ENV == dev || $ATLAS_ENV == test ]] || exit 2
+[[ $# == 1 && $1 =~ ^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}$ ]] || exit 2
+timeout 20 scripts/compose exec -T db psql -XqAt -U postgres -d atlas -v ON_ERROR_STOP=1 -v event="$1" <<'SQL' |
+SELECT m.body FROM operations.domain_message m
+JOIN operations.domain_outbox o USING(tenant_id,event_id)
+JOIN operations.quay_run r ON r.tenant_id=o.tenant_id AND r.request_event=o.event_id
+LEFT JOIN operations.domain_inbox i ON i.tenant_id=o.tenant_id AND i.event_id=o.event_id
+WHERE o.event_id=:'event' AND o.event_type='QuayRequested' AND r.id=o.aggregate_id
+AND o.published_at IS NOT NULL AND r.state IN ('QUEUED','TIMED_OUT') AND r.response_event IS NULL
+AND r.input_hash=o.payload->>'inputHash' AND i.received_at IS NULL;
+SQL
+timeout 25 scripts/compose exec -T engine .venv/bin/python -c '
+import os,sys,pika
+from atlas_engine.quay_events import QuayRequest
+body=sys.stdin.buffer.read(2200001).strip()
+if not body or len(body)>2200000:
+    sys.exit("Evento indisponível ou já recebido")
+request=QuayRequest.model_validate_json(body)
+if str(request.eventId)!=sys.argv[1]:
+    sys.exit("Identificador divergente")
+params=pika.ConnectionParameters(host="broker",credentials=pika.PlainCredentials("atlas",os.environ["BROKER_PASSWORD"]),blocked_connection_timeout=8)
+with pika.BlockingConnection(params) as conn:
+    channel=conn.channel()
+    channel.confirm_delivery()
+    channel.basic_publish(exchange="",routing_key="atlas.request",body=body,mandatory=True,
+        properties=pika.BasicProperties(content_type="application/json",delivery_mode=2,message_id=sys.argv[1]))
+    print("ALG-07",request.eventId,request.payload.inputHash,"reenvio confirmado")
+' "$1"
