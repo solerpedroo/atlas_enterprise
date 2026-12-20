@@ -4332,6 +4332,37 @@
                 },
                 "type": "object"
             },
+            "PermitEntry": {
+                "properties": {
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "executionVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "enum": [
+                            "EXTEND",
+                            "RETRY"
+                        ],
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "recordedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "PickCommand": {
                 "properties": {
                     "layoutRevision": {
@@ -5727,6 +5758,7 @@
                             "DEPART",
                             "ARRIVE",
                             "SERVICE",
+                            "REFUSED",
                             "DELIVER",
                             "COMPLETE"
                         ],
@@ -5763,7 +5795,7 @@
                     },
                     "version": {
                         "format": "int32",
-                        "maximum": 193,
+                        "maximum": 449,
                         "minimum": 0,
                         "type": "integer"
                     }
@@ -5851,6 +5883,7 @@
                             "DEPART",
                             "ARRIVE",
                             "SERVICE",
+                            "REFUSED",
                             "DELIVER",
                             "COMPLETE"
                         ],
@@ -5883,6 +5916,56 @@
                         "type": "integer"
                     }
                 },
+                "type": "object"
+            },
+            "RecoveryPermit": {
+                "properties": {
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "enum": [
+                            "EXTEND",
+                            "RETRY"
+                        ],
+                        "type": "string"
+                    },
+                    "planId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "maximum": 255,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "maximum": 449,
+                        "minimum": 0,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "endsAt",
+                    "kind",
+                    "planId",
+                    "reason",
+                    "revision",
+                    "siteId",
+                    "version"
+                ],
                 "type": "object"
             },
             "RecoveryPlan": {
@@ -5925,6 +6008,10 @@
             },
             "RecoveryProgress": {
                 "properties": {
+                    "deadline": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
                     "earliest": {
                         "format": "date-time",
                         "type": "string"
@@ -5940,6 +6027,7 @@
                             "DEPART",
                             "ARRIVE",
                             "SERVICE",
+                            "REFUSED",
                             "DELIVER",
                             "COMPLETE"
                         ],
@@ -5953,6 +6041,12 @@
                         "format": "int32",
                         "type": "integer"
                     },
+                    "permits": {
+                        "items": {
+                            "$ref": "#/components/schemas/PermitEntry"
+                        },
+                        "type": "array"
+                    },
                     "planId": {
                         "format": "uuid",
                         "type": "string"
@@ -5960,6 +6054,9 @@
                     "releasedAt": {
                         "format": "date-time",
                         "type": "string"
+                    },
+                    "retryRequired": {
+                        "type": "boolean"
                     },
                     "seq": {
                         "format": "int32",
@@ -15819,6 +15916,65 @@
                 },
                 "tags": [
                     "field-return"
+                ]
+            }
+        },
+        "/api/v1/transport/rescues/{id}/permits": {
+            "post": {
+                "operationId": "authorizeRecovery",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecoveryPermit"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "recovery-execution"
                 ]
             }
         },
