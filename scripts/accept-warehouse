@@ -9,6 +9,11 @@ if [[ ${ATLAS_DEPOT_COVERAGE:-0} == 1 && ( ${ATLAS_DEPOT_FAULT_GATE:-0} != 1 || 
  echo "Use cobertura com a pane na base em laboratório separado." >&2
  exit 2
 fi
+case ${ATLAS_DISRUPTION:-} in
+ DELAY|ROAD_CLOSED) export ATLAS_FIELD_RETURN_GATE=1 ;;
+ "") ;;
+ *) echo "Ocorrência inválida" >&2;exit 2 ;;
+esac
 if [[ ${ATLAS_FIELD_RETURN_GATE:-0} == 1 ]]; then export ATLAS_RECOVERY_EXECUTION_GATE=1; fi
 if [[ ${ATLAS_RECOVERY_EXECUTION_GATE:-0} == 1 ]]; then export ATLAS_RECOVERY_GATE=1; fi
 if [[ ${ATLAS_RECOVERY_GATE:-0} == 1 ]]; then export ATLAS_HANDOVER_GATE=1; fi
@@ -64,6 +69,8 @@ if [[ ${ATLAS_HANDOVER_GATE:-0} == 1 ]]; then port=38186; fi
 if [[ ${ATLAS_RECOVERY_GATE:-0} == 1 ]]; then port=38187; fi
 if [[ ${ATLAS_RECOVERY_EXECUTION_GATE:-0} == 1 ]]; then port=38188; fi
 if [[ ${ATLAS_FIELD_RETURN_GATE:-0} == 1 ]]; then port=38189; fi
+if [[ ${ATLAS_DISRUPTION:-} == DELAY ]];then port=38192;fi
+if [[ ${ATLAS_DISRUPTION:-} == ROAD_CLOSED ]];then port=38193;fi
 sed -i "s/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=$port/" .env
 make doctor bootstrap
 if [[ ${ATLAS_DEPOT_COVERAGE:-0} == 1 ]]; then
