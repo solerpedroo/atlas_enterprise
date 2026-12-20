@@ -1556,6 +1556,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/rescues/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["releaseRescue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/routes": {
         parameters: {
             query?: never;
@@ -4301,6 +4317,8 @@ export interface components {
             packages?: number;
             /** Format: uuid */
             planId?: string;
+            /** Format: date-time */
+            releasedAt?: string;
             /** Format: int32 */
             seq?: number;
             /** Format: int32 */
@@ -4347,6 +4365,13 @@ export interface components {
             day: number;
             reason: string;
             sku: string;
+        };
+        ReleaseRescue: {
+            /** Format: uuid */
+            completionId: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
         };
         ReleaseState: {
             applied?: boolean;
@@ -8672,6 +8697,35 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RecoveryCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    releaseRescue: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReleaseRescue"];
             };
         };
         responses: {
