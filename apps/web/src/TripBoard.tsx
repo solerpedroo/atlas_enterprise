@@ -1,3 +1,4 @@
+import { ReportFault } from "./DepotFaults";
 import { TripSchedule } from "./TripSchedule";
 import TripFailure from "./TripFailure";
 import TripExpenses from "./TripExpenses";
@@ -51,6 +52,7 @@ function useCommand(tenant: string) {
       Promise.all(
         [
           "trips",
+          "transport/depot-faults",
           "fleet",
           "routes",
           "loads",
@@ -369,6 +371,19 @@ function Review({
               : "Entrega pendente."}
         </p>
       )}
+      {detail.data?.reassignment && (
+        <p role="status">
+          Reatribuição da viagem{" "}
+          {detail.data.reassignment.originalId?.slice(0, 8)}.{" "}
+          {trip.state === "PLANNED" &&
+            (detail.data.reassignment.ownProposal
+              ? "Outra pessoa precisa aprovar a sua proposta."
+              : "Confira os volumes, o veículo e o turno antes da aprovação.")}
+        </p>
+      )}
+      {write && ["PLANNED", "APPROVED"].includes(trip.state) && (
+        <ReportFault key={trip.id} tenant={tenant} trip={trip} />
+      )}
       {write && ["PLANNED", "APPROVED"].includes(trip.state) && (
         <div className="route-pairs">
           <label>
@@ -382,7 +397,7 @@ function Review({
           {trip.state === "PLANNED" && (
             <button
               className="primary"
-              disabled={disabled}
+              disabled={disabled || detail.data?.reassignment?.ownProposal}
               onClick={() => submit("approve")}
             >
               Aprovar viagem
