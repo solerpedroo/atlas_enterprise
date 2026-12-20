@@ -5862,6 +5862,201 @@
                 },
                 "type": "object"
             },
+            "QuayAllocation": {
+                "properties": {
+                    "berth": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "call": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "crane": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "end": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "start": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "QuayApproval": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "runId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "runId",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "QuayPlan": {
+                "properties": {
+                    "algorithmId": {
+                        "type": "string"
+                    },
+                    "allocations": {
+                        "items": {
+                            "$ref": "#/components/schemas/QuayAllocation"
+                        },
+                        "type": "array"
+                    },
+                    "baseline": {
+                        "items": {
+                            "$ref": "#/components/schemas/QuayAllocation"
+                        },
+                        "type": "array"
+                    },
+                    "baselineScore": {
+                        "$ref": "#/components/schemas/QuayScore"
+                    },
+                    "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "missing": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "objectiveBound": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "score": {
+                        "$ref": "#/components/schemas/QuayScore"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "selected": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "QuayRequest": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "services": {
+                        "items": {
+                            "$ref": "#/components/schemas/ServiceOrder"
+                        },
+                        "maxItems": 32,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "services",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "QuayRun": {
+                "properties": {
+                    "approved": {
+                        "type": "boolean"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "originAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "ownRequest": {
+                        "type": "boolean"
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/QuayPlan"
+                    },
+                    "services": {
+                        "items": {
+                            "$ref": "#/components/schemas/ServiceOrder"
+                        },
+                        "type": "array"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "QuayScore": {
+                "properties": {
+                    "makespanS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "movements": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "waitingS": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "QueueEntry": {
                 "properties": {
                     "orderCode": {
@@ -8015,6 +8210,34 @@
                         "type": "integer"
                     }
                 },
+                "type": "object"
+            },
+            "ServiceOrder": {
+                "properties": {
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "containerIds": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "maxItems": 100,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "secondsPerLift": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "callId",
+                    "containerIds"
+                ],
                 "type": "object"
             },
             "ServiceTotals": {
@@ -14192,6 +14415,157 @@
                 },
                 "tags": [
                     "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/quay": {
+            "get": {
+                "operationId": "quayHistory",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/QuayRun"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "quay-runs"
+                ]
+            },
+            "post": {
+                "operationId": "computeQuay",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QuayRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "quay-runs"
+                ]
+            }
+        },
+        "/api/v1/port/quay/approve": {
+            "post": {
+                "operationId": "approveQuay",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QuayApproval"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "quay-runs"
                 ]
             }
         },
