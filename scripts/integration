@@ -814,3 +814,29 @@ BEGIN
  THEN RAISE EXCEPTION 'recovery authorization, timing or audit mismatch'; END IF;
 END $$;
 SQL
+
+timeout 45 scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SET statement_timeout='20s';
+SELECT (SELECT count(*) FROM port_asset) assets,(SELECT sum(slots) FROM port_block) slots,
+ (SELECT count(*) FROM port_container) containers,(SELECT count(*) FROM port_call) calls;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM unnest(ARRAY['port_asset','port_block','port_container','port_call']) t
+ WHERE has_table_privilege('atlas_app',t,'UPDATE,DELETE,TRUNCATE'))
+ OR EXISTS(
+ WITH objects AS (
+ SELECT tenant_id,site_id,id,'PortAssetRegistered' action FROM port_asset
+ WHERE id<>md5(site_id::text||kind||code)::uuid
+ UNION ALL SELECT tenant_id,site_id,id,'PortBlockRegistered' FROM port_block WHERE id<>md5(yard_id::text||code)::uuid
+ UNION ALL SELECT tenant_id,site_id,id,'PortContainerRegistered' FROM port_container
+ UNION ALL SELECT tenant_id,site_id,id,'PortCallRegistered' FROM port_call)
+ SELECT FROM objects r WHERE NOT EXISTS(
+ SELECT FROM audit_entry a JOIN domain_outbox o ON o.tenant_id=a.tenant_id AND o.event_type=a.action
+ AND o.correlation_id=a.correlation_id AND o.causation_id=a.command_key AND o.aggregate_id=a.resource
+ WHERE a.tenant_id=r.tenant_id AND a.action=r.action AND a.resource=r.id AND o.aggregate_version=1
+ AND o.payload=jsonb_build_object('siteId',r.site_id) AND a.after_data->'request'->>'siteId'=r.site_id::text
+ AND a.after_data->'result'->>'id'=r.id::text))
+ THEN RAISE EXCEPTION 'port registration privileges or audit mismatch'; END IF;
+END $$;
+SQL
