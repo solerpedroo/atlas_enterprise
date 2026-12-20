@@ -255,7 +255,7 @@ export function DepotFaults({
             </b>
           </div>
           <small>
-            Pane em {clock(row.occurredAt)} · {zone}
+            Pane {row.faultId.slice(0, 8)} · {clock(row.occurredAt)} · {zone}
           </small>
           <p>{row.reason}</p>
           <div className="depot-pair">
@@ -282,12 +282,19 @@ export function DepotFaults({
               </small>
             </div>
           </div>
-          {(!row.replacementId || row.replacementState === "CANCELLED") && (
+          {row.successorFaultId ? (
             <p>
-              Em Rotas, recalcule o trajeto com outro veículo antes de vincular
-              os volumes. Em Cargas, confira o arranjo 3D com as mesmas visitas.
-              Volte a Rotas para planejar a viagem.
+              Nova pane em {row.substitute}. Acompanhe a reatribuição na
+              ocorrência <b>{row.successorFaultId.slice(0, 8)}</b>.
             </p>
+          ) : (
+            (!row.replacementId || row.replacementState === "CANCELLED") && (
+              <p>
+                Em Rotas, recalcule o trajeto com outro veículo antes de
+                vincular os volumes. Em Cargas, confira o arranjo 3D com as
+                mesmas visitas. Volte a Rotas para planejar a viagem.
+              </p>
+            )
           )}
           {row.replacementState === "PLANNED" && (
             <p>
