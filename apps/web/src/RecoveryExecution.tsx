@@ -234,9 +234,14 @@ function Release({
     },
     onSettled: () =>
       Promise.all(
-        ["recovery-execution", "rescue", "fleet", "routes", "performance"].map(
-          (key) => cache.invalidateQueries({ queryKey: [key, tenant] }),
-        ),
+        [
+          "recovery-execution",
+          "rescue",
+          "fleet",
+          "routes",
+          "performance",
+          "transport/incidents",
+        ].map((key) => cache.invalidateQueries({ queryKey: [key, tenant] })),
       ),
   });
   const enabled = !send.isPending && !!reason.trim() && checked;
@@ -340,7 +345,7 @@ export default function RecoveryExecution({
                 ? "A liberação da equipe depende da conferência do transporte."
                 : "Sem retorno previsto à base. A equipe permanece em recuperação."}
           </p>
-          <p>A pane do veículo original continua aberta.</p>
+          <p>O reparo do veículo original tem conferência própria.</p>
           {siteId &&
             write &&
             back &&
