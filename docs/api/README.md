@@ -161,3 +161,21 @@ Use o reviewId da reserva aprovada nos dois comandos e informe um motivo não va
 - `GET /api/v1/driver/rescues/{reviewId}/plan` é exclusivo do substituto com custódia aceita. O campo approved contém o plano somente após aprovação. Uma consulta pelo motorista original retorna 404.
 
 O plano usa instantes absolutos, distâncias em metros, durações em segundos e custo em centavos. O campo meters soma os trechos restantes, inclusive o retorno quando exigido. missionMeters inclui a ida do socorro. Em conflito de agenda, revisão, custódia ou itinerário, atualize o histórico. Uma divergência de coordenadas exige revisão do cadastro. Ver [ADR 060](../adr/060-recovery-route.md).
+
+### Execução da entrega pela equipe de socorro
+
+Use o reviewId da reserva aprovada e X-Tenant-ID. O campo planId retornado pela consulta é o identificador da aprovação da rota. A versão da execução é independente das revisões da proposta e da versão da viagem encerrada.
+
+- `GET /api/v1/driver/rescues/{reviewId}/execution` consulta o próximo ato, o horário mínimo earliest, a parada seq, o total packages da próxima parada, os volumes pendentes outstanding e o histórico mais recente primeiro. Somente o motorista substituto atribuído tem acesso.
+- `GET /api/v1/transport/rescues/{reviewId}/execution?siteId=…` consulta o mesmo histórico na base autorizada.
+- `POST /api/v1/driver/rescues/{reviewId}/execution` exige Idempotency-Key UUID. Envie planId, version atual, action, reason e labels. O motivo deve conter de 1 a 200 caracteres.
+
+| Ação | Campos adicionais | Condição |
+| --- | --- | --- |
+| DEPART | labels vazio, sem seq | Hora da partida aprovada e intervalo viável |
+| ARRIVE | seq, labels vazio | Após a duração do trecho desde o último ato de partida ou entrega |
+| SERVICE | seq, labels vazio | Após a chegada e a abertura do atendimento |
+| DELIVER | seq, labels e proof | Após a duração do serviço. Todas as etiquetas retidas da visita e comprovante fictício POD- seguido de 4 a 60 letras maiúsculas, dígitos ou hífens |
+| COMPLETE | labels vazio, sem seq | Sem pendências e após o tempo mínimo de retorno, quando exigido |
+
+Envie proof somente com DELIVER. Para repetir uma solicitação de resposta incerta, preserve corpo e chave. O recibo contém o identificador do ato. Após o sucesso, consulte a nova versão. Um corpo incompatível com a etapa ou etiquetas duplicadas retornam 400. Um papel sem permissão retorna 403. Uma missão de outro motorista retorna 404. Versão desatualizada, horários inválidos ou comprovante em conflito retornam 409. Ver [ADR 061](../adr/061-recovery-execution.md).
