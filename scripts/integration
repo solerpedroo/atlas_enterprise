@@ -491,7 +491,7 @@ BEGIN
  OR EXISTS(SELECT FROM open_incident WHERE kind='BREAKDOWN' GROUP BY tenant_id,vehicle_id HAVING count(*)>1)
  OR EXISTS(SELECT FROM incident_review a JOIN driver_report r ON r.tenant_id=a.tenant_id AND r.id=a.report_id
  LEFT JOIN incident_review b ON b.tenant_id=a.tenant_id AND b.report_id=a.report_id AND b.revision=a.revision-1
- WHERE r.kind<>'BREAKDOWN' OR a.recorded_at<r.occurred_at OR a.recorded_at<b.recorded_at
+ WHERE (r.kind='BREAKDOWN')<>(a.evidence LIKE 'OS-%') OR (r.kind<>'BREAKDOWN' AND NOT EXISTS(SELECT FROM field_repair f WHERE f.tenant_id=r.tenant_id AND f.report_id=r.id)) OR a.recorded_at<r.occurred_at OR a.recorded_at<b.recorded_at
  OR (a.revision>1 AND b.id IS NULL) OR b.decision='APPROVE'
  OR (a.decision='PROPOSE')<>(coalesce(b.decision,'REJECT')='REJECT')
  OR (a.decision<>'PROPOSE' AND (a.actor=b.actor OR a.evidence<>b.evidence))
@@ -514,7 +514,7 @@ BEGIN
  OR EXISTS(SELECT FROM rescue_review a JOIN driver_report r ON r.tenant_id=a.tenant_id AND r.id=a.report_id
  JOIN transport_trip t ON t.tenant_id=r.tenant_id AND t.id=r.trip_id
  LEFT JOIN rescue_review b ON b.tenant_id=a.tenant_id AND b.report_id=a.report_id AND b.revision=a.revision-1
- WHERE r.kind<>'BREAKDOWN' OR t.state<>'FAILED' OR t.site_id<>a.site_id OR t.driver_id=a.driver_id OR t.vehicle_id=a.vehicle_id
+ WHERE NOT EXISTS(SELECT FROM rescue_cause c WHERE c.tenant_id=r.tenant_id AND c.report_id=r.id) OR t.state<>'FAILED' OR t.site_id<>a.site_id OR t.driver_id=a.driver_id OR t.vehicle_id=a.vehicle_id
  OR (a.revision>1 AND b.id IS NULL) OR (b.decision='APPROVE' AND b.ends_at>a.recorded_at)
  OR (a.decision='PROPOSE')=(coalesce(b.decision,'REJECT')='PROPOSE')
  OR (a.decision<>'PROPOSE' AND (a.actor=b.actor OR
@@ -760,5 +760,23 @@ BEGIN
  AND e.event_type='DepotRepairReviewed' AND j.resource=r.id AND j.actor=r.actor AND e.payload->>'reviewId'=r.id::text
  AND e.payload->>'decision'=r.decision AND NOT (e.payload ?| array['reason','evidence'])))
  THEN RAISE EXCEPTION 'pre-dispatch hold, reassignment or repair mismatch'; END IF;
+END $$;
+SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT kind,count(*) disruptions FROM rescue_cause GROUP BY kind;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM trip_failure f LEFT JOIN rescue_cause c ON c.tenant_id=f.tenant_id AND c.report_id=f.cause_report
+ WHERE f.cause_report IS NOT NULL AND (c.trip_id IS DISTINCT FROM f.trip_id
+ OR (c.kind='ROAD_CLOSED')<>(f.blocked_from IS NOT NULL)
+ OR (f.blocked_from IS NOT NULL AND NOT EXISTS(SELECT FROM disruption_edge d WHERE d.tenant_id=f.tenant_id
+ AND d.trip_id=f.trip_id AND d.source=f.blocked_from AND d.target=f.blocked_to))))
+ OR EXISTS(SELECT FROM rescue_mission m JOIN rescue_cause c ON c.tenant_id=m.tenant_id AND c.report_id=m.report_id
+ CROSS JOIN LATERAL (SELECT m.vertices path UNION ALL SELECT vertices FROM field_return x
+ WHERE x.tenant_id=m.tenant_id AND x.review_id=m.review_id) z CROSS JOIN LATERAL generate_series(2,cardinality(z.path)) n
+ WHERE z.path[n-1]=c.blocked_from AND z.path[n]=c.blocked_to)
+ THEN RAISE EXCEPTION 'inconsistent interruption, access or return'; END IF;
 END $$;
 SQL
