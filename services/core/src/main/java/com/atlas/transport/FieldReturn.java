@@ -77,7 +77,7 @@ class FieldReturn {
     var snapshot =
         db.sql(
                 """
-      select q.payload->>'snapshot' from rescue_mission m join route_run r on r.tenant_id=m.tenant_id and r.id=m.run_id
+      select relief_graph(q.payload->>'snapshot',m.tenant_id,m.review_id) from rescue_mission m join route_run r on r.tenant_id=m.tenant_id and r.id=m.run_id
       join domain_outbox q on q.tenant_id=r.tenant_id and q.event_id=r.request_event
       where m.tenant_id=? and m.review_id=? and q.aggregate_id=r.id
       and r.input_hash=encode(sha256(convert_to(q.payload->>'snapshot','UTF8')),'hex')
