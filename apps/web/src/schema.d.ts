@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/rescues/{id}/handover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["transferRescue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/rescues/{id}/steps": {
         parameters: {
             query?: never;
@@ -2810,10 +2826,13 @@ export interface components {
             reason?: string;
             /** Format: date-time */
             recordedAt?: string;
+            reliefVehicle?: string;
             /** Format: int32 */
             retained?: number;
             /** Format: int32 */
             skipped?: number;
+            /** Format: date-time */
+            transferredAt?: string;
         };
         FleetResource: {
             availability?: string;
@@ -2905,6 +2924,12 @@ export interface components {
             tasks?: components["schemas"]["PickTask"][];
             /** Format: int32 */
             timeLimitMs?: number;
+        };
+        HandOver: {
+            /** @enum {string} */
+            action: "OFFER" | "ACCEPT";
+            labels: string[];
+            reason: string;
         };
         History: {
             /** Format: date */
@@ -4230,6 +4255,7 @@ export interface components {
             arrivedAt?: string;
             base?: string;
             checkpoints?: string[];
+            custody?: components["schemas"]["TransferStatus"];
             /** Format: date-time */
             departedAt?: string;
             /** Format: date-time */
@@ -4894,6 +4920,25 @@ export interface components {
             /** Format: int64 */
             volumeMm3?: number;
         };
+        Stowage: {
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: int64 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: int32 */
+            positionNo?: number;
+            rotation?: string;
+            /** Format: int32 */
+            widthMm?: number;
+            /** Format: int32 */
+            x?: number;
+            /** Format: int32 */
+            y?: number;
+            /** Format: int32 */
+            z?: number;
+        };
         Summary: {
             /** Format: date-time */
             createdAt?: string;
@@ -5044,6 +5089,15 @@ export interface components {
             stockId: string;
             /** Format: int64 */
             version?: number;
+        };
+        TransferStatus: {
+            /** Format: date-time */
+            offeredAt?: string;
+            /** Format: int32 */
+            packages?: number;
+            positions?: components["schemas"]["Stowage"][];
+            /** Format: date-time */
+            transferredAt?: string;
         };
         Transition: {
             reason: string;
@@ -5407,6 +5461,35 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RescueMission"][];
+                };
+            };
+        };
+    };
+    transferRescue: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandOver"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
