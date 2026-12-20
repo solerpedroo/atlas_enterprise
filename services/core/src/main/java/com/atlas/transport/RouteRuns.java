@@ -229,7 +229,7 @@ class RouteRuns {
     if (!valid) throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
   }
 
-  private static void locate(RoadGraph graph, String code, double lon, double lat) {
+  static void locate(RoadGraph graph, String code, double lon, double lat) {
     require(
         graph.nodes().stream()
             .anyMatch(
