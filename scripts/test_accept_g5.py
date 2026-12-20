@@ -8,6 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 READER = runpy.run_path(str(ROOT / "scripts/accept-g5"))
+REPORT = runpy.run_path(str(ROOT / "scripts/report-g5"))
 PROOFS = ROOT / "docs/evidence/wave-05"
 
 
@@ -42,10 +43,17 @@ class EvidenceTest(unittest.TestCase):
                 facts = READER["facts"](name, self.log, revision)
                 self.result.write_text(json.dumps({"exit": 0, "facts": facts}))
                 self.assertTrue(READER["result"](name, self.base, revision))
+                summary = "\n".join(REPORT["summarize"](name, self.base, revision))
+                self.assertIn(facts["sha256"], summary)
+                self.assertIn(f"{facts['tests']} testes de navegador", summary)
+                self.assertNotIn("atlas_test_", summary)
+                self.assertNotIn("/home/", summary)
                 self.assertFalse(READER["result"]("road", self.base, revision))
                 self.assertFalse(READER["result"](name, self.base, "0" * 40))
                 self.log.write_text(self.log.read_text() + "\n")
                 self.assertFalse(READER["result"](name, self.base, revision))
+                with self.assertRaises(ValueError):
+                    REPORT["summarize"](name, self.base, revision)
 
     def test_missing_incomplete_and_unsuccessful_results(self):
         revision = self.extract("kit-regional-e32136c.txt")
