@@ -531,3 +531,33 @@ BEGIN
  THEN RAISE EXCEPTION 'rescue approval, custody or reservation mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT action,count(*) relief_steps FROM rescue_step GROUP BY action ORDER BY action;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.rescue_step','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM rescue_step x JOIN rescue_review a ON a.tenant_id=x.tenant_id AND a.id=x.review_id
+ JOIN driver_report r ON r.tenant_id=a.tenant_id AND r.id=a.report_id
+ LEFT JOIN rescue_step p ON p.tenant_id=x.tenant_id AND p.review_id=x.review_id
+ AND p.action=CASE x.action WHEN 'DEPART' THEN 'LOCATE' WHEN 'ARRIVE' THEN 'DEPART' END
+ WHERE a.decision<>'APPROVE' OR x.occurred_at<a.recorded_at
+ OR NOT EXISTS(SELECT FROM driver_account d WHERE d.tenant_id=x.tenant_id AND d.subject=x.actor
+ AND d.driver_id=CASE WHEN x.action='LOCATE' THEN r.driver_id ELSE a.driver_id END)
+ OR (x.action<>'LOCATE' AND (p.id IS NULL OR p.occurred_at>x.occurred_at OR
+ (p.point,p.vertices,p.seconds,p.meters)<>(x.point,x.vertices,x.seconds,x.meters)))
+ OR (x.action='DEPART' AND (x.occurred_at<a.starts_at OR x.occurred_at+make_interval(secs=>x.seconds)>=a.ends_at))
+ OR (x.action='ARRIVE' AND x.occurred_at<p.occurred_at+make_interval(secs=>x.seconds))
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
+ AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
+ WHERE e.tenant_id=x.tenant_id AND e.aggregate_id=x.id AND e.aggregate_version=1 AND e.event_type='RescueMoved'
+ AND e.payload->>'reviewId'=a.id::text AND e.payload->>'action'=x.action AND e.payload->>'meters'=x.meters::text
+ AND e.payload->>'seconds'=x.seconds::text AND NOT (e.payload ?| array['reason','point'])
+ AND j.actor=x.actor AND j.resource=x.id AND j.after_data#>>'{request,1,point}'=x.point))
+ OR EXISTS(SELECT FROM rescue_mission m WHERE m.departed_at IS NOT NULL AND EXISTS(
+ SELECT FROM transport_trip t WHERE t.tenant_id=m.tenant_id AND t.state IN ('DISPATCHED','IN_TRANSIT')
+ AND (t.driver_id=m.driver_id OR t.vehicle_id=m.vehicle_id)))
+ THEN RAISE EXCEPTION 'relief movement or driver mismatch'; END IF;
+END $$;
+SQL
