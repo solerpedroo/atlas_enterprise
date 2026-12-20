@@ -2070,6 +2070,10 @@
             },
             "FailureNotice": {
                 "properties": {
+                    "outstanding": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "reason": {
                         "type": "string"
                     },
@@ -5525,6 +5529,63 @@
                 ],
                 "type": "object"
             },
+            "RecoveryAction": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "DEPART",
+                            "ARRIVE",
+                            "SERVICE",
+                            "DELIVER",
+                            "COMPLETE"
+                        ],
+                        "type": "string"
+                    },
+                    "labels": {
+                        "items": {
+                            "minLength": 1,
+                            "pattern": "ATLAS-HU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-V[1-9][0-9]{0,9}",
+                            "type": "string"
+                        },
+                        "maxItems": 200,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "planId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "proof": {
+                        "pattern": "POD-[A-Z0-9-]{4,60}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "maximum": 128,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "maximum": 193,
+                        "minimum": 0,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "action",
+                    "labels",
+                    "planId",
+                    "reason",
+                    "version"
+                ],
+                "type": "object"
+            },
             "RecoveryCommand": {
                 "properties": {
                     "decision": {
@@ -5592,6 +5653,47 @@
                 },
                 "type": "object"
             },
+            "RecoveryMilestone": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "DEPART",
+                            "ARRIVE",
+                            "SERVICE",
+                            "DELIVER",
+                            "COMPLETE"
+                        ],
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "proof": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "RecoveryPlan": {
                 "properties": {
                     "back": {
@@ -5626,6 +5728,51 @@
                             "$ref": "#/components/schemas/RecoveryLeg"
                         },
                         "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "RecoveryProgress": {
+                "properties": {
+                    "earliest": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "history": {
+                        "items": {
+                            "$ref": "#/components/schemas/RecoveryMilestone"
+                        },
+                        "type": "array"
+                    },
+                    "nextAction": {
+                        "enum": [
+                            "DEPART",
+                            "ARRIVE",
+                            "SERVICE",
+                            "DELIVER",
+                            "COMPLETE"
+                        ],
+                        "type": "string"
+                    },
+                    "outstanding": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "planId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -9162,6 +9309,103 @@
                 },
                 "tags": [
                     "rescue-travel"
+                ]
+            }
+        },
+        "/api/v1/driver/rescues/{id}/execution": {
+            "get": {
+                "operationId": "driverRecoveryProgress",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecoveryProgress"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "recovery-execution"
+                ]
+            },
+            "post": {
+                "operationId": "executeRecovery",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecoveryAction"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "recovery-execution"
                 ]
             }
         },
@@ -14971,6 +15215,55 @@
                 },
                 "tags": [
                     "transport-performance"
+                ]
+            }
+        },
+        "/api/v1/transport/rescues/{id}/execution": {
+            "get": {
+                "operationId": "recoveryProgress",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecoveryProgress"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "recovery-execution"
                 ]
             }
         },
