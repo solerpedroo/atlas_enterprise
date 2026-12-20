@@ -1,3 +1,4 @@
+import FieldReturn from "./FieldReturn";
 import { DriverRecovery } from "./RecoveryPlan";
 import RescueHandover from "./RescueHandover";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -126,6 +127,14 @@ function MissionCard({
           tenant={tenant}
           reviewId={m.reviewId}
           zone={m.zone}
+        />
+      )}
+      {m.original && m.fieldReturn && (
+        <FieldReturn
+          tenant={tenant}
+          reviewId={m.reviewId}
+          zone={m.zone}
+          status={m.fieldReturn}
         />
       )}
       {m.arrivedAt && <RescueHandover tenant={tenant} mission={m} />}
