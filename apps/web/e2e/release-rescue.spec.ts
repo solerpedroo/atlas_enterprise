@@ -167,7 +167,7 @@ if (
     expect(
       incidents.some(
         (item) =>
-          item.kind === "BREAKDOWN" &&
+          item.kind === (process.env.ATLAS_DISRUPTION ?? "BREAKDOWN") &&
           item.vehicle === vehicleCode &&
           !!item.fieldReviewId,
       ),
@@ -180,7 +180,7 @@ if (
     const screen = mobile.getByRole("region", { name: "Execução do socorro" });
     await expect(screen).toContainText("Equipe de socorro liberada");
     await expect(screen).toContainText(
-      "reparo do veículo original tem conferência própria",
+      "liberação do veículo original tem conferência própria",
     );
     expect(
       await mobile.evaluate(() => document.documentElement.scrollWidth),
@@ -188,7 +188,7 @@ if (
     await screen.screenshot({ path: "../../.local/release49.png" });
     await mobile.close();
     console.log(
-      "TMS-07 KIT-A após reinício, painel e portal preservam a liberação, agenda disponível e pane original aberta.",
+      "TMS-07 KIT-A após reinício, painel e portal preservam a liberação, agenda disponível e ocorrência original aberta.",
     );
   });
 }
