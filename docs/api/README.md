@@ -196,3 +196,12 @@ O operador consulta fieldReturn em `GET /api/v1/transport/incidents/{reportId}/m
 - `POST /api/v1/transport/rescues/{reviewId}/field-return` recebe siteId, repairId e reason. Registra a recepção após a chegada, fecha a ocorrência e retira o bloqueio de recuperação.
 
 Em ambos envie Idempotency-Key UUID, o tenant ativo e uma justificativa de até 200 caracteres. O mesmo comando com a mesma chave recupera o recibo. Etapa fora de ordem, aprovação incorreta ou retorno antecipado resultam em 409. A [ADR 063](../adr/063-field-repair.md) descreve a responsabilidade pela conferência.
+
+### Pane na base antes do despacho
+
+O serviço usa o tenant e a unidade do transporte. ADMIN e TRANSPORT registram decisões. AUDITOR e PLANNER também podem consultar com acesso à unidade. Cada POST exige Idempotency-Key UUID e reason de 1 a 200 caracteres. Uma repetição idêntica recupera o recibo. Chave reutilizada para outro conteúdo ou versão obsoleta resulta em 409.
+
+- `POST /api/v1/transport/depot-faults` recebe siteId, tripId, version da viagem, atBase igual a true e reason. Retorna o id da ocorrência. O bloqueio cancela na mesma transação as viagens PLANNED ou APPROVED do veículo e os vínculos de carga correspondentes. Viagem despachada ou em trânsito, recuperação ou socorro ativo impedem a operação.
+- `GET /api/v1/transport/depot-faults?siteId=UUID&resolved=false&page=0` lista até 50 viagens afetadas por página. Cada linha contém faultId, tripId, priorState, packages, revision, decision e, quando houver, replacementId, substitute, replacementState. Uma viagem fica em aberto até o reparo aprovado e a substituição aprovada ou em execução ou encerrada. Uma nova proposta cancelada não resolve a pendência.
+- `POST /api/v1/transport/depot-faults/{faultId}/reviews` recebe siteId, revision atual (zero na primeira proposta), decision, evidence e reason. PROPOSE informa uma ordem sintética compatível com `OS-[A-Z0-9-]{4,57}`. APPROVE ou REJECT exige outro operador e a mesma evidência. A aprovação libera o bloqueio por pane e mantém os cancelamentos.
+- `GET /api/v1/transport/trips/{id}?siteId=UUID` inclui reassignment com originalId, faultId e ownProposal na nova viagem. Use o fluxo normal de rotas, carga, arranjo e criação da viagem. A aprovação requer outra pessoa, o mesmo conjunto de volumes e visitas, outra execução de rota e outro veículo. Consulte a [ADR 064](../adr/064-depot-fault.md).
