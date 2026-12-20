@@ -130,3 +130,12 @@ Sem trecho de retorno à base, o formulário fica indisponível. Se a equipe nã
 3. No destino, confirme a chegada à base. A duração mínima depende dos arcos do caminho de volta. Aguarde a conferência. No painel da unidade, expanda Equipe de socorro dentro da pane e confira o motorista e o veículo originais. Registre o recebimento.
 4. Confira a ocorrência em Resolvidas, os horários no portal e a agenda dos dois recursos. A viagem permanece encerrada por falha. Preserve o histórico de entrega e o saldo do despacho.
 5. Para executar desde a produção em um clone novo, use `ATLAS_FIELD_RETURN_GATE=1 timeout 1650 scripts/accept-warehouse`. O teste usa a porta 38189. Cada execução precisa de uma nova base sintética.
+
+### Pane durante a inspeção de saída
+
+1. Em Transporte → Rotas → Viagens da base, selecione a viagem planejada ou aprovada. Confira o veículo, a base e as outras viagens desse veículo. Use Registrar pane antes do despacho somente se o veículo estiver na base e a carga ainda não tiver saído. Após o despacho, registre a pane pelo portal do motorista.
+2. Informe o motivo, confirme a presença física e bloqueie o veículo. A operação cancela também os outros vínculos de viagem em planejamento ou aprovados do veículo. Em caso de conflito, consulte a viagem e a fila antes de repetir. Preserve os lacres e a reserva.
+3. Em Ocorrências → Em aberto, confira cada viagem cancelada e a quantidade de volumes. Para cada viagem, calcule uma rota com outro veículo disponível e as visitas originais. Faça o cálculo antes de vincular a carga. Em Cargas, vincule as visitas ao veículo escolhido e confira o arranjo completo. Volte a Rotas para planejar. Se não houver capacidade, turno ou janela, preserve a pendência. Se algum volume tiver sido reaberto, encaminhe a divergência à conferência do armazém.
+4. Outra pessoa deve conferir a referência à viagem original em Viagens da base, o turno, o novo veículo e os volumes. A aprovação da viagem substituta mantém o veículo original bloqueado. A baixa só ocorre no despacho.
+5. Para liberar o veículo após o reparo, registre a ordem sintética em Ocorrências e solicite a revisão por outra pessoa. Uma proposta recusada exige nova revisão. Confira a situação em Resolvidas após a aprovação do reparo e da viagem substituta. Se houver várias viagens, confira cada uma.
+6. Em clone limpo, use `ATLAS_DEPOT_FAULT_GATE=1 timeout 1250 scripts/accept-warehouse` na porta 38190. Mantenha os demais seletores de cenário desativados. A [decisão de arquitetura](../adr/064-depot-fault.md) detalha os casos de bloqueio.
