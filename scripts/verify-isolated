@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Exercise a pinned local revision with a fresh synthetic factory. Retain its volumes.
+set -euo pipefail
+if [[ $# -gt 1 || ! ${1:-HEAD} =~ ^(HEAD|[0-9a-f]{7,40})$ || $(git branch --show-current) != main || -n $(git rev-parse --show-prefix) ]]; then
+  echo 'Uso na raiz da main: scripts/verify-isolated [commit]' >&2
+  exit 2
+fi
+rev=$(git rev-parse --verify "${1:-HEAD}^{commit}")
+git merge-base --is-ancestor "$rev" main
+mkdir -p .local
+exec 9>.local/verify-isolated.lock
+flock -n 9 || { echo 'Regressão isolada já em execução' >&2; exit 4; }
+for name in ${!ATLAS_@} ${!COMPOSE_@}; do unset "$name"; done
+if ! python3 -c 'import socket
+with socket.socket() as s:
+    s.bind(("127.0.0.1",18180))' 2>/dev/null; then
+  echo 'Porta 18180 em uso' >&2
+  exit 4
+fi
+lab=$(mktemp -d .local/verify-XXXXXXXX)
+umask 022
+timeout 90 git clone -q --local --no-checkout . "$lab/atlas"
+cd "$lab/atlas"
+git checkout -q --detach "$rev"
+export COMPOSE_PROJECT_NAME="atlas_test_verify_${rev:0:8}_$(python3 -c 'import secrets;print(secrets.token_hex(6))')"
+echo "Verificação $rev $COMPOSE_PROJECT_NAME $lab"
+scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=18180/' .env
+grep -qx ATLAS_ENV=test .env
+grep -qx ATLAS_PORT=18180 .env
+timeout 540 make doctor bootstrap
+trap 'timeout 150 scripts/stop-stack' EXIT
+timeout 260 make up
+timeout 120 scripts/check-fixture demo
+timeout 1850 make smoke verify
+timeout 420 make test-resilience
