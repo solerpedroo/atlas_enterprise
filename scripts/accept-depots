@@ -11,13 +11,13 @@ echo "TMS-03 $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
 scripts/bootstrap
 sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=38184/' .env
 make doctor bootstrap
-trap 'scripts/compose down' EXIT
+trap 'scripts/stop-stack' EXIT
 make up
 scripts/check-fixture demo
 make smoke test-contract
 scripts/browser -g 'TMS-03 regional'
 scripts/integration
-scripts/compose down
+scripts/stop-stack
 make up
 scripts/browser -g 'TMS-03 reinício regional'
 scripts/integration
