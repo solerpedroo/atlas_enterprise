@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Report the Core JVM inside the isolated Compose project, separate from Surefire/Failsafe.
+set -euo pipefail
+if [[ ! ${COMPOSE_PROJECT_NAME:-} =~ ^atlas_test_factory_wh_[a-f0-9]+_[a-f0-9]+$ ||
+      ${ATLAS_DEPOT_FAULT_GATE:-0} != 1 || $# != 1 ]] ||
+   ! grep -qx 'ATLAS_ENV=test' .env || ! grep -qx 'ATLAS_PORT=38190' .env; then
+  echo 'Cobertura disponível somente no laboratório de pane na base.' >&2
+  exit 2
+fi
+case $1 in
+  prepare)
+    timeout 110 scripts/maven -Pintegration jacoco:prepare-agent
+    jar="$HOME/.m2/repository/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14-runtime.jar"
+    install -m 0644 "$jar" .local/depot-agent.jar
+    echo '3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face  .local/depot-agent.jar' | sha256sum --check
+    ;;
+  report)
+    # Each graceful Core shutdown appends probes to the test volume. The running JVM is excluded.
+    umask 077
+    test ! -e .local/depot.exec
+    timeout 45 scripts/compose exec -T core base64 /var/lib/atlas/.depot.exec | base64 -d >.local/depot.exec
+    test -s .local/depot.exec
+    cp -a services/core/target/site/jacoco .local/jacoco-maven
+    timeout 110 scripts/maven -Pintegration jacoco:report "-Djacoco.dataFile=$PWD/.local/depot.exec"
+    cp -a services/core/target/site/jacoco .local/jacoco-depot
+    python3 -B - <<'PY'
+from pathlib import Path
+from xml.etree import ElementTree
+
+def metric(node, kind):
+    counter = node.find(f"counter[@type='{kind}']")
+    if counter is None:
+        raise ValueError(f"No {kind} counters")
+    covered = int(counter.get("covered"))
+    total = int(counter.get("missed")) + covered
+    return f"{covered}/{total} ({covered / total:.2%})"
+
+for suite in ("maven", "depot"):
+    report = ElementTree.parse(Path(".local") / ("jacoco-" + suite) / "jacoco.xml")
+    package = report.find("package[@name='com/atlas/transport']")
+    if package is None:
+        raise ValueError("No transport package in report")
+    for name in ("transport", "DepotFaults", "Trips", "Loads", "Fleet", "RouteRuns"):
+        target = package if name == "transport" else package.find(f"class[@name='com/atlas/transport/{name}']")
+        if target is None:
+            raise ValueError(f"No counters for {name}")
+        lines = metric(target, "LINE")
+        branches = metric(target, "BRANCH")
+        print(f"TMS-07 JaCoCo {suite} {name} | linhas {lines} | ramos {branches}")
+        if suite == "depot" and name == "DepotFaults":
+            for action in ("reportDepotFault", "depotFaults", "reviewDepotRepair"):
+                calls = target.find(f"method[@name='{action}']/counter[@type='METHOD']")
+                if calls is None or calls.get("covered") != "1":
+                    raise ValueError(f"Endpoint not exercised: {action}")
+PY
+    ;;
+  *) exit 2 ;;
+esac
