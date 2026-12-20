@@ -14,6 +14,7 @@ if [[ -z ${COMPOSE_PROJECT_NAME:-} ]]; then
   git clone --local --quiet . "$lab/atlas"
   echo "Preparação isolada em $lab/atlas, porta 38191. A base será preservada."
   cd "$lab/atlas"
+  unset ATLAS_DEPOT_COVERAGE
   for selector in ${!ATLAS_@}; do
     if [[ $selector == *_GATE ]]; then unset "$selector"; fi
   done
