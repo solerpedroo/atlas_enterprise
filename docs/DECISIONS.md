@@ -65,3 +65,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [059](adr/059-rescue-handover.md) | Arranjo dos volumes retidos e transferência de custódia pelos dois motoristas |
 | [060](adr/060-recovery-route.md) | Replanejamento a partir do encontro e aprovação das entregas restantes |
 | [061](adr/061-recovery-execution.md) | Execução pelo substituto com baixa única e comprovantes compartilhados |
+| [062](adr/062-rescue-release.md) | Conferência da volta à base e liberação da equipe substituta |
