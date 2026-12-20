@@ -403,7 +403,7 @@ BEGIN
  OR f.skipped IS DISTINCT FROM ARRAY(SELECT seq FROM trip_stop s WHERE s.tenant_id=t.tenant_id AND s.trip_id=t.id AND s.state='SKIPPED' ORDER BY seq)
  OR EXISTS(SELECT FROM trip_stop s WHERE s.tenant_id=t.tenant_id AND s.trip_id=t.id AND s.state NOT IN ('DELIVERED','SKIPPED','FAILED'))
  OR f.retained IS DISTINCT FROM ARRAY(SELECT u.unit_id FROM transport_load_unit u WHERE u.tenant_id=t.tenant_id AND u.load_id=t.load_id
- AND u.released AND NOT EXISTS(SELECT FROM delivery_unit d WHERE d.tenant_id=u.tenant_id AND d.unit_id=u.unit_id) ORDER BY u.unit_id)
+ AND u.released AND NOT EXISTS(SELECT FROM delivery_unit d WHERE d.tenant_id=u.tenant_id AND d.unit_id=u.unit_id AND d.execution_id IS NOT NULL) ORDER BY u.unit_id)
  OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry a ON e.tenant_id=a.tenant_id AND e.causation_id=a.command_key AND e.correlation_id=a.correlation_id
  WHERE e.tenant_id=t.tenant_id AND e.aggregate_id=t.id AND e.aggregate_version=t.version AND e.event_type='TripFailed'
  AND a.action=e.event_type AND a.resource=t.id AND a.actor=f.actor AND e.payload->>'skipped'=cardinality(f.skipped)::text
@@ -615,5 +615,43 @@ BEGIN
  OR n=1 AND (leg#>>'{path,source}'<>m.point OR (leg->>'arrivalAt')::timestamptz<>p.departure
  +make_interval(secs=>(leg#>>'{path,seconds}')::int)))
  THEN RAISE EXCEPTION 'recovery plan, custody or review mismatch'; END IF;
+END $$;
+SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT action,count(*) recovery_actions FROM recovery_execution GROUP BY action ORDER BY action;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.recovery_execution','UPDATE,DELETE,TRUNCATE')
+ OR has_table_privilege('atlas_app','operations.delivery_proof','INSERT,UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM trip_execution x WHERE x.action='DELIVER' AND NOT EXISTS(
+ SELECT FROM delivery_proof p WHERE p.tenant_id=x.tenant_id AND p.execution_id=x.id AND p.proof=x.proof))
+ OR EXISTS(SELECT FROM recovery_execution e
+ JOIN recovery_review r ON r.tenant_id=e.tenant_id AND r.id=e.plan_id
+ JOIN rescue_review a ON a.tenant_id=r.tenant_id AND a.id=r.review_id
+ LEFT JOIN recovery_execution prev ON prev.tenant_id=e.tenant_id AND prev.plan_id=e.plan_id AND prev.version=e.version-1
+ WHERE r.decision<>'APPROVE' OR e.occurred_at<r.departure OR e.occurred_at>a.ends_at
+ OR NOT EXISTS(SELECT FROM driver_account d WHERE d.tenant_id=e.tenant_id AND d.subject=e.actor AND d.driver_id=a.driver_id)
+ OR (e.version=1)<>(e.action='DEPART') OR (e.version>1 AND (prev.id IS NULL OR prev.occurred_at>e.occurred_at))
+ OR (e.action='COMPLETE' AND (prev.action<>'DELIVER' OR
+ e.occurred_at<prev.occurred_at+make_interval(secs=>coalesce((r.plan#>>'{back,seconds}')::int,0))
+ OR EXISTS(SELECT FROM recovery_parcel p WHERE p.tenant_id=e.tenant_id AND p.review_id=r.review_id AND p.receipt IS NULL)))
+ OR (e.action='DELIVER' AND (NOT EXISTS(SELECT FROM delivery_proof p WHERE p.tenant_id=e.tenant_id AND p.recovery_id=e.id AND p.proof=e.proof)
+ OR e.labels IS DISTINCT FROM ARRAY(SELECT label FROM recovery_parcel p WHERE p.tenant_id=e.tenant_id AND p.review_id=r.review_id
+ AND p.seq=e.seq AND p.receipt=e.id ORDER BY p.unit_id)))
+ OR (e.seq IS NOT NULL AND NOT EXISTS(SELECT FROM jsonb_array_elements(r.plan->'stops') s WHERE (s->>'seq')::int=e.seq AND
+ CASE e.action WHEN 'ARRIVE' THEN prev.action IN ('DEPART','DELIVER') AND
+ e.occurred_at>=prev.occurred_at+make_interval(secs=>(s#>>'{path,seconds}')::int)
+ WHEN 'SERVICE' THEN prev.action='ARRIVE' AND prev.seq=e.seq AND e.occurred_at>=(s->>'serviceAt')::timestamptz
+ WHEN 'DELIVER' THEN prev.action='SERVICE' AND prev.seq=e.seq AND cardinality(e.labels)=(s->>'packages')::int
+ AND e.occurred_at>=prev.occurred_at+((s->>'endsAt')::timestamptz-(s->>'serviceAt')::timestamptz) ELSE false END))
+ OR NOT EXISTS(SELECT FROM domain_outbox o JOIN audit_entry j ON j.tenant_id=o.tenant_id AND j.action=o.event_type
+ AND j.correlation_id=o.correlation_id AND j.command_key=o.causation_id
+ WHERE o.tenant_id=e.tenant_id AND o.aggregate_id=e.plan_id AND o.aggregate_version=e.version AND o.event_type='RecoveryExecuted'
+ AND o.payload->>'executionId'=e.id::text AND o.payload->>'action'=e.action AND o.payload->>'reviewId'=a.id::text
+ AND o.payload->>'packages'=cardinality(e.labels)::text AND NOT (o.payload ?| array['proof','labels','reason'])
+ AND j.resource=e.id AND j.actor=e.actor))
+ THEN RAISE EXCEPTION 'recovery delivery, progress, proof or event mismatch'; END IF;
 END $$;
 SQL
