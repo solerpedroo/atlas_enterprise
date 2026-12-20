@@ -116,3 +116,9 @@ Após a aprovação, execute `scripts/check-recovery` no contexto da pilha de te
 3. Após o atendimento, confira os volumes da parada e leia as etiquetas originais. Informe um comprovante sintético único, uma nota e a confirmação do recebimento. Verifique o pedido e o total pendente. Não gere outro despacho.
 4. Repita a operação nas demais visitas. Se houver retorno previsto, aguarde a chegada efetiva à base para concluir a rota. Confira os atos em Transporte → Ocorrências → Equipe de socorro. O encerramento da rota não libera a frota nem comprova o reparo.
 5. Para reproduzir em clone limpo, use `ATLAS_RECOVERY_EXECUTION_GATE=1 timeout 1350 scripts/accept-warehouse` na porta 38188. Para verificar a regressão da entrega parcial em outro clone use `ATLAS_RETIME_GATE=1 timeout 1300 scripts/accept-warehouse`. Não reutilize um estoque já despachado para iniciar um novo teste.
+
+### Conferir o retorno do socorro
+
+Em Transporte → Ocorrências, abra a pane do veículo original. Expanda Equipe de socorro e consulte a última revisão aprovada. Confira o registro de retorno do motorista, o veículo vazio na base e os recibos. Com o papel de transporte ou administração, preencha Registro da conferência e confirme a presença de ambos. Escolha Liberar equipe de socorro. Confira o horário da liberação no painel e no portal do motorista e volte à Frota para consultar a escala. Um intervalo fora do turno, uma pausa ou uma manutenção ainda podem impedir a disponibilidade.
+
+Sem trecho de retorno à base, o formulário fica indisponível. Se a equipe não chegou, não confirme. Preserve a ocorrência, inclusive após a liberação dos substitutos. A recuperação dos recursos originais continua pendente. Na V49 o circuito ATLAS_RECOVERY_EXECUTION_GATE também executa a conferência e relê a agenda após outro reinício.
