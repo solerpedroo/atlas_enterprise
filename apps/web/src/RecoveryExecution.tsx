@@ -20,6 +20,7 @@ const action: Record<Step, string> = {
   DEPART: "Partir do encontro",
   ARRIVE: "Confirmar chegada ao destino",
   SERVICE: "Iniciar atendimento",
+  REFUSED: "Registrar entrega frustrada",
   DELIVER: "Confirmar entrega dos volumes",
   COMPLETE: "Concluir rota de socorro",
 };
@@ -27,6 +28,7 @@ const history: Record<Step, string> = {
   DEPART: "Partida do encontro",
   ARRIVE: "Chegada ao destino",
   SERVICE: "Atendimento iniciado",
+  REFUSED: "Entrega frustrada",
   DELIVER: "Entrega confirmada",
   COMPLETE: "Rota concluída",
 };
@@ -52,7 +54,9 @@ function Execute({
   const [confirmed, confirm] = useState(false);
   const receipt = useRef({ key: "", request: "" });
   const cache = useQueryClient();
-  const step = data.nextAction;
+  const [refused, refuse] = useState(false);
+  const step =
+    refused && data.nextAction === "DELIVER" ? "REFUSED" : data.nextAction;
   const delivery = step === "DELIVER";
   const labels = text.split(/\s+/).filter(Boolean);
   const repeated = new Set(labels).size !== labels.length;
@@ -83,7 +87,7 @@ function Execute({
         ].map((key) => cache.invalidateQueries({ queryKey: [key, tenant] })),
       ),
   });
-  if (now >= until)
+  if (now >= until && data.nextAction !== "DELIVER")
     return (
       <p role="alert">
         Janela de socorro vencida. Mantenha a ocorrência aberta e contate o
@@ -95,6 +99,7 @@ function Execute({
     note.trim() &&
     !send.isPending &&
     !waiting &&
+    (now < until || step === "REFUSED") &&
     (!delivery ||
       (labels.length === data.packages &&
         !repeated &&
@@ -115,7 +120,7 @@ function Execute({
           action: step,
           ...(data.seq ? { seq: data.seq } : {}),
           reason: note.trim(),
-          labels,
+          labels: delivery ? labels : [],
           ...(delivery ? { proof } : {}),
         });
       }}
@@ -135,6 +140,35 @@ function Execute({
           {new Date(earliest).toLocaleString("pt-BR", { timeZone: zone })} ·
           aguarde {Math.ceil((earliest - now) / 1000)} s
         </small>
+      )}
+      {data.nextAction === "DELIVER" && (
+        <>
+          {now >= until && (
+            <p role="alert">
+              Janela de socorro vencida. Só é possível registrar a tentativa
+              frustrada.
+            </p>
+          )}
+          <button
+            type="button"
+            aria-pressed={refused}
+            onClick={() => {
+              refuse(!refused);
+              confirm(false);
+              explain("");
+              record("");
+              scan("");
+            }}
+          >
+            {refused ? "Voltar à entrega" : "Não consegui entregar"}
+          </button>
+          {refused && (
+            <p>
+              Os volumes ficam sob sua custódia nesta parada. Informe o motivo e
+              aguarde autorização antes de tentar de novo.
+            </p>
+          )}
+        </>
       )}
       {delivery && (
         <>
@@ -191,9 +225,11 @@ function Execute({
         />
         {step === "COMPLETE" && back
           ? "Confirmo o retorno efetivo à base"
-          : delivery
-            ? "Conferi todos os volumes com o destinatário"
-            : "Confirmo a execução desta etapa no local"}
+          : refused
+            ? "Confirmo a tentativa sem entregar nenhum volume"
+            : delivery
+              ? "Conferi todos os volumes com o destinatário"
+              : "Confirmo a execução desta etapa no local"}
       </label>
       <button className="primary" disabled={!enabled}>
         {action[step]}
@@ -205,6 +241,134 @@ function Execute({
         </p>
       )}
     </form>
+  );
+}
+function Authorize({
+  tenant,
+  siteId,
+  reviewId,
+  data,
+  zone,
+}: Pick<Props, "tenant" | "reviewId" | "zone"> & {
+  siteId: string;
+  data: Progress;
+}) {
+  const [reason, explain] = useState("");
+  const [minutes, extend] = useState("");
+  const [checked, confirm] = useState(false);
+  const cache = useQueryClient();
+  const last = useRef({ data: "", key: "" });
+  const send = useMutation({
+    mutationFn: (body: Required<Model["RecoveryPermit"]>) => {
+      const value = JSON.stringify(body);
+      if (last.current.data !== value)
+        last.current = { data: value, key: crypto.randomUUID() };
+      return api<{ id: string }>(
+        "transport/rescues/" + reviewId + "/permits",
+        tenant,
+        body,
+        last.current.key,
+      );
+    },
+    onSettled: () =>
+      Promise.all(
+        ["recovery-execution", "rescue", "fleet", "performance"].map((key) =>
+          cache.invalidateQueries({ queryKey: [key, tenant] }),
+        ),
+      ),
+  });
+  const deadline = Date.parse(data.deadline);
+  const duration = Number(minutes);
+  const retry = data.retryRequired && !minutes;
+  const valid =
+    retry || (Number.isInteger(duration) && duration >= 1 && duration <= 1440);
+  const end = valid ? deadline + duration * 60000 : deadline;
+  const ready = valid && checked && !!reason.trim() && !send.isPending;
+  return (
+    <details open={data.retryRequired || Date.now() >= deadline}>
+      <summary>
+        {data.retryRequired
+          ? "Revisar a tentativa frustrada"
+          : "Prorrogar reserva da equipe"}
+      </summary>
+      <form
+        aria-label="Autorização de socorro"
+        className="release-team"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (ready)
+            send.mutate({
+              siteId,
+              planId: data.planId,
+              version: data.version,
+              revision: data.permits[0]?.revision ?? 0,
+              kind: retry ? "RETRY" : "EXTEND",
+              endsAt: new Date(end).toISOString(),
+              reason: reason.trim(),
+            });
+        }}
+      >
+        <p>
+          A prorrogação mantém o destino e a janela do cliente. O próximo passo
+          só será aceito se a viagem ainda for viável.
+        </p>
+        {data.retryRequired && (
+          <p>
+            Deixe os minutos em branco para autorizar uma nova tentativa na
+            mesma parada. Se a reserva venceu, prorrogue primeiro.
+          </p>
+        )}
+        <label>
+          Minutos adicionais
+          <input
+            type="number"
+            min={1}
+            max={1440}
+            step={1}
+            value={minutes}
+            onChange={(e) => {
+              extend(e.target.value);
+              confirm(false);
+            }}
+          />
+        </label>
+        {valid && (
+          <p>
+            Fim da reserva ·{" "}
+            {new Date(end).toLocaleString("pt-BR", { timeZone: zone })} · {zone}
+          </p>
+        )}
+        <label>
+          Justificativa da autorização
+          <textarea
+            required
+            maxLength={200}
+            value={reason}
+            onChange={(e) => {
+              explain(e.target.value);
+              confirm(false);
+            }}
+          />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={(e) => confirm(e.target.checked)}
+          />
+          Conferi a disponibilidade da equipe e o contato com o destino
+        </label>
+        <button className="primary" disabled={!ready}>
+          {retry ? "Autorizar nova tentativa" : "Prorrogar reserva"}
+        </button>
+        {send.error && (
+          <p role="alert">
+            {send.error.message} Confira o turno, o prazo e a versão da
+            execução.
+          </p>
+        )}
+      </form>
+    </details>
   );
 }
 function Release({
@@ -314,7 +478,29 @@ export default function RecoveryExecution({
   const data = result.data;
   return (
     <div role="region" aria-label="Execução do socorro">
-      {data.nextAction ? (
+      {data.nextAction && (
+        <p>
+          Reserva até{" "}
+          {new Date(data.deadline).toLocaleString("pt-BR", { timeZone: zone })}{" "}
+          · {zone}
+        </p>
+      )}
+      {data.nextAction && siteId && write && (
+        <Authorize
+          key={data.version + "-" + data.permits.length}
+          tenant={tenant}
+          reviewId={reviewId}
+          siteId={siteId}
+          data={data}
+          zone={zone}
+        />
+      )}
+      {data.retryRequired ? (
+        <p role="alert">
+          Entrega frustrada na parada {data.seq}. {data.outstanding} volume(s)
+          em custódia. Nova tentativa pendente de autorização.
+        </p>
+      ) : data.nextAction ? (
         !siteId ? (
           <Execute
             key={data.version}
@@ -323,7 +509,7 @@ export default function RecoveryExecution({
             zone={zone}
             url={url}
             back={back}
-            endsAt={endsAt}
+            endsAt={data.deadline ?? endsAt}
           />
         ) : (
           <p>
@@ -361,6 +547,23 @@ export default function RecoveryExecution({
             )}
         </>
       )}
+      {data.permits.map((permit) => (
+        <article key={permit.revision}>
+          <b>
+            {permit.kind === "RETRY"
+              ? "Nova tentativa autorizada"
+              : "Reserva prorrogada"}{" "}
+            · revisão {permit.revision}
+          </b>
+          <p>{permit.reason}</p>
+          <small>
+            {new Date(permit.recordedAt!).toLocaleString("pt-BR", {
+              timeZone: zone,
+            })}{" "}
+            · etapa {permit.executionVersion}
+          </small>
+        </article>
+      ))}
       {data.history.map((h) => (
         <article key={h.id}>
           <b>
