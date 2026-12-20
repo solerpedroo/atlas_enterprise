@@ -102,8 +102,14 @@ Na retomada em 70fe07f a main estava limpa e os seis serviços da lite estavam s
 
 A V48 introduz a [execução pelo substituto](adr/061-recovery-execution.md). [Testes locais](evidence/wave-05/recovery-execution-3b3d4b9.txt) e [janela vencida](evidence/wave-05/kit-expired-3b3d4b9.txt) com saída 0. A partida foi recusada com 409 e o plano manteve a versão zero e dois volumes pendentes.
 
+A [execução completa do socorro](evidence/wave-05/kit-relief-3b3d4b9.txt) e a [entrega parcial](evidence/wave-05/kit-partial-3b3d4b9.txt) terminaram com 0 em clones limpos de 3b3d4b9. A primeira regressão terminou com 2 por consulta da primeira página em INV-04. [Correção e repetição dirigida](evidence/wave-05/inventory-4ec93c0.txt) em 4ec93c0 com 0.
+
+A V49 acrescentou a [liberação da equipe substituta](adr/062-rescue-release.md). [Testes locais](evidence/wave-05/release-12d7257.txt) com 0. A [regressão da V49](evidence/wave-05/integration-12d7257.txt) teve 41 testes Playwright aprovados e saída 2 por divergência com o build da V50 ao final. A integração isolada com os arquivos da V49 voltou a 0, sem divergência em 1.327 posições.
+
+A V50 inclui [reparo no encontro e retorno do veículo original](adr/063-field-repair.md). [Atualização do clone V48](evidence/wave-05/kit-upgrade-23af30c.txt) e [testes locais da V50](evidence/wave-05/field-ded9cfd.txt) com saída 0. O clone de 23af30c inclui os comandos e os testes. Em ded9cfd foi corrigida a descrição da reserva na consulta de ocorrências já resolvidas.
+
 ### Próxima implementação
 
-Em 3b3d4b9 foram iniciados timeout 1400 make verify, ATLAS_RECOVERY_EXECUTION_GATE=1 timeout 1350 scripts/accept-warehouse e ATLAS_RETIME_GATE=1 timeout 1300 scripts/accept-warehouse. Verificar .local/verify48.exit, .local/execute48.exit e .local/partial48.exit e seus logs antes de atribuir resultado. Preservar os volumes, clones e o dump local.
+Conferir .local/execute49.exit, .local/execute50.exit e .local/full50.exit e seus logs. Os serviços correspondem a ATLAS_RECOVERY_EXECUTION_GATE=1 em 12d7257, ATLAS_FIELD_RETURN_GATE=1 em 23af30c e timeout 1500 make verify na lite em ded9cfd. Não atribuir resultado até o término. Preservar os dumps locais, as bases e os clones de teste.
 
-Retomar pela [ADR 061](adr/061-recovery-execution.md). Conferir git status -sb, make doctor smoke test-traceability com a lite ativa e Flyway até V48. A equipe substituta continua bloqueada após a entrega. Faltam liberação operacional mediante retorno confirmado, recuperação do veículo avariado e da equipe original, tratamento de missão vencida ou entrega frustrada, indisponibilidade pré-despacho S03, reatribuição por atraso ou interdição e validação conjunta de G5. Não avançar para G6 antes do aceite.
+Retomar na main com git status -sb, make doctor smoke test-traceability, scripts/integration e python3 -B scripts/check_traceability.py --history. Conferir Flyway até a V50. Reproduzir os circuitos de transporte em clones distintos seguindo a [conferência do G5](evidence/wave-05/g5.md). Permanecem TMS-07, inclusive indisponibilidade pré-despacho do S03, reatribuição por atraso e interdição, tratamento de janela vencida ou entrega frustrada no socorro e validação conjunta. Não avançar para G6 antes do aceite.
