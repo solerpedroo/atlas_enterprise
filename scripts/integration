@@ -840,3 +840,33 @@ BEGIN
  THEN RAISE EXCEPTION 'port registration privileges or audit mismatch'; END IF;
 END $$;
 SQL
+
+timeout 45 scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SET statement_timeout='20s';
+SELECT count(*) quay_runs,count(*) FILTER(WHERE state='SUCCEEDED') feasible,
+ (SELECT count(*) FROM quay_booking) bookings,(SELECT count(*) FROM quay_lift) lifts FROM quay_run;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.quay_booking','UPDATE,DELETE,TRUNCATE')
+ OR has_table_privilege('atlas_app','operations.quay_lift','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM quay_booking a JOIN quay_booking b ON a.tenant_id=b.tenant_id AND a.site_id=b.site_id AND a.call_id<b.call_id
+ AND a.starts_at<b.ends_at AND b.starts_at<a.ends_at
+ AND (a.berth_id=b.berth_id OR a.crane_id=b.crane_id OR a.vessel_id=b.vessel_id))
+ OR EXISTS(SELECT FROM quay_booking b JOIN quay_run r ON b.tenant_id=r.tenant_id AND b.run_id=r.id
+ JOIN port_call c ON c.tenant_id=b.tenant_id AND c.id=b.call_id
+ JOIN port_asset v ON v.tenant_id=b.tenant_id AND v.id=b.vessel_id
+ JOIN port_asset q ON q.tenant_id=b.tenant_id AND q.id=b.crane_id
+ JOIN port_asset d ON d.tenant_id=b.tenant_id AND d.id=b.berth_id
+ CROSS JOIN LATERAL (SELECT count(*) n,max(l.seq) seq,sum(l.seconds) duration,max(x.gross_g) mass,sum(x.feet/20) teu
+ FROM quay_lift l JOIN port_container x ON x.tenant_id=l.tenant_id AND x.id=l.container_id
+ WHERE l.tenant_id=b.tenant_id AND l.call_id=b.call_id) t
+ WHERE t.n=0 OR t.n<>t.seq OR t.duration<>extract(epoch FROM b.ends_at-b.starts_at)
+ OR t.mass>q.lift_g OR t.teu>v.teu OR v.length_mm>d.length_mm OR c.vessel_id<>b.vessel_id
+ OR b.starts_at<c.starts_at OR b.ends_at>c.ends_at OR r.state<>'SUCCEEDED'
+ OR NOT EXISTS(SELECT FROM audit_entry a JOIN domain_outbox o ON o.tenant_id=a.tenant_id AND a.command_key=o.causation_id
+ AND a.correlation_id=o.correlation_id AND o.event_type=a.action AND o.aggregate_id=a.resource AND o.aggregate_version=3
+ WHERE a.tenant_id=b.tenant_id AND a.resource=b.run_id AND a.actor<>r.actor AND a.action='QuayApproved'))
+ THEN RAISE EXCEPTION 'quay calendar, sequence or approval mismatch'; END IF;
+END $$;
+SQL
