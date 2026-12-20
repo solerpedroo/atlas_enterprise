@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/rescues/{id}/execution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["driverRecoveryProgress"];
+        put?: never;
+        post: operations["executeRecovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/rescues/{id}/handover": {
         parameters: {
             query?: never;
@@ -1508,6 +1524,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/rescues/{id}/execution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recoveryProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/rescues/{id}/plans": {
         parameters: {
             query?: never;
@@ -2858,6 +2890,8 @@ export interface components {
             version?: number;
         };
         FailureNotice: {
+            /** Format: int32 */
+            outstanding?: number;
             reason?: string;
             /** Format: date-time */
             recordedAt?: string;
@@ -4186,6 +4220,19 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        RecoveryAction: {
+            /** @enum {string} */
+            action: "DEPART" | "ARRIVE" | "SERVICE" | "DELIVER" | "COMPLETE";
+            labels: string[];
+            /** Format: uuid */
+            planId: string;
+            proof?: string;
+            reason: string;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: int32 */
+            version: number;
+        };
         RecoveryCommand: {
             /** @enum {string} */
             decision: "PROPOSE" | "APPROVE" | "REJECT";
@@ -4210,6 +4257,22 @@ export interface components {
             /** Format: date-time */
             serviceAt?: string;
         };
+        RecoveryMilestone: {
+            /** @enum {string} */
+            action?: "DEPART" | "ARRIVE" | "SERVICE" | "DELIVER" | "COMPLETE";
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: int32 */
+            packages?: number;
+            proof?: string;
+            reason?: string;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: int32 */
+            version?: number;
+        };
         RecoveryPlan: {
             back?: components["schemas"]["RoadPath"];
             /** Format: int64 */
@@ -4225,6 +4288,23 @@ export interface components {
             /** Format: int64 */
             missionSeconds?: number;
             stops?: components["schemas"]["RecoveryLeg"][];
+        };
+        RecoveryProgress: {
+            /** Format: date-time */
+            earliest?: string;
+            history?: components["schemas"]["RecoveryMilestone"][];
+            /** @enum {string} */
+            nextAction?: "DEPART" | "ARRIVE" | "SERVICE" | "DELIVER" | "COMPLETE";
+            /** Format: int32 */
+            outstanding?: number;
+            /** Format: int32 */
+            packages?: number;
+            /** Format: uuid */
+            planId?: string;
+            /** Format: int32 */
+            seq?: number;
+            /** Format: int32 */
+            version?: number;
         };
         RecoveryReview: {
             decision?: string;
@@ -5548,6 +5628,59 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RescueMission"][];
+                };
+            };
+        };
+    };
+    driverRecoveryProgress: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecoveryProgress"];
+                };
+            };
+        };
+    };
+    executeRecovery: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryAction"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
@@ -8467,6 +8600,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TransportIndicators"];
+                };
+            };
+        };
+    };
+    recoveryProgress: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecoveryProgress"];
                 };
             };
         };
