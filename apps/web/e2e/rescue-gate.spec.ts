@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { client } from "./client";
 import { login } from "./login";
 import type { components } from "../src/schema";
@@ -113,7 +113,10 @@ if (
         ? Math.ceil((Date.now() + 25000) / 60000) * 60000
         : Math.ceil(Date.now() / 60000) * 60000 + 3600000;
     const startsAt = new Date(start).toISOString();
-    const endsAt = new Date(start + 3600000).toISOString();
+    const retry = process.env.ATLAS_RETRY_GATE === "1";
+    const endsAt = new Date(start + (retry ? 480000 : 3600000)).toISOString();
+    if (retry)
+      writeFileSync("../../.local/kit-deadline", String(Date.parse(endsAt)));
     const reason = "Reserva da equipe para atendimento em campo";
     const time = { siteId, startsAt, endsAt, reason };
     const cmd: Row<"RescueCommand"> = {
@@ -128,6 +131,7 @@ if (
     const vehicleAgenda = "transport/fleet/" + vehicle.id + "/calendar";
     const shift = await admin.create(driverAgenda, {
       ...time,
+      endsAt: new Date(start + 3600000).toISOString(),
       version: driver.version,
       kind: "SHIFT",
     });
