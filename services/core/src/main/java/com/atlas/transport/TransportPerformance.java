@@ -214,7 +214,7 @@ class TransportPerformance {
         where e.tenant_id=:tenant and t.site_id=:site and e.action='FAIL' and e.occurred_at between :start and now()
       ), fleet as (
         select count(*) vehicles,count(*) filter(where v.availability='AVAILABLE'
-          and not exists(select from open_incident b where b.tenant_id=v.tenant_id and b.vehicle_id=v.id and b.kind='BREAKDOWN')
+          and not exists(select from vehicle_breakdown b where b.tenant_id=v.tenant_id and b.vehicle_id=v.id)
           and not exists(select from transport_trip t where t.tenant_id=v.tenant_id and t.vehicle_id=v.id and t.state in ('DISPATCHED','IN_TRANSIT'))
           and not exists(select from custody_hold h where h.tenant_id=v.tenant_id and h.vehicle_id=v.id)
           and not exists(select from rescue_duty u where u.tenant_id=v.tenant_id and u.vehicle_id=v.id)
