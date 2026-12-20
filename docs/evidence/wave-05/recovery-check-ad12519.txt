@@ -1,0 +1,35 @@
+19/12/2026 · 0cfb212 · scripts/check-recovery · leitura em transação REPEATABLE READ
+Clone d2d09f3 já com V47 e aprovação
+BEGIN
+SET
+SET
+SET
+NOTICE:  recovery checked: 2 packages, 70 remaining meters, 120 mission meters, 559 seconds, 26080 cents
+DO
+COMMIT
+exit 0
+
+Pilha lite sem plano aprovado · falha esperada
+BEGIN
+SET
+SET
+SET
+ERROR:  no approved recovery to check
+CONTEXT:  PL/pgSQL function inline_code_block line 81 at RAISE
+exit 3
+
+ad12519 · clone atualizado · scripts/browser -g "Plano de socorro KIT persistido" && scripts/integration && scripts/check-recovery && scripts/stop-stack
+TMS-07 KIT-A após reinício, plano aprovado na portaria, viagem FAILED v5 mantida, dois volumes sem entrega e saldo sem alteração.
+  ✓  1 e2e/recovery-gate.spec.ts:205:3 › Plano de socorro KIT persistido | viagem original e saldo preservados (3.4s)
+  1 passed (4.2s)
+ decision | reviews
+ decision | rescue_reviews
+ APPROVE  |              1
+ PROPOSE  |              1
+ decision | recovery_revisions
+ APPROVE  |                  1
+ PROPOSE  |                  2
+ REJECT   |                  1
+NOTICE:  recovery checked: 2 packages, 70 remaining meters, 120 mission meters, 559 seconds, 26080 cents
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
