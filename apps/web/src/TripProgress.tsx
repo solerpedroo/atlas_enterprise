@@ -40,6 +40,8 @@ export function TripProgress({
         <article role="status">
           <b>
             Encerrada por falha · {execution.failure.retained} vol. sob custódia
+            {execution.failure.transferredAt &&
+              " da equipe de socorro · " + execution.failure.reliefVehicle}
           </b>
           <p>{execution.failure.reason}</p>
           <small>
