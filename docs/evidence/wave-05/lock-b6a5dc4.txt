@@ -1,0 +1,9 @@
+b6a5dc4 · Banco do clone de 05e27a3 após os sete testes de armazém
+scripts/check-depot-lock fora do projeto de teste · exit 2
+scripts/compose up -d db e pg_isready · exit 0
+timeout 76 scripts/check-depot-lock no diretório do clone
+NOTICE:  depot conflict: SQLSTATE 55P03, second transaction refused
+TMS-07 KIT-A conflito de despacho | 55P03, sem alteração parcial, repetição após liberação e rollback
+exit 0
+select count(*) from operations.depot_impact após rollback · 1
+scripts/compose stop -t 45 db · exit 0
