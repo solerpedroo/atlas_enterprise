@@ -1,3 +1,4 @@
+import RecoveryExecution from "./RecoveryExecution";
 import "./recovery.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -95,7 +96,12 @@ function Itinerary({ plan, zone }: { plan: Plan; zone: string }) {
   );
 }
 
-export function DriverRecovery({ tenant, reviewId, zone }: Context) {
+export function DriverRecovery({
+  tenant,
+  reviewId,
+  zone,
+  endsAt,
+}: Context & { endsAt: string }) {
   const result = useQuery({
     queryKey: ["driver/rescues", tenant, reviewId, "plan"],
     queryFn: () =>
@@ -111,6 +117,13 @@ export function DriverRecovery({ tenant, reviewId, zone }: Context) {
     <div className="driver-notes">
       <h3>Plano aprovado</h3>
       <Itinerary plan={result.data.approved as Plan} zone={zone} />
+      <RecoveryExecution
+        tenant={tenant}
+        reviewId={reviewId}
+        zone={zone}
+        endsAt={endsAt}
+        back={!!result.data.approved.back}
+      />
     </div>
   ) : (
     <p>Aguarde o novo plano.</p>
@@ -171,6 +184,15 @@ export function RecoveryDesk({
             {row.reason} · {time(row.recordedAt, zone)}
           </p>
           <Itinerary plan={row.plan as Plan} zone={zone} />
+          {row.decision === "APPROVE" && (
+            <RecoveryExecution
+              tenant={tenant}
+              siteId={siteId}
+              reviewId={reviewId}
+              zone={zone}
+              back={!!row.plan.back}
+            />
+          )}
         </details>
       ))}
       {page === 0 && pending && latest.ownReview && (
