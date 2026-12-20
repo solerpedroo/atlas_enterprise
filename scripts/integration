@@ -520,7 +520,7 @@ BEGIN
  OR (a.decision<>'PROPOSE' AND (a.actor=b.actor OR
  (a.driver_id,a.vehicle_id,a.starts_at,a.ends_at)<>(b.driver_id,b.vehicle_id,b.starts_at,b.ends_at)))
  OR (a.decision='APPROVE' AND 2<>(SELECT count(*) FROM fleet_assignment f WHERE f.tenant_id=t.tenant_id AND f.trip_id=t.id
- AND f.resource_id IN (a.driver_id,a.vehicle_id) AND f.starts_at=a.starts_at AND f.ends_at=least(a.ends_at,
+ AND f.resource_id IN (a.driver_id,a.vehicle_id) AND f.starts_at=a.starts_at AND f.ends_at=least((SELECT i.ends_at FROM rescue_interval i WHERE i.tenant_id=a.tenant_id AND i.id=a.id),
  (SELECT x.released_at FROM rescue_release x WHERE x.tenant_id=a.tenant_id AND x.review_id=a.id))))
  OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
  AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
@@ -632,7 +632,9 @@ BEGIN
  JOIN recovery_review r ON r.tenant_id=e.tenant_id AND r.id=e.plan_id
  JOIN rescue_review a ON a.tenant_id=r.tenant_id AND a.id=r.review_id
  LEFT JOIN recovery_execution prev ON prev.tenant_id=e.tenant_id AND prev.plan_id=e.plan_id AND prev.version=e.version-1
- WHERE r.decision<>'APPROVE' OR e.occurred_at<r.departure OR e.occurred_at>a.ends_at
+ WHERE r.decision<>'APPROVE' OR e.occurred_at<r.departure OR (e.action<>'REFUSED' AND e.occurred_at>a.ends_at AND NOT EXISTS(
+ SELECT FROM recovery_permit y WHERE y.tenant_id=e.tenant_id AND y.plan_id=e.plan_id AND y.kind='EXTEND'
+ AND y.recorded_at<=e.occurred_at AND y.ends_at>=e.occurred_at))
  OR NOT EXISTS(SELECT FROM driver_account d WHERE d.tenant_id=e.tenant_id AND d.subject=e.actor AND d.driver_id=a.driver_id)
  OR (e.version=1)<>(e.action='DEPART') OR (e.version>1 AND (prev.id IS NULL OR prev.occurred_at>e.occurred_at))
  OR (e.action='COMPLETE' AND (prev.action<>'DELIVER' OR
@@ -644,7 +646,12 @@ BEGIN
  OR (e.seq IS NOT NULL AND NOT EXISTS(SELECT FROM jsonb_array_elements(r.plan->'stops') s WHERE (s->>'seq')::int=e.seq AND
  CASE e.action WHEN 'ARRIVE' THEN prev.action IN ('DEPART','DELIVER') AND
  e.occurred_at>=prev.occurred_at+make_interval(secs=>(s#>>'{path,seconds}')::int)
- WHEN 'SERVICE' THEN prev.action='ARRIVE' AND prev.seq=e.seq AND e.occurred_at>=(s->>'serviceAt')::timestamptz
+ WHEN 'SERVICE' THEN prev.seq=e.seq AND e.occurred_at>=(s->>'serviceAt')::timestamptz
+ AND (prev.action='ARRIVE' OR (prev.action='REFUSED' AND EXISTS(SELECT FROM recovery_permit y WHERE y.tenant_id=e.tenant_id
+ AND y.plan_id=e.plan_id AND y.kind='RETRY' AND y.execution_version=prev.version AND y.recorded_at<=e.occurred_at)))
+ WHEN 'REFUSED' THEN prev.action='SERVICE' AND prev.seq=e.seq AND e.proof IS NULL AND cardinality(e.labels)=0
+ AND e.occurred_at>=prev.occurred_at+((s->>'endsAt')::timestamptz-(s->>'serviceAt')::timestamptz)
+ AND NOT EXISTS(SELECT FROM delivery_unit u WHERE u.tenant_id=e.tenant_id AND u.recovery_id=e.id)
  WHEN 'DELIVER' THEN prev.action='SERVICE' AND prev.seq=e.seq AND cardinality(e.labels)=(s->>'packages')::int
  AND e.occurred_at>=prev.occurred_at+((s->>'endsAt')::timestamptz-(s->>'serviceAt')::timestamptz) ELSE false END))
  OR NOT EXISTS(SELECT FROM domain_outbox o JOIN audit_entry j ON j.tenant_id=o.tenant_id AND j.action=o.event_type
@@ -778,5 +785,32 @@ BEGIN
  WHERE x.tenant_id=m.tenant_id AND x.review_id=m.review_id) z CROSS JOIN LATERAL generate_series(2,cardinality(z.path)) n
  WHERE z.path[n-1]=c.blocked_from AND z.path[n]=c.blocked_to)
  THEN RAISE EXCEPTION 'inconsistent interruption, access or return'; END IF;
+END $$;
+SQL
+
+timeout 45 scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SET statement_timeout='20s';
+SELECT kind,count(*) permits FROM recovery_permit GROUP BY kind;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.recovery_permit','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM recovery_permit p
+ JOIN recovery_review r ON r.tenant_id=p.tenant_id AND r.id=p.plan_id
+ JOIN rescue_review a ON a.tenant_id=p.tenant_id AND a.id=p.review_id
+ LEFT JOIN recovery_permit b ON b.tenant_id=p.tenant_id AND b.plan_id=p.plan_id AND b.revision=p.revision-1
+ LEFT JOIN recovery_execution e ON e.tenant_id=p.tenant_id AND e.plan_id=p.plan_id AND e.version=p.execution_version
+ WHERE r.decision<>'APPROVE' OR p.review_id<>r.review_id OR p.recorded_at<r.recorded_at OR p.recorded_at>=p.ends_at
+ OR (p.revision>1 AND b.id IS NULL) OR p.recorded_at<b.recorded_at OR p.execution_version<b.execution_version
+ OR (p.execution_version>0 AND e.id IS NULL) OR p.recorded_at<e.occurred_at OR e.action='COMPLETE'
+ OR (p.kind='RETRY' AND (e.action IS DISTINCT FROM 'REFUSED' OR p.ends_at<>coalesce(b.ends_at,a.ends_at)))
+ OR (p.kind='EXTEND' AND p.ends_at<=coalesce(b.ends_at,a.ends_at))
+ OR NOT EXISTS(SELECT FROM domain_outbox o JOIN audit_entry j ON j.tenant_id=o.tenant_id AND j.action=o.event_type
+ AND j.correlation_id=o.correlation_id AND j.command_key=o.causation_id
+ WHERE o.tenant_id=p.tenant_id AND o.aggregate_id=p.id AND o.event_type='RecoveryAuthorized' AND o.aggregate_version=1
+ AND o.payload->>'planId'=p.plan_id::text AND o.payload->>'reviewId'=p.review_id::text
+ AND o.payload->>'revision'=p.revision::text AND o.payload->>'kind'=p.kind AND NOT (o.payload ? 'reason')
+ AND j.resource=p.id AND j.actor=p.actor))
+ THEN RAISE EXCEPTION 'recovery authorization, timing or audit mismatch'; END IF;
 END $$;
 SQL
