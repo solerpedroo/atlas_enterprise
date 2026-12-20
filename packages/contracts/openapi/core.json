@@ -30,6 +30,17 @@
                 },
                 "type": "object"
             },
+            "ActiveRoad": {
+                "properties": {
+                    "source": {
+                        "type": "string"
+                    },
+                    "target": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "AffectedTrip": {
                 "properties": {
                     "decision": {
@@ -2121,9 +2132,23 @@
             },
             "FailTrip": {
                 "properties": {
+                    "blockedFrom": {
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "blockedTo": {
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "type": "string"
+                    },
                     "reason": {
                         "maxLength": 200,
                         "minLength": 0,
+                        "type": "string"
+                    },
+                    "reportId": {
+                        "format": "uuid",
                         "type": "string"
                     },
                     "retained": {
@@ -6162,7 +6187,7 @@
                     },
                     "evidence": {
                         "minLength": 1,
-                        "pattern": "OS-[A-Z0-9-]{4,57}",
+                        "pattern": "(OS|RET)-[A-Z0-9-]{4,57}",
                         "type": "string"
                     },
                     "reason": {
@@ -8638,6 +8663,12 @@
             },
             "TransportIncident": {
                 "properties": {
+                    "blockedFrom": {
+                        "type": "string"
+                    },
+                    "blockedTo": {
+                        "type": "string"
+                    },
                     "decision": {
                         "type": "string"
                     },
@@ -8670,6 +8701,9 @@
                     },
                     "reason": {
                         "type": "string"
+                    },
+                    "recoveryCause": {
+                        "type": "boolean"
                     },
                     "reviewedAt": {
                         "format": "date-time",
@@ -16610,6 +16644,58 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "trip-failures"
+                ]
+            }
+        },
+        "/api/v1/transport/trips/{id}/failure/roads": {
+            "get": {
+                "operationId": "activeRoads",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ActiveRoad"
+                                    },
+                                    "type": "array"
                                 }
                             }
                         },
