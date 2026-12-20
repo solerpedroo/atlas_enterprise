@@ -1,3 +1,4 @@
+import RescueHandover from "./RescueHandover";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { api } from "./session";
@@ -35,8 +36,14 @@ export function RescueProgress({ mission: m }: { mission: Mission }) {
       )}
       {m.arrivedAt && (
         <p role="status">
-          Equipe no ponto de encontro desde {time(m.arrivedAt)}. A carga
-          permanece com o motorista original.
+          Equipe no ponto de encontro desde {time(m.arrivedAt)}.{" "}
+          {m.custody?.transferredAt
+            ? "Custódia transferida para " +
+              m.vehicle +
+              " em " +
+              time(m.custody.transferredAt) +
+              ". Aguarde o novo plano."
+            : "A carga permanece com o motorista original."}
         </p>
       )}
     </div>
@@ -109,6 +116,7 @@ function MissionCard({
         </div>
       </div>
       <RescueProgress mission={m} />
+      {m.arrivedAt && <RescueHandover tenant={tenant} mission={m} />}
       {action && (
         <form
           className="driver-form"
