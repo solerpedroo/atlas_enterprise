@@ -1,0 +1,136 @@
+registry-cb0a99f · extratos sanitizados
+
+timeout 120 make doctor smoke, pg_dump -Fc, pg_restore --list, timeout 360 scripts/check-migration-dump V53
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.0s)
+  1 passed (2.5s)
+90f4b38aca8222d8ce44a51b27479ff68369fb1c47d4c1d46c9ec1f52fca67bb  backup privado
+flyway|53
+positions|1600
+movements|4382|6fd51d36804f9b38394f898d40a653bec11aab5db2935efdaf426e72126f56e0
+orders|233|f6769f1a180c737e0309d8975ae3d6dcc464530826a5bd9cfecbef03f57794da
+jobs|146|76caa210dcc6b7d0b4fc969f5997157a715ccbce52d19b2e29e1b469fd0e541f
+Conferência do banco operacional em 6 s
+exit 0
+
+timeout 160 scripts/maven spotless:apply package e timeout 315 scripts/test-ledger antes da restrição em Orders.java
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+timeout 175 scripts/maven spotless:apply package, scripts/compose build core, scripts/stop-stack, make up, make contracts test-contract, scripts/upgrade-realm, psql terminal.sql duas vezes e scripts/integration
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+../../.local/core.json: OK
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+added 1 skipped 12
+Temporary client removed
+INSERT 0 1
+INSERT 0 2
+INSERT 0 9
+INSERT 0 4
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ assets | slots | containers | calls
+      9 |   144 |          0 |     0
+exit 0
+
+npm run lint, npm test, npm run build em apps/web, scripts/compose build web, scripts/stop-stack, make up, make doctor smoke test-contract test-traceability
+All matched files use Prettier code style!
+      Tests  34 passed (34)
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.2s)
+  1 passed (4.0s)
+../../.local/core.json: OK
+exit 0
+
+timeout 145 make lint e timeout 110 make test-unit
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 27 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+82 passed in 4.70s
+      Tests  34 passed (34)
+exit 0
+
+timeout 128 scripts/browser -g PRT-01 e timeout 130 scripts/integration
+PRT-01 LAB-4ADD8F73 24 posições, 20 pés no limite, 40 pés, +1 g e altura rejeitados, disputa 200/409, papéis 403 e isolamento 404.
+  ✓  1 e2e/port.spec.ts:23:1 › PRT-01 | terminal, compatibilidade e isolamento do operador (5.4s)
+  1 passed (6.1s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ assets | slots | containers | calls
+     14 |   168 |          5 |     1
+exit 0
+
+timeout 125 scripts/stop-stack, timeout 220 make up, timeout 90 scripts/browser -g restart.*terminal e timeout 135 scripts/integration
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+PRT-01 LAB-4ADD8F73 contêiner, escala e 24 posições preservados
+  ✓  1 e2e/port.spec.ts:265:1 › restart | terminal, escala e compatibilidade física (2.3s)
+  1 passed (2.9s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ assets | slots | containers | calls
+     14 |   168 |          5 |     1
+exit 0
