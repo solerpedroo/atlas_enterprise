@@ -104,7 +104,8 @@ function Create({
     drivers = fleet.data?.[1] ?? [];
   const van = trucks.find(
       (r) =>
-        r.id === truck && !["BREAKDOWN", "CUSTODY"].includes(r.availability),
+        r.id === truck &&
+        !["BREAKDOWN", "CUSTODY", "RECOVERY"].includes(r.availability),
     ),
     person = drivers.find((r) => r.id === driver);
   const shifts = useQuery({
@@ -279,16 +280,18 @@ function Create({
                     <option
                       key={v.id}
                       value={v.id}
-                      disabled={["BREAKDOWN", "CUSTODY"].includes(
+                      disabled={["BREAKDOWN", "CUSTODY", "RECOVERY"].includes(
                         v.availability,
                       )}
                     >
                       {v.code} · {code(v.siteId)}
-                      {v.availability === "CUSTODY"
-                        ? " · Custódia pendente"
-                        : v.availability === "BREAKDOWN"
-                          ? " · Falha em aberto"
-                          : ""}{" "}
+                      {v.availability === "RECOVERY"
+                        ? " · Aguardando recuperação"
+                        : v.availability === "CUSTODY"
+                          ? " · Custódia pendente"
+                          : v.availability === "BREAKDOWN"
+                            ? " · Falha em aberto"
+                            : ""}{" "}
                       · {v.payloadG / 1000} kg
                     </option>
                   ))}
@@ -308,7 +311,7 @@ function Create({
                 {drivers
                   .filter(
                     (d) =>
-                      d.availability !== "CUSTODY" &&
+                      !["CUSTODY", "RECOVERY"].includes(d.availability) &&
                       d.siteId === van?.siteId &&
                       d.vehicleClass === van?.vehicleClass &&
                       !pairs.some((p) => p.driverId === d.id),
