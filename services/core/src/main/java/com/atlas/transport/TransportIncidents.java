@@ -54,6 +54,7 @@ class TransportIncidents {
       String evidence,
       String justification,
       Instant reviewedAt,
+      UUID fieldReviewId,
       boolean ownReview) {}
 
   @GetMapping
@@ -70,13 +71,14 @@ class TransportIncidents {
             """
       select r.id,t.id trip_id,v.code vehicle,d.code driver,t.state,r.kind,r.reason,r.occurred_at,
       coalesce(a.revision,0) revision,coalesce(a.decision,'OPEN') decision,a.evidence,a.reason justification,
-      a.recorded_at reviewed_at,coalesce(a.actor=?,false) own_review
+      a.recorded_at reviewed_at,f.review_id field_review_id,coalesce(a.actor=?,false) own_review
       from driver_report r join transport_trip t on t.tenant_id=r.tenant_id and t.id=r.trip_id
       join fleet_resource v on v.tenant_id=r.tenant_id and v.id=r.vehicle_id
       join fleet_resource d on d.tenant_id=r.tenant_id and d.id=r.driver_id
+      left join field_repair f on f.tenant_id=r.tenant_id and f.report_id=r.id
       left join lateral(select * from incident_review x where x.tenant_id=r.tenant_id and x.report_id=r.id
        order by revision desc limit 1) a on true
-      where r.tenant_id=? and t.site_id=? and r.kind<>'CUSTODY' and coalesce(a.decision='APPROVE',false)=?
+      where r.tenant_id=? and t.site_id=? and r.kind<>'CUSTODY' and (not exists(select from open_incident o where o.tenant_id=r.tenant_id and o.id=r.id))=?
       order by r.occurred_at desc,r.id limit 50 offset ?
       """)
         .params(actor, tenant, siteId, resolved, page * 50)
