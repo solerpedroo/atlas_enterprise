@@ -122,6 +122,7 @@ if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
     make up
     scripts/browser -g 'Plano de socorro KIT persistido'
     scripts/integration
+    scripts/check-recovery
    fi
   fi
  fi
