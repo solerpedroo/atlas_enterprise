@@ -374,4 +374,81 @@ if (
       "TMS-07 KIT-A pane persistida | viagens, reparo, manifesto e saldo conferidos",
     );
   });
+  test("Pane na base sucessiva | novo bloqueio preserva a ordem aprovada", async ({
+    page,
+    request,
+  }) => {
+    const proof = JSON.parse(readFileSync(saved, "utf8")) as Proof;
+    const api = client(request, await login(page));
+    await verify(api, proof);
+    const next = await api.create(faults, {
+      siteId: proof.siteId,
+      tripId: proof.replacement,
+      version: 2,
+      atBase: true,
+      reason: "Pane na van substituta durante a inspeção de saída",
+    });
+    expect(next).not.toBe(proof.faultId);
+    writeFileSync("../../.local/kit-next-fault.json", JSON.stringify({ next }));
+  });
+  test("Pane sucessiva persistida | uma pendência de reatribuição por manifesto", async ({
+    page,
+    request,
+  }) => {
+    const { siteId, stock, replacement, faultId, original } = JSON.parse(
+      readFileSync(saved, "utf8"),
+    ) as Proof;
+    const { next } = JSON.parse(
+      readFileSync("../../.local/kit-next-fault.json", "utf8"),
+    ) as { next: string };
+    const api = client(request, await login(page));
+    const q = "?siteId=" + siteId;
+    expect(await read(api, faults + q)).toMatchObject([
+      {
+        faultId: next,
+        tripId: replacement,
+        decision: "OPEN",
+        vehicle: "VAN-KIT",
+        packages: 2,
+        priorState: "APPROVED",
+      },
+    ]);
+    expect(await read(api, faults + q + "&resolved=true")).toMatchObject([
+      {
+        faultId,
+        tripId: original,
+        decision: "APPROVE",
+        evidence: "OS-BASE-01",
+        replacementId: replacement,
+        replacementState: "CANCELLED",
+        successorFaultId: next,
+      },
+    ]);
+    const vehicles = await read<Row<"FleetResource">[]>(
+      api,
+      fleet + q + "&kind=VEHICLE",
+    );
+    expect(vehicles.find((v) => v.code === "VAN-KIT")?.availability).toBe(
+      "BREAKDOWN",
+    );
+    expect(vehicles.find((v) => v.code === "VEH-01")?.availability).toBe(
+      "AVAILABLE",
+    );
+    expect(
+      await read(api, "inventory/balances" + q + "&lot=KIT-FINAL"),
+    ).toEqual(stock);
+    await open(page, siteId, "Ocorrências");
+    const queue = page.getByRole("region", { name: "Panes antes do despacho" });
+    await expect(queue.getByRole("article")).toHaveCount(1);
+    await expect(queue).toContainText("Aguardando proposta");
+    await expect(queue).toContainText(next.slice(0, 8));
+    await click(page, "Resolvidas");
+    await expect(queue).toContainText("Nova pane em VAN-KIT");
+    await expect(queue).toContainText(next.slice(0, 8));
+    await expect(queue).not.toContainText("recalcule o trajeto");
+    await queue.screenshot({ path: "../../.local/successor51.png" });
+    console.log(
+      "TMS-07 KIT-A segunda pane | 1 pendência, 1 reparo anterior, sem perda do vínculo após reinício",
+    );
+  });
 }
