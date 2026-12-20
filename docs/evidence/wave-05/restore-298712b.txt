@@ -1,0 +1,25 @@
+298712b · ensaio de restauração de dump local V49 em PostgreSQL isolado sem rede
+bash -n scripts/check-migration-dump · exit 0
+Checksum divergente · exit 3
+Caminho fora de .local · exit 2
+
+timeout 360 scripts/check-migration-dump .local/before50.dump <sha256 local> 49
+flyway|49
+positions|1327
+movements|3621|5f09fb4c7bd67c87dd7786d2106ea41f4bf752ce958454bac6ec7899127d02db
+orders|193|881d96b0e1eda81711c3df8dd269f77cf8443e8a12745fb7d2f5778c5d4ef98c
+jobs|123|e5be401992266e36c037d037e35a06cf1b7fc47d37e984bda0fe5900249d5d35
+Conferência do banco operacional em 5 s
+exit 0
+
+timeout 360 scripts/check-migration-dump .local/before50.dump <sha256 local> 49
+flyway|49
+positions|1327
+movements|3621|5f09fb4c7bd67c87dd7786d2106ea41f4bf752ce958454bac6ec7899127d02db
+orders|193|881d96b0e1eda81711c3df8dd269f77cf8443e8a12745fb7d2f5778c5d4ef98c
+jobs|123|e5be401992266e36c037d037e35a06cf1b7fc47d37e984bda0fe5900249d5d35
+Conferência do banco operacional em 7 s
+exit 0
+
+Comparação das cinco linhas agregadas com diff · exit 0
+A primeira execução precede a conferência automática da saída do contêiner. Estado observado por podman ps -a, Exited (0).
