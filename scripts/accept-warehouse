@@ -5,6 +5,7 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) ]]; then
  echo "Use um clone limpo, sem .env nem .local" >&2
  exit 2
 fi
+if [[ ${ATLAS_TRAVEL_GATE:-0} == 1 ]]; then export ATLAS_RESCUE_GATE=1; fi
 if [[ ${ATLAS_RESCUE_GATE:-0} == 1 ]]; then export ATLAS_FAILURE_GATE=1; fi
 if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
  if [[ ${ATLAS_RETURN_GATE:-0} == 1 || ${ATLAS_RETIME_GATE:-0} == 1 ]]; then
@@ -96,10 +97,12 @@ if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
  scripts/integration
  if [[ ${ATLAS_RESCUE_GATE:-0} == 1 ]]; then
   scripts/browser -g 'Socorro KIT integrado'
+  if [[ ${ATLAS_TRAVEL_GATE:-0} == 1 ]]; then scripts/browser -g 'Deslocamento KIT integrado'; fi
   scripts/integration
   scripts/stop-stack
   make up
   scripts/browser -g 'Socorro KIT persistido|Falha KIT persistida'
+  if [[ ${ATLAS_TRAVEL_GATE:-0} == 1 ]]; then scripts/browser -g 'Deslocamento KIT persistido'; fi
   scripts/integration
  fi
 elif [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
