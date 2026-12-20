@@ -1,0 +1,21 @@
+3b3d4b9 · lite V48 · timeout 1400 make verify
+All matched files use Prettier code style!
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+82 passed in 5.12s
+Tests  34 passed (34)
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+✘  15 e2e/inventory.spec.ts:446:1 › INV-04 | expiração no relógio operacional libera a reserva uma vez (445ms)
+TypeError: Cannot read properties of undefined (reading 'productId')
+1 failed
+40 passed (10.2m)
+make: *** [Makefile:50: test-e2e] Error 1
+exit 2
+4ec93c0 · timeout 155 npm --prefix apps/web run lint
+All matched files use Prettier code style!
+exit 0
+4ec93c0 · timeout 160 scripts/browser --output=../../.local/expiry48-results -g "INV-04.*expiração"
+expiry ms 65250 available 4 to 5
+✓  1 e2e/inventory.spec.ts:447:1 › INV-04 | expiração no relógio operacional libera a reserva uma vez (1.1m)
+1 passed (1.1m)
+exit 0
