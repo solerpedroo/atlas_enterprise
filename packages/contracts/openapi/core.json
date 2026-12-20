@@ -2069,6 +2069,9 @@
                         "format": "date-time",
                         "type": "string"
                     },
+                    "reliefVehicle": {
+                        "type": "string"
+                    },
                     "retained": {
                         "format": "int32",
                         "type": "integer"
@@ -2076,6 +2079,10 @@
                     "skipped": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "transferredAt": {
+                        "format": "date-time",
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -2325,6 +2332,38 @@
                         "type": "integer"
                     }
                 },
+                "type": "object"
+            },
+            "HandOver": {
+                "properties": {
+                    "action": {
+                        "enum": [
+                            "OFFER",
+                            "ACCEPT"
+                        ],
+                        "type": "string"
+                    },
+                    "labels": {
+                        "items": {
+                            "minLength": 1,
+                            "pattern": "ATLAS-HU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-V[1-9][0-9]{0,9}",
+                            "type": "string"
+                        },
+                        "maxItems": 200,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "action",
+                    "labels",
+                    "reason"
+                ],
                 "type": "object"
             },
             "History": {
@@ -5831,6 +5870,9 @@
                         },
                         "type": "array"
                     },
+                    "custody": {
+                        "$ref": "#/components/schemas/TransferStatus"
+                    },
                     "departedAt": {
                         "format": "date-time",
                         "type": "string"
@@ -7619,6 +7661,46 @@
                 },
                 "type": "object"
             },
+            "Stowage": {
+                "properties": {
+                    "depthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "positionNo": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "rotation": {
+                        "type": "string"
+                    },
+                    "widthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "x": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "y": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "z": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Summary": {
                 "properties": {
                     "createdAt": {
@@ -7995,6 +8077,29 @@
                     "siteId",
                     "stockId"
                 ],
+                "type": "object"
+            },
+            "TransferStatus": {
+                "properties": {
+                    "offeredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "positions": {
+                        "items": {
+                            "$ref": "#/components/schemas/Stowage"
+                        },
+                        "type": "array"
+                    },
+                    "transferredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "Transition": {
@@ -8907,6 +9012,65 @@
                                         "$ref": "#/components/schemas/RescueMission"
                                     },
                                     "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "rescue-travel"
+                ]
+            }
+        },
+        "/api/v1/driver/rescues/{id}/handover": {
+            "post": {
+                "operationId": "transferRescue",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HandOver"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
                                 }
                             }
                         },
