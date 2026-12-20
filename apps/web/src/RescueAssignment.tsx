@@ -114,8 +114,9 @@ export default function RescueAssignment({
     <details onToggle={(e) => toggle(e.currentTarget.open)}>
       <summary>Equipe de socorro</summary>
       <p>
-        A reserva bloqueia a agenda da equipe. A pane continua aberta. A
-        transferência exige chegada e conferência pelos dois motoristas.
+        A reserva ocupa a agenda da equipe até a liberação ou o fim do
+        intervalo. Após a partida, a equipe continua bloqueada até a conferência
+        do retorno.
       </p>
       {history.error ? (
         <p role="alert">{history.error.message}</p>
