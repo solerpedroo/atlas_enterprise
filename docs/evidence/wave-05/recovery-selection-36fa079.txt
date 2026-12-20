@@ -1,0 +1,28 @@
+19/12/2026 · 0882608 · clone limpo em 38187
+ATLAS_RECOVERY_GATE=1 timeout 1200 scripts/accept-warehouse
+Armazém 08826089c1461afb5f921db24c65bfc9b4aaad0a atlas_test_factory_wh_0882608_46c6311966
+TMS-05 KIT-A 805c0a84-584e-4015-a182-5465d45fd491 um despacho, 12 kits, estoque e reserva 12 12 → 0 0 versão 2 → 4 replay 200, outra chave 409, janela e destino revalidados.
+TMS-05 KIT-A 805c0a84-584e-4015-a182-5465d45fd491 sem pane 409, motorista 403, autorização divergente 409, replay 200, nova chave 409, FAILED v5, SKIPPED 2, dois volumes retidos.
+TMS-05 KIT-A 805c0a84-584e-4015-a182-5465d45fd491 após reinício, saldo inalterado, pane aberta, CUSTODY para motorista e veículo, sem comprovante.
+  ✘  1 e2e/recovery-gate.spec.ts:105:3 › Plano de socorro KIT integrado | revisões, conflito e aprovação independente (3.2s)
+TMS-07 KIT-A sem turno 409, autor 409, horário adulterado 409, manutenção concorrente 409, aprovação 200, replay 200, nova chave 409, calendário protegido.
+  ✓  2 e2e/rescue-gate.spec.ts:95:3 › Socorro KIT integrado | conflito entre proposta e aprovação da reserva (3.6s)
+    Error: expect(received).toBeTruthy()
+    Received: undefined
+  1 failed
+exit 1
+Conferência externa de custos em espera pelo plano, encerrada quando o circuito acima falhou. SQL não executado nesse clone.
+exit 1
+
+36fa079 · scripts/browser --list com os filtros de reserva, persistência e novo plano
+Listing tests:
+  rescue-gate.spec.ts:95:3 › Socorro KIT integrado | conflito entre proposta e aprovação da reserva
+Total: 1 test in 1 file
+Listing tests:
+  failure-gate.spec.ts:179:3 › Falha KIT persistida | saldo, pane, recursos e portal após reinício
+  rescue-gate.spec.ts:210:3 › Socorro KIT persistido | pane, custódia e agenda após reinício
+Total: 2 tests in 2 files
+Listing tests:
+  recovery-gate.spec.ts:105:3 › Plano de socorro KIT integrado | revisões, conflito e aprovação independente
+Total: 1 test in 1 file
+exit 0
