@@ -9,6 +9,7 @@ if [[ ${ATLAS_DEPOT_COVERAGE:-0} == 1 && ( ${ATLAS_DEPOT_FAULT_GATE:-0} != 1 || 
  echo "Use cobertura com a pane na base em laboratório separado." >&2
  exit 2
 fi
+if [[ ${ATLAS_RETRY_GATE:-0} == 1 ]]; then export ATLAS_FIELD_RETURN_GATE=1; fi
 case ${ATLAS_DISRUPTION:-} in
  DELAY|ROAD_CLOSED) export ATLAS_FIELD_RETURN_GATE=1 ;;
  "") ;;
@@ -71,6 +72,7 @@ if [[ ${ATLAS_RECOVERY_EXECUTION_GATE:-0} == 1 ]]; then port=38188; fi
 if [[ ${ATLAS_FIELD_RETURN_GATE:-0} == 1 ]]; then port=38189; fi
 if [[ ${ATLAS_DISRUPTION:-} == DELAY ]];then port=38192;fi
 if [[ ${ATLAS_DISRUPTION:-} == ROAD_CLOSED ]];then port=38193;fi
+if [[ ${ATLAS_RETRY_GATE:-0} == 1 ]];then port=38194;fi
 sed -i "s/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=$port/" .env
 make doctor bootstrap
 if [[ ${ATLAS_DEPOT_COVERAGE:-0} == 1 ]]; then
@@ -170,6 +172,14 @@ if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
     scripts/integration
     scripts/check-recovery
     if [[ ${ATLAS_RECOVERY_EXECUTION_GATE:-0} == 1 ]]; then
+     if [[ ${ATLAS_RETRY_GATE:-0} == 1 ]];then
+      timeout 500 python3 -c 'import time,pathlib
+remaining=int(pathlib.Path(".local/kit-deadline").read_text())/1000-time.time()
+if remaining>490: raise ValueError("prazo de ensaio inválido")
+time.sleep(max(0,remaining+1))'
+      ATLAS_EXPIRED_RECOVERY_GATE=1 scripts/browser relief-gate.spec.ts -g 'Socorro vencido'
+      scripts/integration
+     fi
      scripts/browser relief-gate.spec.ts -g 'Execução de socorro integrada'
      scripts/integration
      scripts/stop-stack
