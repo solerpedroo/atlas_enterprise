@@ -27,6 +27,7 @@ Execute `make demo` em uma cópia limpa, sem COMPOSE_PROJECT_NAME, para preparar
 
 - `make build migrate seed` recompila, recria os contêineres, executa Flyway e reaplica os seeds idempotentes. Preserve backup antes de upgrades. `make down` mantém volumes.
 - `make lint test-unit test-contract test-integration test-security test-e2e` executa verificações locais. Testes de contrato e integração exigem a pilha ativa. Após mudança intencional de schema, revise `make contracts` e versione o diff.
+- Para rodar a regressão local em uma fábrica nova, use `scripts/verify-isolated` na raiz da main. O argumento opcional é um commit local da main. O script usa a porta 18180, preserva o laboratório sob .local e mantém os volumes após a parada. A suíte cria máquinas e outros cadastros permanentes. Repetir `make verify` na mesma base pode atingir o limite de 64 máquinas por fábrica. Para os circuitos de transporte, consulte [G5](docs/evidence/wave-05/g5.md).
 - Para repetir o pipeline do zero, em novo clone sem .env execute `COMPOSE_PROJECT_NAME=atlas_test_$(git rev-parse --short HEAD) scripts/ci`. Use um nome inédito. O ambiente de testes é descartado no fim. O teste de resiliência derruba apenas a pilha isolada.
 - Se o navegador não abrir, verifique dependências locais do Chromium. Em erro de autenticação, confira origem, porta, relógio e `scripts/wait`. Se a pilha estiver desatualizada, reconstrua com `make build migrate`. Inspecione `scripts/compose ps` e os logs locais sem divulgar credenciais. Não apague volumes para resolver falhas de migração.
 
