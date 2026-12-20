@@ -1300,6 +1300,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/depot-faults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["depotFaults"];
+        put?: never;
+        post: operations["reportDepotFault"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/depot-faults/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reviewDepotRepair"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/fleet": {
         parameters: {
             query?: never;
@@ -2193,6 +2225,33 @@ export interface components {
             subject?: string;
             /** Format: int64 */
             version?: number;
+        };
+        AffectedTrip: {
+            decision?: string;
+            driver?: string;
+            evidence?: string;
+            /** Format: uuid */
+            faultId?: string;
+            justification?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            ownProposal?: boolean;
+            ownReview?: boolean;
+            /** Format: int32 */
+            packages?: number;
+            priorState?: string;
+            reason?: string;
+            /** Format: uuid */
+            replacementId?: string;
+            replacementState?: string;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            substitute?: string;
+            /** Format: uuid */
+            tripId?: string;
+            vehicle?: string;
         };
         Aisle: {
             /** Format: int32 */
@@ -4270,6 +4329,13 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        Reassignment: {
+            /** Format: uuid */
+            faultId?: string;
+            /** Format: uuid */
+            originalId?: string;
+            ownProposal?: boolean;
+        };
         Receipt: {
             /** Format: uuid */
             id?: string;
@@ -4462,6 +4528,16 @@ export interface components {
             issues?: components["schemas"]["Issue"][];
             /** Format: int32 */
             rows?: number;
+        };
+        ReportDepotFault: {
+            atBase?: boolean;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: uuid */
+            tripId: string;
+            /** Format: int32 */
+            version?: number;
         };
         ReportStep: {
             /** @enum {string} */
@@ -5395,6 +5471,7 @@ export interface components {
         TripDetail: {
             dispatchWindow?: components["schemas"]["DispatchWindow"];
             execution?: components["schemas"]["Execution"];
+            reassignment?: components["schemas"]["Reassignment"];
             reports?: components["schemas"]["DriverNote"][];
             stops?: components["schemas"]["TripStop"][];
             trip?: components["schemas"]["TripSummary"];
@@ -8164,6 +8241,88 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Schedule"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    depotFaults: {
+        parameters: {
+            query: {
+                siteId: string;
+                resolved?: boolean;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AffectedTrip"][];
+                };
+            };
+        };
+    };
+    reportDepotFault: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportDepotFault"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    reviewDepotRepair: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepairReview"];
             };
         };
         responses: {
