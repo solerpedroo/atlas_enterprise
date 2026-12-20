@@ -185,3 +185,14 @@ Envie proof somente com DELIVER. Para repetir uma solicitação de resposta ince
 Após um COMPLETE com retorno previsto, o operador de transporte ou administrador da unidade pode enviar `POST /api/v1/transport/rescues/{reviewId}/release` com Idempotency-Key UUID. O corpo inclui siteId, completionId do ato COMPLETE e reason de 1 a 200 caracteres. O identificador de uma entrega não comprova o retorno. O banco rejeita divergências com 409. Uma chave nova não repete a liberação. Reutilize o mesmo corpo e chave em caso de resposta incerta.
 
 As duas consultas de execução expõem releasedAt quando a equipe foi liberada. O histórico conserva as etapas e os comprovantes. O evento RescueReleased contém os identificadores da base, viagem, missão e conclusão. A liberação não altera a ocorrência original. Consulte a [ADR 062](../adr/062-rescue-release.md).
+
+### Retorno do veículo avariado
+
+Após a conferência da equipe substituta, a ocorrência de pane pode conter fieldReviewId. A unidade usa as mesmas revisões em `POST /api/v1/transport/incidents/{reportId}/reviews` para registrar uma ordem em campo. O autor da proposta não pode aprová-la. A ordem aprovada permite iniciar a volta e a ocorrência continua na fila aberta até a recepção do veículo.
+
+O operador consulta fieldReturn em `GET /api/v1/transport/incidents/{reportId}/mission?siteId=…`. O motorista original usa `GET /api/v1/driver/rescues`. O objeto traz o código do veículo original, o identificador da aprovação repairId e os horários efetivos quando disponíveis. A rota de retorno, se viável, usa os arcos dirigidos do encontro até a base. O motorista substituto não recebe esses comandos.
+
+- `POST /api/v1/driver/rescues/{reviewId}/field-return` recebe repairId, action igual a DEPART ou ARRIVE e reason. A chegada depende da duração da rota gravada na partida.
+- `POST /api/v1/transport/rescues/{reviewId}/field-return` recebe siteId, repairId e reason. Registra a recepção após a chegada, fecha a ocorrência e retira o bloqueio de recuperação.
+
+Em ambos envie Idempotency-Key UUID, o tenant ativo e uma justificativa de até 200 caracteres. O mesmo comando com a mesma chave recupera o recibo. Etapa fora de ordem, aprovação incorreta ou retorno antecipado resultam em 409. A [ADR 063](../adr/063-field-repair.md) descreve a responsabilidade pela conferência.
