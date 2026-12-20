@@ -7,6 +7,7 @@ import type { components } from "../src/schema";
 type Model = components["schemas"];
 type Row<T extends keyof Model> = Required<Model[T]>;
 type Api = ReturnType<typeof client>;
+const returning = process.env.ATLAS_RECOVERY_EXECUTION_GATE === "1";
 const saved = () =>
   JSON.parse(readFileSync("../../.local/kit-dispatch.json", "utf8")) as {
     trip: { trip: Row<"TripSummary"> };
@@ -59,8 +60,8 @@ async function verify(admin: Api, driver: Api) {
     (await read<Model["DriverRecovery"]>(driver, mobile)).approved,
   ).toEqual(plan);
   expect(plan).toMatchObject({
-    meters: 70,
-    missionMeters: 120,
+    meters: returning ? 190 : 70,
+    missionMeters: returning ? 240 : 120,
     stops: [
       {
         seq: 2,
@@ -69,8 +70,16 @@ async function verify(admin: Api, driver: Api) {
       },
     ],
   });
-  expect(plan.back).toBeFalsy();
-  expect(Date.parse(plan.finish!) - Date.parse(plan.departure!)).toBe(19000);
+  if (returning)
+    expect(plan.back).toMatchObject({
+      vertices: ["DEST-01", "PORTARIA", "FAB-01"],
+      seconds: 28,
+      meters: 120,
+    });
+  else expect(plan.back).toBeFalsy();
+  expect(Date.parse(plan.finish!) - Date.parse(plan.departure!)).toBe(
+    returning ? 47000 : 19000,
+  );
   expect(Date.parse(plan.departure!)).toBeGreaterThan(
     Date.parse(m.custody!.transferredAt!),
   );
@@ -120,7 +129,8 @@ if (
     const { m, url, query, mobile: driver } = await context(relief);
     expect((await owner.get(driver)).status()).toBe(404);
     expect((await relief.get(query)).status()).toBe(403);
-    const start = Math.ceil(Date.now() / 60000) * 60000 + 240000;
+    const start =
+      Math.ceil(Date.now() / 60000) * 60000 + (returning ? 120000 : 240000);
     const cmd: Row<"RecoveryCommand"> = {
       siteId: saved().trip.trip.siteId,
       revision: 0,
@@ -172,7 +182,9 @@ if (
       "Aguardando revisão por outro operador",
     );
     const manager = await desk(office);
-    await expect(manager).toContainText("70 m restantes");
+    await expect(manager).toContainText(
+      returning ? "190 m restantes" : "70 m restantes",
+    );
     await manager
       .getByLabel("Justificativa do plano")
       .fill("Conferidos janela, custo e destino");
@@ -187,6 +199,27 @@ if (
     expect(await admin.create(url, body, key)).toBe((await response.json()).id);
     expect((await admin.post(url, body)).status()).toBe(409);
     await expect(manager).toContainText("Plano aprovado · revisão 4");
+    if (returning) {
+      const execution = driver.replace(/plan$/, "execution");
+      const first = await read<Row<"RecoveryProgress">>(relief, execution);
+      expect(first).toMatchObject({
+        version: 0,
+        nextAction: "DEPART",
+        outstanding: 2,
+      });
+      expect(Date.parse(first.earliest!)).toBeGreaterThan(Date.now());
+      expect(
+        (
+          await relief.post(execution, {
+            planId: first.planId,
+            version: 0,
+            action: "DEPART",
+            labels: [],
+            reason: "Partida antes da revisão",
+          })
+        ).status(),
+      ).toBe(409);
+    }
     await mobile.getByRole("button", { name: "Atualizar viagens" }).click();
     const plan = mobile.getByRole("region", {
       name: "Plano das entregas restantes",
@@ -199,7 +232,10 @@ if (
     await plan.screenshot({ path: "../../.local/plan47.png" });
     await Promise.all([mobile.close(), office.close(), cab.close()]);
     console.log(
-      "TMS-07 KIT-A novo plano de 70 m, missão de 120 m, 15 s e 4 s de serviço. Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.",
+      (returning
+        ? "TMS-07 KIT-A novo plano com retorno de 120 m, missão de 240 m, partida antecipada 409."
+        : "TMS-07 KIT-A novo plano de 70 m, missão de 120 m, 15 s e 4 s de serviço.") +
+        " Corrida 200/409, autor e troca de horário 409, motorista 403, revisão 4 aprovada e replay 200.",
     );
   });
   test("Plano de socorro KIT persistido | viagem original e saldo preservados", async ({
@@ -215,7 +251,7 @@ if (
     await verify(admin, relief);
     await expect(
       cab.getByRole("region", { name: "Plano das entregas restantes" }),
-    ).toContainText("70 m restantes");
+    ).toContainText(returning ? "190 m restantes" : "70 m restantes");
     const plan = cab.getByRole("region", {
       name: "Plano das entregas restantes",
     });
