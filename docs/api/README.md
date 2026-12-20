@@ -133,15 +133,16 @@ Em `/api/v1/transport/trips/{id}`, os comandos abaixo exigem X-Tenant-ID, Idempo
 
 - `GET /schedule?siteId=…` lista revisões em ordem decrescente, com o fim acumulado da viagem. A lista vazia indica revisão zero.
 - `POST /schedule` recebe siteId, tripVersion, revision atual, seq da próxima entrega, waitS de 1 a 86400 e reason de até 200 caracteres. O recibo identifica a revisão. Consultar o detalhe da viagem para ler os horários vigentes. A versão de execução permanece a mesma.
-- `POST /failure` recebe siteId, version da viagem, reason, skipped com sequências inteiras e retained com UUIDs dos volumes sem comprovante. Listas exatas e sem duplicações. O recibo identifica a viagem. O detalhe traz execution.failure com motivo, instante e contagens, além de execution.parcels com as identidades. A autorização não altera o saldo de estoque.
+- `GET /failure/roads?siteId=…` lista source e target do trecho iniciado. O sentido distingue ida e volta.
+- `POST /failure` recebe siteId, version da viagem, reason, skipped com sequências inteiras e retained com UUIDs dos volumes sem comprovante. Listas exatas e sem duplicações. Para a reatribuição, envie reportId do relato em aberto. ROAD_CLOSED exige também blockedFrom e blockedTo do trecho iniciado. Em BREAKDOWN e DELAY omita os dois pontos. O recibo identifica a viagem. O detalhe traz execution.failure com motivo, instante e contagens, além de execution.parcels com as identidades. A autorização não altera o saldo de estoque.
 
 Ver [horários](../adr/055-trip-schedule.md) e [custódia](../adr/056-trip-failure.md).
 
 ### Equipe de socorro
 
-Em `GET /api/v1/transport/incidents/{id}/rescue?siteId=…`, use o identificador do relato de pane para consultar as decisões mais recentes primeiro. O campo ownReview identifica o autor da revisão consultada. A lista vazia equivale a revisão zero.
+Em `GET /api/v1/transport/incidents/{id}/rescue?siteId=…`, use o identificador do relato com recoveryCause verdadeiro para consultar as decisões mais recentes primeiro. O campo ownReview identifica o autor da revisão consultada. A lista vazia equivale a revisão zero.
 
-O `POST /api/v1/transport/incidents/{id}/rescue` requer X-Tenant-ID e Idempotency-Key. Envie siteId, revision atual, decision, vehicleId, driverId, startsAt, endsAt e reason. Os instantes são ISO com fuso, com precisão de até microssegundos. Use PROPOSE para propor. Outra pessoa autorizada envia APPROVE ou REJECT com os mesmos recursos e intervalo, a nova revisão e sua justificativa. Um conflito de agenda impede aprovação. Apenas APPROVE reserva o intervalo. A revisão, a pane e a custódia têm históricos distintos. Consulte a [ADR 057](../adr/057-rescue-assignment.md).
+O `POST /api/v1/transport/incidents/{id}/rescue` requer X-Tenant-ID e Idempotency-Key. Envie siteId, revision atual, decision, vehicleId, driverId, startsAt, endsAt e reason. Os instantes são ISO com fuso, com precisão de até microssegundos. Use PROPOSE para propor. Outra pessoa autorizada envia APPROVE ou REJECT com os mesmos recursos e intervalo, a nova revisão e sua justificativa. Um conflito de agenda impede aprovação. Apenas APPROVE reserva o intervalo. A revisão, a ocorrência e a custódia têm históricos distintos. Consulte a [ADR 057](../adr/057-rescue-assignment.md).
 
 ### Deslocamento e custódia do socorro
 
@@ -160,7 +161,7 @@ Use o reviewId da reserva aprovada nos dois comandos e informe um motivo não va
 - `POST /api/v1/transport/rescues/{reviewId}/plans` exige X-Tenant-ID, Idempotency-Key e um corpo com siteId, revision, decision, departure e reason. A primeira proposta usa revision 0, PROPOSE e partida futura com fuso. A resposta é o recibo do comando. Consulte o histórico para obter o plano calculado. A outra pessoa envia APPROVE ou REJECT com a revisão atual e a mesma partida. A aprovação refaz o cálculo e exige igualdade.
 - `GET /api/v1/driver/rescues/{reviewId}/plan` é exclusivo do substituto com custódia aceita. O campo approved contém o plano somente após aprovação. Uma consulta pelo motorista original retorna 404.
 
-O plano usa instantes absolutos, distâncias em metros, durações em segundos e custo em centavos. O campo meters soma os trechos restantes, inclusive o retorno quando exigido. missionMeters inclui a ida do socorro. Em conflito de agenda, revisão, custódia ou itinerário, atualize o histórico. Uma divergência de coordenadas exige revisão do cadastro. Ver [ADR 060](../adr/060-recovery-route.md).
+O plano usa instantes absolutos, distâncias em metros, durações em segundos e custo em centavos. O campo meters soma os trechos restantes, inclusive a volta à base em todo novo plano de socorro. A restrição de via é aplicada ao sentido declarado no encerramento. Ver [ADR 065](../adr/065-incident-detour.md). missionMeters inclui a ida do socorro. Em conflito de agenda, revisão, custódia ou itinerário, atualize o histórico. Uma divergência de coordenadas exige revisão do cadastro. Ver [ADR 060](../adr/060-recovery-route.md).
 
 ### Execução da entrega pela equipe de socorro
 
@@ -175,10 +176,20 @@ Use o reviewId da reserva aprovada e X-Tenant-ID. O campo planId retornado pela 
 | DEPART | labels vazio, sem seq | Hora da partida aprovada e intervalo viável |
 | ARRIVE | seq, labels vazio | Após a duração do trecho desde o último ato de partida ou entrega |
 | SERVICE | seq, labels vazio | Após a chegada e a abertura do atendimento |
+| REFUSED | seq, labels vazio, sem proof | Após a duração do serviço, sem entrega. Exige autorização para novo SERVICE na mesma parada |
 | DELIVER | seq, labels e proof | Após a duração do serviço. Todas as etiquetas retidas da visita e comprovante fictício POD- seguido de 4 a 60 letras maiúsculas, dígitos ou hífens |
 | COMPLETE | labels vazio, sem seq | Sem pendências e após o tempo mínimo de retorno, quando exigido |
 
 Envie proof somente com DELIVER. Para repetir uma solicitação de resposta incerta, preserve corpo e chave. O recibo contém o identificador do ato. Após o sucesso, consulte a nova versão. Um corpo incompatível com a etapa ou etiquetas duplicadas retornam 400. Um papel sem permissão retorna 403. Uma missão de outro motorista retorna 404. Versão desatualizada, horários inválidos ou comprovante em conflito retornam 409. Ver [ADR 061](../adr/061-recovery-execution.md).
+
+### Nova tentativa e prazo da equipe
+
+As consultas de execução retornam o limite efetivo deadline, a necessidade de autorização retryRequired e permits em ordem decrescente. O transporte da base ou administrador envia `POST /api/v1/transport/rescues/{reviewId}/permits` com X-Tenant-ID e Idempotency-Key. Informe siteId, planId, version da execução, revision da última autorização ou zero, kind, endsAt em ISO com fuso e reason com até 200 caracteres.
+
+- EXTEND exige prazo maior que o atual dentro do turno, sem pausa ou indisponibilidade. O limite total é de 24 horas desde o início da reserva. A janela do cliente permanece inalterada.
+- RETRY exige o prazo atual sem alteração e uma tentativa frustrada pendente. Se necessário, prorrogue primeiro e releia a revisão. A autorização permite iniciar outro atendimento. O comprovante só é aceito após novo serviço.
+
+Para autorizar o retorno do veículo original após o socorro de DELAY ou ROAD_CLOSED, envie a evidência sintética com prefixo RET- em vez de OS- nas revisões da ocorrência. O relato permanece aberto até a recepção. Ver [ADR 066](../adr/066-recovery-permit.md).
 
 ### Liberação do socorro na base
 
