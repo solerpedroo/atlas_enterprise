@@ -179,3 +179,9 @@ Use o reviewId da reserva aprovada e X-Tenant-ID. O campo planId retornado pela 
 | COMPLETE | labels vazio, sem seq | Sem pendências e após o tempo mínimo de retorno, quando exigido |
 
 Envie proof somente com DELIVER. Para repetir uma solicitação de resposta incerta, preserve corpo e chave. O recibo contém o identificador do ato. Após o sucesso, consulte a nova versão. Um corpo incompatível com a etapa ou etiquetas duplicadas retornam 400. Um papel sem permissão retorna 403. Uma missão de outro motorista retorna 404. Versão desatualizada, horários inválidos ou comprovante em conflito retornam 409. Ver [ADR 061](../adr/061-recovery-execution.md).
+
+### Liberação do socorro na base
+
+Após um COMPLETE com retorno previsto, o operador de transporte ou administrador da unidade pode enviar `POST /api/v1/transport/rescues/{reviewId}/release` com Idempotency-Key UUID. O corpo inclui siteId, completionId do ato COMPLETE e reason de 1 a 200 caracteres. O identificador de uma entrega não comprova o retorno. O banco rejeita divergências com 409. Uma chave nova não repete a liberação. Reutilize o mesmo corpo e chave em caso de resposta incerta.
+
+As duas consultas de execução expõem releasedAt quando a equipe foi liberada. O histórico conserva as etapas e os comprovantes. O evento RescueReleased contém os identificadores da base, viagem, missão e conclusão. A liberação não altera a ocorrência original. Consulte a [ADR 062](../adr/062-rescue-release.md).
