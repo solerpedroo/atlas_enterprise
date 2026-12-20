@@ -345,7 +345,7 @@ export default function RecoveryExecution({
                 ? "A liberação da equipe depende da conferência do transporte."
                 : "Sem retorno previsto à base. A equipe permanece em recuperação."}
           </p>
-          <p>O reparo do veículo original tem conferência própria.</p>
+          <p>A liberação do veículo original tem conferência própria.</p>
           {siteId &&
             write &&
             back &&
