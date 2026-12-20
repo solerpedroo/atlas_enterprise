@@ -561,3 +561,28 @@ BEGIN
  THEN RAISE EXCEPTION 'relief movement or driver mismatch'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT action,count(*) custody_changes FROM rescue_handover GROUP BY action ORDER BY action;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.rescue_handover','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM rescue_handover h LEFT JOIN rescue_mission m ON m.tenant_id=h.tenant_id AND m.review_id=h.review_id
+ LEFT JOIN rescue_custody c ON c.tenant_id=m.tenant_id AND c.review_id=m.review_id
+ WHERE m.arrived_at IS NULL OR h.recorded_at<m.arrived_at OR h.recorded_at>=m.ends_at OR cardinality(h.labels)<>c.packages
+ OR h.labels IS DISTINCT FROM ARRAY(SELECT concat('ATLAS-HU-',u.unit_id,'-V',u.unit_version) FROM rescue_manifest u
+ WHERE u.tenant_id=h.tenant_id AND u.review_id=h.review_id ORDER BY u.unit_id)
+ OR (h.action='ACCEPT' AND (c.offered_at IS NULL OR c.transferred_at<=c.offered_at OR c.custodian<>m.driver_id OR c.carrier<>m.vehicle_id))
+ OR (c.transferred_at IS NULL AND c.custodian<>m.original_driver)
+ OR NOT EXISTS(SELECT FROM driver_account d WHERE d.tenant_id=h.tenant_id AND d.subject=h.actor
+ AND d.driver_id=CASE WHEN h.action='OFFER' THEN m.original_driver ELSE m.driver_id END)
+ OR NOT EXISTS(SELECT FROM domain_outbox e JOIN audit_entry j ON j.tenant_id=e.tenant_id AND j.action=e.event_type
+ AND j.correlation_id=e.correlation_id AND j.command_key=e.causation_id
+ WHERE e.tenant_id=h.tenant_id AND e.aggregate_id=h.id AND e.aggregate_version=1 AND e.event_type='RescueHandoverRecorded'
+ AND e.payload->>'reviewId'=h.review_id::text AND e.payload->>'action'=h.action AND e.payload->>'packages'=c.packages::text
+ AND NOT (e.payload ?| array['reason','labels']) AND j.resource=h.id AND j.actor=h.actor
+ AND h.labels=ARRAY(SELECT value FROM jsonb_array_elements_text(j.after_data#>'{request,1,labels}') ORDER BY value COLLATE "C")))
+ THEN RAISE EXCEPTION 'custody chain, manifest or evidence mismatch'; END IF;
+END $$;
+SQL
