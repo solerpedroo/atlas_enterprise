@@ -48,7 +48,13 @@ class TripExecution {
 
   record Parcel(int seq, UUID unitId, long grossG, boolean partial, UUID receipt) {}
 
-  record FailureNotice(String reason, Instant recordedAt, int skipped, int retained) {}
+  record FailureNotice(
+      String reason,
+      Instant recordedAt,
+      int skipped,
+      int retained,
+      Instant transferredAt,
+      String reliefVehicle) {}
 
   record Execution(List<Milestone> history, List<Parcel> parcels, FailureNotice failure) {}
 
@@ -90,7 +96,11 @@ class TripExecution {
             .list();
     var failure =
         db.sql(
-                "select reason,recorded_at,cardinality(skipped) skipped,cardinality(retained) retained from trip_failure where tenant_id=? and trip_id=?")
+                """
+            select f.reason,f.recorded_at,cardinality(f.skipped) skipped,cardinality(f.retained) retained,c.transferred_at,v.code relief_vehicle
+            from trip_failure f left join rescue_custody c on c.tenant_id=f.tenant_id and c.trip_id=f.trip_id and c.transferred_at is not null
+            left join fleet_resource v on v.tenant_id=c.tenant_id and v.id=c.carrier where f.tenant_id=? and f.trip_id=?
+            """)
             .params(tenant, trip)
             .query(FailureNotice.class)
             .optional();
