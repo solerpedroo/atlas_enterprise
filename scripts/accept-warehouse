@@ -100,27 +100,27 @@ if [[ ${ATLAS_FAILURE_GATE:-0} == 1 ]]; then
  scripts/browser -g 'Falha KIT persistida'
  scripts/integration
  if [[ ${ATLAS_RESCUE_GATE:-0} == 1 ]]; then
-  scripts/browser -g 'Socorro KIT integrado'
-  if [[ ${ATLAS_TRAVEL_GATE:-0} == 1 ]]; then scripts/browser -g 'Deslocamento KIT integrado'; fi
+  scripts/browser rescue-gate.spec.ts -g 'Socorro KIT integrado'
+  if [[ ${ATLAS_TRAVEL_GATE:-0} == 1 ]]; then scripts/browser travel-gate.spec.ts -g 'Deslocamento KIT integrado'; fi
   scripts/integration
   scripts/stop-stack
   make up
-  scripts/browser -g 'Socorro KIT persistido|Falha KIT persistida'
-  if [[ ${ATLAS_TRAVEL_GATE:-0} == 1 ]]; then scripts/browser -g 'Deslocamento KIT persistido'; fi
+  scripts/browser rescue-gate.spec.ts failure-gate.spec.ts -g 'Socorro KIT persistido|Falha KIT persistida'
+  if [[ ${ATLAS_TRAVEL_GATE:-0} == 1 ]]; then scripts/browser travel-gate.spec.ts -g 'Deslocamento KIT persistido'; fi
   scripts/integration
   if [[ ${ATLAS_HANDOVER_GATE:-0} == 1 ]]; then
-   scripts/browser -g 'Transbordo KIT integrado'
+   scripts/browser handover-gate.spec.ts -g 'Transbordo KIT integrado'
    scripts/integration
    scripts/stop-stack
    make up
-   scripts/browser -g 'Transbordo KIT persistido'
+   scripts/browser handover-gate.spec.ts -g 'Transbordo KIT persistido'
    scripts/integration
    if [[ ${ATLAS_RECOVERY_GATE:-0} == 1 ]]; then
-    scripts/browser -g 'Plano de socorro KIT integrado'
+    scripts/browser recovery-gate.spec.ts -g 'Plano de socorro KIT integrado'
     scripts/integration
     scripts/stop-stack
     make up
-    scripts/browser -g 'Plano de socorro KIT persistido'
+    scripts/browser recovery-gate.spec.ts -g 'Plano de socorro KIT persistido'
     scripts/integration
     scripts/check-recovery
    fi
