@@ -1,21 +1,21 @@
 # Atlas Enterprise · relatório técnico parcial
 
-20/12/2026 · laboratório local · **PARTIAL** · Onda 5
+20/12/2026 · laboratório local · **PARTIAL** · Onda 6
 
-O recorte atual cobre as contingências antes do despacho e em trânsito, inclusive a recuperação de volumes e o prazo da equipe. O G5 exige o fechamento de TMS-07 e uma execução conjunta dos critérios. Permanecem pendentes a Onda 6 de portos e transporte multimodal, planejamento integrado, simulação, finanças, experiência transversal e os controles finais de segurança e confiabilidade. A [matriz](TRACEABILITY.md) também registra os MUST ainda abertos das ondas anteriores.
+O recorte atual cobre as contingências antes do despacho e em trânsito, inclusive a recuperação de volumes e o prazo da equipe. O [aceite de G5](evidence/wave-05/g5.md) aprovou os onze critérios em e37369b. Permanecem pendentes a Onda 6 de portos e transporte multimodal, planejamento integrado, simulação, finanças, experiência transversal e os controles finais de segurança e confiabilidade. A [matriz](TRACEABILITY.md) também registra os MUST ainda abertos das ondas anteriores.
 
 ## Medição pelo contrato
 
 | Grupo | Aceitos | Demais estados |
 | --- | ---: | --- |
-| Gates | 5/11 | G5 em curso e G6 a G10 sem execução formal |
-| Requisitos da Onda 5 | 11/12 | TMS-07 em curso |
-| MUST do produto | 24/93 | 31 em curso e 38 sem início |
+| Gates | 6/11 | G6 a G10 sem execução formal |
+| Requisitos da Onda 5 | 12/12 | G5 aprovado em e37369b |
+| MUST do produto | 25/93 | 30 em curso e 38 sem início |
 | Fluxos de aceitação E2E | 3/19 | 5 em curso, 11 sem execução formal, nenhum classificado como FAIL ou BLOCKED |
 | Metas PERF | 4/8 | PERF-01, 05, 06 e 07 sem execução formal |
 | Cenários de simulação | 0/10 | S00 a S09 sem execução formal |
 
-G0 a G4 têm aprovações históricas no escopo dos gates. O número de requisitos aprovados não mede esforço restante. Os testes Playwright individuais são distintos dos dezenove fluxos formais.
+G0 a G5 têm aprovações históricas no escopo dos gates. O número de requisitos aprovados não mede esforço restante. Os testes Playwright individuais são distintos dos dezenove fluxos formais.
 
 ## Ambiente e rastreabilidade
 
@@ -39,7 +39,7 @@ Não há medição independente da versão exata do modelo, custos, tokens, tota
 
 ## Regressão e cobertura
 
-Em V53, a [regressão na base de desenvolvimento](evidence/wave-05/lite-failure-7b0d857.txt) terminou com 39 de 41 testes do navegador. Os [pilotos de atraso e desvio](evidence/wave-05/attempts-ba77cdb.txt) conferiram os novos planos, mas não chegaram à entrega. Em bc2d9f7, o cenário de pane aguardou o prazo real e prorrogou a missão. A verificação falhou por comparar os textos dos horários. Na [retomada com o teste e37369b](evidence/wave-05/kit-retry-resumed-e37369b.txt), houve uma recusa, autorização de nova tentativa, dois atendimentos, um comprovante para doze kits e retorno vazio. O teste dirigido não abrangeu a liberação na base. A conferência dos dez cenários foi reiniciada em e37369b. O [estado de execução](STATUS.md) lista os processos e a forma de retomada.
+Em V53, a [regressão na base de desenvolvimento](evidence/wave-05/lite-failure-7b0d857.txt) terminou com 39 de 41 testes do navegador. Os [pilotos de atraso e desvio](evidence/wave-05/attempts-ba77cdb.txt) conferiram os novos planos, mas não chegaram à entrega. Em bc2d9f7, o cenário de pane aguardou o prazo real e prorrogou a missão. A verificação falhou por comparar os textos dos horários. Na [retomada com o teste e37369b](evidence/wave-05/kit-retry-resumed-e37369b.txt), houve uma recusa, autorização de nova tentativa, dois atendimentos, um comprovante para doze kits e retorno vazio. O teste dirigido não abrangeu a liberação na base. A [conferência dos dez cenários](evidence/wave-05/g5-e37369b.txt) terminou com 0 em e37369b. A [regressão limpa](evidence/wave-05/verify-ccb2e2c.txt) passou em 41 de 41 testes de navegador. A [repetição de resiliência](evidence/wave-05/kit-restart-0234d5d.txt) confirmou o encerramento ordenado dos serviços.
 
 A [primeira execução de make verify](evidence/wave-05/verify-05e27a3.txt) e a [segunda execução](evidence/wave-05/verify-586100b.txt) retornaram 0. A segunda usou a aplicação de 586100b e executou 50 testes unitários do Core, oito integrações com PostGIS, 82 testes do motor, 34 da interface e 41 testes Playwright. O [cenário de panes sucessivas](evidence/wave-05/kit-successor-586100b.txt) confirmou, após reinício, a [referência à ocorrência seguinte](evidence/wave-05/successor-586100b.png), o saldo preservado e uma única reatribuição pendente. A [checagem da lite](evidence/wave-05/final-78a1305.txt) confirmou seis serviços saudáveis e 1.534 posições sem diferença física, reservada ou bloqueada.
 
@@ -51,6 +51,6 @@ A [decisão de bloqueio](adr/064-depot-fault.md) separa confirmação na base, c
 
 ## Reprodução e limites
 
-O lançador de make demo foi alterado durante a primeira preparação e a execução terminou com código 2 após o ensaio. A correção passou pela [reabertura da base anterior](evidence/wave-05/kit-reopen-d2eb0d9.txt) e pela [repetição completa em um novo clone](evidence/wave-05/kit-guided-d2eb0d9.txt), ambas com código 0 e resposta HTTP 200. O laboratório de d2eb0d9 executou o circuito sintético e confirmou o histórico no navegador. A revisão de testes 901440c acrescentou os limites da paginação e da revisão. O código de aplicação e os contratos permanecem iguais aos de 586100b.
+O lançador de make demo foi alterado durante a primeira preparação e a execução terminou com código 2 após o ensaio. A correção passou pela [reabertura da base anterior](evidence/wave-05/kit-reopen-d2eb0d9.txt) e pela [repetição completa em um novo clone](evidence/wave-05/kit-guided-d2eb0d9.txt), ambas com código 0 e resposta HTTP 200. O laboratório de d2eb0d9 executou o circuito sintético e confirmou o histórico no navegador. A revisão de testes 901440c acrescentou os limites da paginação e da revisão. Naquela medição, o código de aplicação e os contratos eram os de 586100b.
 
 Para executar cada variante sem misturar históricos, siga a [conferência de G5](evidence/wave-05/g5.md) e o [roteiro do laboratório](DEMO_SCRIPT.md). Para retomar a implementação, consulte o [estado atual](STATUS.md) e os [limites conhecidos](KNOWN_LIMITATIONS.md). A indisponibilidade da operação na base contribui para testar a regra de S03. O cenário de simulação exige relógio, comparação e isolamento da operação na Onda 8.
