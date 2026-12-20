@@ -177,12 +177,20 @@ if (
       slotVersion: existing?.version ?? 1,
       reason,
     });
-    for (const [i, id] of units.entries())
+    const labels: string[] = [];
+    for (const [i, id] of units.entries()) {
+      const label = (await read<Row<"PackageDetail">>(packs + "/" + id)).code;
+      labels.push(label);
       await api.create(visits + "/" + visitId + "/verify", {
         siteId,
         version: i + 1,
-        code: (await read<Row<"PackageDetail">>(packs + "/" + id)).code,
+        code: label,
         reason,
+      });
+    }
+    if (process.env.ATLAS_HANDOVER_GATE === "1")
+      writeFileSync("../../.local/kit-labels.json", JSON.stringify(labels), {
+        mode: 0o600,
       });
     const suffix = crypto.randomUUID().slice(0, 8).toUpperCase();
     const driver = (
