@@ -98,3 +98,11 @@ Confira a reserva na consulta de frota para o intervalo. A pane deve continuar a
 5. Confira a frota. Antes do aceite, os recursos originais mantêm a carga. Depois do aceite, a equipe substituta fica em custódia e a original em recuperação. Não repita o despacho, a baixa de estoque ou a emissão de comprovante.
 
 Em clones novos separados, execute `ATLAS_TRAVEL_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38185 ou `ATLAS_HANDOVER_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38186. A segunda opção já inclui a primeira.
+
+### Replanejar após o aceite
+
+Em Transporte → Ocorrências → Equipe de socorro, consulte Entregas restantes. Identifique o fuso exibido no campo de partida. Indique uma saída futura com tempo para a segunda revisão, o atendimento e eventual retorno antes do fim da reserva. Informe uma justificativa e escolha Propor plano de entrega.
+
+Outro operador deve conferir horários no fuso da base, volumes, caminhos, distância e custo da missão antes de aprovar. Recuse a proposta se a saída já passou ou se a programação se tornou inviável. Registre a razão para permitir nova proposta. A revisão aprovada é consultável no portal do substituto. Confira também o histórico original e o saldo. Mantenha a pane aberta enquanto houver impedimentos.
+
+O circuito em clone limpo usa `ATLAS_RECOVERY_GATE=1 timeout 1200 scripts/accept-warehouse` na porta 38187. A variante inclui a transferência e a persistência do plano. O registro de saída da nova rota ainda está pendente.
