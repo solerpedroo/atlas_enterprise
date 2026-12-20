@@ -1028,6 +1028,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assets"];
+        put?: never;
+        post: operations["asset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["blocks"];
+        put?: never;
+        post: operations["block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["calls"];
+        put?: never;
+        post: operations["call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/containers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["containers"];
+        put?: never;
+        post: operations["container"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/terminals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["terminals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products": {
         parameters: {
             query?: never;
@@ -3611,6 +3691,68 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        NewPortAsset: {
+            code: string;
+            /** @enum {string} */
+            kind: "YARD" | "GATE" | "BERTH" | "CRANE" | "VESSEL";
+            /** Format: int32 */
+            lanes?: number;
+            /** Format: int32 */
+            lengthMm?: number;
+            /** Format: int32 */
+            liftG?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            teu?: number;
+        };
+        NewPortBlock: {
+            /** Format: int32 */
+            bays?: number;
+            code: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: int32 */
+            maxGrossG?: number;
+            /** Format: int32 */
+            maxHeightMm?: number;
+            reason: string;
+            /** Format: int32 */
+            rows?: number;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            tiers?: number;
+            /** Format: uuid */
+            yardId: string;
+        };
+        NewPortCall: {
+            code: string;
+            /** Format: date-time */
+            endsAt: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            vesselId: string;
+        };
+        NewPortContainer: {
+            code: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: int32 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            tareG?: number;
+        };
         NewProduct: {
             /** Format: int64 */
             costCents?: number;
@@ -4079,6 +4221,70 @@ export interface components {
             x?: number;
             /** Format: int32 */
             z?: number;
+        };
+        PortAsset: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            kind?: "YARD" | "GATE" | "BERTH" | "CRANE" | "VESSEL";
+            /** Format: int32 */
+            lanes?: number;
+            /** Format: int32 */
+            lengthMm?: number;
+            /** Format: int32 */
+            liftG?: number;
+            /** Format: int32 */
+            teu?: number;
+        };
+        PortBlock: {
+            /** Format: int32 */
+            bays?: number;
+            code?: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            maxGrossG?: number;
+            /** Format: int32 */
+            maxHeightMm?: number;
+            /** Format: int32 */
+            rows?: number;
+            /** Format: int32 */
+            slots?: number;
+            /** Format: int32 */
+            tiers?: number;
+            /** Format: uuid */
+            yardId?: string;
+        };
+        PortCall: {
+            code?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: uuid */
+            vesselId?: string;
+        };
+        PortContainer: {
+            code?: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: int32 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            lengthMm?: number;
+            /** Format: int32 */
+            tareG?: number;
+            /** Format: int32 */
+            widthMm?: number;
         };
         Posting: {
             /** Format: int64 */
@@ -5435,6 +5641,14 @@ export interface components {
             /** Format: int32 */
             sequenceNo?: number;
             source?: string;
+        };
+        TerminalSite: {
+            active?: boolean;
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            zone?: string;
         };
         Ticket: {
             /** Format: uuid */
@@ -7763,6 +7977,239 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    assets: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortAsset"][];
+                };
+            };
+        };
+    };
+    asset: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPortAsset"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    blocks: {
+        parameters: {
+            query: {
+                siteId: string;
+                containerId?: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortBlock"][];
+                };
+            };
+        };
+    };
+    block: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPortBlock"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    calls: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortCall"][];
+                };
+            };
+        };
+    };
+    call: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPortCall"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    containers: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortContainer"][];
+                };
+            };
+        };
+    };
+    container: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPortContainer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    terminals: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TerminalSite"][];
                 };
             };
         };
