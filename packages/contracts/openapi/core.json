@@ -1734,6 +1734,14 @@
                 },
                 "type": "object"
             },
+            "DriverRecovery": {
+                "properties": {
+                    "approved": {
+                        "$ref": "#/components/schemas/RecoveryPlan"
+                    }
+                },
+                "type": "object"
+            },
             "DriverStop": {
                 "properties": {
                     "endsAt": {
@@ -5517,6 +5525,140 @@
                 ],
                 "type": "object"
             },
+            "RecoveryCommand": {
+                "properties": {
+                    "decision": {
+                        "enum": [
+                            "PROPOSE",
+                            "APPROVE",
+                            "REJECT"
+                        ],
+                        "type": "string"
+                    },
+                    "departure": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "maximum": 99,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "decision",
+                    "departure",
+                    "reason",
+                    "revision",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "RecoveryLeg": {
+                "properties": {
+                    "arrivalAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "packages": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "path": {
+                        "$ref": "#/components/schemas/RoadPath"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "serviceAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RecoveryPlan": {
+                "properties": {
+                    "back": {
+                        "$ref": "#/components/schemas/RoadPath"
+                    },
+                    "costCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "departure": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "finish": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "meters": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "missionMeters": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "missionSeconds": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "stops": {
+                        "items": {
+                            "$ref": "#/components/schemas/RecoveryLeg"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "RecoveryReview": {
+                "properties": {
+                    "decision": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "ownReview": {
+                        "type": "boolean"
+                    },
+                    "plan": {
+                        "$ref": "#/components/schemas/RecoveryPlan"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "recordedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "RegisterResource": {
                 "properties": {
                     "code": {
@@ -9079,6 +9221,46 @@
                 },
                 "tags": [
                     "rescue-travel"
+                ]
+            }
+        },
+        "/api/v1/driver/rescues/{id}/plan": {
+            "get": {
+                "operationId": "driverPlan",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DriverRecovery"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "recovery-plans"
                 ]
             }
         },
@@ -14789,6 +14971,125 @@
                 },
                 "tags": [
                     "transport-performance"
+                ]
+            }
+        },
+        "/api/v1/transport/rescues/{id}/plans": {
+            "get": {
+                "operationId": "recoveryHistory",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RecoveryReview"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "recovery-plans"
+                ]
+            },
+            "post": {
+                "operationId": "reviewRecovery",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecoveryCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "recovery-plans"
                 ]
             }
         },
