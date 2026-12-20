@@ -17,13 +17,17 @@ case $1 in
   report)
     # Each graceful Core shutdown appends probes to the test volume. The running JVM is excluded.
     umask 077
-    test ! -e .local/depot.exec
-    timeout 45 scripts/compose exec -T core base64 /var/lib/atlas/.depot.exec | base64 -d >.local/depot.exec
-    test -s .local/depot.exec
-    cp -a services/core/target/site/jacoco .local/jacoco-maven
-    timeout 110 scripts/maven -Pintegration jacoco:report "-Djacoco.dataFile=$PWD/.local/depot.exec"
-    cp -a services/core/target/site/jacoco .local/jacoco-depot
+    measurement=$(mktemp -d .local/depot-coverage-XXXXXXXX)
+    export ATLAS_MEASUREMENT="$measurement"
+    timeout 45 scripts/compose exec -T core base64 /var/lib/atlas/.depot.exec | base64 -d >"$measurement/depot.exec"
+    test -s "$measurement/depot.exec"
+    if [[ ! -d .local/jacoco-maven ]]; then
+      cp -a services/core/target/site/jacoco .local/jacoco-maven
+    fi
+    timeout 110 scripts/maven -Pintegration jacoco:report "-Djacoco.dataFile=$PWD/$measurement/depot.exec"
+    cp -a services/core/target/site/jacoco "$measurement/jacoco-depot"
     python3 -B - <<'PY'
+from os import environ
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -36,7 +40,8 @@ def metric(node, kind):
     return f"{covered}/{total} ({covered / total:.2%})"
 
 for suite in ("maven", "depot"):
-    report = ElementTree.parse(Path(".local") / ("jacoco-" + suite) / "jacoco.xml")
+    base = Path(".local" if suite == "maven" else environ["ATLAS_MEASUREMENT"])
+    report = ElementTree.parse(base / ("jacoco-" + suite) / "jacoco.xml")
     package = report.find("package[@name='com/atlas/transport']")
     if package is None:
         raise ValueError("No transport package in report")
