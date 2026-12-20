@@ -53,7 +53,8 @@ class DepotFaults {
       UUID replacementId,
       String substitute,
       String replacementState,
-      boolean ownProposal) {}
+      boolean ownProposal,
+      UUID successorFaultId) {}
 
   record Fault(UUID id, UUID vehicleId) {}
 
@@ -73,7 +74,7 @@ class DepotFaults {
  (select count(*)::int from transport_load_unit u where u.tenant_id=t.tenant_id and u.load_id=t.load_id) packages,
  f.reason,f.occurred_at,coalesce(r.revision,0) revision,coalesce(r.decision,'OPEN') decision,
  r.evidence,r.reason justification,coalesce(r.actor=:actor,false) own_review,
- x.id replacement_id,x.code substitute,x.state replacement_state,coalesce(x.actor=:actor,false) own_proposal
+ x.id replacement_id,x.code substitute,x.state replacement_state,coalesce(x.actor=:actor,false) own_proposal,successor.fault_id successor_fault_id
  from depot_fault f join depot_impact i on i.tenant_id=f.tenant_id and i.fault_id=f.id
  join transport_trip t on t.tenant_id=i.tenant_id and t.id=i.trip_id
  join fleet_resource v on v.tenant_id=t.tenant_id and v.id=t.vehicle_id
@@ -84,8 +85,10 @@ class DepotFaults {
   join fleet_resource z on z.tenant_id=q.tenant_id and z.id=q.vehicle_id
   where p.tenant_id=i.tenant_id and p.original_id=i.trip_id order by q.created_at desc,q.id limit 1
  ) x on true
+ left join depot_impact successor on successor.tenant_id=i.tenant_id and successor.trip_id=x.id
  where f.tenant_id=:tenant and f.site_id=:site and
- coalesce(r.decision='APPROVE' and x.state in ('APPROVED','DISPATCHED','IN_TRANSIT','COMPLETED','FAILED'),false)=:resolved
+ coalesce(r.decision='APPROVE' and (successor.fault_id is not null or
+ x.state in ('APPROVED','DISPATCHED','IN_TRANSIT','COMPLETED','FAILED')),false)=:resolved
  order by f.occurred_at desc,f.id,i.trip_id limit 50 offset :skip
  """)
         .param("actor", actor)
