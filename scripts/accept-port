@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Port registration and quay planning only. Retain the isolated synthetic database.
+set -euo pipefail
+if [[ -e .env || -e .local || -n $(git status --porcelain) || -n ${COMPOSE_PROJECT_NAME:-} ]]; then
+  echo "Use um clone limpo sem projeto Compose definido" >&2
+  exit 2
+fi
+rev=$(git rev-parse --short HEAD)
+export COMPOSE_PROJECT_NAME=atlas_test_port_${rev}_$(python3 -c 'import secrets; print(secrets.token_hex(6))')
+echo "PRT-01 PRT-04 $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
+timeout 90 scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=48181/' .env
+grep -qx ATLAS_ENV=test .env
+grep -qx ATLAS_PORT=48181 .env
+timeout 540 make doctor bootstrap
+trap 'timeout 150 scripts/stop-stack' EXIT
+timeout 260 make up
+timeout 120 scripts/check-fixture micro
+export ATLAS_MICRO_GATE=1
+timeout 120 scripts/check-fixture demo
+timeout 150 make smoke test-contract
+timeout 240 scripts/browser -g 'PRT-01|PRT-04'
+timeout 135 scripts/integration
+timeout 150 scripts/stop-stack
+timeout 260 make up
+timeout 125 scripts/browser -g 'restart.*(terminal|agenda de cais)'
+timeout 135 scripts/integration
