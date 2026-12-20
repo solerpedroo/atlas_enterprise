@@ -5766,6 +5766,10 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "releasedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
                     "seq": {
                         "format": "int32",
                         "type": "integer"
@@ -5917,6 +5921,29 @@
                     "day",
                     "reason",
                     "sku"
+                ],
+                "type": "object"
+            },
+            "ReleaseRescue": {
+                "properties": {
+                    "completionId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "completionId",
+                    "reason",
+                    "siteId"
                 ],
                 "type": "object"
             },
@@ -15383,6 +15410,65 @@
                 },
                 "tags": [
                     "recovery-plans"
+                ]
+            }
+        },
+        "/api/v1/transport/rescues/{id}/release": {
+            "post": {
+                "operationId": "releaseRescue",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReleaseRescue"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "recovery-execution"
                 ]
             }
         },
