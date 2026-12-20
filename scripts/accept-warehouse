@@ -25,6 +25,13 @@ if [[ ${ATLAS_DRIVER_GATE:-0} == 1 && ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then
  exit 2
 fi
 if [[ ${ATLAS_DRIVER_GATE:-0} == 1 || ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then export ATLAS_DISPATCH_GATE=1; fi
+if [[ ${ATLAS_DEPOT_FAULT_GATE:-0} == 1 ]]; then
+ if [[ ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
+  echo "Use clones distintos para a pane na base e o despacho."
+  exit 2
+ fi
+ export ATLAS_TRIP_GATE=1
+fi
 if [[ ${ATLAS_TRIP_GATE:-0} == 1 || ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
  export ATLAS_ROUTE_GATE=1 ATLAS_CARGO_GATE=1
 fi
@@ -41,6 +48,7 @@ export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1
 echo "Armazém $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
 scripts/bootstrap
 port=38180
+if [[ ${ATLAS_DEPOT_FAULT_GATE:-0} == 1 ]]; then port=38190; fi
 if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then port=38182; fi
 if [[ ${ATLAS_DELIVERY_GATE:-0} == 1 ]]; then port=38181; fi
 if [[ ${ATLAS_RETURN_GATE:-0} == 1 ]]; then port=38183; fi
@@ -71,8 +79,16 @@ if [[ ${ATLAS_TRIP_GATE:-0} == 1 ]]; then
  scripts/integration
  scripts/stop-stack
  make up
- scripts/browser -g "Viagem KIT persistida"
- scripts/browser -g "Viagem KIT concorrente"
+ if [[ ${ATLAS_DEPOT_FAULT_GATE:-0} == 1 ]]; then
+  scripts/browser depot-fault.spec.ts -g 'Pane na base integrada'
+  scripts/integration
+  scripts/stop-stack
+  make up
+  scripts/browser depot-fault.spec.ts -g 'Pane na base persistida'
+ else
+  scripts/browser -g "Viagem KIT persistida"
+  scripts/browser -g "Viagem KIT concorrente"
+ fi
  scripts/integration
 fi
 if [[ ${ATLAS_DISPATCH_GATE:-0} == 1 ]]; then
