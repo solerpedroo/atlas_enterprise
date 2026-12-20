@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "MaterialInput": {
+      "additionalProperties": false,
+      "properties": {
+        "inputHash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inputhash",
+          "type": "string"
+        },
+        "snapshot": {
+          "maxLength": 1048576,
+          "minLength": 2,
+          "title": "Snapshot",
+          "type": "string"
+        }
+      },
+      "required": [
+        "inputHash",
+        "snapshot"
+      ],
+      "title": "MaterialInput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "aggregateId": {
+      "format": "uuid",
+      "title": "Aggregateid",
+      "type": "string"
+    },
+    "aggregateVersion": {
+      "const": 1,
+      "title": "Aggregateversion",
+      "type": "integer"
+    },
+    "causationId": {
+      "format": "uuid",
+      "title": "Causationid",
+      "type": "string"
+    },
+    "correlationId": {
+      "format": "uuid",
+      "title": "Correlationid",
+      "type": "string"
+    },
+    "eventId": {
+      "format": "uuid",
+      "title": "Eventid",
+      "type": "string"
+    },
+    "occurredAt": {
+      "format": "date-time",
+      "title": "Occurredat",
+      "type": "string"
+    },
+    "payload": {
+      "$ref": "#/$defs/MaterialInput"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "tenantId": {
+      "format": "uuid",
+      "title": "Tenantid",
+      "type": "string"
+    },
+    "type": {
+      "const": "QuayRequested",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "schemaVersion",
+    "tenantId",
+    "aggregateId",
+    "occurredAt",
+    "correlationId",
+    "causationId",
+    "type",
+    "aggregateVersion",
+    "payload"
+  ],
+  "title": "QuayRequest",
+  "type": "object"
+}
