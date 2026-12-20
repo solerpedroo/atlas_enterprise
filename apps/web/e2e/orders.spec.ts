@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { login } from "./login";
 import { client } from "./client";
-import type { components } from "../src/schema";
-type Model = components["schemas"];
 test("ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente", async ({
   page,
   request,
@@ -43,9 +41,7 @@ test("ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente", asyn
     leadDays: 1,
     perishable: true,
   });
-  const customers = (await (await admin.get("customers")).json()) as Required<
-    Model["Partner"]
-  >[];
+  const customers = await admin.customers();
   const customerId = customers.find((c) => c.code === "DEST-01")!.id;
   const another = customers.find((c) => c.siteId === other)!.id;
   const input = {
