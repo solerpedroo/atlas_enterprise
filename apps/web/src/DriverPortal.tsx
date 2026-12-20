@@ -1,3 +1,4 @@
+import DriverRescue from "./DriverRescue";
 import { DriverStep, TripProgress, stopStatus } from "./TripProgress";
 import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -279,11 +280,18 @@ export default function DriverPortal({ tenant }: { tenant: string }) {
         </div>
         <button
           aria-label="Atualizar viagens"
-          onClick={() => client.invalidateQueries({ queryKey: [path, tenant] })}
+          onClick={() =>
+            Promise.all(
+              [path, "driver/rescues"].map((name) =>
+                client.invalidateQueries({ queryKey: [name, tenant] }),
+              ),
+            )
+          }
         >
           <RefreshCw />
         </button>
       </div>
+      <DriverRescue key={tenant} tenant={tenant} />
       {list.error ? (
         <p role="alert">{list.error.message}</p>
       ) : list.isPending ? (
