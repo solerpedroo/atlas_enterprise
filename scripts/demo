@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Local KIT-A demonstration, isolated from the development ledger.
+set -euo pipefail
+umask 077
+if [[ -z ${COMPOSE_PROJECT_NAME:-} ]]; then
+  if [[ -n $(git status --porcelain) ]]; then
+    echo 'A demonstração reproduz o HEAD local. Use uma cópia limpa.' >&2
+    exit 2
+  fi
+  mkdir -p .local
+  lab=$(mktemp -d .local/demo-XXXXXXXX)
+  # The private parent protects the lab. Container users must be able to read the packaged jar.
+  umask 022
+  git clone --local --quiet . "$lab/atlas"
+  echo "Preparação isolada em $lab/atlas, porta 38191. A base será preservada."
+  cd "$lab/atlas"
+  for selector in ${!ATLAS_@}; do
+    if [[ $selector == *_GATE ]]; then unset "$selector"; fi
+  done
+  ATLAS_GUIDED_DEMO=1 ATLAS_DEPOT_FAULT_GATE=1 timeout 1250 scripts/accept-warehouse |
+    awk 'NR==1 && $1=="Armazém" {print $3 > "../project"} {print;fflush()}'
+  read -r COMPOSE_PROJECT_NAME <../project
+  export COMPOSE_PROJECT_NAME
+fi
+if [[ ! $COMPOSE_PROJECT_NAME =~ ^atlas_test_factory_wh_[a-f0-9]+_[a-f0-9]+$ ]] ||
+   [[ ! -s .local/kit-fault.json || ! -s .local/kit-next-fault.json ]] ||
+   ! grep -qx 'ATLAS_ENV=test' .env || ! grep -qx 'ATLAS_PORT=38191' .env; then
+  echo 'Use make demo sem COMPOSE_PROJECT_NAME ou informe o projeto do ensaio de pane sucessiva no próprio clone.' >&2
+  exit 2
+fi
+export ATLAS_WAREHOUSE_GATE=1 ATLAS_DEPOT_FAULT_GATE=1
+echo "Laboratório $PWD"
+echo "Para parar preservando os volumes, execute neste diretório"
+echo "COMPOSE_PROJECT_NAME=$COMPOSE_PROJECT_NAME scripts/stop-stack"
+echo "Para reabrir depois, execute neste diretório"
+echo "COMPOSE_PROJECT_NAME=$COMPOSE_PROJECT_NAME make demo"
+timeout 210 make up
+timeout 100 scripts/integration
+timeout 100 scripts/browser depot-fault.spec.ts -g 'Pane sucessiva persistida'
+echo 'Abra http://localhost:38191 com transporte.demo. Consulte a senha no .env privado deste clone.'
+echo 'Transporte → FAB-01 → Ocorrências. Confira VAN-KIT em aberto e VEH-01 em Resolvidas.'
+echo 'Para o percurso guiado, consulte docs/DEMO_SCRIPT.md.'
