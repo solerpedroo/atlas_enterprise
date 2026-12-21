@@ -2653,6 +2653,50 @@
                 ],
                 "type": "object"
             },
+            "GateReservation": {
+                "properties": {
+                    "channel": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "container": {
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "gate": {
+                        "type": "string"
+                    },
+                    "grossG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "status": {
+                        "enum": [
+                            "PLANNED",
+                            "OPEN",
+                            "EXPIRED",
+                            "REVIEW",
+                            "RELEASED"
+                        ],
+                        "type": "string"
+                    },
+                    "vehicle": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Graph": {
                 "properties": {
                     "aisles": {
@@ -14619,6 +14663,77 @@
                 },
                 "tags": [
                     "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/gates": {
+            "get": {
+                "operationId": "gateReservations",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "gateId",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "history",
+                        "required": false,
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/GateReservation"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "gate-schedule"
                 ]
             }
         },
