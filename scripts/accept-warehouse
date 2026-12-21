@@ -52,6 +52,7 @@ if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then
  fi
  export ATLAS_ROUTE_GATE=1
 fi
+if [[ ${ATLAS_EXPORT_DISPATCH_GATE:-0} == 1 ]]; then export ATLAS_EXPORT_GATE=1; fi
 if [[ ${ATLAS_EXPORT_GATE:-0} == 1 && ( ${ATLAS_ROUTE_GATE:-0} == 1 || ${ATLAS_CARGO_GATE:-0} == 1 ) ]]; then
  echo "Use clones separados para agendas de exportação e rotas domésticas." >&2
  exit 2
@@ -253,6 +254,15 @@ if [[ ${ATLAS_EXPORT_GATE:-0} == 1 ]]; then
  scripts/browser port-eta.spec.ts -g 'ETA KIT persistida'
  scripts/browser gate-schedule.spec.ts
  scripts/integration
+ if [[ ${ATLAS_EXPORT_DISPATCH_GATE:-0} == 1 ]]; then
+  scripts/browser gate-dispatch.spec.ts -g 'Saída KIT ao porto'
+  scripts/integration
+  scripts/stop-stack
+  make up
+  scripts/browser gate-dispatch.spec.ts -g 'Custódia terrestre KIT'
+  scripts/browser port-eta.spec.ts -g 'ETA KIT persistida'
+  scripts/integration
+ fi
 fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
 scripts/integration
