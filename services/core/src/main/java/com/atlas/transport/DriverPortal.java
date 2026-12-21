@@ -42,7 +42,8 @@ class DriverPortal {
       String state,
       int version,
       int packages,
-      long grossG) {}
+      long grossG,
+      String container) {}
 
   record DriverStop(
       int seq,
@@ -77,8 +78,11 @@ class DriverPortal {
   private static final String LIST =
       """
  select t.id,s.code base,s.zone,v.code vehicle,d.code driver,t.starts_at,b.ends_at,t.dispatched_at,t.state,t.version,
- m.packages,m.gross_g from driver_account a
+ m.packages,coalesce(c.gross_g,m.gross_g) gross_g,c.code container from driver_account a
  join transport_trip t on a.tenant_id=t.tenant_id and a.driver_id=t.driver_id
+ join route_run r on r.tenant_id=t.tenant_id and r.id=t.run_id
+ left join export_appointment e on e.tenant_id=r.tenant_id and e.id=r.appointment_id
+ left join port_container c on c.tenant_id=e.tenant_id and c.id=e.container_id
  join trip_schedule b on b.tenant_id=t.tenant_id and b.id=t.id
  join fleet_resource v on v.tenant_id=t.tenant_id and v.id=t.vehicle_id
  join fleet_resource d on d.tenant_id=t.tenant_id and d.id=t.driver_id and d.kind='DRIVER'
