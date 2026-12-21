@@ -280,12 +280,33 @@ BEGIN
  WHERE v.kind<>'VEHICLE' OR d.kind<>'DRIVER' OR v.vehicle_class<>d.vehicle_class OR w.kind<>'SHIFT'
  OR w.resource_id<>p.driver_id OR v.version<p.vehicle_version OR d.version<p.driver_version)
  OR EXISTS(SELECT FROM route_run r JOIN domain_outbox q ON r.tenant_id=q.tenant_id AND q.event_id=r.request_event
- WHERE (SELECT array_agg(v.visit_id ORDER BY v.visit_id) FROM route_visit v WHERE v.tenant_id=r.tenant_id AND v.run_id=r.id)
+ WHERE CASE WHEN r.appointment_id IS NOT NULL THEN ARRAY[r.appointment_id]
+ ELSE (SELECT array_agg(v.visit_id ORDER BY v.visit_id) FROM route_visit v WHERE v.tenant_id=r.tenant_id AND v.run_id=r.id) END
  IS DISTINCT FROM (SELECT array_agg((s->>'id')::uuid ORDER BY (s->>'id')::uuid)
  FROM jsonb_array_elements((q.payload->>'snapshot')::jsonb#>'{problem,shipments}') s)
  OR (SELECT count(*) FROM route_pair p WHERE p.tenant_id=r.tenant_id AND p.run_id=r.id)
  <>jsonb_array_length((q.payload->>'snapshot')::jsonb#>'{problem,vehicles}'))
  THEN RAISE EXCEPTION 'route request, response or resource mismatch'; END IF;
+ IF EXISTS(SELECT FROM route_run r JOIN export_appointment e ON (e.tenant_id,e.id)=(r.tenant_id,r.appointment_id)
+ JOIN port_container c ON (c.tenant_id,c.id)=(e.tenant_id,e.container_id)
+ JOIN site f ON (f.tenant_id,f.id)=(e.tenant_id,e.site_id)
+ JOIN site t ON (t.tenant_id,t.id)=(e.tenant_id,e.terminal_id)
+ JOIN fleet_resource l ON (l.tenant_id,l.id)=(e.tenant_id,e.vehicle_id)
+ JOIN domain_outbox q ON (q.tenant_id,q.event_id)=(r.tenant_id,r.request_event)
+ CROSS JOIN LATERAL (SELECT (q.payload->>'snapshot')::jsonb#>'{problem,shipments,0}' item,
+ (q.payload->>'snapshot')::jsonb#>'{problem,vehicles}' vehicles) a
+ WHERE (item#>>'{pickup,site}',item#>>'{dropoff,site}',(item->>'massG')::bigint,(item->>'volumeMm3')::bigint)
+ IS DISTINCT FROM (f.code,t.code,c.gross_g,c.length_mm::bigint*c.width_mm*c.height_mm)
+ OR item->'eligibleVehicles' IS DISTINCT FROM jsonb_build_array(l.code)
+ OR jsonb_array_length(vehicles) IS DISTINCT FROM 1 OR vehicles#>>'{0,id}' IS DISTINCT FROM l.code
+ OR NOT EXISTS(SELECT FROM route_pair p WHERE (p.tenant_id,p.run_id,p.site_id,p.vehicle_id)=(e.tenant_id,r.id,e.site_id,e.vehicle_id))
+ OR (r.origin+make_interval(secs=>(item#>>'{dropoff,window,startS}')::int)>=e.starts_at
+ AND r.origin+make_interval(secs=>(item#>>'{dropoff,window,endS}')::int)<=e.ends_at) IS NOT TRUE
+ OR ARRAY(SELECT DISTINCT ROW(u.visit_id,u.visit_version) FROM transport_load_unit u
+ WHERE u.tenant_id=e.tenant_id AND u.load_id=e.load_id ORDER BY 1)
+ IS DISTINCT FROM ARRAY(SELECT ROW(v.visit_id,v.visit_version) FROM route_visit v
+ WHERE v.tenant_id=r.tenant_id AND v.run_id=r.id AND v.site_id=e.site_id ORDER BY 1))
+ THEN RAISE EXCEPTION 'gate route container, appointment or visit mismatch'; END IF;
 END $$;
 SQL
 
