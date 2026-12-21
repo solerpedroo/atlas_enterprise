@@ -241,10 +241,12 @@ fi
 if [[ ${ATLAS_EXPORT_GATE:-0} == 1 ]]; then
  scripts/browser -g 'Dupla KIT preparada'
  scripts/browser -g 'Exportação KIT preparada'
+ scripts/browser port-eta.spec.ts -g 'ETA KIT calculada'
  scripts/integration
  scripts/stop-stack
  make up
  scripts/browser -g 'Exportação KIT persistida'
+ scripts/browser port-eta.spec.ts -g 'ETA KIT persistida'
  scripts/browser gate-schedule.spec.ts
  scripts/integration
 fi
