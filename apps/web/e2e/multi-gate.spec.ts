@@ -7,7 +7,10 @@ type M = components["schemas"];
 type Row<K extends keyof M> = Required<M[K]>;
 type Api = ReturnType<typeof client>;
 const saved = "../../.local/dual-trip.json";
-const reason = "Conferência de duas entregas na mesma base";
+const exporting = process.env.ATLAS_EXPORT_GATE === "1";
+const reason = exporting
+  ? "Preparação de KIT-A para exportação"
+  : "Conferência de duas entregas na mesma base";
 const fleet = "transport/fleet",
   loads = "transport/loads",
   trips = "transport/trips",
@@ -23,11 +26,12 @@ function reader(api: Api, siteId: string) {
     return r.json();
   };
 }
-if (
-  process.env.ATLAS_MULTI_GATE === "1" &&
+const warehouseLab =
   process.env.ATLAS_WAREHOUSE_GATE === "1" &&
-  process.env.COMPOSE_PROJECT_NAME?.startsWith("atlas_test_factory_wh_")
-) {
+  process.env.COMPOSE_PROJECT_NAME?.startsWith("atlas_test_factory_wh_");
+const domesticPair =
+  process.env.ATLAS_MULTI_GATE === "1" && warehouseLab && !exporting;
+if ((exporting && warehouseLab) || domesticPair) {
   test("Dupla KIT preparada | vinte unidades, quatro volumes e duas docas", async ({
     page,
     request,
@@ -111,7 +115,7 @@ if (
     ).find((r) => r.visitId === visit)!;
     expect(first).toMatchObject({
       grossG: 13000,
-      priority: 2,
+      priority: exporting ? 1 : 2,
       mode: "DOMESTIC",
     });
     const dockId = await api.create("warehouse/places", {
@@ -162,16 +166,20 @@ if (
         (r) => r.visitId === second,
       ),
     ).toMatchObject({
-      mode: "DOMESTIC",
+      mode: exporting ? "EXPORT" : "DOMESTIC",
       grossG: 9000,
       volumeMm3: 8000000,
       packages: 2,
       priority: 1,
     });
     console.log(
-      "TMS-02 KIT-A docas D-01 e D-02, remessas domésticas de 13 kg e 9 kg prontas.",
+      exporting
+        ? "PRT-02 KIT-A docas D-01 e D-02, doméstica de 13 kg e exportação de 9 kg prontas."
+        : "TMS-02 KIT-A docas D-01 e D-02, remessas domésticas de 13 kg e 9 kg prontas.",
     );
   });
+}
+if (domesticPair) {
   test("Dupla KIT roteada | consolidação, dois veículos e dois motoristas", async ({
     page,
     request,
@@ -381,7 +389,11 @@ if (
       });
       await api.create(trips + "/" + id + "/approve", decision);
       const detail = await read<Row<"TripDetail">>(trips + "/" + id);
-      expect(detail.trip).toMatchObject({ id, state: "APPROVED", version: 2 });
+      expect(detail.trip).toMatchObject({
+        id,
+        state: "APPROVED",
+        version: 2,
+      });
       expect(Date.parse(detail.dispatchWindow.startsAt!)).toBe(
         Math.max(Date.parse(detail.trip.startsAt!), Date.parse(c.startsAt)),
       );
