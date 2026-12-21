@@ -114,7 +114,11 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
         </header>
         <div className="driver-facts">
           <div>
-            <small>Carga</small>
+            <small>
+              {trip.container
+                ? "Contêiner " + trip.container + " · massa bruta"
+                : "Carga"}
+            </small>
             <b>
               {trip.packages} vol. ·{" "}
               {(trip.grossG! / 1000).toLocaleString("pt-BR")} kg
@@ -133,8 +137,12 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
                 <span>{stop.seq}</span>
                 <div>
                   <b>
-                    {stop.kind === "PICKUP" ? "Coleta" : "Entrega"} ·{" "}
-                    {stop.siteCode}
+                    {stop.kind === "PICKUP"
+                      ? "Coleta"
+                      : trip.container
+                        ? "Portão"
+                        : "Entrega"}{" "}
+                    · {stop.siteCode}
                   </b>
                   <p>
                     {stop.name} · {stop.packages} vol. · {stopStatus(stop)}
@@ -181,9 +189,24 @@ function Assignment({ tenant, id }: { tenant: string; id: string }) {
             prosseguir.
           </p>
         )}
-        {received && !closed && !broken && !failed && !complete && (
-          <DriverStep key={trip.version} tenant={tenant} detail={detail.data} />
+        {trip.container && trip.state === "IN_TRANSIT" && (
+          <p role="status">
+            Aguardando registro de entrada pelo terminal. O recebimento pelo
+            cliente ocorre no trecho final.
+          </p>
         )}
+        {received &&
+          !closed &&
+          !broken &&
+          !failed &&
+          !complete &&
+          (!trip.container || trip.state === "DISPATCHED") && (
+            <DriverStep
+              key={trip.version}
+              tenant={tenant}
+              detail={detail.data}
+            />
+          )}
         {broken && (
           <p className="driver-blocked" role="status">
             Veículo bloqueado por falha. Aguarde a equipe de transporte.
