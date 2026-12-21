@@ -1,3 +1,4 @@
+import GateRouteForm from "./GateRouteForm";
 import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "./session";
@@ -104,6 +105,15 @@ export default function ExportWindow({
             Arranjo vinculado {current.cargoId.slice(0, 8)} · Deslocamento
             interno X {current.shiftX} mm e Z {current.shiftZ} mm
           </p>
+          {write && current.current && current.cargoId === cargoId && (
+            <GateRouteForm
+              key={current.id}
+              tenant={tenant}
+              siteId={siteId}
+              vehicleId={load.vehicleId}
+              visit={current}
+            />
+          )}
         </>
       ) : write && gate ? (
         <form
