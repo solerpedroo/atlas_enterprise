@@ -2697,6 +2697,60 @@
                 },
                 "type": "object"
             },
+            "GateRouteCommand": {
+                "properties": {
+                    "appointmentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "driverId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "driverVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "gateS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "loadingS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "returnToDepot": {
+                        "type": "boolean"
+                    },
+                    "shiftId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "appointmentId",
+                    "driverId",
+                    "reason",
+                    "returnToDepot",
+                    "shiftId",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "Graph": {
                 "properties": {
                     "aisles": {
@@ -7943,6 +7997,10 @@
             },
             "RouteRun": {
                 "properties": {
+                    "appointmentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "createdAt": {
                         "format": "date-time",
                         "type": "string"
@@ -18083,6 +18141,56 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/RouteCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "route-runs"
+                ]
+            }
+        },
+        "/api/v1/transport/routes/gate": {
+            "post": {
+                "operationId": "planGateRoute",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GateRouteCommand"
                             }
                         }
                     },
