@@ -1,0 +1,156 @@
+export-26ab564 · extratos sanitizados
+
+ATLAS_EXPORT_GATE=1 timeout 1700 scripts/accept-warehouse em clone limpo 26ab564
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.2s)
+  1 passed (4.5s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 34 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+106 passed, 2 warnings in 10.84s
+      Tests  34 passed (34)
+../../.local/core.json: OK
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+         4 |        0 |        0 |       0
+ assets | slots | containers | calls
+      9 |   144 |          0 |     0
+ quay_runs | feasible | bookings | lifts
+         0 |        0 |        0 |     0
+export_appointments | scheduled | released
+                   0 |         0 |        0
+NOTICE:  Export road approaches verified 0
+  ✓  1 e2e/kit.spec.ts:14:3 › KIT-A integrado | pedidos, MRP, compras, produção, inspeção e alocação (1.0m)
+  1 passed (1.0m)
+  ✓  1 e2e/warehouse-gate.spec.ts:125:3 › G4 integrado | separação de 12 KIT-A, duas caixas e doca (4.1s)
+  1 passed (4.7s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+ assets | slots | containers | calls
+      9 |   144 |          0 |     0
+ quay_runs | feasible | bookings | lifts
+         0 |        0 |        0 |     0
+export_appointments | scheduled | released
+                   0 |         0 |        0
+NOTICE:  Export road approaches verified 0
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/kit.spec.ts:478:3 › KIT-A persistido | genealogia, inspeção e duas alocações (1.3s)
+  ✓  2 e2e/warehouse-gate.spec.ts:322:3 › G4 persistido | estoque, pedido, reservas, coleta, etiquetas e doca (634ms)
+  2 passed (2.5s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+ assets | slots | containers | calls
+      9 |   144 |          0 |     0
+ quay_runs | feasible | bookings | lifts
+         0 |        0 |        0 |     0
+export_appointments | scheduled | released
+                   0 |         0 |        0
+NOTICE:  Export road approaches verified 0
+PRT-02 KIT-A docas D-01 e D-02, doméstica de 13 kg e exportação de 9 kg prontas.
+  ✓  1 e2e/multi-gate.spec.ts:35:3 › Dupla KIT preparada | vinte unidades, quatro volumes e duas docas (2.1s)
+  1 passed (2.7s)
+PRT-02 Manutenção adjacente aceita, conflitos 409 nos dois sentidos. Acesso via CD-01 em 15000 s. Janela curta recusada. KIT-A 9 kg em dois volumes, contêiner 2209 kg. Massa +1 g e 40 pés recusados. Mesma carga 200/409, cancelamento, nova reserva pela tela, repetição 200 e conflito 409.
+  ✓  1 e2e/export-gate.spec.ts:102:3 › Exportação KIT preparada | agendamento, encaixe e concorrência (8.8s)
+  1 passed (9.4s)
+PRT-06 KIT-A PORT-01 → PORT-02 em 172800 s. ETA +300 s, limite +540 s aceito, +541 s perdeu a escala sem reescrever a aprovação.
+  ✓  1 e2e/port-eta.spec.ts:32:3 › ETA KIT calculada | reserva, cais e atraso sem alterar a agenda (2.9s)
+  1 passed (3.3s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+ assets | slots | containers | calls
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts
+         1 |        1 |        1 |     1
+export_appointments | scheduled | released
+                   2 |         1 |        1
+NOTICE:  Export road approaches verified 2
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+PRT-02 Reinício preservou a reserva, liberação anterior e vinte kits em staging.
+  ✓  1 e2e/export-gate.spec.ts:311:3 › Exportação KIT persistida | janela e saldos após reinício (1.4s)
+  1 passed (1.9s)
+  ✓  1 e2e/port-eta.spec.ts:104:3 › ETA KIT persistida | simulação reproduzível após reinício (1.4s)
+  1 passed (1.7s)
+PRT-02 Agendada e liberada em PORT-01. PORT-02 sem reserva, acesso ao transporte 403.
+  ✓  1 e2e/gate-schedule.spec.ts:11:1 › PRT-02 | agenda de portões por terminal e isolamento do operador (2.1s)
+  1 passed (2.5s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+ assets | slots | containers | calls
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts
+         1 |        1 |        1 |     1
+export_appointments | scheduled | released
+                   2 |         1 |        1
+NOTICE:  Export road approaches verified 2
+  ✓  1 e2e/packing.spec.ts:9:1 › WMS-04 WMS-05 WMS-06 TMS-02 | coleta comercial, lacre, etiqueta, reabertura e invalidação (28.0s)
+  ✓  2 e2e/pick-execution.spec.ts:9:1 › WMS-03 WMS-06 | confirmação concorrente, falta, revisão e cancelamento (10.1s)
+  ✓  3 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (8.7s)
+  ✓  4 e2e/putaway.spec.ts:9:1 › WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idempotente (2.4s)
+  ✓  5 e2e/warehouse-twin.spec.ts:6:1 › TWIN-03 | seleção espacial, evento de entrada, saldo, recarga e perda do WebGL (5.4s)
+  ✓  6 e2e/warehouse.spec.ts:7:1 › WMS-01 | geometria, concorrência entre lotes, capacidade e isolamento (3.0s)
+  ✓  7 e2e/warehouse-fallback.spec.ts:5:1 › TWIN-03 | WebGL desabilitado desde o início mantém a planta operável (1.7s)
+  7 passed (1.0m)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+        46 |        0 |        0 |       0
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+ assets | slots | containers | calls
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts
+         1 |        1 |        1 |     1
+export_appointments | scheduled | released
+                   2 |         1 |        1
+NOTICE:  Export road approaches verified 2
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
