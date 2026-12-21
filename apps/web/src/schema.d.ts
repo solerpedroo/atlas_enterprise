@@ -5407,6 +5407,8 @@ export interface components {
         RouteRun: {
             /** Format: uuid */
             appointmentId?: string;
+            /** Format: uuid */
+            cargoId?: string;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -5414,6 +5416,8 @@ export interface components {
             /** Format: uuid */
             id?: string;
             inputHash?: string;
+            /** Format: uuid */
+            loadId?: string;
             /** Format: date-time */
             origin?: string;
             /** Format: uuid */
@@ -6145,6 +6149,8 @@ export interface components {
         };
         TripSummary: {
             alternative?: string;
+            /** Format: uuid */
+            appointmentId?: string;
             /** Format: uuid */
             cargoId?: string;
             /** Format: date-time */
