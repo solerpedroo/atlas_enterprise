@@ -1,0 +1,104 @@
+forecast-26ab564 · extratos sanitizados
+
+scripts/maven spotless:apply package, build do Core, recriação e make contracts test-contract
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+../../.local/core.json: OK
+exit 0
+
+lint, testes, build web, recriação, make doctor smoke test-contract test-traceability, scripts/browser quay.spec.ts -g PRT-04 e scripts/integration
+All matched files use Prettier code style!
+      Tests  34 passed (34)
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.7s)
+  1 passed (4.7s)
+../../.local/core.json: OK
+PRT-06 Atraso de 5 s propagado à segunda escala, primeira janela perdida e agenda aprovada inalterada.
+ALG-07 CAIS-634C8F4A 2a2c914aacbb49797ac9eaf58576fecd9e7a244d29fd12e8fc8b10cdd9dd56f8 aprovação 200/409, navio ocupado inviável, autoaprovação 403, CP-SAT 2 movimentos, espera 11 s, fim 71 s.
+  ✓  1 e2e/quay.spec.ts:12:1 › PRT-04 ALG-07 | agendamento real, concorrência e bloqueio de navio (8.0s)
+  1 passed (8.4s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      6 |         6 |        6
+ QuayRequested            |     18 |        18 |       18
+ assets | slots | containers | calls
+     18 |   168 |         21 |    17
+ quay_runs | feasible | bookings | lifts
+        18 |       14 |        8 |     8
+export_appointments | scheduled | released
+                   0 |         0 |        0
+NOTICE:  Export road approaches verified 0
+exit 0
+
+timeout 125 npm --prefix apps/web run lint com o teste de previsão de KIT-A
+All matched files use Prettier code style!
+exit 0
+
+26ab564 · scripts/maven spotless:check package, build do Core, recriação, make doctor smoke test-contract, scripts/browser quay.spec.ts -g PRT-04 e scripts/integration
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.6s)
+  1 passed (4.2s)
+../../.local/core.json: OK
+PRT-06 Atraso de 5 s propagado à segunda escala, primeira janela perdida e agenda aprovada inalterada.
+ALG-07 CAIS-0CD884EA 2a8589a9b4a4c11bc1765da3e06a9b279e1d79aa3b6417f0bef4c421b3c43d7d aprovação 200/409, navio ocupado inviável, autoaprovação 403, CP-SAT 2 movimentos, espera 11 s, fim 71 s.
+  ✓  1 e2e/quay.spec.ts:12:1 › PRT-04 ALG-07 | agendamento real, concorrência e bloqueio de navio (7.3s)
+  1 passed (7.7s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      8 |         8 |        8
+ QuayRequested            |     23 |        23 |       23
+ assets | slots | containers | calls
+     19 |   168 |         25 |    21
+ quay_runs | feasible | bookings | lifts
+        23 |       18 |       11 |    11
+export_appointments | scheduled | released
+                   0 |         0 |        0
+NOTICE:  Export road approaches verified 0
+exit 0
