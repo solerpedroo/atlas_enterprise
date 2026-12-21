@@ -1887,6 +1887,9 @@
                     "base": {
                         "type": "string"
                     },
+                    "container": {
+                        "type": "string"
+                    },
                     "dispatchedAt": {
                         "format": "date-time",
                         "type": "string"
@@ -2675,6 +2678,9 @@
                     },
                     "id": {
                         "format": "uuid",
+                        "type": "string"
+                    },
+                    "position": {
                         "type": "string"
                     },
                     "startsAt": {
