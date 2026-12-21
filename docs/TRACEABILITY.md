@@ -62,7 +62,7 @@ Execute `make test-traceability` para verificar os IDs e listar os resultados po
 | PRT-03 | 6 | yard.py, yard_check e yard_solver | test_yard.py | uv run --frozen python -m pytest -q tests/test_yard.py | IN_PROGRESS | [Motor](evidence/wave-06/yard-3e4f6dd.txt) | 3e4f6dd | [ADR 069](adr/069-yard-rearrangement.md). Falta integrar ao Core e ao fluxo de custódia. |
 | PRT-04 | 6 | V55, QuayRuns, QuayValidation e Quay | quay.spec.ts e integração | timeout 1680 scripts/accept-port | IN_PROGRESS | [Cais](evidence/wave-06/quay-336ebab.txt), [reinício](evidence/wave-06/lab-336ebab.txt), [tela](evidence/wave-06/quay-336ebab.png) | 336ebab | [ADR 068](adr/068-quay-schedule.md). Agenda e sequência aprovadas. Falta aplicar os movimentos de carga. |
 | PRT-05 | 6 | — | — | — | NOT_STARTED | — | — | — |
-| PRT-06 | 6 | — | — | — | NOT_STARTED | — | — | — |
+| PRT-06 | 6 | QuayForecast e Quay | QuayForecastTest e quay.spec.ts | timeout 145 scripts/browser quay.spec.ts -g PRT-04 | IN_PROGRESS | [Simulação](evidence/wave-06/forecast-26ab564.txt), [tela](evidence/wave-06/forecast-26ab564.png) | 26ab564 | [ADR 072](adr/072-quay-forecast.md). Atraso, folga e escala perdida em consulta. Faltam a execução multimodal e o transbordo. |
 | PLN-01 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | PLN-02 | 7 | — | — | — | NOT_STARTED | — | — | — |
 | PLN-03 | 7 | — | — | — | NOT_STARTED | — | — | — |
