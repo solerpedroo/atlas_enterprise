@@ -2099,6 +2099,72 @@
                 ],
                 "type": "object"
             },
+            "ExportBox": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tareG": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "ExportGate": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "destination": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "gateId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "laneId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "laneVersion": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "lanes": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "target": {
+                        "type": "string"
+                    },
+                    "terminal": {
+                        "type": "string"
+                    },
+                    "terminalId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "ExportPage": {
                 "properties": {
                     "page": {
@@ -2110,6 +2176,144 @@
                 },
                 "required": [
                     "page"
+                ],
+                "type": "object"
+            },
+            "ExportVisit": {
+                "properties": {
+                    "cargoId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "channel": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "container": {
+                        "type": "string"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "current": {
+                        "type": "boolean"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "gate": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "loadId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "shiftX": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "shiftZ": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "target": {
+                        "type": "string"
+                    },
+                    "terminal": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "ExportWindow": {
+                "properties": {
+                    "cargoId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "channel": {
+                        "format": "int32",
+                        "maximum": 64,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "destination": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "gateId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "laneId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "laneVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "loadId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "loadVersion": {
+                        "exclusiveMinimum": 0,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "terminalId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "cargoId",
+                    "containerId",
+                    "destination",
+                    "endsAt",
+                    "gateId",
+                    "laneId",
+                    "loadId",
+                    "reason",
+                    "siteId",
+                    "startsAt",
+                    "terminalId"
                 ],
                 "type": "object"
             },
@@ -15875,6 +16079,231 @@
                 },
                 "tags": [
                     "depot-faults"
+                ]
+            }
+        },
+        "/api/v1/transport/exports": {
+            "get": {
+                "operationId": "exportHistory",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "loadId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExportVisit"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "export-appointments"
+                ]
+            },
+            "post": {
+                "operationId": "bookExport",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExportWindow"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "export-appointments"
+                ]
+            }
+        },
+        "/api/v1/transport/exports/boxes": {
+            "get": {
+                "operationId": "exportBoxes",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "terminalId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExportBox"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "export-appointments"
+                ]
+            }
+        },
+        "/api/v1/transport/exports/gates": {
+            "get": {
+                "operationId": "exportGates",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "loadId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ExportGate"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "export-appointments"
                 ]
             }
         },
