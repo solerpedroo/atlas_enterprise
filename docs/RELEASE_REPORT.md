@@ -10,8 +10,8 @@ O recorte atual cobre as contingências antes do despacho e em trânsito, inclus
 | --- | ---: | --- |
 | Gates | 6/11 | G6 em curso e G7 a G10 sem execução formal |
 | Requisitos da Onda 5 | 12/12 | G5 aprovado em e37369b |
-| Requisitos da Onda 6 | 1/8 | PRT-03, PRT-04 e ALG-07 em curso |
-| MUST do produto | 26/93 | 33 em curso e 34 sem início |
+| Requisitos da Onda 6 | 1/8 | PRT-02, PRT-03, PRT-04 e ALG-07 em curso |
+| MUST do produto | 26/93 | 34 em curso e 33 sem início |
 | Fluxos de aceitação E2E | 3/19 | 5 em curso, 11 sem execução formal, nenhum classificado como FAIL ou BLOCKED |
 | Metas PERF | 4/8 | PERF-01, 05, 06 e 07 sem execução formal |
 | Cenários de simulação | 0/10 | S00 a S09 sem execução formal |
@@ -50,7 +50,9 @@ O [ensaio com JaCoCo no Core](evidence/wave-05/kit-coverage-ba4d7bb.txt) e a [ex
 
 O [cadastro do terminal](evidence/wave-06/registry-cb0a99f.txt) passou com filtro de compatibilidade por posição. A [regressão da V54](evidence/wave-06/verify-cb0a99f.txt) concluiu 42 testes de navegador e oito antes e seis após o reinício. O [laboratório da V55](evidence/wave-06/lab-336ebab.txt) usou micro e demo com duas cargas de cada conjunto. Houve uma reserva e um conflito na disputa pelo navio. O CP-SAT encontrou uma sequência viável que a primeira janela disponível não encontrou. A [aprovação](evidence/wave-06/quay-336ebab.png) preservou dois movimentos previstos e espera de 11 segundos. A [recuperação da mensagem](evidence/wave-06/quay-336ebab.txt) manteve o mesmo hash de entrada.
 
-Em 3e4f6dd os [testes do motor](evidence/wave-06/yard-3e4f6dd.txt) cobrem proposta e validação do pátio em isolamento. O [roteiro do porto](runbooks/port.md) detalha operação e limites. Continuam pendentes o vínculo à carga e ao trecho terrestre, o portão, o armazenamento operacional, a execução do carregamento, os custos, a travessia, a entrega de exportação e a cena 3D. G6, E2E-06 e controles de liberação permanecem sem aceite.
+Em 3e4f6dd os [testes do motor](evidence/wave-06/yard-3e4f6dd.txt) cobrem proposta e validação do pátio em isolamento. O [roteiro do porto](runbooks/port.md) detalha operação e limites. A [regressão geral da V55](evidence/wave-06/verify-3e4f6dd.txt) passou com 43 testes de navegador e mais nove antes e sete depois do reinício.
+
+A [agenda de exportação](evidence/wave-06/setup-035ea8a.txt) associa o cálculo da carga ao contêiner, veículo, faixa e trecho marítimo. O acesso terrestre calcula o menor tempo viável em função da capacidade nominal. Continuam pendentes o despacho, a fila de chegada, a entrada e saída do portão, o armazenamento operacional, a execução do carregamento, os custos, a travessia, a entrega de exportação e a cena 3D. G6, E2E-06 e controles de liberação permanecem sem aceite.
 
 ## Segurança e integridade
 
