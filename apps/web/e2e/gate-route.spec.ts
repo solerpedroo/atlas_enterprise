@@ -37,13 +37,15 @@ if (
       current: Required<M["ExportVisit"]>;
     };
     const reason = "Transporte ao terminal de origem";
-    const driverId = await api.create("transport/fleet", {
-      siteId,
-      kind: "DRIVER",
-      code: "DRV-PORT",
-      vehicleClass: "TRUCK",
-      reason,
-    });
+    const people = await api.get(
+      "transport/fleet?kind=DRIVER&siteId=" + siteId,
+    );
+    expect(people.status()).toBe(200);
+    const driver = (
+      (await people.json()) as Required<M["FleetResource"]>[]
+    ).find((d) => d.code === "DRV-02")!;
+    expect(driver).toMatchObject({ version: 1, vehicleClass: "TRUCK" });
+    const driverId = driver.id;
     const shiftId = await api.create(
       "transport/fleet/" + driverId + "/calendar",
       {
@@ -145,7 +147,7 @@ if (
         trips: [
           {
             vehicleId: "TRUCK-KIT",
-            driverId: "DRV-PORT",
+            driverId: driver.code,
             meters: 160800,
             driveS: 15000,
             serviceS: 420,
