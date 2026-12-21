@@ -54,6 +54,7 @@ const plan = z.object({
 const detail = z.object({
   run: z.object({
     id: z.guid(),
+    appointmentId: z.guid().nullish(),
     siteId: z.guid(),
     origin: z.iso.datetime({ offset: true }),
     inputHash: hash,
