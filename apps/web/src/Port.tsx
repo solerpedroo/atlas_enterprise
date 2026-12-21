@@ -1,3 +1,4 @@
+import GateSchedule from "./GateSchedule";
 import Quay from "./Quay";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -184,6 +185,12 @@ function Registry({
             )}
         </div>
       </div>
+      <GateSchedule
+        tenant={tenant}
+        site={site}
+        zone={terminal.zone}
+        gates={assets.filter((a) => a.kind === "GATE")}
+      />
       {message && <p role="status">{message}</p>}
       {creating && (
         <PortRegistration
