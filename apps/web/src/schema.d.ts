@@ -1092,6 +1092,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["forecastQuay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/port/gates": {
         parameters: {
             query?: never;
@@ -4757,6 +4773,27 @@ export interface components {
             runId: string;
             /** Format: uuid */
             siteId: string;
+        };
+        QuayImpact: {
+            /** Format: uuid */
+            callId?: string;
+            code?: string;
+            /** Format: int64 */
+            delayS?: number;
+            /** Format: date-time */
+            endAt?: string;
+            /** Format: date-time */
+            forecastEta?: string;
+            /** @enum {string} */
+            outcome?: "WITHIN_WINDOW" | "MISSED_CALL" | "GATE_RISK" | "NO_MANIFEST";
+            /** Format: date-time */
+            plannedEnd?: string;
+            /** Format: date-time */
+            plannedEta?: string;
+            /** Format: date-time */
+            plannedStart?: string;
+            /** Format: date-time */
+            startAt?: string;
         };
         QuayPlan: {
             algorithmId?: string;
@@ -8460,6 +8497,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    forecastQuay: {
+        parameters: {
+            query: {
+                siteId: string;
+                callId: string;
+                delayS: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuayImpact"][];
                 };
             };
         };
