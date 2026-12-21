@@ -361,7 +361,12 @@ function Review({
               {detail.data.stops.map((s) => (
                 <tr key={s.seq}>
                   <td>
-                    {s.seq} · {s.kind === "PICKUP" ? "Coleta" : "Entrega"}
+                    {s.seq} ·{" "}
+                    {s.kind === "PICKUP"
+                      ? "Coleta"
+                      : trip.appointmentId
+                        ? "Portão"
+                        : "Entrega"}
                   </td>
                   <td>
                     {s.siteCode}
@@ -383,6 +388,7 @@ function Review({
         <TripProgress execution={detail.data.execution} zone={zone} />
       )}
       {detail.data &&
+        !trip.appointmentId &&
         ["IN_TRANSIT", "COMPLETED", "FAILED"].includes(
           detail.data.trip.state!,
         ) && (
@@ -394,13 +400,15 @@ function Review({
           />
         )}
       {detail.data && <DriverNotes notes={detail.data.reports} zone={zone} />}
-      {write && detail.data?.trip.state === "IN_TRANSIT" && (
-        <TripFailure
-          key={detail.data.trip.version}
-          tenant={tenant}
-          detail={detail.data}
-        />
-      )}
+      {write &&
+        !trip.appointmentId &&
+        detail.data?.trip.state === "IN_TRANSIT" && (
+          <TripFailure
+            key={detail.data.trip.version}
+            tenant={tenant}
+            detail={detail.data}
+          />
+        )}
       {trip.state === "COMPLETED" && (
         <TripExpenses trip={trip} tenant={tenant} zone={zone} write={write} />
       )}
@@ -411,13 +419,15 @@ function Review({
         <p role="status">
           Saída de estoque registrada em {local(trip.dispatchedAt, zone)} ·{" "}
           {zone}.{" "}
-          {detail.data?.stops.every((s) => s.state === "DELIVERED")
-            ? "Volumes entregues."
-            : trip.state === "FAILED"
-              ? detail.data?.execution.failure?.transferredAt
-                ? "Custódia transferida à equipe de socorro."
-                : "Custódia pendente de recuperação."
-              : "Entrega pendente."}
+          {trip.appointmentId
+            ? "Contêiner em transporte terrestre. Entrada no terminal pendente."
+            : detail.data?.stops.every((s) => s.state === "DELIVERED")
+              ? "Volumes entregues."
+              : trip.state === "FAILED"
+                ? detail.data?.execution.failure?.transferredAt
+                  ? "Custódia transferida à equipe de socorro."
+                  : "Custódia pendente de recuperação."
+                : "Entrega pendente."}
         </p>
       )}
       {detail.data?.reassignment && (
@@ -454,12 +464,12 @@ function Review({
           )}
           {trip.appointmentId && (
             <p>
-              Reserva portuária {trip.appointmentId.slice(0, 8)}. Despacho de
-              exportação indisponível. Cancelar a viagem preserva a janela do
-              portão.
+              Reserva portuária {trip.appointmentId.slice(0, 8)}. O despacho
+              exige motorista com conta ativa. Cancelar a viagem preserva a
+              janela do portão.
             </p>
           )}
-          {trip.state === "APPROVED" && !trip.appointmentId && (
+          {trip.state === "APPROVED" && (
             <>
               {window?.startsAt &&
                 window.endsAt &&
