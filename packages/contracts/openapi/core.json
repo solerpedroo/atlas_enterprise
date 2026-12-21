@@ -8001,6 +8001,10 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "cargoId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
                     "createdAt": {
                         "format": "date-time",
                         "type": "string"
@@ -8014,6 +8018,10 @@
                         "type": "string"
                     },
                     "inputHash": {
+                        "type": "string"
+                    },
+                    "loadId": {
+                        "format": "uuid",
                         "type": "string"
                     },
                     "origin": {
@@ -9900,6 +9908,10 @@
             "TripSummary": {
                 "properties": {
                     "alternative": {
+                        "type": "string"
+                    },
+                    "appointmentId": {
+                        "format": "uuid",
                         "type": "string"
                     },
                     "cargoId": {
