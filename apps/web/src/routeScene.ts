@@ -55,6 +55,8 @@ const detail = z.object({
   run: z.object({
     id: z.guid(),
     appointmentId: z.guid().nullish(),
+    loadId: z.guid().nullish(),
+    cargoId: z.guid().nullish(),
     siteId: z.guid(),
     origin: z.iso.datetime({ offset: true }),
     inputHash: hash,
@@ -117,6 +119,11 @@ export function routeScene(raw: unknown, id: string, site: string) {
     { run, input, result } = data;
   if (
     run.id !== id ||
+    (run.appointmentId &&
+      (!run.loadId ||
+        !run.cargoId ||
+        input.problem.shipments.length !== 1 ||
+        input.problem.shipments[0]?.id !== run.appointmentId)) ||
     run.siteId !== site ||
     run.inputHash !== result.inputHash ||
     input.problem.timeLimitMs !== result.solution.timeLimitMs ||
