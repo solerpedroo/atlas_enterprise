@@ -131,3 +131,68 @@
 .load-tools select {
   width: min(360px, 72vw);
 }
+
+.gate-route {
+  container-type: inline-size;
+  margin: 1.25rem;
+}
+.gate-route header {
+  padding: 1.25rem 1.6rem;
+  border-bottom: 1px solid var(--edge);
+}
+.gate-route form {
+  margin: 0;
+  border: 0;
+  padding-top: 0.5rem;
+}
+.gate-fields {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+.gate-fields input,
+.gate-fields select {
+  width: 100%;
+}
+.gate-shift {
+  grid-column: span 2;
+}
+.gate-reason {
+  grid-column: span 3;
+}
+.gate-return {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
+}
+.gate-return input {
+  width: 18px;
+  flex: none;
+  margin: 0;
+}
+.gate-route [role="status"] {
+  color: var(--accent);
+  border-top: 1px solid var(--edge);
+}
+@container (width < 1040px) {
+  .gate-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gate-reason {
+    grid-column: span 2;
+  }
+}
+@container (width < 540px) {
+  .gate-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gate-shift,
+  .gate-reason {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
