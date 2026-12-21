@@ -1444,6 +1444,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportHistory"];
+        put?: never;
+        post: operations["bookExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/exports/boxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportBoxes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/exports/gates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportGates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/fleet": {
         parameters: {
             query?: never;
@@ -3132,9 +3180,94 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        ExportBox: {
+            code?: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: int32 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            tareG?: number;
+        };
+        ExportGate: {
+            code?: string;
+            /** Format: uuid */
+            destination?: string;
+            /** Format: uuid */
+            gateId?: string;
+            /** Format: uuid */
+            laneId?: string;
+            /** Format: int64 */
+            laneVersion?: number;
+            /** Format: int32 */
+            lanes?: number;
+            target?: string;
+            terminal?: string;
+            /** Format: uuid */
+            terminalId?: string;
+        };
         ExportPage: {
             /** Format: int32 */
             page: number;
+        };
+        ExportVisit: {
+            /** Format: uuid */
+            cargoId?: string;
+            /** Format: int32 */
+            channel?: number;
+            container?: string;
+            /** Format: uuid */
+            containerId?: string;
+            current?: boolean;
+            /** Format: date-time */
+            endsAt?: string;
+            gate?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            loadId?: string;
+            /** Format: int32 */
+            shiftX?: number;
+            /** Format: int32 */
+            shiftZ?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            state?: string;
+            target?: string;
+            terminal?: string;
+        };
+        ExportWindow: {
+            /** Format: uuid */
+            cargoId: string;
+            /** Format: int32 */
+            channel?: number;
+            /** Format: uuid */
+            containerId: string;
+            /** Format: uuid */
+            destination: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            gateId: string;
+            /** Format: uuid */
+            laneId: string;
+            /** Format: int64 */
+            laneVersion?: number;
+            /** Format: uuid */
+            loadId: string;
+            /** Format: int32 */
+            loadVersion?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            terminalId: string;
         };
         Exposure: {
             /** Format: int64 */
@@ -9044,6 +9177,110 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    exportHistory: {
+        parameters: {
+            query: {
+                siteId: string;
+                loadId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExportVisit"][];
+                };
+            };
+        };
+    };
+    bookExport: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportWindow"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    exportBoxes: {
+        parameters: {
+            query: {
+                terminalId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExportBox"][];
+                };
+            };
+        };
+    };
+    exportGates: {
+        parameters: {
+            query: {
+                siteId: string;
+                loadId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExportGate"][];
                 };
             };
         };
