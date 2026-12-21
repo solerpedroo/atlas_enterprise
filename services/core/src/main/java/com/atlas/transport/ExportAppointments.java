@@ -142,7 +142,7 @@ class ExportAppointments {
  e.channel,e.starts_at,e.ends_at,e.state,e.shift_x,e.shift_z,
  (e.state='SCHEDULED' and e.ends_at>now() and n.version=e.lane_version and n.active and a.active and b.active
  and (exists(select from cargo_ready r where r.tenant_id=e.tenant_id and r.id=e.load_id)
- or exists(select from inland_container i where i.tenant_id=e.tenant_id and i.appointment_id=e.id))) current
+ or exists(select from gate_transit i where i.tenant_id=e.tenant_id and i.appointment_id=e.id))) current
  from export_appointment e join lane n on n.tenant_id=e.tenant_id and n.id=e.lane_id
  join site a on a.tenant_id=n.tenant_id and a.id=n.source join site b on b.tenant_id=n.tenant_id and b.id=n.destination
  join port_asset g on g.tenant_id=e.tenant_id and g.id=e.gate_id
