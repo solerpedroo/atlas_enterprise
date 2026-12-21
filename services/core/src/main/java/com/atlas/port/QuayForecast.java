@@ -80,7 +80,8 @@ class QuayForecast {
  select max(n.duration_s) sea_seconds,max(e.ends_at) gate_end,
  count(*)=count(e.id) and count(distinct e.lane_id)=1 and
  bool_and(n.active and n.version=e.lane_version and s.active and d.active and e.ends_at>now()
- and exists(select from cargo_ready r where r.tenant_id=e.tenant_id and r.id=e.load_id)) and
+ and (exists(select from cargo_ready r where r.tenant_id=e.tenant_id and r.id=e.load_id)
+ or exists(select from inland_container i where i.tenant_id=e.tenant_id and i.appointment_id=e.id))) and
  sum(b.gross_g)<=min(n.capacity_kg)::bigint*1000 linked
  from quay_lift l join port_container b on b.tenant_id=l.tenant_id and b.id=l.container_id
  left join export_appointment e on e.tenant_id=l.tenant_id and e.container_id=l.container_id and e.state='SCHEDULED'
