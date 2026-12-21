@@ -199,6 +199,7 @@ class TripExecution {
     require(
         c.version == trip.version()
             && trip.state().equals(c.action == Action.DEPART ? "DISPATCHED" : "IN_TRANSIT"));
+    require(trip.container() == null || c.action == Action.DEPART);
     var stop = next(tenant, id);
     Instant now = db.sql("select clock_timestamp()").query(Instant.class).single();
     checkCalendar(tenant, id, now);
