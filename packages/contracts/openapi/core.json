@@ -6158,6 +6158,55 @@
                 ],
                 "type": "object"
             },
+            "QuayImpact": {
+                "properties": {
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "delayS": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "endAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "forecastEta": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "outcome": {
+                        "enum": [
+                            "WITHIN_WINDOW",
+                            "MISSED_CALL",
+                            "GATE_RISK",
+                            "NO_MANIFEST"
+                        ],
+                        "type": "string"
+                    },
+                    "plannedEnd": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "plannedEta": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "plannedStart": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "startAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "QuayPlan": {
                 "properties": {
                     "algorithmId": {
@@ -14663,6 +14712,67 @@
                 },
                 "tags": [
                     "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/forecast": {
+            "get": {
+                "operationId": "forecastQuay",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "callId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "delayS",
+                        "required": true,
+                        "schema": {
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/QuayImpact"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "quay-forecast"
                 ]
             }
         },
