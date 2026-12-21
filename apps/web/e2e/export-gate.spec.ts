@@ -135,10 +135,17 @@ if (
         hourCents: 500,
       },
     });
+    // Keep a real pickup window in the isolated dispatch run. Minute precision matches the form.
+    const approachStart =
+      Math.ceil(
+        Math.max(Date.parse(visit.startsAt), Date.now() + 180000) / 60000,
+      ) * 60000;
+    const gateStart =
+      process.env.ATLAS_EXPORT_DISPATCH_GATE === "1"
+        ? approachStart + (15000 + 120) * 1000
+        : Math.floor(Date.parse(visit.endsAt) / 60000) * 60000 + 4 * 3600000;
     const when = (hours: number) =>
-      new Date(
-        Math.floor(Date.parse(visit.endsAt) / 60000) * 60000 + hours * 3600000,
-      ).toISOString();
+      new Date(gateStart + (hours - 4) * 3600000).toISOString();
     const calendar = "transport/fleet/" + vehicleId + "/calendar";
     const service = {
       siteId,
