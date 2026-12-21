@@ -34,7 +34,9 @@ test("PRT-02 | agenda de portões por terminal e isolamento do operador", async 
   expect(await read("&gateId=" + crypto.randomUUID())).toEqual([]);
   const active = await read("");
   const history = await read("&history=true");
-  await page.getByLabel("Terminal", { exact: true }).selectOption(site);
+  await page
+    .getByRole("combobox", { name: "Terminal", exact: true })
+    .selectOption(site);
   const panel = page.getByRole("region", { name: "Agenda de portões" });
   await expect(panel).toContainText(terminals.find((t) => t.id === site)!.zone);
   await expect(panel.getByText("Consultando janelas…")).toHaveCount(0);
@@ -73,7 +75,7 @@ test("PRT-02 | agenda de portões por terminal e isolamento do operador", async 
     await panel.getByLabel("Período da agenda").selectOption("past");
     await expect(panel.getByRole("cell", { name: "Liberada" })).toBeVisible();
     await page
-      .getByLabel("Terminal", { exact: true })
+      .getByRole("combobox", { name: "Terminal", exact: true })
       .selectOption(terminals.find((t) => t.code === "PORT-02")!.id);
     await expect(panel).toContainText("Nenhuma reserva");
     await expect(panel).not.toContainText("CX-KIT-08");
