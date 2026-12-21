@@ -166,6 +166,58 @@ test("PRT-04 ALG-07 | agendamento real, concorrência e bloqueio de navio", asyn
   await proposal.getByRole("button", { name: "Confirmar reserva" }).click();
   await expect(proposal.locator("summary")).toContainText("Aprovada");
   await proposal.screenshot({ path: "../../.local/quay-approved.png" });
+  const approved = (await history()).find((r) => r.id === id);
+  const query = "port/forecast?siteId=" + siteId + "&callId=" + d.callId;
+  for (const delay of [-1, 604801])
+    expect((await op.get(query + "&delayS=" + delay)).status()).toBe(400);
+  expect(
+    (
+      await op.get(
+        "port/forecast?siteId=" +
+          siteId +
+          "&callId=" +
+          loser.callId +
+          "&delayS=1",
+      )
+    ).status(),
+  ).toBe(404);
+  const study = proposal.getByRole("region", {
+    name: "Simulação de atraso de berço",
+  });
+  await study.getByLabel("Escala afetada").selectOption(d.callId);
+  const simulate = async (seconds: number) => {
+    await study.getByLabel("Atraso em segundos").fill(String(seconds));
+    const pending = adminPage.waitForResponse((r) =>
+      r.url().endsWith(query + "&delayS=" + seconds),
+    );
+    await study.getByRole("button", { name: "Simular atraso" }).click();
+    const result = await pending;
+    expect(result.status(), await result.text()).toBe(200);
+    return (await result.json()) as Required<M["QuayImpact"]>[];
+  };
+  const before = await simulate(0);
+  expect(before).toMatchObject([
+    { callId: d.callId, delayS: 0, outcome: "NO_MANIFEST" },
+  ]);
+  const impact = await simulate(5);
+  expect(impact).toMatchObject([
+    { callId: d.callId, delayS: 5, outcome: "MISSED_CALL" },
+    { callId: c.callId, delayS: 5, outcome: "NO_MANIFEST" },
+  ]);
+  for (const [i, row] of impact.entries()) {
+    expect(Date.parse(row.endAt)).toBe(anchor + (i === 0 ? 3616 : 3676) * 1000);
+    expect(Date.parse(row.plannedEnd)).toBe(Date.parse(row.endAt) - 5000);
+    expect(row.forecastEta == null).toBe(true);
+  }
+  await expect(
+    study.getByRole("cell", { name: "Escala perdida" }),
+  ).toBeVisible();
+  await study.screenshot({ path: "../../.local/quay-forecast.png" });
+  expect(await simulate(0)).toEqual(before);
+  expect((await history()).find((r) => r.id === id)).toEqual(approved);
+  console.log(
+    "PRT-06 Atraso de 5 s propagado à segunda escala, primeira janela perdida e agenda aprovada inalterada.",
+  );
   expect((await admin.post(path + "/approve", approve(id))).status()).toBe(409);
   expect((await op.post(path, plan(c))).status()).toBe(409);
   writeFileSync(
