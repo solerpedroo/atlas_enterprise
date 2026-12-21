@@ -90,7 +90,9 @@ class RouteRuns {
       Instant finishedAt,
       String state,
       String inputHash,
-      UUID appointmentId) {}
+      UUID appointmentId,
+      UUID loadId,
+      UUID cargoId) {}
 
   record RouteDetail(RouteRun run, RouteInput input, RouteOutput result) {}
 
@@ -136,7 +138,7 @@ class RouteRuns {
 
   private static final String HISTORY =
       """
-  select r.id,d.site_id,r.origin,r.created_at,r.finished_at,r.state,r.input_hash,r.appointment_id
+  select r.id,d.site_id,r.origin,r.created_at,r.finished_at,r.state,r.input_hash,r.appointment_id,e.load_id,e.cargo_id
   from route_depot d join route_run r on d.tenant_id=r.tenant_id and d.run_id=r.id
   left join export_appointment e on e.tenant_id=r.tenant_id and e.id=r.appointment_id
   where d.tenant_id=? and d.site_id=? and (r.appointment_id is null or
@@ -300,7 +302,7 @@ class RouteRuns {
       select tenant_id,resource_id,starts_at,ends_at from fleet_calendar
       where kind in ('MAINTENANCE','ABSENCE') and not cancelled
       union all select tenant_id,resource_id,starts_at,ends_at from fleet_assignment
-      where (?::uuid is null or appointment_id is distinct from ?::uuid)
+      where (trip_id is not null or ?::uuid is null or appointment_id is distinct from ?::uuid)
     ) busy where tenant_id=? and resource_id in (?,?) and starts_at<? and ends_at>?
     order by starts_at limit 129
     """)
