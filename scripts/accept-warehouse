@@ -52,12 +52,17 @@ if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then
  fi
  export ATLAS_ROUTE_GATE=1
 fi
+if [[ ${ATLAS_EXPORT_GATE:-0} == 1 && ( ${ATLAS_ROUTE_GATE:-0} == 1 || ${ATLAS_CARGO_GATE:-0} == 1 ) ]]; then
+ echo "Use clones separados para agendas de exportação e rotas domésticas." >&2
+ exit 2
+fi
 rev=$(git rev-parse --short HEAD)
 export COMPOSE_PROJECT_NAME=atlas_test_factory_wh_${rev}_$(python3 -c 'import secrets;print(secrets.token_hex(5))')
 export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1
 echo "Armazém $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
 scripts/bootstrap
 port=38180
+if [[ ${ATLAS_EXPORT_GATE:-0} == 1 ]]; then port=38195; fi
 if [[ ${ATLAS_DEPOT_FAULT_GATE:-0} == 1 ]]; then
  port=38190
  if [[ ${ATLAS_GUIDED_DEMO:-0} == 1 ]]; then port=38191; fi
@@ -231,6 +236,15 @@ if [[ ${ATLAS_MULTI_GATE:-0} == 1 ]]; then
  scripts/stop-stack
  make up
  scripts/browser -g 'Dupla KIT persistida'
+ scripts/integration
+fi
+if [[ ${ATLAS_EXPORT_GATE:-0} == 1 ]]; then
+ scripts/browser -g 'Dupla KIT preparada'
+ scripts/browser -g 'Exportação KIT preparada'
+ scripts/integration
+ scripts/stop-stack
+ make up
+ scripts/browser -g 'Exportação KIT persistida'
  scripts/integration
 fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
