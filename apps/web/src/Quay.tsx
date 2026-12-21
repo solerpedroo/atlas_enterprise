@@ -1,3 +1,4 @@
+import QuayForecast from "./QuayForecast";
 import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, RefreshCw } from "lucide-react";
@@ -332,6 +333,17 @@ export default function Quay({
                   </>
                 )}
                 <small>ALG-07 · {run.inputHash}</small>
+                {run.approved && (
+                  <QuayForecast
+                    tenant={tenant}
+                    site={site}
+                    zone={zone}
+                    calls={run.services.map((s) => ({
+                      id: s.callId,
+                      code: callNames.get(s.callId) ?? s.callId,
+                    }))}
+                  />
+                )}
                 {admin &&
                   write &&
                   !editing &&
