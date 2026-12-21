@@ -2,6 +2,7 @@ package com.atlas.port;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -44,7 +45,10 @@ class GateSchedule {
       WindowStatus status,
       @com.fasterxml.jackson.annotation.JsonInclude(
               com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-          String position) {}
+          String position,
+ @JsonInclude(JsonInclude.Include.NON_NULL) Instant arrivedAt,
+ @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkedAt,
+ @JsonInclude(JsonInclude.Include.NON_NULL) Long queueNumber) {}
 
   @GetMapping
   @Transactional(readOnly = true, timeout = 5)
@@ -64,10 +68,10 @@ class GateSchedule {
  when e.ends_at<=now() then 'EXPIRED'
  when not n.active or not a.active or not b.active or n.version<>e.lane_version or (i.trip_id is null and not exists(
  select from cargo_ready r where r.tenant_id=e.tenant_id and r.id=e.load_id)) then 'REVIEW'
- when e.starts_at<=now() then 'OPEN' else 'PLANNED' end status,i.position
+ when e.starts_at<=now() then 'OPEN' else 'PLANNED' end status,i.position,i.arrived_at,i.checked_at,i.queue_number
  from export_appointment e join port_asset g on g.tenant_id=e.tenant_id and g.id=e.gate_id
  join port_container c on c.tenant_id=e.tenant_id and c.id=e.container_id
- left join inland_container i on i.tenant_id=e.tenant_id and i.appointment_id=e.id
+ left join gate_transit i on i.tenant_id=e.tenant_id and i.appointment_id=e.id
  join fleet_resource v on v.tenant_id=e.tenant_id and v.id=e.vehicle_id
  join lane n on n.tenant_id=e.tenant_id and n.id=e.lane_id
  join site a on a.tenant_id=e.tenant_id and a.id=e.terminal_id
