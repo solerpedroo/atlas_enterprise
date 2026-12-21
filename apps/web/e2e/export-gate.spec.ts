@@ -135,10 +135,24 @@ if (
         hourCents: 500,
       },
     });
+    const when = (hours: number) =>
+      new Date(
+        Math.floor(Date.parse(visit.endsAt) / 60000) * 60000 + hours * 3600000,
+      ).toISOString();
+    const calendar = "transport/fleet/" + vehicleId + "/calendar";
+    const service = {
+      siteId,
+      version: 1,
+      kind: "MAINTENANCE",
+      startsAt: when(5),
+      endsAt: when(6),
+      reason,
+    };
+    await api.create(calendar, service);
     const draft = {
       siteId,
       vehicleId,
-      vehicleVersion: 1,
+      vehicleVersion: 2,
       visitIds: [visit.visitId],
       reason,
     };
@@ -163,10 +177,6 @@ if (
         reason,
       });
     const containerId = await box("CX-KIT-08");
-    const when = (hours: number) =>
-      new Date(
-        Math.floor(Date.parse(visit.endsAt) / 60000) * 60000 + hours * 3600000,
-      ).toISOString();
     const prepare = async () => {
       const loadId = await api.create(loads, draft);
       const pack = loads + "/" + loadId + "/packing";
@@ -223,6 +233,7 @@ if (
     await reject({ containerId: await box("CX-KIT-MASS", 20, 2209001) }, 422);
     await reject({ containerId: await box("CX-KIT-LONG", 40) }, 422);
     await reject({ channel: 64 }, 409);
+    await reject({ endsAt: when(6) }, 409);
     const pair = await Promise.all([
       api.post(path, first),
       api.post(path, first),
@@ -274,6 +285,13 @@ if (
       ).status(),
     ).toBe(409);
     expect((await api.post(path, next)).status()).toBe(409);
+    const conflict = await api.post(calendar, {
+      ...service,
+      version: 2,
+      startsAt: next.startsAt,
+      endsAt: next.endsAt,
+    });
+    expect(conflict.status(), await conflict.text()).toBe(409);
     const [current] = await history(api, siteId, next.loadId);
     expect(current).toMatchObject({
       id,
@@ -287,7 +305,7 @@ if (
     await verify(api, state);
     writeFileSync(saved, JSON.stringify(state));
     console.log(
-      "PRT-02 Acesso via CD-01 em 15000 s. Janela curta recusada. KIT-A 9 kg em dois volumes, contêiner 2209 kg. Massa +1 g e 40 pés recusados. Mesma carga 200/409, cancelamento, nova reserva pela tela, repetição 200 e conflito 409.",
+      "PRT-02 Manutenção adjacente aceita, conflitos 409 nos dois sentidos. Acesso via CD-01 em 15000 s. Janela curta recusada. KIT-A 9 kg em dois volumes, contêiner 2209 kg. Massa +1 g e 40 pés recusados. Mesma carga 200/409, cancelamento, nova reserva pela tela, repetição 200 e conflito 409.",
     );
   });
   test("Exportação KIT persistida | janela e saldos após reinício", async ({
