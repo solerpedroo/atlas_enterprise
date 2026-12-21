@@ -245,6 +245,7 @@ if [[ ${ATLAS_EXPORT_GATE:-0} == 1 ]]; then
  scripts/stop-stack
  make up
  scripts/browser -g 'Exportação KIT persistida'
+ scripts/browser gate-schedule.spec.ts
  scripts/integration
 fi
 scripts/browser -g 'WMS-0|TWIN-03|ALG-06'
