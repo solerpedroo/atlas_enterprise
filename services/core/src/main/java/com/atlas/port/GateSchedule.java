@@ -41,7 +41,10 @@ class GateSchedule {
       String vehicle,
       Instant startsAt,
       Instant endsAt,
-      WindowStatus status) {}
+      WindowStatus status,
+      @com.fasterxml.jackson.annotation.JsonInclude(
+              com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+          String position) {}
 
   @GetMapping
   @Transactional(readOnly = true, timeout = 5)
@@ -59,11 +62,12 @@ class GateSchedule {
  select e.id,g.code gate,e.channel,c.code container,c.gross_g,v.code vehicle,e.starts_at,e.ends_at,
  case when e.state='RELEASED' then 'RELEASED'
  when e.ends_at<=now() then 'EXPIRED'
- when not n.active or not a.active or not b.active or n.version<>e.lane_version or not exists(
- select from cargo_ready r where r.tenant_id=e.tenant_id and r.id=e.load_id) then 'REVIEW'
- when e.starts_at<=now() then 'OPEN' else 'PLANNED' end status
+ when not n.active or not a.active or not b.active or n.version<>e.lane_version or (i.trip_id is null and not exists(
+ select from cargo_ready r where r.tenant_id=e.tenant_id and r.id=e.load_id)) then 'REVIEW'
+ when e.starts_at<=now() then 'OPEN' else 'PLANNED' end status,i.position
  from export_appointment e join port_asset g on g.tenant_id=e.tenant_id and g.id=e.gate_id
  join port_container c on c.tenant_id=e.tenant_id and c.id=e.container_id
+ left join inland_container i on i.tenant_id=e.tenant_id and i.appointment_id=e.id
  join fleet_resource v on v.tenant_id=e.tenant_id and v.id=e.vehicle_id
  join lane n on n.tenant_id=e.tenant_id and n.id=e.lane_id
  join site a on a.tenant_id=e.tenant_id and a.id=e.terminal_id
