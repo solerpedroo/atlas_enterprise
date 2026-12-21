@@ -145,7 +145,12 @@ export default function GateSchedule({
                   <td>{r.vehicle}</td>
                   <td>{r.container}</td>
                   <td>{mass.format(r.grossG / 1000)}</td>
-                  <td>{labels[r.status]}</td>
+                  <td>
+                    {labels[r.status]}
+                    {r.position === "INLAND" && (
+                      <small> · Em transporte terrestre</small>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
