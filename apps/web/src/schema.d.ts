@@ -1860,6 +1860,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/routes/gate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["planGateRoute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/routes/{id}": {
         parameters: {
             query?: never;
@@ -3441,6 +3457,24 @@ export interface components {
             /** @enum {string} */
             status?: "PLANNED" | "OPEN" | "EXPIRED" | "REVIEW" | "RELEASED";
             vehicle?: string;
+        };
+        GateRouteCommand: {
+            /** Format: uuid */
+            appointmentId: string;
+            /** Format: uuid */
+            driverId: string;
+            /** Format: int32 */
+            driverVersion?: number;
+            /** Format: int32 */
+            gateS?: number;
+            /** Format: int32 */
+            loadingS?: number;
+            reason: string;
+            returnToDepot: boolean;
+            /** Format: uuid */
+            shiftId: string;
+            /** Format: uuid */
+            siteId: string;
         };
         Graph: {
             aisles?: components["schemas"]["Aisle"][];
@@ -5371,6 +5405,8 @@ export interface components {
             unassigned?: components["schemas"]["Unassigned"][];
         };
         RouteRun: {
+            /** Format: uuid */
+            appointmentId?: string;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -10158,6 +10194,33 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RouteCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    planGateRoute: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GateRouteCommand"];
             };
         };
         responses: {
