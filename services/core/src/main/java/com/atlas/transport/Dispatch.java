@@ -28,11 +28,11 @@ class Dispatch {
     var orders =
         db.sql(
                 """
- select o.id from sales_order o where o.tenant_id=? and o.site_id=? and o.stage='CONFIRMED' and o.mode='DOMESTIC'
+ select o.id from sales_order o where o.tenant_id=? and o.site_id=? and o.stage='CONFIRMED' and o.mode=?
  and exists(select from trip_stop p join dock_visit v on p.tenant_id=v.tenant_id and p.visit_id=v.id
  where p.tenant_id=o.tenant_id and p.trip_id=? and v.order_id=o.id) order by o.id for update
  """)
-            .params(tenant, t.siteId(), t.id())
+            .params(tenant, t.siteId(), t.appointmentId() == null ? "DOMESTIC" : "EXPORT", t.id())
             .query(UUID.class)
             .list();
     int pickups =
