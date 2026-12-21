@@ -1,0 +1,128 @@
+setup-5445c34 · extratos sanitizados
+
+pg_dump -Fc, sha256sum, pg_restore --list e timeout 360 scripts/check-migration-dump na V59
+9dc32dc84748779aecef521d951407558e9ce6b20a64470e2487745b05eb1f64  backup privado
+flyway|59
+positions|1600
+movements|4382|6fd51d36804f9b38394f898d40a653bec11aab5db2935efdaf426e72126f56e0
+orders|233|f6769f1a180c737e0309d8975ae3d6dcc464530826a5bd9cfecbef03f57794da
+jobs|160|d805956edb5a159d37bc01ec74704ccfb1695abf80545155d467539731e20aa3
+Conferência do banco operacional em 6 s
+exit 0
+
+timeout 230 scripts/maven spotless:apply package && timeout 380 scripts/test-ledger
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+timeout 175 scripts/compose build core && timeout 130 scripts/stop-stack && timeout 225 make up && timeout 145 make contracts test-contract
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+../../.local/core.json: OK
+exit 0
+
+lint, teste e build web, imagem, reinício ordenado, doctor, smoke, contratos, rastreabilidade, gate-schedule e scripts/integration
+All matched files use Prettier code style!
+      Tests  34 passed (34)
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.4s)
+  1 passed (4.5s)
+../../.local/core.json: OK
+  ✓  1 e2e/gate-schedule.spec.ts:11:1 › PRT-02 | agenda de portões por terminal e isolamento do operador (1.2s)
+  1 passed (1.6s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      8 |         8 |        8
+ QuayRequested            |     23 |        23 |       23
+gate_duties 0
+ assets | slots | containers | calls
+     19 |   168 |         25 |    21
+ quay_runs | feasible | bookings | lifts
+        23 |       18 |       11 |    11
+export_appointments | scheduled | released
+                   0 |         0 |        0
+NOTICE:  Export road approaches verified 0
+exit 0
+
+timeout 130 npm --prefix apps/web run lint e sintaxe dos roteiros
+All matched files use Prettier code style!
+exit 0
+
+lint, testes, build, imagem, reinício e suíte local repetida após ajuste do formulário
+All matched files use Prettier code style!
+      Tests  34 passed (34)
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (4.1s)
+  1 passed (5.1s)
+../../.local/core.json: OK
+  ✓  1 e2e/gate-schedule.spec.ts:11:1 › PRT-02 | agenda de portões por terminal e isolamento do operador (1.6s)
+  1 passed (2.1s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      8 |         8 |        8
+ QuayRequested            |     23 |        23 |       23
+gate_duties 0
+ assets | slots | containers | calls
+     19 |   168 |         25 |    21
+ quay_runs | feasible | bookings | lifts
+        23 |       18 |       11 |    11
+export_appointments | scheduled | released
+                   0 |         0 |        0
+NOTICE:  Export road approaches verified 0
+exit 0
+
+timeout 130 npm --prefix apps/web run lint e sintaxe dos roteiros com o ensaio de partida
+All matched files use Prettier code style!
+exit 0
