@@ -314,6 +314,7 @@ scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQ
 SET search_path=operations,public;
 SELECT state,count(*) trips FROM transport_trip GROUP BY state ORDER BY state;
 SELECT count(*) gate_duties FROM gate_duty;
+SELECT position,count(*) inland_boxes FROM inland_container GROUP BY position;
 DO $$
 BEGIN
  IF EXISTS(SELECT FROM fleet_assignment a JOIN fleet_assignment b ON a.tenant_id=b.tenant_id
@@ -379,6 +380,19 @@ BEGIN
  OR o.stage NOT IN ('FULFILLING','PARTIALLY_DELIVERED','DELIVERED') OR NOT EXISTS(SELECT FROM domain_outbox e WHERE e.tenant_id=o.tenant_id AND e.aggregate_id=o.id
  AND e.aggregate_version<=o.version AND e.event_type='OrderDispatched' AND e.causation_id=t.id)))
  THEN RAISE EXCEPTION 'dispatch, packing or ledger mismatch'; END IF;
+ IF EXISTS(SELECT FROM transport_trip t JOIN route_run r ON (r.tenant_id,r.id)=(t.tenant_id,t.run_id)
+ JOIN export_appointment e ON (e.tenant_id,e.id)=(r.tenant_id,r.appointment_id)
+ WHERE t.dispatched_at IS NOT NULL AND (
+ NOT EXISTS(SELECT FROM inland_container i WHERE (i.tenant_id,i.trip_id,i.appointment_id,i.container_id,i.load_id,i.dispatched_at,i.position)
+ =(t.tenant_id,t.id,e.id,e.container_id,e.load_id,t.dispatched_at,'INLAND'))
+ OR EXISTS(SELECT FROM trip_execution x WHERE x.tenant_id=t.tenant_id AND x.trip_id=t.id AND x.action<>'DEPART')
+ OR EXISTS(SELECT FROM transport_load_unit u JOIN handling_unit h ON (h.tenant_id,h.id)=(u.tenant_id,u.unit_id)
+ JOIN sales_order o ON (o.tenant_id,o.id)=(h.tenant_id,h.order_id)
+ LEFT JOIN delivery_unit d ON (d.tenant_id,d.unit_id)=(u.tenant_id,u.unit_id)
+ WHERE u.tenant_id=t.tenant_id AND u.load_id=t.load_id
+ AND (o.mode<>'EXPORT' OR o.stage<>'FULFILLING' OR d.unit_id IS NOT NULL))))
+ OR EXISTS(SELECT FROM inland_container GROUP BY tenant_id,container_id HAVING count(*)>1)
+ THEN RAISE EXCEPTION 'invalid inland dispatch, custody or customer receipt'; END IF;
 END $$;
 SQL
 
