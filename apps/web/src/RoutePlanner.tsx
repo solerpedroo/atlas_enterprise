@@ -1,7 +1,7 @@
 import { pages } from "./transportPages";
 import regional from "../../../data/road-graph/micro.json";
 import { useLocations } from "./Network";
-import { LinkCargo, TripBoard } from "./TripBoard";
+import { LinkCargo, LinkGate, TripBoard } from "./TripBoard";
 import { lazy, Suspense, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./session";
@@ -681,6 +681,20 @@ function Proposal({ scene, ...props }: Props & { scene: RouteScene }) {
               despacho.
             </p>
           )}
+          {props.write &&
+            scene.run.appointmentId &&
+            scene.run.loadId &&
+            scene.run.cargoId && (
+              <LinkGate
+                key={scene.run.id + choice}
+                tenant={props.tenant}
+                siteId={props.siteId}
+                loadId={scene.run.loadId}
+                cargoId={scene.run.cargoId}
+                runId={scene.run.id}
+                alternative={choice}
+              />
+            )}
           {props.write &&
             !scene.run.appointmentId &&
             trip.segments[0]?.source === baseCode && (
