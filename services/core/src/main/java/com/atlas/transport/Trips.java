@@ -26,6 +26,7 @@ class Trips {
   private final CargoRuns cargo;
   private final RouteRuns routes;
   private final Dispatch dispatch;
+  private final GateTripBinding gates;
   private final TripExecution execution;
 
   Trips(
@@ -35,10 +36,12 @@ class Trips {
       CargoRuns cargo,
       RouteRuns routes,
       Dispatch dispatch,
+      GateTripBinding gates,
       TripExecution execution) {
     this.execution = execution;
     this.db = db;
     this.dispatch = dispatch;
+    this.gates = gates;
     this.journal = journal;
     this.access = access;
     this.cargo = cargo;
@@ -75,6 +78,7 @@ class Trips {
       Instant startsAt,
       Instant endsAt,
       Instant dispatchedAt,
+      UUID appointmentId,
       String state,
       int version) {}
 
@@ -100,16 +104,31 @@ class Trips {
 
   record Pair(UUID vehicleId, String vehicleCode, UUID driverId, String driverCode) {}
 
-  record Checked(Pair pair, Instant origin, RouteTrip trip) {}
+  record Checked(Pair pair, Instant origin, RouteTrip trip, List<UUID> gateVisits) {}
 
   private static final String HISTORY =
       """
  select t.id,t.site_id,t.run_id,t.alternative,t.vehicle_id,v.code vehicle_code,t.driver_id,d.code driver_code,
- t.load_id,t.cargo_id,t.starts_at,a.ends_at,t.dispatched_at,t.state,t.version
+ t.load_id,t.cargo_id,t.starts_at,a.ends_at,t.dispatched_at,t.state,t.version,r.appointment_id
  from transport_trip t join trip_schedule a on a.tenant_id=t.tenant_id and a.id=t.id join fleet_resource v on t.tenant_id=v.tenant_id and t.vehicle_id=v.id
  join fleet_resource d on t.tenant_id=d.tenant_id and t.driver_id=d.id
+ join route_run r on (r.tenant_id,r.id)=(t.tenant_id,t.run_id)
+ left join export_appointment e on e.tenant_id=r.tenant_id and e.id=r.appointment_id
  where t.tenant_id=? and t.site_id=?
  """;
+
+  private static final String GRANTS =
+      """
+ and (r.appointment_id is null or 2=(select count(*) from site_grant g where g.tenant_id=e.tenant_id and g.subject=? and g.site_id in (e.terminal_id,e.destination)))
+ """;
+
+  private void requireTrip(UUID tenant, UUID site, UUID actor, UUID id) {
+    if (db.sql(HISTORY + GRANTS + " and t.id=?")
+        .params(tenant, site, actor, id)
+        .query(TripSummary.class)
+        .optional()
+        .isEmpty()) throw new ResponseStatusException(NOT_FOUND);
+  }
 
   private TripSummary find(UUID tenant, UUID site, UUID id) {
     return db.sql(HISTORY + " and t.id=?")
@@ -125,10 +144,10 @@ class Trips {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @RequestParam UUID siteId,
       @RequestParam(defaultValue = "0") int page) {
-    access.require(jwt, tenant, siteId, false);
+    var actor = access.require(jwt, tenant, siteId, false);
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
-    return db.sql(HISTORY + " order by t.created_at desc,t.id limit 50 offset ?")
-        .params(tenant, siteId, page * 50)
+    return db.sql(HISTORY + GRANTS + " order by t.created_at desc,t.id limit 50 offset ?")
+        .params(tenant, siteId, actor, page * 50)
         .query(TripSummary.class)
         .list();
   }
@@ -144,6 +163,7 @@ class Trips {
       @RequestParam UUID siteId,
       @PathVariable UUID id) {
     var actor = access.require(jwt, tenant, siteId, false);
+    requireTrip(tenant, siteId, actor, id);
     var summary = find(tenant, siteId, id);
     var stops =
         db.sql(
@@ -306,10 +326,14 @@ class Trips {
                           && pair.driverCode.equals(t.driverId()))
               .findFirst()
               .orElseThrow(Trips::conflict);
-      recheckSites(tenant, r, route, trip);
-      var manifest =
-          db.sql(
-                  """
+      List<UUID> visits = List.of();
+      if (route.run().appointmentId() != null) {
+        visits = gates.verify(tenant, r, route, trip, pair.vehicleId);
+      } else {
+        recheckSites(tenant, r, route, trip);
+        var manifest =
+            db.sql(
+                    """
  select v.id visit_id,c.destination,c.gross_g,c.volume_mm3
  from dock_visit v join dock_candidate c on c.tenant_id=v.tenant_id and c.order_id=v.order_id
  join route_visit rv on rv.tenant_id=v.tenant_id and rv.visit_id=v.id and rv.visit_version=v.version
@@ -318,17 +342,18 @@ class Trips {
  and exists(select from transport_load_unit u where u.tenant_id=v.tenant_id and u.visit_id=v.id and u.load_id=? and not u.released)
  order by v.id for share of s
  """)
-              .params(tenant, r.siteId, r.runId, r.loadId)
-              .query(TripBinding.Manifest.class)
-              .list();
-      int count =
-          db.sql(
-                  "select count(distinct visit_id) from transport_load_unit where tenant_id=? and load_id=?")
-              .params(tenant, r.loadId)
-              .query(Integer.class)
-              .single();
-      if (count != manifest.size()) throw conflict();
-      TripBinding.verify(trip, manifest, packing.destinations());
+                .params(tenant, r.siteId, r.runId, r.loadId)
+                .query(TripBinding.Manifest.class)
+                .list();
+        int count =
+            db.sql(
+                    "select count(distinct visit_id) from transport_load_unit where tenant_id=? and load_id=?")
+                .params(tenant, r.loadId)
+                .query(Integer.class)
+                .single();
+        if (count != manifest.size()) throw conflict();
+        TripBinding.verify(trip, manifest, packing.destinations());
+      }
       var origin = route.run().origin();
       var last =
           trip.visits().stream()
@@ -339,7 +364,7 @@ class Trips {
       if (!dispatchWindow(
               tenant, r.loadId, origin.plusSeconds(trip.departureS()), origin.plusSeconds(last))
           .feasible()) throw conflict();
-      return new Checked(pair, origin, trip);
+      return new Checked(pair, origin, trip, visits);
     } catch (JsonProcessingException | IllegalArgumentException ex) {
       throw conflict();
     }
@@ -385,6 +410,16 @@ class Trips {
       @RequestHeader("Idempotency-Key") UUID key,
       @Valid @RequestBody PlanTrip r) {
     var actor = access.require(jwt, tenant, r.siteId, true);
+    if (!db.sql(
+            """
+ select exists(select from route_run r left join export_appointment e on e.tenant_id=r.tenant_id and e.id=r.appointment_id
+ where r.tenant_id=? and r.id=?
+ """
+                + GRANTS
+                + ")")
+        .params(tenant, r.runId, actor)
+        .query(Boolean.class)
+        .single()) throw new ResponseStatusException(NOT_FOUND);
     return journal.run(
         tenant,
         actor,
@@ -417,23 +452,29 @@ class Trips {
                   .single();
           int seq = 0;
           for (var stop : trip.visits()) {
-            db.sql(
-                    """
+            // One service interval for the sealed box, linked to every dock visit.
+            for (var visit :
+                check.gateVisits.isEmpty()
+                    ? List.of(UUID.fromString(stop.shipmentId()))
+                    : check.gateVisits) {
+              db.sql(
+                      """
  insert into trip_stop(tenant_id,trip_id,run_id,seq,visit_id,kind,site_code,arrival_at,service_at,ends_at)
  values(?,?,?,?,?,?,?,?,?,?)
  """)
-                .params(
-                    tenant,
-                    id,
-                    r.runId,
-                    ++seq,
-                    UUID.fromString(stop.shipmentId()),
-                    stop.kind(),
-                    stop.site(),
-                    Timestamp.from(check.origin.plusSeconds(stop.arrivalS())),
-                    Timestamp.from(check.origin.plusSeconds(stop.startS())),
-                    Timestamp.from(check.origin.plusSeconds(stop.endS())))
-                .update();
+                  .params(
+                      tenant,
+                      id,
+                      r.runId,
+                      ++seq,
+                      visit,
+                      stop.kind(),
+                      stop.site(),
+                      Timestamp.from(check.origin.plusSeconds(stop.arrivalS())),
+                      Timestamp.from(check.origin.plusSeconds(stop.startS())),
+                      Timestamp.from(check.origin.plusSeconds(stop.endS())))
+                  .update();
+            }
           }
           return publish(tenant, key, r.siteId, id, "TripPlanned", null);
         });
@@ -448,6 +489,7 @@ class Trips {
       @PathVariable UUID id,
       @Valid @RequestBody TripDecision r) {
     var actor = access.require(jwt, tenant, r.siteId, true);
+    requireTrip(tenant, r.siteId, actor, id);
     return journal.run(
         tenant,
         actor,
@@ -502,6 +544,7 @@ class Trips {
   private Journal.Receipt decide(
       Jwt jwt, UUID tenant, UUID key, UUID id, TripDecision r, boolean approve) {
     var actor = access.require(jwt, tenant, r.siteId, true);
+    requireTrip(tenant, r.siteId, actor, id);
     String action = approve ? "TripApproved" : "TripCancelled";
     return journal.run(
         tenant,
