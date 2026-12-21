@@ -3150,6 +3150,7 @@ export interface components {
         };
         DriverTrip: {
             base?: string;
+            container?: string;
             /** Format: date-time */
             dispatchedAt?: string;
             driver?: string;
@@ -3452,6 +3453,7 @@ export interface components {
             grossG?: number;
             /** Format: uuid */
             id?: string;
+            position?: string;
             /** Format: date-time */
             startsAt?: string;
             /** @enum {string} */
