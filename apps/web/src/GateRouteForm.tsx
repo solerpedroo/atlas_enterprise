@@ -7,6 +7,12 @@ import type { components } from "./schema";
 type M = components["schemas"];
 type Resource = Required<M["FleetResource"]>;
 type Shift = Required<M["CalendarEntry"]>;
+const stamp = (iso: string) =>
+  new Date(iso).toLocaleString("pt-BR", {
+    timeZone: "UTC",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 const root = "transport/routes";
 const fleet = "transport/fleet";
 
@@ -87,8 +93,19 @@ export default function GateRouteForm({
   const error = drivers.error ?? shifts.error ?? plan.error ?? result.error;
   const state = result.data?.run.state;
   return (
-    <section aria-label="Rota até o terminal">
-      <h3>Rota até {visit.terminal}</h3>
+    <section className="gate-route" aria-label="Rota até o terminal">
+      <header>
+        <div>
+          <p className="eyebrow">Transporte terrestre · {visit.container}</p>
+          <h3>Rota até {visit.terminal}</h3>
+        </div>
+        <div>
+          <small>Janela do portão · UTC</small>
+          <p>
+            {stamp(visit.startsAt)} – {stamp(visit.endsAt)}
+          </p>
+        </div>
+      </header>
       <p>
         O cálculo usa a massa bruta do contêiner e a janela de entrada. O
         motorista ainda não fica reservado.
@@ -101,7 +118,7 @@ export default function GateRouteForm({
       >
         <fieldset
           disabled={plan.isPending || state === "QUEUED"}
-          className="fleet-form"
+          className="gate-fields"
         >
           <label>
             Condutor para o porto
@@ -118,7 +135,7 @@ export default function GateRouteForm({
               ))}
             </select>
           </label>
-          <label>
+          <label className="gate-shift">
             Turno para o porto (UTC)
             <select
               key={id}
@@ -137,7 +154,7 @@ export default function GateRouteForm({
                 )
                 .map((w) => (
                   <option key={w.id} value={w.id}>
-                    {w.startsAt} – {w.endsAt}
+                    {stamp(w.startsAt)} – {stamp(w.endsAt)}
                   </option>
                 ))}
             </select>
@@ -164,11 +181,11 @@ export default function GateRouteForm({
               defaultValue={300}
             />
           </label>
-          <label>
+          <label className="gate-return">
             <input type="checkbox" name="back" defaultChecked />
             Retorno do caminhão à base
           </label>
-          <label>
+          <label className="gate-reason">
             Motivo da rota ao porto
             <input name="reason" required maxLength={200} />
           </label>
