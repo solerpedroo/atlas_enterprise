@@ -30,13 +30,16 @@ class RouteRuns {
   private final Journal journal;
   private final TransportAccess access;
   private final RoadGraph micro, campus;
+  private final GateRouting gates;
 
-  RouteRuns(JdbcClient db, ObjectMapper json, Journal journal, TransportAccess access)
+  RouteRuns(
+      JdbcClient db, ObjectMapper json, Journal journal, TransportAccess access, GateRouting gates)
       throws IOException {
     this.db = db;
     this.json = json;
     this.journal = journal;
     this.access = access;
+    this.gates = gates;
     try (var file = new ClassPathResource("road-graph/micro.json").getInputStream()) {
       micro = json.readValue(file, RoadGraph.class);
     }
@@ -86,7 +89,8 @@ class RouteRuns {
       Instant createdAt,
       Instant finishedAt,
       String state,
-      String inputHash) {}
+      String inputHash,
+      UUID appointmentId) {}
 
   record RouteDetail(RouteRun run, RouteInput input, RouteOutput result) {}
 
@@ -132,9 +136,12 @@ class RouteRuns {
 
   private static final String HISTORY =
       """
-  select r.id,d.site_id,r.origin,r.created_at,r.finished_at,r.state,r.input_hash
+  select r.id,d.site_id,r.origin,r.created_at,r.finished_at,r.state,r.input_hash,r.appointment_id
   from route_depot d join route_run r on d.tenant_id=r.tenant_id and d.run_id=r.id
-  where d.tenant_id=? and d.site_id=? and not exists (
+  left join export_appointment e on e.tenant_id=r.tenant_id and e.id=r.appointment_id
+  where d.tenant_id=? and d.site_id=? and (r.appointment_id is null or
+    2=(select count(*) from site_grant g where g.tenant_id=r.tenant_id and g.site_id in (e.terminal_id,e.destination) and g.subject=?))
+  and not exists (
     select from route_depot other where other.tenant_id=r.tenant_id and other.run_id=r.id
     and not exists (select from site_grant g where g.tenant_id=other.tenant_id
       and g.site_id=other.site_id and g.subject=?))
@@ -149,7 +156,7 @@ class RouteRuns {
     var actor = access.require(jwt, tenant, siteId, false);
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
     return db.sql(HISTORY + " order by r.created_at desc,r.id limit 50 offset ?")
-        .params(tenant, siteId, actor, page * 50)
+        .params(tenant, siteId, actor, actor, page * 50)
         .query(RouteRun.class)
         .list();
   }
@@ -165,7 +172,7 @@ class RouteRuns {
     var actor = access.require(jwt, tenant, siteId, false);
     var run =
         db.sql(HISTORY + " and r.id=?")
-            .params(tenant, siteId, actor, id)
+            .params(tenant, siteId, actor, actor, id)
             .query(RouteRun.class)
             .optional()
             .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
@@ -210,7 +217,32 @@ class RouteRuns {
         "RouteRequested",
         r.reason,
         r,
-        () -> request(tenant, actor, key, r, depots));
+        () -> request(tenant, actor, key, r, depots, null, null));
+  }
+
+  @PostMapping("/gate")
+  @Transactional(timeout = 15)
+  Journal.Receipt planGateRoute(
+      @AuthenticationPrincipal Jwt jwt,
+      @RequestHeader("X-Tenant-ID") UUID tenant,
+      @RequestHeader("Idempotency-Key") UUID key,
+      @Valid @RequestBody GateRouting.GateRouteCommand r) {
+    var actor = access.require(jwt, tenant, r.siteId(), true);
+    var ends = gates.terminals(tenant, r);
+    access.require(jwt, tenant, ends.terminalId(), true);
+    access.require(jwt, tenant, ends.destination(), true);
+    return journal.run(
+        tenant,
+        actor,
+        key,
+        "RouteRequested",
+        r.reason(),
+        r,
+        () -> {
+          var plan = gates.load(tenant, r);
+          return request(
+              tenant, actor, key, plan.command(), Set.of(r.siteId()), r.appointmentId(), plan);
+        });
   }
 
   private static UUID origin(RouteCommand r, UUID depot) {
@@ -240,7 +272,7 @@ class RouteRuns {
   }
 
   private Fleet equipment(
-      UUID tenant, UUID site, String depot, RoutePair p, RouteCalendar calendar) {
+      UUID tenant, UUID site, String depot, RoutePair p, RouteCalendar calendar, UUID appointment) {
     var e =
         db.sql(
                 """
@@ -268,10 +300,13 @@ class RouteRuns {
       select tenant_id,resource_id,starts_at,ends_at from fleet_calendar
       where kind in ('MAINTENANCE','ABSENCE') and not cancelled
       union all select tenant_id,resource_id,starts_at,ends_at from fleet_assignment
+      where (?::uuid is null or appointment_id is distinct from ?::uuid)
     ) busy where tenant_id=? and resource_id in (?,?) and starts_at<? and ends_at>?
     order by starts_at limit 129
     """)
                 .params(
+                    appointment,
+                    appointment,
                     tenant,
                     p.vehicleId,
                     p.driverId,
@@ -408,7 +443,7 @@ class RouteRuns {
             .map(
                 p -> {
                   var site = origin(r, p.depotId);
-                  return equipment(tenant, site, codes.get(site), p, calendar);
+                  return equipment(tenant, site, codes.get(site), p, calendar, null);
                 })
             .toList();
     Set<String> modes = new HashSet<>();
@@ -445,7 +480,13 @@ class RouteRuns {
   }
 
   private Journal.Change request(
-      UUID tenant, UUID actor, UUID key, RouteCommand r, Set<UUID> depots) {
+      UUID tenant,
+      UUID actor,
+      UUID key,
+      RouteCommand r,
+      Set<UUID> depots,
+      UUID appointment,
+      GateRouting.Plan gate) {
     db.sql("select pg_advisory_xact_lock(hashtextextended(?,0))")
         .param("routes:" + tenant)
         .query((rs, i) -> true)
@@ -459,7 +500,21 @@ class RouteRuns {
         RouteCalendar.at(db.sql("select clock_timestamp()").query(Instant.class).single());
     RouteInput input;
     try {
-      input = snapshot(tenant, r, calendar, depots);
+      if (gate == null) {
+        input = snapshot(tenant, r, calendar, depots);
+      } else {
+        var b = gate.booking();
+        locate(micro, b.terminal(), b.lon(), b.lat());
+        var base = depotCode(tenant, r.siteId, micro);
+        var vehicle =
+            equipment(tenant, r.siteId, base, r.pairs.getFirst(), calendar, appointment).vehicle();
+        var shipment = GateRouting.shipment(appointment, gate, base, vehicle, calendar);
+        input =
+            new RouteInput(
+                micro,
+                List.of(),
+                new RoutingProblem(List.of(vehicle), List.of(shipment), r.timeLimitMs, 42));
+      }
     } catch (IllegalArgumentException | DateTimeException ex) {
       throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
     }
@@ -478,7 +533,7 @@ class RouteRuns {
               .query(Event.class)
               .single();
       db.sql(
-              "insert into route_run(tenant_id,id,site_id,actor,origin,request_event,input_hash) values(?,?,?,?,?,?,?)")
+              "insert into route_run(tenant_id,id,site_id,actor,origin,request_event,input_hash,appointment_id) values(?,?,?,?,?,?,?,?)")
           .params(
               tenant,
               id,
@@ -486,7 +541,8 @@ class RouteRuns {
               actor,
               java.sql.Timestamp.from(calendar.origin()),
               event.eventId,
-              event.digest)
+              event.digest,
+              appointment)
           .update();
       for (var site : depots)
         db.sql("insert into route_depot(tenant_id,run_id,site_id) values(?,?,?)")
@@ -527,7 +583,7 @@ class RouteRuns {
               "pairs",
               r.pairs.size(),
               "shipments",
-              r.deliveries.size()));
+              input.problem().shipments().size()));
     } catch (JsonProcessingException ex) {
       throw new IllegalStateException(ex);
     }
