@@ -674,15 +674,24 @@ function Proposal({ scene, ...props }: Props & { scene: RouteScene }) {
               vincular a carga deste trajeto.
             </p>
           )}
-          {props.write && trip.segments[0]?.source === baseCode && (
-            <LinkCargo
-              key={choice + trip.vehicleId}
-              {...props}
-              vehicleCode={trip.vehicleId}
-              alternative={choice}
-              runId={scene.run.id}
-            />
+          {scene.run.appointmentId && (
+            <p>
+              Trajeto ao terminal da reserva{" "}
+              {scene.run.appointmentId.slice(0, 8)} · sem autorização de
+              despacho.
+            </p>
           )}
+          {props.write &&
+            !scene.run.appointmentId &&
+            trip.segments[0]?.source === baseCode && (
+              <LinkCargo
+                key={choice + trip.vehicleId}
+                {...props}
+                vehicleCode={trip.vehicleId}
+                alternative={choice}
+                runId={scene.run.id}
+              />
+            )}
         </>
       )}
       <footer>
@@ -724,6 +733,7 @@ export function RoutePlanner(props: Props) {
               <select value={active.id} onChange={(e) => show(e.target.value)}>
                 {history.data?.map((r) => (
                   <option key={r.id} value={r.id}>
+                    {r.appointmentId ? "Porto · " : ""}
                     {local(r.createdAt, zone)} · {r.id.slice(0, 8)}
                   </option>
                 ))}
