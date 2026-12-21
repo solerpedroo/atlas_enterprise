@@ -32,6 +32,47 @@ async function verify(api: Api, { siteId, released, current }: RecordIds) {
     { state: "RELEASED", current: false, containerId: current.containerId },
   ]);
   expect(await history(api, siteId, current.loadId)).toEqual([current]);
+  const bookings = await read<Row<"Entry">[]>(
+    api,
+    "audit?action=ExportAppointmentBooked",
+  );
+  expect(bookings).toHaveLength(2);
+  const {
+    result: { approach },
+  } = JSON.parse(
+    bookings.find((b) => b.resource === current.id)!.afterData,
+  ) as {
+    result: {
+      approach: {
+        earliestDeparture: string;
+        earliestArrival: string;
+        legs: {
+          source: string;
+          destination: string;
+          seconds: number;
+          capacityKg: number;
+        }[];
+      };
+    };
+  };
+  const sites = await api.sites();
+  const hub = sites.find((s) => s.code === "CD-01")!.id;
+  expect(approach.legs).toMatchObject([
+    { source: siteId, destination: hub, seconds: 2400 },
+    {
+      source: hub,
+      destination: sites.find((s) => s.code === "PORT-01")!.id,
+      seconds: 12600,
+    },
+  ]);
+  expect(approach.legs.every((leg) => leg.capacityKg >= 2209)).toBe(true);
+  expect(
+    Date.parse(approach.earliestArrival) -
+      Date.parse(approach.earliestDeparture),
+  ).toBe(15000000);
+  expect(Date.parse(approach.earliestArrival)).toBeLessThan(
+    Date.parse(current.endsAt),
+  );
   const balances = await read<Row<"Balance">[]>(
     api,
     "inventory/balances?siteId=" + siteId + "&lot=KIT-FINAL",
@@ -102,7 +143,9 @@ if (
       reason,
     };
     const mixed = { ...draft, visitIds: candidates.map((c) => c.visitId) };
-    expect((await readCheck()).issues).toContain("SERVICE");
+    expect((await readCheck()).issues).toEqual([
+      { code: "SERVICE", unitId: null },
+    ]);
     async function readCheck(): Promise<M["LoadCheck"]> {
       const check = await api.post(loads + "/check", mixed);
       expect(check.status(), await check.text()).toBe(200);
@@ -164,8 +207,8 @@ if (
         gateId: gate.gateId,
         channel: 1,
         containerId,
-        startsAt: when(1),
-        endsAt: when(2),
+        startsAt: when(4),
+        endsAt: when(5),
         reason,
       };
     };
@@ -176,6 +219,7 @@ if (
     };
     await reject({ laneVersion: first.laneVersion + 1 }, 409);
     await reject({ endsAt: first.startsAt }, 422);
+    await reject({ startsAt: when(1), endsAt: when(2) }, 422);
     await reject({ containerId: await box("CX-KIT-MASS", 20, 2209001) }, 422);
     await reject({ containerId: await box("CX-KIT-LONG", 40) }, 422);
     await reject({ channel: 64 }, 409);
@@ -243,7 +287,7 @@ if (
     await verify(api, state);
     writeFileSync(saved, JSON.stringify(state));
     console.log(
-      "PRT-02 KIT-A 9 kg em dois volumes, contêiner 2209 kg. Massa +1 g e 40 pés recusados. Mesma carga 200/409, cancelamento, nova reserva pela tela, repetição 200 e conflito 409.",
+      "PRT-02 Acesso via CD-01 em 15000 s. Janela curta recusada. KIT-A 9 kg em dois volumes, contêiner 2209 kg. Massa +1 g e 40 pés recusados. Mesma carga 200/409, cancelamento, nova reserva pela tela, repetição 200 e conflito 409.",
     );
   });
   test("Exportação KIT persistida | janela e saldos após reinício", async ({
