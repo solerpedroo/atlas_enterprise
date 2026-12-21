@@ -1092,6 +1092,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/gates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gateReservations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/port/quay": {
         parameters: {
             query?: never;
@@ -3392,6 +3408,23 @@ export interface components {
             /** Format: uuid */
             offerId: string;
             reason: string;
+        };
+        GateReservation: {
+            /** Format: int32 */
+            channel?: number;
+            container?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            gate?: string;
+            /** Format: int32 */
+            grossG?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** @enum {string} */
+            status?: "PLANNED" | "OPEN" | "EXPIRED" | "REVIEW" | "RELEASED";
+            vehicle?: string;
         };
         Graph: {
             aisles?: components["schemas"]["Aisle"][];
@@ -8427,6 +8460,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    gateReservations: {
+        parameters: {
+            query: {
+                siteId: string;
+                gateId?: string;
+                history?: boolean;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GateReservation"][];
                 };
             };
         };
