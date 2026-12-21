@@ -1,0 +1,218 @@
+setup-035ea8a · extratos sanitizados
+
+V55 · pg_dump -Fc, sha256sum, pg_restore --list e scripts/check-migration-dump
+70e070975529c91b531039e7f5eeb345ed94bf38c7cdf6661e0d59619e7a7557  backup privado
+flyway|55
+positions|1600
+movements|4382|6fd51d36804f9b38394f898d40a653bec11aab5db2935efdaf426e72126f56e0
+orders|233|f6769f1a180c737e0309d8975ae3d6dcc464530826a5bd9cfecbef03f57794da
+jobs|149|651038d22cb413eebe7c381c29a0cb447064b7a683ed37bc75dd18506016141b
+Conferência do banco operacional em 6 s
+exit 0
+
+V56 · scripts/maven spotless:apply package e scripts/test-ledger
+[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+V56 · build do Core, scripts/stop-stack, make up contracts test-contract e scripts/integration
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+../../.local/core.json: OK
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ 56      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      4 |         4 |        4
+ QuayRequested            |     13 |        13 |       13
+ assets | slots | containers | calls
+     17 |   168 |         17 |    13
+ quay_runs | feasible | bookings | lifts
+        13 |       10 |        5 |     5
+exit 0
+
+V56 · lint, testes, build web, recriação e make doctor smoke test-contract test-traceability
+All matched files use Prettier code style!
+      Tests  34 passed (34)
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.1s)
+  1 passed (3.7s)
+../../.local/core.json: OK
+exit 0
+
+Agenda · scripts/maven spotless:apply package, imagem, recriação e make contracts test-contract
+[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+../../.local/core.json: OK
+../../.local/core.json: OK
+exit 0
+
+Agenda · make up, scripts/browser gate-schedule.spec.ts e scripts/integration
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/gate-schedule.spec.ts:11:1 › PRT-02 | agenda de portões por terminal e isolamento do operador (4.6s)
+  1 passed (5.5s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ 56      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      4 |         4 |        4
+ QuayRequested            |     13 |        13 |       13
+ assets | slots | containers | calls
+     17 |   168 |         17 |    13
+ quay_runs | feasible | bookings | lifts
+        13 |       10 |        5 |     5
+export_appointments | scheduled | released
+                   0 |         0 |        0
+exit 0
+
+Acesso · scripts/maven spotless:apply package e npm --prefix apps/web run lint
+[INFO] Tests run: 58, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+All matched files use Prettier code style!
+exit 0
+
+Acesso · lint, build do Core, recriação, make doctor smoke test-contract
+All matched files use Prettier code style!
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.5s)
+  1 passed (4.2s)
+../../.local/core.json: OK
+exit 0
+
+Clone de 32ac3fc com os binários atualizados e sufixo B · scripts/browser export-gate.spec.ts -g preparada, gate-schedule.spec.ts e scripts/integration
+imagem web verificada por index.html e 2 arquivos de inicialização
+PRT-02 Acesso via CD-01 em 15000 s. Janela curta recusada. KIT-A 9 kg em dois volumes, contêiner 2209 kg. Massa +1 g e 40 pés recusados. Mesma carga 200/409, cancelamento, nova reserva pela tela, repetição 200 e conflito 409.
+  ✓  1 e2e/export-gate.spec.ts:102:3 › Exportação KIT preparada | agendamento, encaixe e concorrência (13.7s)
+  1 passed (14.4s)
+PRT-02 Agendada e liberada em PORT-01. PORT-02 sem reserva, acesso ao transporte 403.
+  ✓  1 e2e/gate-schedule.spec.ts:11:1 › PRT-02 | agenda de portões por terminal e isolamento do operador (2.6s)
+  1 passed (3.0s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ positions | physical | reserved | blocked
+         9 |        0 |        0 |       0
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ assets | slots | containers | calls
+      9 |   144 |          3 |     0
+ quay_runs | feasible | bookings | lifts
+         0 |        0 |        0 |     0
+export_appointments | scheduled | released
+                   2 |         1 |        1
+exit 0
+
+V56 · pg_dump -Fc, sha256sum, pg_restore --list e scripts/check-migration-dump
+3bc743ccf7d99c3be8d466a140b90a231fdacac1bb862700d187ccadfa167a99  backup privado
+flyway|56
+positions|1600
+movements|4382|6fd51d36804f9b38394f898d40a653bec11aab5db2935efdaf426e72126f56e0
+orders|233|f6769f1a180c737e0309d8975ae3d6dcc464530826a5bd9cfecbef03f57794da
+jobs|153|3ed88dc158193838f50e2de981d34cacd8407a2da3b7fae57453c856867e56bd
+Conferência do banco operacional em 7 s
+exit 0
+
+V57 · timeout 145 npm --prefix apps/web run lint
+All matched files use Prettier code style!
+exit 0
+
+V57 · timeout 180 scripts/maven package e timeout 330 scripts/test-ledger
+[INFO] Tests run: 58, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 58, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+exit 0
+
+V57 · build do Core, scripts/stop-stack, make up doctor smoke test-contract, scripts/integration e scripts/browser gate-schedule.spec.ts
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.4s)
+  1 passed (4.2s)
+../../.local/core.json: OK
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_lite_db_1 healthy
+atlas_lite_broker_1 healthy
+atlas_lite_core_1 healthy
+atlas_lite_auth_1 healthy
+atlas_lite_engine_1 healthy
+atlas_lite_web_1 healthy
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+      1600 |        0 |        0 |       0
+ QuayApproved             |      4 |         4 |        4
+ QuayRequested            |     13 |        13 |       13
+ assets | slots | containers | calls
+     17 |   168 |         17 |    13
+ quay_runs | feasible | bookings | lifts
+        13 |       10 |        5 |     5
+export_appointments | scheduled | released
+                   0 |         0 |        0
+NOTICE:  Export road approaches verified 0
+  ✓  1 e2e/gate-schedule.spec.ts:11:1 › PRT-02 | agenda de portões por terminal e isolamento do operador (1.6s)
+  1 passed (2.0s)
+exit 0
