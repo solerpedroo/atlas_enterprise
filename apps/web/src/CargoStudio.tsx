@@ -1,3 +1,4 @@
+import ExportWindow from "./ExportWindow";
 import { lazy, Suspense, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, Box, ChevronLeft, ChevronRight } from "lucide-react";
@@ -268,6 +269,19 @@ export function CargoStudio({
               </label>
             )}
           </div>
+          {chosen.current &&
+            chosen.state === "SUCCEEDED" &&
+            !reference &&
+            load.state === "DRAFT" && (
+              <ExportWindow
+                key={chosen.id}
+                tenant={tenant}
+                siteId={siteId}
+                load={load}
+                cargoId={chosen.id}
+                write={write}
+              />
+            )}
           {result.isFetching && !result.data && <p>Conferindo geometria…</p>}
           {result.data && (
             <Inspection key={id + String(reference)} scene={result.data} />
