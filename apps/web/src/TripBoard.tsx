@@ -64,6 +64,55 @@ function useCommand(tenant: string) {
   });
 }
 
+export function LinkGate({
+  tenant,
+  ...trip
+}: {
+  tenant: string;
+  siteId: string;
+  loadId: string;
+  cargoId: string;
+  runId: string;
+  alternative: Alternative;
+}) {
+  const plan = useCommand(tenant);
+  return (
+    <div className="trip-link">
+      <h3>Viagem ao portão · {alternativeName(trip.alternative)}</h3>
+      <p>
+        Carga {trip.loadId.slice(0, 8)} · Arranjo {trip.cargoId.slice(0, 8)}. A
+        aprovação reserva o motorista e estende a ocupação do caminhão para
+        cobrir todo o trajeto.
+      </p>
+      <form
+        className="fleet-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const reason = String(
+            new FormData(event.currentTarget).get("reason"),
+          ).trim();
+          if (reason) plan.mutate({ path: root, body: { ...trip, reason } });
+        }}
+      >
+        <label>
+          Motivo da viagem ao portão
+          <input name="reason" required maxLength={200} pattern=".*\S.*" />
+        </label>
+        <button disabled={plan.isPending || plan.isSuccess}>
+          Planejar viagem ao portão
+        </button>
+      </form>
+      {plan.data && (
+        <p role="status">
+          Viagem {plan.data.id.slice(0, 8)} planejada. Confira as paradas em
+          Viagens da base.
+        </p>
+      )}
+      {plan.error && <p role="alert">{plan.error.message}</p>}
+    </div>
+  );
+}
+
 export function LinkCargo({
   siteId,
   tenant,
@@ -403,7 +452,14 @@ function Review({
               Aprovar viagem
             </button>
           )}
-          {trip.state === "APPROVED" && (
+          {trip.appointmentId && (
+            <p>
+              Reserva portuária {trip.appointmentId.slice(0, 8)}. Despacho de
+              exportação indisponível. Cancelar a viagem preserva a janela do
+              portão.
+            </p>
+          )}
+          {trip.state === "APPROVED" && !trip.appointmentId && (
             <>
               {window?.startsAt &&
                 window.endsAt &&
@@ -438,10 +494,12 @@ function Review({
           >
             Cancelar viagem
           </button>
-          <small>
-            Cancelar mantém os volumes na carga. O despacho exige a janela de
-            coleta vigente e impede o cancelamento.
-          </small>
+          {!trip.appointmentId && (
+            <small>
+              Cancelar mantém os volumes na carga. O despacho exige a janela de
+              coleta vigente e impede o cancelamento.
+            </small>
+          )}
         </div>
       )}
       {error && <p role="alert">{error.message}</p>}
