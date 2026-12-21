@@ -181,6 +181,36 @@ class ExportAppointments {
         () -> reserve(jwt, tenant, key, r));
   }
 
+  private GateApproach.Path approach(UUID tenant, ExportWindow r, int grossG) {
+    var roads =
+        db.sql(
+                """
+ select n.id,n.version,n.source,n.destination,n.duration_s seconds,
+ least(n.capacity_kg,a.capacity_kg,b.capacity_kg) capacity_kg
+ from lane n join site a on a.tenant_id=n.tenant_id and a.id=n.source and a.active
+ join site b on b.tenant_id=n.tenant_id and b.id=n.destination and b.active
+ where n.tenant_id=? and n.mode='ROAD' and n.active and (a.id=? or a.kind='DC') and (b.id=? or b.kind='DC')
+ order by n.id limit 4097 for share of n,a,b
+ """)
+            .params(tenant, r.siteId, r.terminalId)
+            .query(GateApproach.Leg.class)
+            .list();
+    if (roads.size() > 4096) throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
+    var departure =
+        db.sql(
+                """
+ select greatest(clock_timestamp(),max(w.starts_at))
+ from transport_load_unit u join dock_visit v on v.tenant_id=u.tenant_id and v.id=u.visit_id
+ join dock_slot w on w.tenant_id=v.tenant_id and w.id=v.slot_id
+ where u.tenant_id=? and u.load_id=?
+ """)
+            .params(tenant, r.loadId)
+            .query((row, index) -> row.getTimestamp(1).toInstant())
+            .single();
+    return GateApproach.earliest(roads, r.siteId, r.terminalId, grossG, departure, r.endsAt)
+        .orElseThrow(() -> new ResponseStatusException(UNPROCESSABLE_ENTITY));
+  }
+
   private Journal.Change reserve(Jwt jwt, UUID tenant, UUID key, ExportWindow r) {
     if (!db.sql(
             """
@@ -236,6 +266,7 @@ class ExportAppointments {
     var shift =
         ContainerFit.fit(truck, box, detail.result().proposal())
             .orElseThrow(() -> new ResponseStatusException(UNPROCESSABLE_ENTITY));
+    var route = approach(tenant, r, box.grossG());
     var id =
         db.sql(
                 """
@@ -271,6 +302,16 @@ class ExportAppointments {
         .params(tenant, id, key, r.siteId, r.terminalId, r.loadId)
         .update();
     return new Journal.Change(
-        id, null, Map.of("id", id, "translation", shift, "inputHash", detail.run().inputHash()));
+        id,
+        null,
+        Map.of(
+            "id",
+            id,
+            "translation",
+            shift,
+            "approach",
+            route,
+            "inputHash",
+            detail.run().inputHash()));
   }
 }
