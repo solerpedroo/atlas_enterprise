@@ -123,7 +123,7 @@ if (
     await expect(board).toContainText("Aprovada · v2");
     await expect(
       board.getByRole("button", { name: "Confirmar despacho" }),
-    ).toHaveCount(0);
+    ).toBeDisabled();
     await check(true);
     const decision = { siteId, version: 2, reason };
     expect((await api.post(path + "/dispatch", decision)).status()).toBe(409);
