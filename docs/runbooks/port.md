@@ -35,3 +35,11 @@ No ambiente demo, use uma conta com acesso de escrita à base e aos dois termina
 Abra uma proposta aprovada em **Porto**. Em **Simular atraso de berço**, escolha a escala e informe o atraso em segundos. Zero reproduz a agenda. O painel compara o fim aprovado com o projetado e lista as outras escalas afetadas por recursos comuns. Uma chegada vazia indica que faltam condições para calculá-la. Confira a situação, o vínculo dos contêineres ao trecho marítimo, a capacidade e o fim das janelas de entrada.
 
 Uma escala perdida exige replanejamento. As projeções seguintes mantêm a ordem original para mostrar o impacto caso o serviço continue. Essa consulta não altera a agenda nem executa o embarque. O laboratório de exportação também exercita o cálculo da previsão e a recuperação da mesma simulação após reinício.
+
+## Planejar o transporte até o terminal
+
+Em **Transporte → Cargas**, abra a carga com a proposta de arranjo usada para reservar o portão. Na seção **Rota até o terminal**, selecione o condutor e o turno em UTC. O motorista precisa ter a classe do caminhão. Informe o tempo de coleta do contêiner e o de serviço no portão em segundos. Inclua retorno à base se o veículo realmente tiver de voltar no turno. Registre o motivo e calcule.
+
+Em **Rotas**, abra a execução identificada por **Porto**. Compare referência e OR-Tools. Uma proposta parcial lista a remessa omitida. Verifique as janelas da doca e do portão, o regime de retorno, as pausas e as manutenções. Uma nova tentativa exige recalcular depois de ajustar os recursos ou a reserva. A viagem de ida de FAB-01 via CD-01 até PORT-01 no grafo micro-1 exige 15.000 segundos de condução, além de serviço e espera.
+
+Na alternativa viável, confira carga, arranjo, quilômetros e custos. Informe o motivo da viagem e use **Planejar viagem ao portão**. Confira as paradas em **Viagens da base**. A aprovação precisa ocorrer antes do início previsto. A viagem aprovada ocupa a dupla. O caminhão permanece ocupado até o fim da janela se o atendimento acabar antes. Cancelar a viagem antes do despacho mantém a reserva do portão. Se a reserva perdeu validade, revise a carga antes de tentar novamente. A agenda portuária usa o fuso do terminal.
