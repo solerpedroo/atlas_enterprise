@@ -1,0 +1,55 @@
+eta-26ab564 · extratos sanitizados
+
+Clone 035ea8a após aceite · binários de 26ab564, scripts/browser port-eta.spec.ts antes e após scripts/stop-stack e make up, export-gate.spec.ts -g persistida, gate-schedule.spec.ts, scripts/integration em dois ciclos
+imagem web verificada por index.html e 2 arquivos de inicialização
+PRT-06 KIT-A PORT-01 → PORT-02 em 172800 s. ETA +300 s, limite +540 s aceito, +541 s perdeu a escala sem reescrever a aprovação.
+  ✓  1 e2e/port-eta.spec.ts:32:3 › ETA KIT calculada | reserva, cais e atraso sem alterar a agenda (3.8s)
+  1 passed (4.2s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+        46 |        0 |        0 |       0
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+ assets | slots | containers | calls
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts
+         1 |        1 |        1 |     1
+export_appointments | scheduled | released
+                   2 |         1 |        1
+NOTICE:  Export road approaches verified 2
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/port-eta.spec.ts:104:3 › ETA KIT persistida | simulação reproduzível após reinício (2.3s)
+  1 passed (2.7s)
+PRT-02 Reinício preservou a reserva, liberação anterior e vinte kits em staging.
+  ✓  1 e2e/export-gate.spec.ts:311:3 › Exportação KIT persistida | janela e saldos após reinício (769ms)
+  1 passed (1.1s)
+PRT-02 Agendada e liberada em PORT-01. PORT-02 sem reserva, acesso ao transporte 403.
+  ✓  1 e2e/gate-schedule.spec.ts:11:1 › PRT-02 | agenda de portões por terminal e isolamento do operador (2.5s)
+  1 passed (2.9s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ positions | physical | reserved | blocked
+        46 |        0 |        0 |       0
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+ assets | slots | containers | calls
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts
+         1 |        1 |        1 |     1
+export_appointments | scheduled | released
+                   2 |         1 |        1
+NOTICE:  Export road approaches verified 2
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
