@@ -1,0 +1,209 @@
+verify-3e4f6dd · extratos sanitizados
+
+timeout 3450 scripts/verify-isolated 3e4f6dd
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+INSERT 0 2
+INSERT 0 6
+INSERT 0 8
+INSERT 0 12
+INSERT 0 8
+INSERT 0 16
+INSERT 0 4
+INSERT 0 4
+INSERT 0 4
+INSERT 0 2
+INSERT 0 2
+INSERT 0 6
+INSERT 0 1
+INSERT 0 1
+INSERT 0 35
+INSERT 0 35
+INSERT 0 70
+INSERT 0 32
+INSERT 0 35
+INSERT 0 72
+INSERT 0 1
+INSERT 0 5
+INSERT 0 6
+INSERT 0 1
+INSERT 0 3
+INSERT 0 2
+INSERT 0 1
+INSERT 0 2
+INSERT 0 4
+INSERT 0 120
+INSERT 0 186
+INSERT 0 216
+INSERT 0 1
+INSERT 0 4
+INSERT 0 20
+INSERT 0 20
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 2
+INSERT 0 9
+INSERT 0 4
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.7s)
+  1 passed (3.9s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 34 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+106 passed, 2 warnings in 9.18s
+      Tests  34 passed (34)
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+         4 |        0 |        0 |       0
+ assets | slots | containers | calls
+      9 |   144 |          0 |     0
+ quay_runs | feasible | bookings | lifts
+         0 |        0 |        0 |     0
+../../.local/core.json: OK
+  ✓   1 e2e/audit.spec.ts:6:1 › IAM-04 | recusa sem corpo e cadeia de auditoria do job (3.1s)
+  ✓   2 e2e/catalog.spec.ts:4:1 › E2E-01 | site, produto, prévia e importação atômica de CSV (2.8s)
+  ✓   3 e2e/delays.spec.ts:6:1 › PUR-03 | prazo revisado afeta a promessa e preserva o preço e a data contratados (4.0s)
+  ✓   4 e2e/demand.spec.ts:6:1 › ORD-04 | revisão, previsão, consumo pelos pedidos e isolamento (4.0s)
+  ✓   5 e2e/driver-portal.spec.ts:10:1 › TMS-06 | motorista móvel, isolamento de perfis e de organizações (1.6s)
+  ✓   6 e2e/execution.spec.ts:7:1 › MFG-03 MFG-04 | apontamentos, baixa por lote, bloqueio e inspeção (25.6s)
+  ✓   7 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (2.1s)
+  ✓   8 e2e/fleet.spec.ts:9:1 › TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente (7.8s)
+  ✓   9 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (1.9s)
+  ✓  10 e2e/foundation.spec.ts:44:1 › G0 | separação de empresas e auditor sem mutação (540ms)
+  ✓  11 e2e/inventory.spec.ts:12:1 › G1 | 50 reservas, rollback, bloqueio, transferência parcial e isolamento (1.4s)
+  ✓  12 e2e/inventory.spec.ts:200:1 › G1 | estoque no navegador confere com saldo persistido e liberação (1.1s)
+  ✓  13 e2e/inventory.spec.ts:244:1 › INV-05 | contagem obsoleta não altera saldo, reconciliação exige outro papel (1.0s)
+  ✓  14 e2e/inventory.spec.ts:348:1 › IAM-02 | SSE autenticado atualiza outra sessão e retoma pelo cursor (2.4s)
+  ✓  15 e2e/inventory.spec.ts:447:1 › INV-04 | expiração no relógio operacional libera a reserva uma vez (1.2m)
+  ✓  16 e2e/inventory.spec.ts:510:1 › INV-03 | receber, inspecionar e transferir pelo navegador (1.4s)
+  ✓  17 e2e/issues.spec.ts:6:1 › INV-06 | consumo, devolução vinculada, filtros, cobertura e descarte (1.7s)
+  ✓  18 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (6.4s)
+  ✓  19 e2e/materials.spec.ts:31:1 › MFG-01 | vigência, ciclos futuros, conflitos e escopo da BOM (2.9s)
+  ✓  20 e2e/materials.spec.ts:127:1 › MFG-01 | compor, revisar e consultar a versão anterior na fábrica (3.3s)
+  ✓  21 e2e/mrp.spec.ts:8:1 › ALG-01 | dois pedidos, previsão, quarentena, material compartilhado e snapshot (4.3s)
+  ✓  22 e2e/network-center.spec.ts:8:1 › TWIN-01 | rede autorizada, terminais, legenda e perda de contexto (6.3s)
+  ✓  23 e2e/network-warehouse.spec.ts:6:1 › TWIN-01 | extrusão da planta cadastrada, revisão e seleção da unidade (4.4s)
+  ✓  24 e2e/network.spec.ts:6:1 › NET-01 e NET-02 | calendário, parceiros, versões e isolamento da rede (2.7s)
+  ✓  25 e2e/orders.spec.ts:4:1 › ORD-01 a ORD-03 | reserva parcial, cancelamento e portal do cliente (3.5s)
+  ✓  26 e2e/packing.spec.ts:9:1 › WMS-04 WMS-05 WMS-06 TMS-02 | coleta comercial, lacre, etiqueta, reabertura e invalidação (34.2s)
+  ✓  27 e2e/permissions.spec.ts:6:1 › IAM-03 | delegação limitada, revogação e troca de contexto (20.7s)
+  ✓  28 e2e/pick-execution.spec.ts:9:1 › WMS-03 WMS-06 | confirmação concorrente, falta, revisão e cancelamento (9.5s)
+  ✓  29 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (7.5s)
+PRT-01 LAB-6082F105 24 posições, 20 pés no limite, 40 pés, +1 g e altura rejeitados, disputa 200/409, papéis 403 e isolamento 404.
+  ✓  30 e2e/port.spec.ts:23:1 › PRT-01 | terminal, compatibilidade e isolamento do operador (4.4s)
+  ✓  31 e2e/purchases.spec.ts:13:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.4s)
+  ✓  32 e2e/purchases.spec.ts:209:1 › PUR-02 | duas sessões solicitam, aprovam, recebem e devolvem pela interface (3.2s)
+  ✓  33 e2e/putaway.spec.ts:9:1 › WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idempotente (2.5s)
+ALG-07 CAIS-7AE3D989 4c6e2b26963637dfff494b421d4ee90e192a38f462d75bd58c535e9c4878d150 aprovação 200/409, navio ocupado inviável, autoaprovação 403, CP-SAT 2 movimentos, espera 11 s, fim 71 s.
+  ✓  34 e2e/quay.spec.ts:12:1 › PRT-04 ALG-07 | agendamento real, concorrência e bloqueio de navio (6.6s)
+  ✓  35 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.7s)
+  ✓  36 e2e/release.spec.ts:9:1 › MFG-03 MFG-05 | duas alçadas, calendário obsoleto e reserva FEFO atômica (7.9s)
+  ✓  37 e2e/scene.spec.ts:6:1 › TWIN-02 | parada temporizada, revisão imutável e isolamento da cena (8.8s)
+  ✓  38 e2e/scene.spec.ts:84:1 › TWIN-02 | seleção no piso, falha por evento, histórico, recarga e perda do contexto (5.6s)
+  ✓  39 e2e/schedule.spec.ts:8:1 › MFG-02 | calendário, alternativas, conflito, versão e acesso por fábrica (6.6s)
+  ✓  40 e2e/session.spec.ts:3:1 › IAM-01 | renovação automática e rejeição da credencial expirada (6.0m)
+  ✓  41 e2e/warehouse-twin.spec.ts:6:1 › TWIN-03 | seleção espacial, evento de entrada, saldo, recarga e perda do WebGL (4.9s)
+  ✓  42 e2e/warehouse.spec.ts:7:1 › WMS-01 | geometria, concorrência entre lotes, capacidade e isolamento (3.0s)
+  ✓  43 e2e/warehouse-fallback.spec.ts:5:1 › TWIN-03 | WebGL desabilitado desde o início mantém a planta operável (1.7s)
+  43 passed (11.0m)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+        73 |        0 |        0 |       0
+ QuayApproved             |      2 |         2 |        2
+ QuayRequested            |      5 |         5 |        5
+ assets | slots | containers | calls
+     15 |   168 |          9 |     5
+ quay_runs | feasible | bookings | lifts
+         5 |        4 |        3 |     3
+  ✓  1 e2e/files.spec.ts:6:1 › E2E-02 | arquivo exportado verifica integridade, papel e organização (2.1s)
+  ✓  2 e2e/fleet.spec.ts:9:1 › TMS-01 | frota, turnos, ausência, pausa e manutenção concorrente (6.1s)
+  ✓  3 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (1.9s)
+  ✓  4 e2e/material-needs.spec.ts:9:1 › PUR-01 MRP | planejamento envia e comprador solicita sem duplicar a necessidade (5.3s)
+PRT-01 LAB-CED2B9A0 24 posições, 20 pés no limite, 40 pés, +1 g e altura rejeitados, disputa 200/409, papéis 403 e isolamento 404.
+  ✓  5 e2e/port.spec.ts:23:1 › PRT-01 | terminal, compatibilidade e isolamento do operador (4.5s)
+  ✓  6 e2e/purchases.spec.ts:13:1 › PUR-01 a PUR-03 | aprovação, recebimentos concorrentes, custo e devolução (1.3s)
+  ✓  7 e2e/putaway.spec.ts:9:1 › WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idempotente (2.4s)
+ALG-07 CAIS-E57212F6 1c033ac66c4fc07725be647120da825f0fa6d1a08caf5a960f0fc872b45ae3bc aprovação 200/409, navio ocupado inviável, autoaprovação 403, CP-SAT 2 movimentos, espera 11 s, fim 71 s.
+  ✓  8 e2e/quay.spec.ts:12:1 › PRT-04 ALG-07 | agendamento real, concorrência e bloqueio de navio (6.7s)
+  ✓  9 e2e/quotations.spec.ts:6:1 › PUR-01 | cotação versionada, alçada e capacidade concorrente (2.4s)
+  9 passed (33.4s)
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/files.spec.ts:73:1 › restart | arquivo preserva conteúdo e checksum (1.3s)
+  ✓  2 e2e/fleet.spec.ts:284:1 › restart | persistência de frota, turnos e manutenção (936ms)
+  ✓  3 e2e/foundation.spec.ts:78:1 › restart | resultado permanece após reinício (394ms)
+PRT-01 LAB-CED2B9A0 contêiner, escala e 24 posições preservados
+  ✓  4 e2e/port.spec.ts:265:1 › restart | terminal, escala e compatibilidade física (1.2s)
+  ✓  5 e2e/purchases.spec.ts:196:1 › restart | custos, situação e movimentos de compra persistem (410ms)
+  ✓  6 e2e/putaway.spec.ts:258:1 › restart | planta, fila e saldos dos lotes endereçados (478ms)
+ALG-07 CAIS-E57212F6 1c033ac66c4fc07725be647120da825f0fa6d1a08caf5a960f0fc872b45ae3bc agenda aprovada preservada
+  ✓  7 e2e/quay.spec.ts:184:1 › restart | persistência da agenda de cais (1.2s)
+  7 passed (6.5s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ positions | physical | reserved | blocked
+        78 |        0 |        0 |       0
+ QuayApproved             |      4 |         4 |        4
+ QuayRequested            |     10 |        10 |       10
+ assets | slots | containers | calls
+     21 |   192 |         18 |    10
+ quay_runs | feasible | bookings | lifts
+        10 |        8 |        6 |     6
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
