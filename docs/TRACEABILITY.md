@@ -14,7 +14,7 @@ Execute `make test-traceability` para verificar os IDs e listar os resultados po
 | G5 | 5 | Transporte, armazém, mapa, cena 3D e portal | dez circuitos, testes de domínio e reinício | scripts/accept-g5 --revision e37369b | PASS | [Onze critérios](evidence/wave-05/g5.md), [conferência](evidence/wave-05/g5-e37369b.txt), [eventos](evidence/wave-05/g5-events-e37369b.txt) | e37369b | Dez clones da mesma revisão. A [regressão](evidence/wave-05/verify-ccb2e2c.txt) usa produto idêntico. |
 | G6 | 6 | Porto, pátio 3D, cais, custos, travessia e TWIN-05 | 8 kits exportação, pátio, cais, custos, manifesto, travessia, TWIN-05 e reinício | timeout 1800 scripts/accept-g6 | PASS | [Aceite G6](evidence/wave-06/g6-cfff5de.txt), [3D](evidence/wave-06/port-twin.png), [despacho](evidence/wave-06/export-5445c34.txt) | cfff5de | Clone limpo com cadeia completa dos 8 kits até DELIVERED, reinício e integridade SQL. |
 | G7 | 7 | planning, PlanningValidation, PlanningDelivery, PlanningStudio, network_solver, planning_solver | test_planning, PlanningValidationTest, planning-studio.spec.ts, scripts/integration | scripts/accept-g7 | PASS | [Aceite G7](evidence/wave-07/g7-2be332e.txt) | 2be332e | Clone limpo com ALG-03/ALG-09, separação de funções, inviável bloqueado, 409 STALE, replanejamento com freeze, cancelamento real e restart do worker. |
-| G8 | 8 | — | — | — | NOT_RUN | — | — | — |
+| G8 | 8 | simulation, SimulationValidation, SimulationDelivery, SimulationLab, simulation_engine, SimulationTheater | test_simulation, SimulationValidationTest, simulation_benchmark, simulation-lab.spec.ts | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Clone limpo com SimPy S00-S09, PERF-05 (>=10k eventos em 0,10s / 37 MiB), TWIN-06, hash idêntico, zero escrita operacional e cancelamento real. |
 | G9 | 9 | — | — | — | NOT_RUN | — | — | — |
 | G10 | 10 | — | — | — | NOT_RUN | — | — | — |
 | IAM-01 | 1 | session.ts, Keycloak | session.spec.ts, foundation.spec.ts | scripts/browser -g IAM-01 | IN_PROGRESS | [sessão](evidence/wave-01/session.txt) | 4016447 | Novos papéis nas ondas de cada módulo |
@@ -69,12 +69,12 @@ Execute `make test-traceability` para verificar os IDs e listar os resultados po
 | PLN-04 | 7 | V64, PlanningStudio, planning_applied_action | planning-studio.spec.ts, scripts/integration | scripts/accept-g7 | PASS | [Aceite G7](evidence/wave-07/g7-2be332e.txt) | 2be332e | Aplicação atômica e idempotente com revalidação de fingerprint (409 STALE sob mutação concorrente). |
 | PLN-05 | 7 | planning_solver, PlanningStudio, PlanningStudio.tsx | test_planning, planning-studio.spec.ts | scripts/accept-g7 | PASS | [Aceite G7](evidence/wave-07/g7-2be332e.txt) | 2be332e | Replanejamento por incidente com parentRunId, freezeDays e lanes bloqueadas preservando pedidos congelados. |
 | PLN-06 | 7 | V64, PlanningDelivery, PlanningStudio | planning-studio.spec.ts | scripts/accept-g7 | PASS | [Aceite G7](evidence/wave-07/g7-2be332e.txt) | 2be332e | Cancelamento real em fila com engine parado, fencing pós-restart e expiração TIMED_OUT. |
-| SIM-01 | 8 | — | — | — | NOT_STARTED | — | — | — |
-| SIM-02 | 8 | — | — | — | NOT_STARTED | — | — | — |
-| SIM-03 | 8 | — | — | — | NOT_STARTED | — | — | — |
-| SIM-04 | 8 | — | — | — | NOT_STARTED | — | — | — |
-| SIM-05 | 8 | — | — | — | NOT_STARTED | — | — | — |
-| SIM-06 | 8 | — | — | — | NOT_STARTED | — | — | — |
+| SIM-01 | 8 | V65, SimulationLab, sim_scenario | simulation-lab.spec.ts, scripts/integration | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | [ADR 080](adr/080-simulation-lab-digital-twin.md). Snapshot congelado, engine isolado em results, hash operacional idêntico antes/depois. |
+| SIM-02 | 8 | simulation_engine.py (SimPy 4.1.2) | test_simulation, simulation_benchmark | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Recursos SimPy (máquinas, staging CD, frota, berços) com premissas simplificadas declaradas. |
+| SIM-03 | 8 | V65, simulation_engine.py, SimulationDelivery, SimulationLab, SimulationTheater | test_simulation, simulation-lab.spec.ts | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Sequência monotônica, checkpoints periódicos, seek determinístico, reprodução e cancelamento real com engine parado. |
+| SIM-04 | 8 | simulation_engine.py, SimulationLab | test_simulation, simulation_benchmark, simulation-lab.spec.ts | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Cenários S00–S09 validados com causalidade temporal verificada (nenhum evento antes do instante lógico). |
+| SIM-05 | 8 | simulation_engine.py, SimulationLab, SimulationTheater | test_simulation, simulation-lab.spec.ts | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Comparação em mesmo snapshot e seeds pareados, média e P10/P50/P90 com nota explícita de incerteza; determinismo seed 42. |
+| SIM-06 | 8 | SimulationLab, SimulationTheater | simulation-lab.spec.ts, scripts/integration | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Banner permanente SIMULAÇÃO; conversão cria apenas rodada QUEUED em planning_run (aprovação humana obrigatória); S09 bloqueado (409). |
 | FIN-01 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | FIN-02 | 9 | — | — | — | NOT_STARTED | — | — | — |
 | FIN-03 | 9 | — | — | — | NOT_STARTED | — | — | — |
@@ -88,14 +88,14 @@ Execute `make test-traceability` para verificar os IDs e listar os resultados po
 | ALG-05 | 5 | cargo_solver, cargo_check, CargoValidation | test_cargo, CargoValidationTest, load.ts, cargo-gate | make test-unit e ATLAS_RETURN_GATE=1 scripts/accept-warehouse | PASS | [testes de algoritmo](evidence/wave-05/algorithms-4c6c514.txt), [arranjo e saída](evidence/wave-05/kit-return-1bc8e08.txt), [duas vans](evidence/wave-05/kit-double-f65a657.txt) | 4c6c514 | [ADR 040](adr/040-cargo-jobs.md). Porta, rotação, colisão, massa, acesso, apoio, omissões e verificador de cada alternativa. Heurística sem garantia de ótimo. |
 | ALG-06 | 4 | Walkway, picking_solver, picking_check, PickValidation | test_picking, WalkwayTest, picking.spec | make test-unit e scripts/browser -g ALG-06 | PASS | [ensaio](evidence/wave-04/picking-8248a5f.txt), [rota](evidence/wave-04/pick-route.png) | 8248a5f | Viagens com retorno, referência, capacidade e validação independente |
 | ALG-07 | 6 | quay_solver, quay_check, yard_solver, yard_check, YardValidation, YardDelivery | test_quay.py, test_yard.py, YardValidationTest, quay.spec.ts, port-multimodal | timeout 1800 scripts/accept-g6 | PASS | [Aceite G6](evidence/wave-06/g6-cfff5de.txt) | cfff5de | Cais (CP-SAT) e pátio (ALG-07-YARD) integrados via RabbitMQ com validação independente no Core. |
-| ALG-08 | 8 | — | — | — | NOT_STARTED | — | — | — |
+| ALG-08 | 8 | simulation_engine.py, SimulationValidation | test_simulation, SimulationValidationTest, simulation_benchmark | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | [ADR 080](adr/080-simulation-lab-digital-twin.md). SimPy discreto com RNG por componente, verificadores Python e Java. |
 | ALG-09 | 7 | planning_solver, PlanningValidation, PlanningDelivery | test_planning, PlanningValidationTest, planning-studio.spec.ts | scripts/accept-g7 | PASS | [Aceite G7](evidence/wave-07/g7-2be332e.txt) | 2be332e | [ADR 079](adr/079-integrated-planning-studio.md). Decomposição coordenada até 3 passes, lexicográfico sem piorar baseline e validador cruzado. |
 | TWIN-01 | 5 | NetworkCenter, NetworkMap, orderPaths, routeScene | network-center, network-warehouse, route-map, orderPaths.test | scripts/browser -g TWIN-01 e ATLAS_RETURN_GATE=1 scripts/accept-warehouse | PASS | [planta](evidence/wave-05/kit-shape-4573075.txt), [pedido](evidence/wave-05/kit-return-1bc8e08.txt), [viagem](evidence/wave-05/kit-cost-history-4c6c514.txt) | 4c6c514 | [ADR 050](adr/050-network-center.md). [Rede](evidence/wave-05/network-6f9ae53.txt), [geometria renderizada](evidence/wave-05/network-warehouse-4573075.png), telemetria simulada e percurso. Medição em GPU separada. |
 | TWIN-02 | 3 | V20, FactoryScene, ShopFloor, FactoryTwin | FactoryIT, factoryScene.test, scene.spec, kit.spec | scripts/accept-production | IN_PROGRESS | [3D](evidence/wave-03/factory-scene.png), [tabela](evidence/wave-03/factory-fallback.png), [fila](evidence/wave-03/kit-progress.png) | 118755e | Calendário, SSE, seleção, histórico e recarga. Pendentes transferências e desempenho da cena |
 | TWIN-03 | 4 | Warehouse, WarehouseTwin, warehouseScene, pickTrack, Forklift | warehouse-twin, warehouse-fallback, picking, pick-execution, pickTrack.test | scripts/browser -g 'TWIN-03\|WMS-03\|ALG-06' e npm --prefix apps/web test | PASS | [inspeção](evidence/wave-04/twin-90888a5.txt), [movimentos](evidence/wave-04/travel-17d499a.txt), [trajeto](evidence/wave-04/travel-17d499a.png) | 17d499a | Reprodução do grafo validado. Saldos de origem e destino reconciliados após coleta. Métricas globais de GPU pendentes |
 | TWIN-04 | 5 | CargoTwin, CargoStudio, cargoScene | cargoScene.test.ts, load.ts, cargo-gate | scripts/browser -g TMS-02 e ATLAS_CARGO_GATE=1 scripts/accept-warehouse | PASS | [interação](evidence/wave-05/controls-f41609c.txt), [390 px](evidence/wave-05/cargo-mobile-8b41476.png), [duas caixas](evidence/wave-05/kit-b27004f.txt), [matrizes](evidence/wave-05/kit-b27004f.json) | f41609c | Modelo retangular da ADR 040. Corte por origem Z. Inclui perda e indisponibilidade inicial do WebGL. Sem edição manual opcional. PERF de GPU separado. |
 | TWIN-05 | 6 | PortTwinEndpoint, portScene.ts, PortTwin.tsx | portScene.test.ts, port-multimodal.spec.ts | timeout 1800 scripts/accept-g6 | PASS | [Aceite G6](evidence/wave-06/g6-cfff5de.txt), [3D](evidence/wave-06/port-twin.png) | cfff5de | [ADR 078](adr/078-port-multimodal-charges.md). Cena 3D instanciada com slots reais, busca, foco, inspetor e fallback 2D sem WebGL. |
-| TWIN-06 | 8 | — | — | — | NOT_STARTED | — | — | — |
+| TWIN-06 | 8 | SimulationTheater.tsx, SimulationLab (/seek, /compare) | simulation-lab.spec.ts | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Teatro integrado com banner SIMULAÇÃO, relógio lógico, play/pause/step/seek/speed, reconstrução por checkpoint e comparação. |
 | SEC-01 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | SEC-02 | 10 | services, apps/web | foundation.spec.ts | scripts/ci | IN_PROGRESS | [G0](evidence/wave-00/ci.txt) | 924316c | Evidência parcial |
 | SEC-03 | 10 | — | — | — | NOT_STARTED | — | — | — |
@@ -110,7 +110,7 @@ Execute `make test-traceability` para verificar os IDs e listar os resultados po
 | PERF-02 | 10 | routing | transport_benchmark | python -m atlas_engine.transport_benchmark | PASS | [3 sementes](evidence/wave-05/performance-a0bc06c.json) | a0bc06c | Pior 27,005 s, validação abaixo de 1 ms. 100 visitas na micro, 20 veículos. |
 | PERF-03 | 10 | schedule_solver, schedule_check | test_scheduling e schedule_benchmark | uv run --frozen python -m atlas_engine.schedule_benchmark | PASS | [tempo](evidence/wave-03/perf-03-33a764c.txt), [resultado](evidence/wave-03/schedule-33a764c.json) | 33a764c | Host, 30.005,01 ms com 100 operações em 12 máquinas. Empate com EDD |
 | PERF-04 | 10 | cargo | transport_benchmark | python -m atlas_engine.transport_benchmark | PASS | [3 sementes](evidence/wave-05/performance-a0bc06c.json) | a0bc06c | Pior 0,644 s. 198 posicionados, dois impossíveis. |
-| PERF-05 | 10 | — | — | — | NOT_RUN | — | — | — |
+| PERF-05 | 10 | simulation_engine.py, simulation_benchmark.py | test_simulation, simulation_benchmark | uv run --frozen python -m atlas_engine.simulation_benchmark | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | 10.769 eventos em 7 dias executados em ~0,10 s e ~37 MiB RSS (metas <= 60 s e <= 2 GiB). |
 | PERF-06 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-07 | 10 | — | — | — | NOT_RUN | — | — | — |
 | PERF-08 | 10 | FactoryScene, FactoryTwin | factory-latency.spec.ts | ATLAS_SCENE_BENCHMARK=1 timeout 265 scripts/browser -g PERF-08 | PASS | [amostras](evidence/wave-03/factory-latency-0151778.json) | 0151778 | Três séries. P95 mediano 836 ms, pior 850 ms. Reconexão na revisão 129 |
@@ -126,7 +126,7 @@ Execute `make test-traceability` para verificar os IDs e listar os resultados po
 | E2E-06 | 10 | V54–63, Port, Transport, Orders | g6-export-chain.spec.ts, port-multimodal.spec.ts | timeout 1800 scripts/accept-g6 | PASS | [Aceite G6](evidence/wave-06/g6-cfff5de.txt) | cfff5de | 8 kits KIT-A do pedido ao destino PORT-02 e entrega DELIVERED, sem dupla posse e preservado após reinício. |
 | E2E-07 | 10 | V64, planning, planning_solver, PlanningStudio.tsx | planning-studio.spec.ts | scripts/accept-g7 | PASS | [Aceite G7](evidence/wave-07/g7-2be332e.txt) | 2be332e | Rodada integrada, separação de funções, aplicação idempotente e replanejamento com freeze. |
 | E2E-08 | 10 | — | — | — | NOT_RUN | — | — | — |
-| E2E-09 | 10 | — | — | — | NOT_RUN | — | — | — |
+| E2E-09 | 10 | V65, simulation, SimulationTheater | simulation-lab.spec.ts | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | S00/S02/S08/S09, replay/seek, comparação, hash reproduzível, operação intocada e cancelamento real. |
 | E2E-10 | 10 | V64, PlanningStudio, PlanningDelivery | planning-studio.spec.ts | scripts/accept-g7 | PASS | [Aceite G7](evidence/wave-07/g7-2be332e.txt) | 2be332e | Mutação concorrente de estoque dispara 409 STALE; retry idempotente não duplica ações; cancelamento e restart do worker. |
 | E2E-11 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-12 | 1 | inventory, procurement | inventory, purchases, quotations | scripts/accept-g2 | IN_PROGRESS | [clone](evidence/wave-02/ci-b2e0781.txt) | b2e0781 | Reservas e compras concorrentes. Faltam docas, slots e repetição de entrega |
@@ -134,16 +134,16 @@ Execute `make test-traceability` para verificar os IDs e listar os resultados po
 | E2E-14 | 10 | — | — | — | NOT_RUN | — | — | — |
 | E2E-15 | 1 | inventory, identity, apps/web | inventory.spec.ts | scripts/ci | IN_PROGRESS | [clone](evidence/wave-01/ci-f530bb3.txt) | f530bb3 | Parcial. Consultar KNOWN_LIMITATIONS |
 | E2E-16 | 10 | planning_solver, PlanningStudio | planning-studio.spec.ts | scripts/accept-g7 | PASS | [Aceite G7](evidence/wave-07/g7-2be332e.txt) | 2be332e | Cenário deliberadamente inviável retorna INFEASIBLE com reason codes e bloqueia aprovação com 409. |
-| S00 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S01 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S02 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S03 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S04 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S05 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S06 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S07 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S08 | 8 | — | — | — | NOT_RUN | — | — | — |
-| S09 | 8 | — | — | — | NOT_RUN | — | — | — |
+| S00 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark, simulation-lab | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Operação base 7 dias, seed 42 determinístico, hash normalizado e KPIs verificados. |
+| S01 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Fornecedor atrasa 48 h, risco de ruptura e impacto registrados. |
+| S02 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark, simulation-lab | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Máquina indisponível 8 h no dia 2 (t=24h), causalidade verificada via seek. |
+| S03 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Veículo indisponível em t=4h, reatribuição de frota sem duplicar carga. |
+| S04 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark, simulation-lab | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Aumento de 40% na demanda, fila/backlog e custo medidos. |
+| S05 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | CD com -30% de capacidade de staging, fila e restrição respeitadas. |
+| S06 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Atraso de berço 12 h, dwell portuário e janelas perdidas rastreados. |
+| S07 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Lane rodoviária bloqueada, desvio com custo/tempo ou não atendido explícito. |
+| S08 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark, simulation-lab | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Falha combinada S01+S02+S03, cascata e comparação em réplicas pareadas. |
+| S09 | 8 | simulation_engine, SimulationLab | test_simulation, simulation_benchmark, simulation-lab | scripts/accept-g8 | PASS | [Aceite G8](evidence/wave-08/g8-460429c.txt) | 460429c | Caso deliberadamente inviável: INFEASIBLE, reason codes, conversão bloqueada (409). |
 | E2E-A | 9 | — | — | — | NOT_RUN | — | — | — |
 | E2E-B | 9 | — | — | — | NOT_RUN | — | — | — |
 | E2E-C | 9 | — | — | — | NOT_RUN | — | — | — |
