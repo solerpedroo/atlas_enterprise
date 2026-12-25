@@ -57,6 +57,10 @@ class PortOperations {
 
   private void lockQuay(UUID tenant, UUID site) {
     db.sql("select pg_advisory_xact_lock(hashtextextended(?,0))")
+        .param("yard:" + tenant + ":" + site)
+        .query((rs, i) -> true)
+        .single();
+    db.sql("select pg_advisory_xact_lock(hashtextextended(?,0))")
         .param("quay-exec:" + tenant + ":" + site)
         .query((rs, i) -> true)
         .single();
@@ -155,7 +159,7 @@ class PortOperations {
               db.sql(
                       """
  select block_id,bay,row_no,tier,placed_at from yard_slot
- where tenant_id=? and site_id=? and container_id=? for update
+ where tenant_id=? and site_id=? and container_id=?
  """)
                   .params(tenant, cmd.siteId, cmd.containerId)
                   .query(SlotPlaced.class)
