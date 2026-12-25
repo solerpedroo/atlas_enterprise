@@ -80,3 +80,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [074](adr/074-gate-trip.md) | Aprovação de viagem ao portão e bloqueio de agenda |
 | [075](adr/075-inland-dispatch.md) | Expedição e custódia terrestre de exportação |
 | [076](adr/076-gate-arrival-queue.md) | Chegada física, fila por faixa, check-in no portão e rede campus-3 |
+| [077](adr/077-port-yard-custody.md) | Gate-out, custódia de pátio 3D e integração ALG-07-YARD |
