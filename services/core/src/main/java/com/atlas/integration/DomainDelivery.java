@@ -70,6 +70,7 @@ class DomainDelivery {
                         "CargoRequested",
                         "QuayRequested",
                         "YardRequested",
+                        "PlanningRequested",
                         "RouteRequested")
                     .contains(event.eventType)
                 ? "atlas.request"
