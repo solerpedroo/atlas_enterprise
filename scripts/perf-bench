@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Wave 10 Performance Benchmark (PERF-01 API 20-VU 80/20 load & PERF-07 stack RAM + startup time)."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import html
+import json
+import math
+import os
+import re
+import secrets
+import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from uuid import uuid4
+
+
+def percentile(vals: list[float], pct: float) -> float:
+    if not vals:
+        return 0.0
+    s = sorted(vals)
+    idx = (len(s) - 1) * (pct / 100.0)
+    lo, hi = math.floor(idx), math.ceil(idx)
+    return s[lo] if lo == hi else s[lo] + (s[hi] - s[lo]) * (idx - lo)
+
+
+def parse_mib(raw: str) -> float:
+    m = re.match(r"([0-9.]+)\s*([KMG]i?B|B)", raw.strip(), re.I)
+    if not m:
+        return 0.0
+    v = float(m.group(1))
+    u = m.group(2).lower()
+    if u.startswith("g"):
+        return v * 1024.0
+    if u.startswith("m"):
+        return v
+    if u.startswith("k"):
+        return v / 1024.0
+    return v / (1024.0 * 1024.0)
+
+
+def measure_perf07(project: str) -> dict[str, object]:
+    out = subprocess.check_output(
+        ["podman", "stats", "--no-stream", "--format", "{{.Name}}|{{.MemUsage}}"],
+        text=True,
+    )
+    containers: dict[str, float] = {}
+    for line in out.strip().splitlines():
+        if not line.startswith(project + "_"):
+            continue
+        name, mem = line.split("|", 1)
+        used = mem.split("/", 1)[0]
+        containers[name] = round(parse_mib(used), 2)
+    total_mib = round(sum(containers.values()), 2)
+    total_gib = round(total_mib / 1024.0, 3)
+
+    subprocess.check_call(
+        ["scripts/compose", "down"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    t0 = time.monotonic()
+    subprocess.check_call(
+        ["scripts/compose", "up", "-d"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    subprocess.check_call(
+        ["scripts/wait"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    startup_s = round(time.monotonic() - t0, 2)
+    return {
+        "containersMiB": containers,
+        "totalMiB": total_mib,
+        "totalGiB": total_gib,
+        "ramBudgetGiB": 9.0,
+        "startupSeconds": startup_s,
+        "startupBudgetSeconds": 120.0,
+        "pass": total_gib <= 9.0 and startup_s <= 120.0,
+    }
+
+
+def fetch_token(base_url: str, username: str, password: str) -> str:
+    """Authenticate via real OIDC Authorization Code + PKCE S256 (SEC-02)."""
+    verifier = secrets.token_urlsafe(48)
+    challenge = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+        .rstrip(b"=")
+        .decode()
+    )
+    redirect_uri = f"{base_url}/"
+    auth_params = urllib.parse.urlencode(
+        {
+            "client_id": "atlas-web",
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "scope": "openid profile",
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+        }
+    )
+    with urllib.request.urlopen(
+        f"{base_url}/auth/realms/atlas/protocol/openid-connect/auth?{auth_params}",
+        timeout=10,
+    ) as resp:
+        page = resp.read().decode("utf-8", errors="ignore")
+        raw_cookies = resp.headers.get_all("Set-Cookie") or []
+    cookie_header = "; ".join(c.split(";", 1)[0] for c in raw_cookies)
+    m = re.search(r'action="([^"]+)"', page)
+    if not m:
+        raise RuntimeError("OIDC login form action not found")
+    action_url = html.unescape(m.group(1))
+
+    class CaptureRedirect(urllib.request.HTTPRedirectHandler):
+        location: str = ""
+
+        def http_error_302(self, req, fp, code, msg, headers):  # type: ignore[no-untyped-def]
+            self.location = headers.get("Location", "")
+            return fp
+
+        http_error_303 = http_error_302
+        http_error_301 = http_error_302
+
+    cap = CaptureRedirect()
+    no_redir = urllib.request.build_opener(cap)
+    login_data = urllib.parse.urlencode(
+        {"username": username, "password": password}
+    ).encode()
+    no_redir.open(
+        urllib.request.Request(
+            action_url,
+            data=login_data,
+            headers={
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Cookie": cookie_header,
+            },
+        ),
+        timeout=10,
+    )
+    qs = urllib.parse.parse_qs(urllib.parse.urlparse(cap.location).query)
+    code_val = qs.get("code", [""])[0]
+    if not code_val:
+        raise RuntimeError(f"PKCE authorization code not returned; location={cap.location!r}")
+    tok_data = urllib.parse.urlencode(
+        {
+            "grant_type": "authorization_code",
+            "client_id": "atlas-web",
+            "code": code_val,
+            "redirect_uri": redirect_uri,
+            "code_verifier": verifier,
+        }
+    ).encode()
+    req = urllib.request.Request(
+        f"{base_url}/auth/realms/atlas/protocol/openid-connect/token",
+        data=tok_data,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return str(json.loads(resp.read().decode())["access_token"])
+
+
+def get_tenant(base_url: str, token: str) -> str:
+    req = urllib.request.Request(
+        f"{base_url}/api/v1/memberships",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        members = json.loads(resp.read().decode())
+        return str(members[0]["tenantId"])
+
+
+def measure_perf01(
+    base_url: str, token: str, tenant: str, duration_s: int = 30
+) -> dict[str, object]:
+    read_eps = [
+        "/api/v1/reporting/control-tower",
+        "/api/v1/finance/summary",
+        "/api/v1/planning/runs",
+        "/api/v1/simulation/runs",
+    ]
+    read_ms: list[float] = []
+    write_ms: list[float] = []
+    unexpected_errors = 0
+    total_reqs = 0
+
+    def run_vu(
+        vu_id: int, end_time: float, record: bool
+    ) -> tuple[list[float], list[float], int, int]:
+        r_lat: list[float] = []
+        w_lat: list[float] = []
+        errs = 0
+        cnt = 0
+        i = 0
+        while time.monotonic() < end_time:
+            is_write = i % 5 == 0  # 80% read / 20% write
+            i += 1
+            t0 = time.monotonic()
+            try:
+                if not is_write:
+                    ep = read_eps[(vu_id + i) % len(read_eps)]
+                    req = urllib.request.Request(
+                        base_url + ep,
+                        headers={
+                            "Authorization": f"Bearer {token}",
+                            "X-Tenant-ID": tenant,
+                        },
+                    )
+                    with urllib.request.urlopen(req, timeout=5) as resp:
+                        _ = resp.read()
+                        status = resp.status
+                else:
+                    body = json.dumps(
+                        {
+                            "category": "STORAGE",
+                            "nature": "PLANNED",
+                            "refKind": "PERIOD",
+                            "refId": f"PERF-{vu_id}-{i}",
+                            "siteId": None,
+                            "productId": None,
+                            "quantity": 1,
+                            "tariffVersion": 1,
+                            "unitCents": 200,
+                            "internalTransfer": False,
+                            "note": "PERF-01 load entry",
+                        }
+                    ).encode()
+                    req = urllib.request.Request(
+                        base_url + "/api/v1/finance/entries",
+                        data=body,
+                        method="POST",
+                        headers={
+                            "Authorization": f"Bearer {token}",
+                            "X-Tenant-ID": tenant,
+                            "Idempotency-Key": str(uuid4()),
+                            "Content-Type": "application/json",
+                        },
+                    )
+                    with urllib.request.urlopen(req, timeout=5) as resp:
+                        _ = resp.read()
+                        status = resp.status
+                dt = (time.monotonic() - t0) * 1000.0
+                if record:
+                    cnt += 1
+                    if status >= 500:
+                        errs += 1
+                    elif is_write:
+                        w_lat.append(dt)
+                    else:
+                        r_lat.append(dt)
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
+                if record:
+                    cnt += 1
+                    if not (
+                        isinstance(exc, urllib.error.HTTPError) and 400 <= exc.code < 500
+                    ):
+                        errs += 1
+        return r_lat, w_lat, errs, cnt
+
+    warm_end = time.monotonic() + 10.0
+    with ThreadPoolExecutor(max_workers=20) as pool:
+        futs = [pool.submit(run_vu, v, warm_end, False) for v in range(20)]
+        for f in futs:
+            f.result()
+
+    meas_end = time.monotonic() + float(duration_s)
+    with ThreadPoolExecutor(max_workers=20) as pool:
+        futs = [pool.submit(run_vu, v, meas_end, True) for v in range(20)]
+        for f in futs:
+            rl, wl, e, c = f.result()
+            read_ms.extend(rl)
+            write_ms.extend(wl)
+            unexpected_errors += e
+            total_reqs += c
+
+    read_p95 = round(percentile(read_ms, 95.0), 2)
+    write_p95 = round(percentile(write_ms, 95.0), 2)
+    err_pct = round((unexpected_errors * 100.0) / max(1, total_reqs), 3)
+    return {
+        "tool": "python-concurrent-20vu-pkce (k6 unavailable on host)",
+        "vus": 20,
+        "warmupSeconds": 10,
+        "durationSeconds": duration_s,
+        "totalRequests": total_reqs,
+        "readCount": len(read_ms),
+        "writeCount": len(write_ms),
+        "readP50Ms": round(percentile(read_ms, 50.0), 2),
+        "readP95Ms": read_p95,
+        "readBudgetP95Ms": 300.0,
+        "writeP50Ms": round(percentile(write_ms, 50.0), 2),
+        "writeP95Ms": write_p95,
+        "writeBudgetP95Ms": 600.0,
+        "unexpectedErrorPct": err_pct,
+        "pass": read_p95 <= 300.0 and write_p95 <= 600.0 and err_pct < 1.0,
+    }
+
+
+def main() -> None:
+    env_file = Path(".env")
+    env: dict[str, str] = {}
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip()
+    port = env.get("ATLAS_PORT", "8180")
+    project = os.environ.get(
+        "COMPOSE_PROJECT_NAME", env.get("COMPOSE_PROJECT_NAME", "atlas_lite")
+    )
+    base_url = f"http://localhost:{port}"
+    password = env.get("DEMO_PASSWORD", "AtlasDev!2026")
+
+    perf07 = measure_perf07(project)
+    token = fetch_token(base_url, "admin.demo", password)
+    tenant = get_tenant(base_url, token)
+    perf01 = measure_perf01(
+        base_url,
+        token,
+        tenant,
+        duration_s=int(os.environ.get("PERF01_SECONDS", "30")),
+    )
+
+    report = {"PERF-07": perf07, "PERF-01": perf01}
+    print(json.dumps(report, indent=2))
+    assert perf07["pass"], f"PERF-07 failed: {perf07}"
+    assert perf01["pass"], f"PERF-01 failed: {perf01}"
+
+
+if __name__ == "__main__":
+    main()
