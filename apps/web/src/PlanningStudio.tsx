@@ -146,7 +146,9 @@ export default function PlanningStudio({ member }: { member: Membership }) {
   const [timeLimitMs, setTimeLimitMs] = useState(5000);
   const [blockedLanes, setBlockedLanes] = useState("");
   const [reason, setReason] = useState("Planejamento integrado semanal");
-  const [decisionReason, setDecisionReason] = useState("Revisão operacional aprovada");
+  const [decisionReason, setDecisionReason] = useState(
+    "Revisão operacional aprovada",
+  );
   const [notice, setNotice] = useState<string>("");
 
   const runs = useQuery({
@@ -192,8 +194,12 @@ export default function PlanningStudio({ member }: { member: Membership }) {
       ),
     onSuccess: (created) => {
       setSelectedId(created.id);
-      setNotice(`Execução ${created.id.slice(0, 8)} enfileirada (${created.state}).`);
-      void qc.invalidateQueries({ queryKey: ["planning-runs", member.tenantId] });
+      setNotice(
+        `Execução ${created.id.slice(0, 8)} enfileirada (${created.state}).`,
+      );
+      void qc.invalidateQueries({
+        queryKey: ["planning-runs", member.tenantId],
+      });
     },
     onError: (e: Error) => setNotice(e.message),
   });
@@ -213,15 +219,21 @@ export default function PlanningStudio({ member }: { member: Membership }) {
         crypto.randomUUID(),
       ),
     onSuccess: (d, vars) => {
-      setNotice(`Ação ${vars.verb.toUpperCase()} concluída: estado ${d.run.state}.`);
-      void qc.invalidateQueries({ queryKey: ["planning-runs", member.tenantId] });
+      setNotice(
+        `Ação ${vars.verb.toUpperCase()} concluída: estado ${d.run.state}.`,
+      );
+      void qc.invalidateQueries({
+        queryKey: ["planning-runs", member.tenantId],
+      });
       void qc.invalidateQueries({
         queryKey: ["planning-run", member.tenantId, vars.runId],
       });
     },
     onError: (e: Error) => {
       setNotice(e.message);
-      void qc.invalidateQueries({ queryKey: ["planning-runs", member.tenantId] });
+      void qc.invalidateQueries({
+        queryKey: ["planning-runs", member.tenantId],
+      });
       if (activeId)
         void qc.invalidateQueries({
           queryKey: ["planning-run", member.tenantId, activeId],
@@ -238,7 +250,8 @@ export default function PlanningStudio({ member }: { member: Membership }) {
         <h1>Estúdio de Planejamento Integrado (ALG-03 / ALG-09)</h1>
         <p>
           Otimização coordenada por horizonte com comparação contra baseline,
-          aprovação com separação de funções e validação de estado antes da aplicação.
+          aprovação com separação de funções e validação de estado antes da
+          aplicação.
         </p>
       </header>
 
@@ -327,7 +340,11 @@ export default function PlanningStudio({ member }: { member: Membership }) {
             </label>
           </div>
           <div className="flex gap-2">
-            <button className="primary" type="submit" disabled={submit.isPending}>
+            <button
+              className="primary"
+              type="submit"
+              disabled={submit.isPending}
+            >
               Gerar proposta
             </button>
             {d && (
@@ -374,7 +391,9 @@ export default function PlanningStudio({ member }: { member: Membership }) {
                   <td>{r.seed}</td>
                   <td>{r.reason}</td>
                   <td>
-                    <button onClick={() => setSelectedId(r.id)}>Detalhar</button>
+                    <button onClick={() => setSelectedId(r.id)}>
+                      Detalhar
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -387,11 +406,14 @@ export default function PlanningStudio({ member }: { member: Membership }) {
         <div className="card">
           <header>
             <h2>
-              Rodada {d.run.id.slice(0, 8)} — <span className="badge">{d.run.state}</span>
+              Rodada {d.run.id.slice(0, 8)} —{" "}
+              <span className="badge">{d.run.state}</span>
             </h2>
             {d.stateStale && (
               <p role="alert">
-                Atenção: o estado operacional mudou desde o snapshot (fingerprint divergente). Aprovação ou aplicação resultará em 409 STALE.
+                Atenção: o estado operacional mudou desde o snapshot
+                (fingerprint divergente). Aprovação ou aplicação resultará em
+                409 STALE.
               </p>
             )}
           </header>
@@ -408,7 +430,9 @@ export default function PlanningStudio({ member }: { member: Membership }) {
               </label>
               {["QUEUED", "COMPUTING"].includes(d.run.state) && (
                 <button
-                  onClick={() => action.mutate({ runId: d.run.id, verb: "cancel" })}
+                  onClick={() =>
+                    action.mutate({ runId: d.run.id, verb: "cancel" })
+                  }
                   disabled={action.isPending}
                 >
                   Cancelar execução
@@ -417,7 +441,9 @@ export default function PlanningStudio({ member }: { member: Membership }) {
               {d.run.state === "READY" && res?.status === "FEASIBLE" && (
                 <button
                   className="primary"
-                  onClick={() => action.mutate({ runId: d.run.id, verb: "approve" })}
+                  onClick={() =>
+                    action.mutate({ runId: d.run.id, verb: "approve" })
+                  }
                   disabled={action.isPending}
                 >
                   Aprovar plano
@@ -425,7 +451,9 @@ export default function PlanningStudio({ member }: { member: Membership }) {
               )}
               {["READY", "APPROVED", "STALE"].includes(d.run.state) && (
                 <button
-                  onClick={() => action.mutate({ runId: d.run.id, verb: "reject" })}
+                  onClick={() =>
+                    action.mutate({ runId: d.run.id, verb: "reject" })
+                  }
                   disabled={action.isPending}
                 >
                   Rejeitar
@@ -434,7 +462,9 @@ export default function PlanningStudio({ member }: { member: Membership }) {
               {d.run.state === "APPROVED" && (
                 <button
                   className="primary"
-                  onClick={() => action.mutate({ runId: d.run.id, verb: "apply" })}
+                  onClick={() =>
+                    action.mutate({ runId: d.run.id, verb: "apply" })
+                  }
                   disabled={action.isPending}
                 >
                   Aplicar plano aprovado
@@ -446,8 +476,9 @@ export default function PlanningStudio({ member }: { member: Membership }) {
           {res && (
             <>
               <p>
-                <strong>Status:</strong> {res.status} · <strong>Selecionado:</strong>{" "}
-                {res.selected ?? "Nenhum"} · <strong>Tempo:</strong> {res.durationMs} ms
+                <strong>Status:</strong> {res.status} ·{" "}
+                <strong>Selecionado:</strong> {res.selected ?? "Nenhum"} ·{" "}
+                <strong>Tempo:</strong> {res.durationMs} ms
               </p>
               <p>
                 <em>{res.decompositionNotice}</em>
@@ -480,10 +511,12 @@ export default function PlanningStudio({ member }: { member: Membership }) {
                   <tr>
                     <td>Unidades não atendidas (ponderado)</td>
                     <td>
-                      {res.baseline.score.unmetUnits} ({res.baseline.score.unmetPriorityUnits})
+                      {res.baseline.score.unmetUnits} (
+                      {res.baseline.score.unmetPriorityUnits})
                     </td>
                     <td>
-                      {res.proposal.score.unmetUnits} ({res.proposal.score.unmetPriorityUnits})
+                      {res.proposal.score.unmetUnits} (
+                      {res.proposal.score.unmetPriorityUnits})
                     </td>
                   </tr>
                   <tr>
