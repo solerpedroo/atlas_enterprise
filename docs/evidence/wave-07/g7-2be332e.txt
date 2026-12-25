@@ -1,0 +1,2280 @@
+G7 2be332ee86ea7062c57595482dce3500be1b170f atlas_test_g7_2be332e_18918a8aa1
+Using CPython 3.12.15 interpreter at: /home/solerpedroo/.local/bin/python3.12
+Creating virtual environment at: .local/compose
+Activate with: source .local/compose/bin/activate
+Using Python 3.12.15 environment at: .local/compose
+Resolved 3 packages in 361ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 3 packages in 6ms
+ + podman-compose==1.5.0
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.5
+scripts/doctor
+/usr/bin/git
+/usr/bin/make
+/home/solerpedroo/.nvm/versions/node/v24.21.0/bin/npm
+/home/solerpedroo/.nvm/versions/node/v24.21.0/bin/node
+/usr/bin/python3
+/usr/bin/uv
+/usr/bin/curl
+/usr/bin/unzip
+6.2.1 rootless=true
+podman version 6.2.1
+podman-compose version 1.5.0
+v24.21.0
+11.19.0
+uv 0.13.14 (x86_64-unknown-linux-gnu)
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: /home/solerpedroo/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f
+Java version: 21.0.12.1, vendor: Microsoft, runtime: /home/solerpedroo/.jdks/ms-21.0.12.1
+Default locale: en_US, platform encoding: UTF-8
+OS name: "linux", version: "7.3.9-300.fc45.x86_64", arch: "amd64", family: "unix"
+CPU 12 RAM GiB 15.3
+38197 livre
+scripts/bootstrap
+uv sync --project services/engine --frozen --python 3.12
+Using CPython 3.12.15 interpreter at: /home/solerpedroo/.local/bin/python3.12
+Creating virtual environment at: services/engine/.venv
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 57 packages in 289ms
+ + absl-py==2.5.1
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + ast-serialize==0.13.1
+ + attrs==26.1.0
+ + click==8.5.1
+ + coverage==7.18.0
+ + fastapi==0.168.1
+ + h11==0.16.0
+ + hypothesis==6.175.0
+ + idna==3.22
+ + immutabledict==4.3.1
+ + iniconfig==2.3.1
+ + jsonschema==4.26.0
+ + jsonschema-path==0.5.0
+ + jsonschema-specifications==2025.9.1
+ + lazy-object-proxy==1.13.1
+ + librt==0.17.0
+ + mypy==2.4.1
+ + mypy-extensions==1.2.0
+ + numpy==2.5.5
+ + openapi-schema-validator==0.9.0
+ + openapi-spec-validator==0.9.0
+ + opentelemetry-api==1.46.1
+ + ortools==9.15.6755
+ + packaging==26.4
+ + pandas==3.1.2
+ + pathable==0.6.0
+ + pathspec==1.1.1
+ + pika==1.5.2
+ + pluggy==1.7.0
+ + prometheus-client==0.26.0
+ + protobuf==6.33.6
+ + psycopg==3.3.10
+ + psycopg-binary==3.3.10
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-settings==2.16.4
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pytest-cov==7.1.0
+ + python-dateutil==4.0.0
+ + python-dotenv==1.2.4
+ + pyyaml==6.0.5
+ + referencing==0.37.0
+ + rfc3339-validator==0.1.4
+ + rpds-py==2026.9.1
+ + ruff==0.17.7
+ + six==1.17.0
+ + sortedcontainers==2.4.0
+ + starlette==1.10.0
+ + types-pika==1.2.0b1
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + tzdata==2026.6
+ + uvicorn==0.57.0
+cd apps/web && npm ci && ./node_modules/.bin/playwright install chromium
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 322 packages, and audited 329 packages in 2s
+
+76 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+BEWARE: your OS is not officially supported by Playwright; downloading fallback build for ubuntu24.04-x64.
+make build
+make[1]: Entering directory '/tmp/atlas_g7_2be332e'
+scripts/maven package
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 65 resources from src/main/resources to target/classes
+[INFO] Copying 2 resources from ../../data/road-graph to target/classes/road-graph
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 114 source files with javac [debug parameters release 21] to target/classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into /tmp/atlas_g7_2be332e/services/core/./target/generated-spring-modulith/javadoc.json.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 35 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Running com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.498 s -- in com.atlas.warehouse.PackingTest
+[INFO] Running com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Running com.atlas.transport.TripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.transport.TripBindingTest
+[INFO] Running com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.166 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Running com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Running com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Running com.atlas.transport.RescuePathTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.RescuePathTest
+[INFO] Running com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Running com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Running com.atlas.transport.LoadFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.LoadFitTest
+[INFO] Running com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Running com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Running com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Running com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.GateApproachTest
+[INFO] Running com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Running com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Running com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Running com.atlas.port.YardValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.port.YardValidationTest
+[INFO] Running com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.port.QuayValidationTest
+[INFO] Running com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.port.QuayForecastTest
+[INFO] Running com.atlas.planning.PlanningValidationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.planning.PlanningValidationTest
+[INFO] Running com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Running com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Running com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Running com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Running com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Running com.atlas.ArchitectureTest
+14:15:26.611 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.855 s -- in com.atlas.ArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 70, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ core ---
+[INFO] Building jar: /tmp/atlas_g7_2be332e/services/core/target/atlas.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ core ---
+[INFO] Replacing main artifact /tmp/atlas_g7_2be332e/services/core/target/atlas.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /tmp/atlas_g7_2be332e/services/core/target/atlas.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.830 s
+[INFO] Finished at: 2026-12-25T14:15:28-03:00
+[INFO] ------------------------------------------------------------------------
+npm --prefix apps/web run build
+
+> atlas-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 3028 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                0.39 kB │ gzip:   0.28 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2       10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2        11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2         18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2            18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2     25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2            48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2        85.16 kB
+dist/assets/maplibre-gl-csp-worker-DOayDhnu.js               457.97 kB
+dist/assets/FactoryTwin-DLLsdbx2.css                           1.87 kB │ gzip:   0.80 kB
+dist/assets/Port-Cy0yTh49.css                                  2.20 kB │ gzip:   0.80 kB
+dist/assets/Materials-CnQcSUV2.css                             2.56 kB │ gzip:   1.02 kB
+dist/assets/NetworkCenter-B-EDZz70.css                         2.70 kB │ gzip:   0.98 kB
+dist/assets/DriverPortal-CmXJPtkp.css                          3.29 kB │ gzip:   0.98 kB
+dist/assets/Warehouse-F5lAh2IJ.css                             6.25 kB │ gzip:   1.97 kB
+dist/assets/Fleet-DgkfaJaw.css                                10.79 kB │ gzip:   2.92 kB
+dist/assets/index-DjVaecM3.css                                19.36 kB │ gzip:   5.30 kB
+dist/assets/maplibre-gl-B2k4QVOw.css                          69.80 kB │ gzip:  10.10 kB
+dist/assets/iso-CoAseE1e.js                                    0.13 kB │ gzip:   0.12 kB
+dist/assets/plus-CaO7Fdfy.js                                   0.18 kB │ gzip:   0.16 kB
+dist/assets/arrow-left-t6UfsUPr.js                             0.19 kB │ gzip:   0.17 kB
+dist/assets/react-B5ShUz6c.js                                  0.24 kB │ gzip:   0.20 kB
+dist/assets/box-CpUPrc07.js                                    0.33 kB │ gzip:   0.24 kB
+dist/assets/trash-dGJn01P6.js                                  0.37 kB │ gzip:   0.24 kB
+dist/assets/scan-CDFA8ksi.js                                   0.40 kB │ gzip:   0.25 kB
+dist/assets/vanilla-Bpgtf_G4.js                                0.67 kB │ gzip:   0.44 kB
+dist/assets/transportPages-VdPDCDia.js                         0.72 kB │ gzip:   0.43 kB
+dist/assets/warehouseScene-B1IARAdL.js                         1.96 kB │ gzip:   1.05 kB
+dist/assets/RouteMap-D_0DOYzn.js                               3.90 kB │ gzip:   1.78 kB
+dist/assets/transportMetrics-4kEBuuiq.js                       4.30 kB │ gzip:   2.03 kB
+dist/assets/Permissions-BYOYGrqa.js                            4.37 kB │ gzip:   1.75 kB
+dist/assets/ShopFloor-B0jQfHN1.js                              6.27 kB │ gzip:   3.19 kB
+dist/assets/Html-C6YND5g0.js                                   7.55 kB │ gzip:   3.04 kB
+dist/assets/Demand-_HDUfADj.js                                 9.05 kB │ gzip:   3.15 kB
+dist/assets/PlanningStudio-D6m9UUWG.js                        10.58 kB │ gzip:   2.87 kB
+dist/assets/WarehouseTwin-CIt-STWh.js                         11.37 kB │ gzip:   5.12 kB
+dist/assets/Orders-C3JS9Sv9.js                                12.20 kB │ gzip:   4.29 kB
+dist/assets/FactoryTwin-YIJ9cGUK.js                           12.90 kB │ gzip:   5.21 kB
+dist/assets/NetworkCenter-plJfejkl.js                         20.48 kB │ gzip:   7.73 kB
+dist/assets/Purchases-DiAeFjmX.js                             24.35 kB │ gzip:   6.84 kB
+dist/assets/CargoTwin-BSb2ULvA.js                             26.79 kB │ gzip:   8.95 kB
+dist/assets/DriverPortal-BCC3Y2nT.js                          38.59 kB │ gzip:  10.92 kB
+dist/assets/Warehouse-DqO5SsYe.js                             54.44 kB │ gzip:  15.89 kB
+dist/assets/Catalog-DUuUnsfZ.js                               55.61 kB │ gzip:  19.54 kB
+dist/assets/Materials-tuHMliTx.js                             58.58 kB │ gzip:  16.05 kB
+dist/assets/Port-X17iWiYb.js                                  65.22 kB │ gzip:  17.05 kB
+dist/assets/schemas-DVFbmo7e.js                               88.61 kB │ gzip:  25.22 kB
+dist/assets/Fleet-HD-Rr1gL.js                                113.93 kB │ gzip:  30.62 kB
+dist/assets/index-BhM0wGnX.js                                379.44 kB │ gzip: 113.14 kB
+dist/assets/OrbitControls-CTuHnJpe.js                        932.92 kB │ gzip: 246.61 kB
+dist/assets/maplibre-gl-CMRAfTTY.js                        1,030.62 kB │ gzip: 273.83 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 667ms
+scripts/compose build
+STEP 1/6: FROM docker.io/library/nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+STEP 1/5: FROM docker.io/library/eclipse-temurin@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+[1/2] STEP 1/1: FROM ghcr.io/astral-sh/uv@sha256:3af4716e991d6956a41e573eab705d0ee08500cd829ed30293eb8472f372c65a AS uv
+STEP 2/5: COPY target/atlas.jar /app.jar
+STEP 2/6: COPY nginx.conf /etc/nginx/nginx.conf
+--> Using cache ccfec7211646cacd8d63619fc1cde69c4a665335699f041cb91f48146c02d58d
+--> ccfec7211646
+STEP 3/6: COPY dist /srv
+--> 5299737bf7b5
+STEP 4/6: COPY start.sh /start.sh
+--> d213daead1b2
+STEP 3/5: RUN mkdir -p /var/lib/atlas && chown 10001:10001 /var/lib/atlas && chmod 700 /var/lib/atlas
+--> 49f5b87482df
+STEP 5/6: USER nginx
+--> c0e47232cdfe
+STEP 6/6: ENTRYPOINT ["sh","/start.sh"]
+COMMIT localhost/atlas-web:0.1.0-atlas_test_g7_2be332e_18918a8aa1
+--> c86d9940a6c7
+--> 9f1161769d4a
+Successfully tagged localhost/atlas-web:0.1.0-atlas_test_g7_2be332e_18918a8aa1
+STEP 4/5: USER 10001
+9f1161769d4a9423e2308cfc67f43028bbf93e7d28c3f477caf56b740bef4e6a
+--> 1ed060c8a6fc
+STEP 5/5: ENTRYPOINT ["java","-Xmx448m","-jar","/app.jar"]
+COMMIT localhost/atlas-core:0.1.0-atlas_test_g7_2be332e_18918a8aa1
+--> 82b5b6c128da
+Successfully tagged localhost/atlas-core:0.1.0-atlas_test_g7_2be332e_18918a8aa1
+82b5b6c128da9cc4986f5c264ee6082aa15535c5d38b696067c90585d2369236
+--> 8de7d3c8e6ce
+[2/2] STEP 1/8: FROM docker.io/library/python@sha256:0f086103b026048cc50cb5da25ec435c023c5241a83fc44daea593377abc61c4
+[2/2] STEP 2/8: COPY --from=uv /uv /bin/uv
+--> Using cache ad2988594c4452a5005487ee7fd72769d17c13aff927c626bab9961bd7e2dec8
+--> ad2988594c44
+[2/2] STEP 3/8: WORKDIR /app
+--> Using cache 5fcf7fb06e45163caba0b381d8a78384387655c54a471d9a519b6bc6ab89f7c1
+--> 5fcf7fb06e45
+[2/2] STEP 4/8: COPY pyproject.toml uv.lock ./
+--> Using cache 278761f0041df6eac302b818ae9ce3b39793df25b399128ab7197dc2b245d33e
+--> 278761f0041d
+[2/2] STEP 5/8: RUN uv sync --frozen --no-dev --no-cache
+--> Using cache 0d85f7c759b7ae3692758a4bae49f18b3e8e2b6abe66d7e3db820d6ce0761c75
+--> 0d85f7c759b7
+[2/2] STEP 6/8: COPY atlas_engine atlas_engine
+--> 65359756ca98
+[2/2] STEP 7/8: USER 10001
+--> 8267b56f9272
+[2/2] STEP 8/8: CMD [".venv/bin/uvicorn","atlas_engine.main:app","--host","0.0.0.0","--no-access-log","--log-level","warning"]
+[2/2] COMMIT localhost/atlas-engine:0.1.0-atlas_test_g7_2be332e_18918a8aa1
+--> bfa7039ab3df
+Successfully tagged localhost/atlas-engine:0.1.0-atlas_test_g7_2be332e_18918a8aa1
+bfa7039ab3dfe091456ff595e0cb3eed099fea4af132a4c7b271ea11a8ecf28e
+make[1]: Leaving directory '/tmp/atlas_g7_2be332e'
+scripts/compose up -d
+8a1be4d9cf63e2b1bcb413fa66aa7f456dcf4626a9337a6d97a8cbe7e43271f4
+64f355d7a773b4da65f0df0a42bcf1c8c65bc5593f63193a0942bc7e5d172d28
+70bd72e060362b24605ebe3fc6e93078de866c65d38ef2467c1a679b614bc743
+5af49e673ec7faca452962d3028df4aa0011f3070655b46d3efa9ed238b1b148
+2a6615625c2e1076eafc838bca739e9bb30a79d998389f9c8056d0012a7708a6
+27c11f897a6cb84fd0f2df94acd949696ee2f5f99ab0f98007a149323a01acd8
+db0634e41262877b080660e8893452ac308af144c57c6942fb16fce8812f72db
+atlas_test_g7_2be332e_18918a8aa1_db_1
+atlas_test_g7_2be332e_18918a8aa1_broker_1
+atlas_test_g7_2be332e_18918a8aa1_core_1
+atlas_test_g7_2be332e_18918a8aa1_auth_1
+atlas_test_g7_2be332e_18918a8aa1_engine_1
+atlas_test_g7_2be332e_18918a8aa1_web_1
+scripts/wait
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_g7_2be332e_18918a8aa1_db_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_broker_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_core_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_auth_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_engine_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_web_1 healthy
+fixture=demo seed=42
+BEGIN
+INSERT 0 2
+INSERT 0 6
+UPDATE 6
+COMMIT
+BEGIN
+SET
+INSERT 0 8
+INSERT 0 12
+INSERT 0 8
+INSERT 0 16
+INSERT 0 4
+INSERT 0 4
+INSERT 0 4
+INSERT 0 2
+COMMIT
+BEGIN
+SET
+INSERT 0 2
+INSERT 0 6
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+COMMIT
+BEGIN
+SET
+SELECT 1
+SELECT 35
+INSERT 0 35
+SELECT 35
+DO
+INSERT 0 35
+INSERT 0 70
+INSERT 0 32
+INSERT 0 35
+INSERT 0 72
+DO
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 5
+INSERT 0 6
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 3
+COMMIT
+BEGIN
+SET
+INSERT 0 2
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 2
+INSERT 0 4
+INSERT 0 120
+COMMIT
+BEGIN
+SET
+SELECT 6
+SELECT 216
+INSERT 0 186
+INSERT 0 216
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 4
+SELECT 20
+INSERT 0 20
+INSERT 0 20
+INSERT 0 2
+INSERT 0 2
+COMMIT
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 2
+INSERT 0 9
+INSERT 0 4
+COMMIT
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+fixture=demo seed=42
+BEGIN
+INSERT 0 0
+INSERT 0 0
+UPDATE 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+SELECT 1
+SELECT 35
+INSERT 0 0
+SELECT 35
+DO
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+DO
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+SELECT 0
+SELECT 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+SELECT 20
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+BEGIN
+SET
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+scripts/browser -g 'G0.*autenticação'
+
+Running 1 test using 1 worker
+
+job e08c6830-4134-4ec9-9c64-6a796855fc58 SUCCEEDED 2300 g
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (3.1s)
+
+  1 passed (4.5s)
+scripts/maven spotless:check
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.46.1:check (default-cli) @ core ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 149 files clean - 0 needs changes to be clean, 149 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.379 s
+[INFO] Finished at: 2026-12-25T14:16:21-03:00
+[INFO] ------------------------------------------------------------------------
+cd services/engine && uv run --frozen ruff check && uv run --frozen ruff format --check && uv run --frozen mypy
+All checks passed!
+51 files already formatted
+Success: no issues found in 39 source files
+npm --prefix apps/web run lint
+
+> atlas-web@0.1.0 lint
+> eslint . && prettier --check src && tsc --noEmit
+
+Checking formatting...
+All matched files use Prettier code style!
+python3 -B scripts/test_browser_report.py
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+scripts/maven test
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 65 resources from src/main/resources to target/classes
+[INFO] Copying 2 resources from ../../data/road-graph to target/classes/road-graph
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.102 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Running com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.664 s -- in com.atlas.warehouse.PackingTest
+[INFO] Running com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Running com.atlas.transport.TripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.transport.TripBindingTest
+[INFO] Running com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.198 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Running com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Running com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Running com.atlas.transport.RescuePathTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.atlas.transport.RescuePathTest
+[INFO] Running com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Running com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Running com.atlas.transport.LoadFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.LoadFitTest
+[INFO] Running com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Running com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Running com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Running com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.transport.GateApproachTest
+[INFO] Running com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Running com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Running com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Running com.atlas.port.YardValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.port.YardValidationTest
+[INFO] Running com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.port.QuayValidationTest
+[INFO] Running com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.port.QuayForecastTest
+[INFO] Running com.atlas.planning.PlanningValidationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.planning.PlanningValidationTest
+[INFO] Running com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Running com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Running com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Running com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Running com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Running com.atlas.ArchitectureTest
+14:16:39.686 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.502 s -- in com.atlas.ArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 70, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.316 s
+[INFO] Finished at: 2026-12-25T14:16:42-03:00
+[INFO] ------------------------------------------------------------------------
+cd services/engine && uv run --frozen python -m pytest -q
+........................................................................ [ 63%]
+..........................................                               [100%]
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: Bitwise inversion '~' on bool is deprecated and will be removed in Python 3.16. This returns the bitwise inversion of the underlying int object and is usually not what you expect from negating a bool. Use the 'not' operator for boolean negation or ~int(x) if you really want the bitwise inversion of the underlying int.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+114 passed, 2 warnings in 9.03s
+npm --prefix apps/web test
+
+> atlas-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /tmp/atlas_g7_2be332e/apps/web
+
+ ✓ src/networkScene.test.ts (4 tests) 9ms
+ ✓ src/orderPaths.test.ts (2 tests) 8ms
+ ✓ src/portScene.test.ts (2 tests) 23ms
+ ✓ src/pickTrack.test.ts (3 tests) 7ms
+ ✓ src/transportMetrics.test.ts (2 tests) 5ms
+ ✓ src/warehouseScene.test.ts (3 tests) 14ms
+ ✓ src/routeMetrics.test.ts (3 tests) 14ms
+ ✓ src/factoryScene.test.ts (3 tests) 53ms
+ ✓ src/cargoScene.test.ts (2 tests) 12ms
+ ✓ src/routeScene.test.ts (3 tests) 24ms
+ ✓ src/Jobs.test.tsx (9 tests) 4ms
+
+ Test Files  11 passed (11)
+      Tests  36 passed (36)
+   Start at  14:16:51
+   Duration  1.08s (environment 83%, transform 8%, import 7%, tests 2%, worker 1%)
+
+scripts/contracts
+../../.local/core.json: OK
+✨ openapi-typescript 7.13.0
+🚀 ../../.local/core.json → ../../.local/schema.d.ts [217.2ms]
+scripts/test-ledger
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< com.atlas:core >---------------------------
+[INFO] Building core 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ core ---
+[INFO] argLine set to -javaagent:/home/solerpedroo/.m2/repository/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14-runtime.jar=destfile=/tmp/atlas_g7_2be332e/services/core/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] Copying 65 resources from src/main/resources to target/classes
+[INFO] Copying 2 resources from ../../data/road-graph to target/classes/road-graph
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.147 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Running com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.742 s -- in com.atlas.warehouse.PackingTest
+[INFO] Running com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Running com.atlas.transport.TripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.transport.TripBindingTest
+[INFO] Running com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.427 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Running com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Running com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Running com.atlas.transport.RescuePathTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.atlas.transport.RescuePathTest
+[INFO] Running com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Running com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Running com.atlas.transport.LoadFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.atlas.transport.LoadFitTest
+[INFO] Running com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Running com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Running com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Running com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.transport.GateApproachTest
+[INFO] Running com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Running com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Running com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Running com.atlas.port.YardValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.port.YardValidationTest
+[INFO] Running com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.atlas.port.QuayValidationTest
+[INFO] Running com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.port.QuayForecastTest
+[INFO] Running com.atlas.planning.PlanningValidationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.atlas.planning.PlanningValidationTest
+[INFO] Running com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Running com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Running com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Running com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Running com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Running com.atlas.ArchitectureTest
+14:17:03.768 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12.1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.572 s -- in com.atlas.ArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 70, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ core ---
+[INFO] 
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ core ---
+[INFO] Replacing main artifact /tmp/atlas_g7_2be332e/services/core/target/atlas.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /tmp/atlas_g7_2be332e/services/core/target/atlas.jar.original
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (default) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.atlas.warehouse.WarehouseIT
+14:17:08.605 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+14:17:08.612 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+14:17:08.645 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+time="2026-12-25T14:17:08-03:00" level=warning msg="IdleTracker: StateClosed transition by connection marked un-managed" X-Reference-Id=0x18f716b02058
+14:17:09.592 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with Environment variables, system properties and defaults. Resolved dockerHost=unix:///tmp/tmp.3bYVXDRXgo/podman.sock
+14:17:09.594 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+14:17:09.677 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 6.2.1
+  API Version: 1.44
+  Operating System: fedora
+  Total Memory: 15679 MB
+14:17:09.680 [main] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+14:17:10.552 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+14:17:10.556 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095, configFile: /home/solerpedroo/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/solerpedroo/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+time="2026-12-25T14:17:10-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:10.741 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: d5a7317c940c83c016938f97119cafac9bca43f72693adcbaeea434a1e6b1f05
+time="2026-12-25T14:17:11-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:14.100 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.548459887S
+14:17:14.521 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:33959/atlas (PostgreSQL 17.11)
+14:17:14.568 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+14:17:14.572 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 64 migrations (execution time 00:00.030s)
+14:17:14.581 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+14:17:14.640 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+14:17:14.648 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+14:17:14.684 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+14:17:14.726 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+14:17:14.744 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+14:17:14.760 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+14:17:14.779 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+14:17:14.790 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+14:17:14.799 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+14:17:14.816 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+14:17:14.841 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+14:17:14.854 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+14:17:14.875 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+14:17:14.887 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+14:17:14.900 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+14:17:14.913 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+14:17:14.928 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+14:17:14.945 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+14:17:14.965 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "18 - production release"
+14:17:14.981 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "19 - production execution"
+14:17:14.999 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "20 - factory scene"
+14:17:15.008 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +----------------+
+| record_factory |
++----------------+
+| No rows return |
++----------------+
+
+14:17:15.016 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "21 - quality disposition"
+14:17:15.030 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "22 - factory replanning"
+14:17:15.046 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "23 - warehouse"
+14:17:15.058 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "24 - putaway"
+14:17:15.073 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "25 - picking plan"
+14:17:15.090 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "26 - picking execution"
+14:17:15.104 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "27 - handling units"
+14:17:15.124 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "28 - dock queue"
+14:17:15.147 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "29 - fleet"
+14:17:15.160 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "30 - transport load"
+14:17:15.174 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "31 - cargo run"
+14:17:15.186 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "32 - route run"
+14:17:15.200 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "33 - transport trip"
+14:17:15.219 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "34 - dispatch"
+14:17:15.235 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "35 - driver portal"
+14:17:15.252 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "36 - trip execution"
+14:17:15.270 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "37 - trip telemetry"
+14:17:15.282 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "38 - failed load"
+14:17:15.292 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "39 - trip expense"
+14:17:15.310 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "40 - incident review"
+14:17:15.330 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "41 - route depots"
+14:17:15.343 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "42 - trip schedule"
+14:17:15.357 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "43 - trip failure"
+14:17:15.371 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "44 - rescue assignment"
+14:17:15.380 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "45 - rescue travel"
+14:17:15.393 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "46 - rescue handover"
+14:17:15.405 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "47 - recovery route"
+14:17:15.417 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "48 - recovery execution"
+14:17:15.435 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "49 - rescue release"
+14:17:15.449 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "50 - field return"
+14:17:15.466 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "51 - depot fault"
+14:17:15.487 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "52 - incident detour"
+14:17:15.507 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "53 - recovery permit"
+14:17:15.523 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "54 - port registry"
+14:17:15.535 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "55 - quay schedule"
+14:17:15.551 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "56 - export appointment"
+14:17:15.563 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "57 - gate fleet calendar"
+14:17:15.572 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "58 - gate route"
+14:17:15.581 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "59 - gate trip"
+14:17:15.589 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "60 - inland dispatch"
+14:17:15.597 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "61 - gate arrival"
+14:17:15.609 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "62 - port yard"
+14:17:15.626 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "63 - port multimodal"
+14:17:15.645 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "64 - integrated planning"
+14:17:15.662 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 64 migrations to schema "operations", now at version v64 (execution time 00:00.534s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.703 s -- in com.atlas.warehouse.WarehouseIT
+[INFO] Running com.atlas.transport.TransportPerformanceIT
+14:17:16.098 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+time="2026-12-25T14:17:16-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:16.191 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: e72be2073f7883523e2ba4847bddae12439520f65d8778154dc18f7f3e6fa177
+time="2026-12-25T14:17:16-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:19.408 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.310076679S
+14:17:19.428 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:33391/atlas (PostgreSQL 17.11)
+14:17:19.443 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+14:17:19.444 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 64 migrations (execution time 00:00.010s)
+14:17:19.449 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+14:17:19.465 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+14:17:19.467 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+14:17:19.484 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+14:17:19.519 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+14:17:19.530 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+14:17:19.540 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+14:17:19.554 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+14:17:19.563 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+14:17:19.570 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+14:17:19.580 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+14:17:19.602 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+14:17:19.612 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+14:17:19.629 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+14:17:19.637 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+14:17:19.647 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+14:17:19.658 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+14:17:19.670 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+14:17:19.682 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+14:17:19.703 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "18 - production release"
+14:17:19.718 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "19 - production execution"
+14:17:19.736 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "20 - factory scene"
+14:17:19.744 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +----------------+
+| record_factory |
++----------------+
+| No rows return |
++----------------+
+
+14:17:19.751 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "21 - quality disposition"
+14:17:19.763 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "22 - factory replanning"
+14:17:19.774 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "23 - warehouse"
+14:17:19.789 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "24 - putaway"
+14:17:19.804 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "25 - picking plan"
+14:17:19.816 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "26 - picking execution"
+14:17:19.827 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "27 - handling units"
+14:17:19.843 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "28 - dock queue"
+14:17:19.862 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "29 - fleet"
+14:17:19.882 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "30 - transport load"
+14:17:19.899 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "31 - cargo run"
+14:17:19.912 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "32 - route run"
+14:17:19.926 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "33 - transport trip"
+14:17:19.943 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "34 - dispatch"
+14:17:19.957 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "35 - driver portal"
+14:17:19.970 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "36 - trip execution"
+14:17:19.987 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "37 - trip telemetry"
+14:17:19.997 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "38 - failed load"
+14:17:20.005 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "39 - trip expense"
+14:17:20.020 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "40 - incident review"
+14:17:20.038 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "41 - route depots"
+14:17:20.050 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "42 - trip schedule"
+14:17:20.063 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "43 - trip failure"
+14:17:20.079 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "44 - rescue assignment"
+14:17:20.092 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "45 - rescue travel"
+14:17:20.111 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "46 - rescue handover"
+14:17:20.130 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "47 - recovery route"
+14:17:20.148 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "48 - recovery execution"
+14:17:20.177 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "49 - rescue release"
+14:17:20.192 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "50 - field return"
+14:17:20.210 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "51 - depot fault"
+14:17:20.234 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "52 - incident detour"
+14:17:20.257 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "53 - recovery permit"
+14:17:20.278 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "54 - port registry"
+14:17:20.292 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "55 - quay schedule"
+14:17:20.306 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "56 - export appointment"
+14:17:20.320 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "57 - gate fleet calendar"
+14:17:20.332 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "58 - gate route"
+14:17:20.341 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "59 - gate trip"
+14:17:20.350 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "60 - inland dispatch"
+14:17:20.358 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "61 - gate arrival"
+14:17:20.371 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "62 - port yard"
+14:17:20.388 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "63 - port multimodal"
+14:17:20.409 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "64 - integrated planning"
+14:17:20.421 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 64 migrations to schema "operations", now at version v64 (execution time 00:00.557s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.980 s -- in com.atlas.transport.TransportPerformanceIT
+[INFO] Running com.atlas.procurement.SupplyDelayIT
+14:17:21.077 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+time="2026-12-25T14:17:21-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:21.179 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: 82bd9d9bb58116fd25aee76e8f1312b464f3d4d44825d697976fcf1e6c4c5337
+time="2026-12-25T14:17:21-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:24.481 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.403801413S
+14:17:24.498 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:42945/atlas (PostgreSQL 17.11)
+14:17:24.506 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+14:17:24.506 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 64 migrations (execution time 00:00.005s)
+14:17:24.511 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+14:17:24.524 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+14:17:24.526 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+14:17:24.540 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+14:17:24.569 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+14:17:24.579 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+14:17:24.585 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+14:17:24.595 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+14:17:24.602 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+14:17:24.609 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+14:17:24.616 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+14:17:24.634 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+14:17:24.648 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+14:17:24.666 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+14:17:24.671 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+14:17:24.682 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+14:17:24.690 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+14:17:24.698 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+14:17:24.707 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+14:17:24.721 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "18 - production release"
+14:17:24.731 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "19 - production execution"
+14:17:24.742 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "20 - factory scene"
+14:17:24.747 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +----------------+
+| record_factory |
++----------------+
+| No rows return |
++----------------+
+
+14:17:24.752 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "21 - quality disposition"
+14:17:24.759 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "22 - factory replanning"
+14:17:24.768 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "23 - warehouse"
+14:17:24.779 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "24 - putaway"
+14:17:24.792 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "25 - picking plan"
+14:17:24.805 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "26 - picking execution"
+14:17:24.817 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "27 - handling units"
+14:17:24.828 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "28 - dock queue"
+14:17:24.848 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "29 - fleet"
+14:17:24.862 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "30 - transport load"
+14:17:24.876 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "31 - cargo run"
+14:17:24.885 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "32 - route run"
+14:17:24.894 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "33 - transport trip"
+14:17:24.904 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "34 - dispatch"
+14:17:24.912 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "35 - driver portal"
+14:17:24.924 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "36 - trip execution"
+14:17:24.936 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "37 - trip telemetry"
+14:17:24.943 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "38 - failed load"
+14:17:24.951 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "39 - trip expense"
+14:17:24.962 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "40 - incident review"
+14:17:24.972 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "41 - route depots"
+14:17:24.982 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "42 - trip schedule"
+14:17:24.993 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "43 - trip failure"
+14:17:25.003 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "44 - rescue assignment"
+14:17:25.011 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "45 - rescue travel"
+14:17:25.027 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "46 - rescue handover"
+14:17:25.037 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "47 - recovery route"
+14:17:25.047 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "48 - recovery execution"
+14:17:25.064 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "49 - rescue release"
+14:17:25.073 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "50 - field return"
+14:17:25.087 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "51 - depot fault"
+14:17:25.103 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "52 - incident detour"
+14:17:25.122 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "53 - recovery permit"
+14:17:25.135 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "54 - port registry"
+14:17:25.151 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "55 - quay schedule"
+14:17:25.162 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "56 - export appointment"
+14:17:25.171 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "57 - gate fleet calendar"
+14:17:25.180 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "58 - gate route"
+14:17:25.187 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "59 - gate trip"
+14:17:25.195 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "60 - inland dispatch"
+14:17:25.202 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "61 - gate arrival"
+14:17:25.213 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "62 - port yard"
+14:17:25.225 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "63 - port multimodal"
+14:17:25.243 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "64 - integrated planning"
+14:17:25.256 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 64 migrations to schema "operations", now at version v64 (execution time 00:00.412s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.795 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Running com.atlas.manufacturing.MaterialsIT
+time="2026-12-25T14:17:26-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:25.875 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+14:17:25.963 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: 68821de1cd3c2027f0af53eae843e5e4ebe61a61babae4c77b5533987fc6430a
+time="2026-12-25T14:17:26-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:29.177 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.302341584S
+14:17:29.198 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:37735/atlas (PostgreSQL 17.11)
+14:17:29.211 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+14:17:29.211 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 64 migrations (execution time 00:00.008s)
+14:17:29.217 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+14:17:29.238 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+14:17:29.239 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+14:17:29.256 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+14:17:29.294 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+14:17:29.303 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+14:17:29.313 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+14:17:29.328 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+14:17:29.336 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+14:17:29.345 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+14:17:29.355 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+14:17:29.381 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+14:17:29.389 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+14:17:29.409 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+14:17:29.419 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+14:17:29.431 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+14:17:29.445 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+14:17:29.459 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+14:17:29.472 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+14:17:29.495 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "18 - production release"
+14:17:29.511 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "19 - production execution"
+14:17:29.531 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "20 - factory scene"
+14:17:29.539 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +----------------+
+| record_factory |
++----------------+
+| No rows return |
++----------------+
+
+14:17:29.546 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "21 - quality disposition"
+14:17:29.559 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "22 - factory replanning"
+14:17:29.573 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "23 - warehouse"
+14:17:29.590 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "24 - putaway"
+14:17:29.612 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "25 - picking plan"
+14:17:29.627 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "26 - picking execution"
+14:17:29.646 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "27 - handling units"
+14:17:29.668 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "28 - dock queue"
+14:17:29.695 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "29 - fleet"
+14:17:29.714 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "30 - transport load"
+14:17:29.728 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "31 - cargo run"
+14:17:29.739 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "32 - route run"
+14:17:29.753 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "33 - transport trip"
+14:17:29.767 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "34 - dispatch"
+14:17:29.777 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "35 - driver portal"
+14:17:29.785 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "36 - trip execution"
+14:17:29.796 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "37 - trip telemetry"
+14:17:29.806 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "38 - failed load"
+14:17:29.813 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "39 - trip expense"
+14:17:29.825 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "40 - incident review"
+14:17:29.837 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "41 - route depots"
+14:17:29.843 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "42 - trip schedule"
+14:17:29.854 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "43 - trip failure"
+14:17:29.864 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "44 - rescue assignment"
+14:17:29.873 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "45 - rescue travel"
+14:17:29.884 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "46 - rescue handover"
+14:17:29.896 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "47 - recovery route"
+14:17:29.906 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "48 - recovery execution"
+14:17:29.927 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "49 - rescue release"
+14:17:29.936 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "50 - field return"
+14:17:29.953 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "51 - depot fault"
+14:17:29.973 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "52 - incident detour"
+14:17:29.996 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "53 - recovery permit"
+14:17:30.011 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "54 - port registry"
+14:17:30.022 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "55 - quay schedule"
+14:17:30.038 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "56 - export appointment"
+14:17:30.048 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "57 - gate fleet calendar"
+14:17:30.059 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "58 - gate route"
+14:17:30.066 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "59 - gate trip"
+14:17:30.072 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "60 - inland dispatch"
+14:17:30.077 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "61 - gate arrival"
+14:17:30.084 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "62 - port yard"
+14:17:30.096 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "63 - port multimodal"
+14:17:30.113 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "64 - integrated planning"
+14:17:30.122 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 64 migrations to schema "operations", now at version v64 (execution time 00:00.516s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.528 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Running com.atlas.manufacturing.FactoryIT
+time="2026-12-25T14:17:30-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:30.405 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+14:17:30.490 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: 565640442e8bda5dd51ae967476364314347f8b8c50eb139fb32f2da1313b72a
+time="2026-12-25T14:17:30-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:33.601 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.196275369S
+14:17:33.614 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:41409/atlas (PostgreSQL 17.11)
+14:17:33.621 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+14:17:33.621 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 64 migrations (execution time 00:00.004s)
+14:17:33.624 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+14:17:33.636 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+14:17:33.641 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+14:17:33.656 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+14:17:33.683 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+14:17:33.690 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+14:17:33.696 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+14:17:33.704 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+14:17:33.710 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+14:17:33.715 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+14:17:33.721 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+14:17:33.737 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+14:17:33.745 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+14:17:33.758 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+14:17:33.764 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+14:17:33.770 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+14:17:33.776 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+14:17:33.784 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+14:17:33.791 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+14:17:33.803 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "18 - production release"
+14:17:33.812 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "19 - production execution"
+14:17:33.823 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "20 - factory scene"
+14:17:33.827 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +----------------+
+| record_factory |
++----------------+
+| No rows return |
++----------------+
+
+14:17:33.831 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "21 - quality disposition"
+14:17:33.837 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "22 - factory replanning"
+14:17:33.845 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "23 - warehouse"
+14:17:33.856 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "24 - putaway"
+14:17:33.867 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "25 - picking plan"
+14:17:33.875 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "26 - picking execution"
+14:17:33.885 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "27 - handling units"
+14:17:33.894 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "28 - dock queue"
+14:17:33.906 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "29 - fleet"
+14:17:33.914 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "30 - transport load"
+14:17:33.923 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "31 - cargo run"
+14:17:33.930 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "32 - route run"
+14:17:33.939 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "33 - transport trip"
+14:17:33.948 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "34 - dispatch"
+14:17:33.954 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "35 - driver portal"
+14:17:33.961 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "36 - trip execution"
+14:17:33.971 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "37 - trip telemetry"
+14:17:33.978 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "38 - failed load"
+14:17:33.987 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "39 - trip expense"
+14:17:33.996 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "40 - incident review"
+14:17:34.009 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "41 - route depots"
+14:17:34.016 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "42 - trip schedule"
+14:17:34.023 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "43 - trip failure"
+14:17:34.031 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "44 - rescue assignment"
+14:17:34.039 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "45 - rescue travel"
+14:17:34.050 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "46 - rescue handover"
+14:17:34.061 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "47 - recovery route"
+14:17:34.070 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "48 - recovery execution"
+14:17:34.086 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "49 - rescue release"
+14:17:34.096 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "50 - field return"
+14:17:34.108 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "51 - depot fault"
+14:17:34.122 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "52 - incident detour"
+14:17:34.139 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "53 - recovery permit"
+14:17:34.151 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "54 - port registry"
+14:17:34.161 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "55 - quay schedule"
+14:17:34.170 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "56 - export appointment"
+14:17:34.178 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "57 - gate fleet calendar"
+14:17:34.184 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "58 - gate route"
+14:17:34.193 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "59 - gate trip"
+14:17:34.198 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "60 - inland dispatch"
+14:17:34.203 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "61 - gate arrival"
+14:17:34.211 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "62 - port yard"
+14:17:34.224 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "63 - port multimodal"
+14:17:34.241 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "64 - integrated planning"
+14:17:34.249 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 64 migrations to schema "operations", now at version v64 (execution time 00:00.330s)
+14:17:34.487 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+time="2026-12-25T14:17:34-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:34.577 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: 7722cc2f2dbfc19759d5aaa9225707063864bcca8dfabbff0c6b41332b20145b
+time="2026-12-25T14:17:34-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:37.713 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.226000551S
+14:17:37.730 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:40555/atlas (PostgreSQL 17.11)
+14:17:37.740 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+14:17:37.741 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 64 migrations (execution time 00:00.006s)
+14:17:37.745 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+14:17:37.757 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+14:17:37.758 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+14:17:37.768 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+14:17:37.793 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+14:17:37.802 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+14:17:37.807 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+14:17:37.814 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+14:17:37.818 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+14:17:37.821 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+14:17:37.827 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+14:17:37.841 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+14:17:37.848 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+14:17:37.863 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+14:17:37.869 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+14:17:37.875 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+14:17:37.884 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+14:17:37.895 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+14:17:37.904 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+14:17:37.916 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "18 - production release"
+14:17:37.927 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "19 - production execution"
+14:17:37.937 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "20 - factory scene"
+14:17:37.941 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +----------------+
+| record_factory |
++----------------+
+| No rows return |
++----------------+
+
+14:17:37.944 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "21 - quality disposition"
+14:17:37.951 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "22 - factory replanning"
+14:17:37.959 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "23 - warehouse"
+14:17:37.969 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "24 - putaway"
+14:17:37.979 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "25 - picking plan"
+14:17:37.988 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "26 - picking execution"
+14:17:38.005 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "27 - handling units"
+14:17:38.019 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "28 - dock queue"
+14:17:38.030 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "29 - fleet"
+14:17:38.041 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "30 - transport load"
+14:17:38.050 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "31 - cargo run"
+14:17:38.058 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "32 - route run"
+14:17:38.066 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "33 - transport trip"
+14:17:38.077 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "34 - dispatch"
+14:17:38.085 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "35 - driver portal"
+14:17:38.093 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "36 - trip execution"
+14:17:38.107 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "37 - trip telemetry"
+14:17:38.115 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "38 - failed load"
+14:17:38.122 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "39 - trip expense"
+14:17:38.133 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "40 - incident review"
+14:17:38.144 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "41 - route depots"
+14:17:38.150 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "42 - trip schedule"
+14:17:38.158 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "43 - trip failure"
+14:17:38.167 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "44 - rescue assignment"
+14:17:38.178 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "45 - rescue travel"
+14:17:38.190 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "46 - rescue handover"
+14:17:38.200 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "47 - recovery route"
+14:17:38.209 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "48 - recovery execution"
+14:17:38.225 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "49 - rescue release"
+14:17:38.234 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "50 - field return"
+14:17:38.246 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "51 - depot fault"
+14:17:38.265 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "52 - incident detour"
+14:17:38.281 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "53 - recovery permit"
+14:17:38.294 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "54 - port registry"
+14:17:38.304 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "55 - quay schedule"
+14:17:38.314 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "56 - export appointment"
+14:17:38.321 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "57 - gate fleet calendar"
+14:17:38.327 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "58 - gate route"
+14:17:38.333 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "59 - gate trip"
+14:17:38.340 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "60 - inland dispatch"
+14:17:38.345 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "61 - gate arrival"
+14:17:38.354 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "62 - port yard"
+14:17:38.368 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "63 - port multimodal"
+14:17:38.384 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "64 - integrated planning"
+14:17:38.392 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 64 migrations to schema "operations", now at version v64 (execution time 00:00.357s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.266 s -- in com.atlas.manufacturing.FactoryIT
+[INFO] Running com.atlas.inventory.LedgerIT
+14:17:38.692 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Creating container for image: docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+time="2026-12-25T14:17:38-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:38.779 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 is starting: 7d5b5bb7ff0a1923525e00d3eccc44a66a415863a24699f234ba623c30f5a1ea
+time="2026-12-25T14:17:38-03:00" level=warning msg="Requested oom_score_adj=0 is lower than the current one, changing to 200"
+14:17:41.896 [main] INFO tc.docker.io/postgis/postgis@sha256:1ac10b... -- Container docker.io/postgis/postgis@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095 started in PT3.203953536S
+14:17:41.912 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://localhost:39819/atlas (PostgreSQL 17.11)
+14:17:41.924 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "operations"."flyway_schema_history" does not exist yet
+14:17:41.924 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 64 migrations (execution time 00:00.008s)
+14:17:41.928 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "operations"."flyway_schema_history" ...
+14:17:41.940 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "operations": << Empty Schema >>
+14:17:41.941 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "1 - identity jobs"
+14:17:41.957 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "2 - stock ledger"
+14:17:41.992 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "3 - cycle count"
+14:17:41.999 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "4 - inventory stream"
+14:17:42.005 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "5 - network"
+14:17:42.014 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "6 - delegation"
+14:17:42.018 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "7 - job audit"
+14:17:42.021 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "8 - export file"
+14:17:42.029 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "9 - orders"
+14:17:42.042 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "10 - domain delivery"
+14:17:42.050 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "11 - purchases"
+14:17:42.068 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "12 - demand"
+14:17:42.077 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "13 - supply delays"
+14:17:42.086 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "14 - bill of materials"
+14:17:42.095 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "15 - material run"
+14:17:42.105 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "16 - material needs"
+14:17:42.117 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "17 - factory"
+14:17:42.133 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "18 - production release"
+14:17:42.146 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "19 - production execution"
+14:17:42.161 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "20 - factory scene"
+14:17:42.165 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +----------------+
+| record_factory |
++----------------+
+| No rows return |
++----------------+
+
+14:17:42.169 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "21 - quality disposition"
+14:17:42.178 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "22 - factory replanning"
+14:17:42.186 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "23 - warehouse"
+14:17:42.195 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "24 - putaway"
+14:17:42.205 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "25 - picking plan"
+14:17:42.215 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "26 - picking execution"
+14:17:42.228 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "27 - handling units"
+14:17:42.241 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "28 - dock queue"
+14:17:42.252 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "29 - fleet"
+14:17:42.261 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "30 - transport load"
+14:17:42.269 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "31 - cargo run"
+14:17:42.277 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "32 - route run"
+14:17:42.285 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "33 - transport trip"
+14:17:42.295 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "34 - dispatch"
+14:17:42.302 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "35 - driver portal"
+14:17:42.309 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "36 - trip execution"
+14:17:42.318 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "37 - trip telemetry"
+14:17:42.325 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "38 - failed load"
+14:17:42.331 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "39 - trip expense"
+14:17:42.343 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "40 - incident review"
+14:17:42.353 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "41 - route depots"
+14:17:42.360 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "42 - trip schedule"
+14:17:42.367 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "43 - trip failure"
+14:17:42.376 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "44 - rescue assignment"
+14:17:42.385 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "45 - rescue travel"
+14:17:42.395 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "46 - rescue handover"
+14:17:42.404 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "47 - recovery route"
+14:17:42.413 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "48 - recovery execution"
+14:17:42.427 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "49 - rescue release"
+14:17:42.435 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "50 - field return"
+14:17:42.447 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "51 - depot fault"
+14:17:42.465 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "52 - incident detour"
+14:17:42.483 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "53 - recovery permit"
+14:17:42.497 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "54 - port registry"
+14:17:42.508 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "55 - quay schedule"
+14:17:42.519 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "56 - export appointment"
+14:17:42.527 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "57 - gate fleet calendar"
+14:17:42.537 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "58 - gate route"
+14:17:42.543 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "59 - gate trip"
+14:17:42.549 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "60 - inland dispatch"
+14:17:42.554 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "61 - gate arrival"
+14:17:42.564 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "62 - port yard"
+14:17:42.576 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "63 - port multimodal"
+14:17:42.592 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "operations" to version "64 - integrated planning"
+14:17:42.600 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 64 migrations to schema "operations", now at version v64 (execution time 00:00.379s)
+timestamp = 2026-12-25T14:17:42.788168738, LedgerIT:rejectsExcessiveQuarantine = 
+                              |-----------------------jqwik-----------------------
+tries = 20                    | # of calls to property
+checks = 20                   | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 4          | # of all combined edge cases
+edge-cases#tried = 1          | # of edge cases tried in current run
+seed = 42                     | random seed to reproduce generated values
+
+
+timestamp = 2026-12-25T14:17:42.848118649, LedgerIT:rollsBackShortage = 
+                              |-----------------------jqwik-----------------------
+tries = 20                    | # of calls to property
+checks = 20                   | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 4          | # of all combined edge cases
+edge-cases#tried = 1          | # of edge cases tried in current run
+seed = 42                     | random seed to reproduce generated values
+
+
+timestamp = 2026-12-25T14:17:43.412549117, LedgerIT:conservesUnits = 
+                              |-----------------------jqwik-----------------------
+tries = 75                    | # of calls to property
+checks = 75                   | # of not rejected calls
+generation = RANDOMIZED       | parameters are randomly generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 80         | # of all combined edge cases
+edge-cases#tried = 11         | # of edge cases tried in current run
+seed = 42                     | random seed to reproduce generated values
+
+
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.951 s -- in com.atlas.inventory.LedgerIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (coverage) @ core ---
+[INFO] Loading execution data file /tmp/atlas_g7_2be332e/services/core/target/jacoco.exec
+[INFO] Analyzed bundle 'core' with 641 classes
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (default) @ core ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  45.958 s
+[INFO] Finished at: 2026-12-25T14:17:45-03:00
+[INFO] ------------------------------------------------------------------------
+scripts/integration
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_g7_2be332e_18918a8aa1_db_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_broker_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_core_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_auth_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_engine_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_web_1 healthy
+ version | success 
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+ 18      | t
+ 19      | t
+ 20      | t
+ 21      | t
+ 22      | t
+ 23      | t
+ 24      | t
+ 25      | t
+ 26      | t
+ 27      | t
+ 28      | t
+ 29      | t
+ 30      | t
+ 31      | t
+ 32      | t
+ 33      | t
+ 34      | t
+ 35      | t
+ 36      | t
+ 37      | t
+ 38      | t
+ 39      | t
+ 40      | t
+ 41      | t
+ 42      | t
+ 43      | t
+ 44      | t
+ 45      | t
+ 46      | t
+ 47      | t
+ 48      | t
+ 49      | t
+ 50      | t
+ 51      | t
+ 52      | t
+ 53      | t
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ 61      | t
+ 62      | t
+ 63      | t
+ 64      | t
+(64 rows)
+
+            postgis_version            
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked 
+-----------+----------+----------+---------
+         4 |        0 |        0 |       0
+(1 row)
+
+DO
+  event_type   | events | published | received 
+---------------+--------+-----------+----------
+ GoodsReceived |      4 |         4 |        4
+(1 row)
+
+ documents | net_units | net_cents 
+-----------+-----------+-----------
+         0 |           |          
+(1 row)
+
+ released | linked 
+----------+--------
+        0 |      0
+(1 row)
+
+ state | schedules | operations 
+-------+-----------+------------
+(0 rows)
+
+ released_orders | holds | allocated 
+-----------------+-------+-----------
+               0 |     0 |          
+(1 row)
+
+ verdict | batches | good | scrap | material_cents | conversion_cents 
+---------+---------+------+-------+----------------+------------------
+(0 rows)
+
+ status | cause | incidents | affected | frozen 
+--------+-------+-----------+----------+--------
+(0 rows)
+
+DO
+SET
+ bins | occupied | mass_g | volume_mm3 
+------+----------+--------+------------
+  180 |        0 |      0 |          0
+(1 row)
+
+DO
+SET
+ action | decisions | units 
+--------+-----------+-------
+(0 rows)
+
+DO
+SET
+ state | runs | tasks | registration_mm | proposed_mm 
+-------+------+-------+-----------------+-------------
+(0 rows)
+
+DO
+SET
+ state | tasks | transfers | units 
+-------+-------+-----------+-------
+(0 rows)
+
+ state | shortages | missing 
+-------+-----------+---------
+(0 rows)
+
+DO
+SET
+ state | packages | gross_g 
+-------+----------+---------
+(0 rows)
+
+DO
+SET
+ state | visits | packages | verified 
+-------+--------+----------+----------
+(0 rows)
+
+DO
+SET
+  kind   | availability | resources 
+---------+--------------+-----------
+ DRIVER  | OFF_SHIFT    |        20
+ VEHICLE | AVAILABLE    |        20
+(2 rows)
+
+DO
+SET
+ state | loads | units | claimed 
+-------+-------+-------+---------
+(0 rows)
+
+DO
+SET
+ state | cargo_runs 
+-------+------------
+(0 rows)
+
+DO
+SET
+ state | route_runs 
+-------+------------
+(0 rows)
+
+DO
+SET
+ state | trips 
+-------+-------
+(0 rows)
+
+ gate_duties 
+-------------
+           0
+(1 row)
+
+ position | inland_boxes 
+----------+--------------
+(0 rows)
+
+DO
+SET
+ shipments | shipped_units 
+-----------+---------------
+         0 |             0
+(1 row)
+
+DO
+SET
+SET
+ kind | gate_events 
+------+-------------
+(0 rows)
+
+DO
+SET
+SET
+ yard_occupied | terminal_moves | yard_runs 
+---------------+----------------+-----------
+             0 |              0 |         0
+(1 row)
+
+DO
+SET
+ kind | driver_reports 
+------+----------------
+(0 rows)
+
+DO
+SET
+ schedule_revisions 
+--------------------
+                  0
+(1 row)
+
+DO
+ failed | skipped | retained 
+--------+---------+----------
+      0 |       0 |        0
+(1 row)
+
+DO
+ action | milestones 
+--------+------------
+(0 rows)
+
+ stage | ordered | delivered 
+-------+---------+-----------
+(0 rows)
+
+DO
+SET
+ source | samples | delayed | reordered 
+--------+---------+---------+-----------
+(0 rows)
+
+DO
+SET
+ journeys | deliveries | meters | empty_meters | documents | amount_cents 
+----------+------------+--------+--------------+-----------+--------------
+        0 |            |        |              |           |             
+(1 row)
+
+DO
+SET
+ decision | reviews 
+----------+---------
+(0 rows)
+
+DO
+SET
+ decision | rescue_reviews 
+----------+----------------
+(0 rows)
+
+DO
+SET
+ action | relief_steps 
+--------+--------------
+(0 rows)
+
+DO
+SET
+ action | custody_changes 
+--------+-----------------
+(0 rows)
+
+DO
+SET
+ decision | recovery_revisions 
+----------+--------------------
+(0 rows)
+
+DO
+SET
+ action | recovery_actions 
+--------+------------------
+(0 rows)
+
+DO
+SET
+ released_teams 
+----------------
+              0
+(1 row)
+
+DO
+SET
+ action | original_returns 
+--------+------------------
+(0 rows)
+
+DO
+SET
+SET
+ affected_trips | proposals | approvals 
+----------------+-----------+-----------
+              0 |         0 |         0
+(1 row)
+
+DO
+SET
+ kind | disruptions 
+------+-------------
+(0 rows)
+
+DO
+SET
+SET
+ kind | permits 
+------+---------
+(0 rows)
+
+DO
+SET
+SET
+ assets | slots | containers | calls 
+--------+-------+------------+-------
+      9 |   144 |          0 |     0
+(1 row)
+
+DO
+SET
+SET
+ quay_runs | feasible | bookings | lifts 
+-----------+----------+----------+-------
+         0 |        0 |        0 |     0
+(1 row)
+
+DO
+SET
+SET
+ export_appointments | scheduled | released 
+---------------------+-----------+----------
+                   0 |         0 |        0
+(1 row)
+
+DO
+BEGIN
+SET
+SET
+NOTICE:  Export road approaches verified 0
+DO
+COMMIT
+SET
+ state | planning_runs 
+-------+---------------
+(0 rows)
+
+DO
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/planning-studio.spec.ts:81:1 › PLN-01 a PLN-05 ALG-03 ALG-09 E2E-07 E2E-10 E2E-16 | estúdio integrado, separação de funções, inviável, stale 409, replanejamento e isolamento (6.7s)
+
+  1 passed (7.1s)
+atlas_test_g7_2be332e_18918a8aa1_engine_1
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/planning-studio.spec.ts:396:1 › PLN-06 cancel | cancelamento real de job em fila enquanto engine está parado (471ms)
+
+  1 passed (810ms)
+atlas_test_g7_2be332e_18918a8aa1_engine_1
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_g7_2be332e_18918a8aa1_db_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_broker_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_core_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_auth_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_engine_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_web_1 healthy
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/planning-studio.spec.ts:440:1 › PLN-06 pos-restart | job cancelado permanece CANCELLED após engine voltar e novo job conclui (2.9s)
+
+  1 passed (3.2s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+atlas_test_g7_2be332e_18918a8aa1_db_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_broker_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_core_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_auth_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_engine_1 healthy
+atlas_test_g7_2be332e_18918a8aa1_web_1 healthy
+ version | success 
+---------+---------
+ 1       | t
+ 2       | t
+ 3       | t
+ 4       | t
+ 5       | t
+ 6       | t
+ 7       | t
+ 8       | t
+ 9       | t
+ 10      | t
+ 11      | t
+ 12      | t
+ 13      | t
+ 14      | t
+ 15      | t
+ 16      | t
+ 17      | t
+ 18      | t
+ 19      | t
+ 20      | t
+ 21      | t
+ 22      | t
+ 23      | t
+ 24      | t
+ 25      | t
+ 26      | t
+ 27      | t
+ 28      | t
+ 29      | t
+ 30      | t
+ 31      | t
+ 32      | t
+ 33      | t
+ 34      | t
+ 35      | t
+ 36      | t
+ 37      | t
+ 38      | t
+ 39      | t
+ 40      | t
+ 41      | t
+ 42      | t
+ 43      | t
+ 44      | t
+ 45      | t
+ 46      | t
+ 47      | t
+ 48      | t
+ 49      | t
+ 50      | t
+ 51      | t
+ 52      | t
+ 53      | t
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ 61      | t
+ 62      | t
+ 63      | t
+ 64      | t
+(64 rows)
+
+            postgis_version            
+---------------------------------------
+ 3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+DO
+ positions | physical | reserved | blocked 
+-----------+----------+----------+---------
+         6 |        0 |        0 |       0
+(1 row)
+
+DO
+    event_type     | events | published | received 
+-------------------+--------+-----------+----------
+ GoodsReceived     |      6 |         6 |        6
+ PlanApplied       |      1 |         1 |        1
+ PlanApproved      |      2 |         2 |        2
+ PlanComputed      |      5 |         5 |        5
+ PlanningRequested |      6 |         6 |        6
+(5 rows)
+
+ documents | net_units | net_cents 
+-----------+-----------+-----------
+         0 |           |          
+(1 row)
+
+ released | linked 
+----------+--------
+        0 |      0
+(1 row)
+
+ state | schedules | operations 
+-------+-----------+------------
+(0 rows)
+
+ released_orders | holds | allocated 
+-----------------+-------+-----------
+               0 |     0 |          
+(1 row)
+
+ verdict | batches | good | scrap | material_cents | conversion_cents 
+---------+---------+------+-------+----------------+------------------
+(0 rows)
+
+ status | cause | incidents | affected | frozen 
+--------+-------+-----------+----------+--------
+(0 rows)
+
+DO
+SET
+ bins | occupied | mass_g | volume_mm3 
+------+----------+--------+------------
+  180 |        0 |      0 |          0
+(1 row)
+
+DO
+SET
+ action | decisions | units 
+--------+-----------+-------
+(0 rows)
+
+DO
+SET
+ state | runs | tasks | registration_mm | proposed_mm 
+-------+------+-------+-----------------+-------------
+(0 rows)
+
+DO
+SET
+ state | tasks | transfers | units 
+-------+-------+-----------+-------
+(0 rows)
+
+ state | shortages | missing 
+-------+-----------+---------
+(0 rows)
+
+DO
+SET
+ state | packages | gross_g 
+-------+----------+---------
+(0 rows)
+
+DO
+SET
+ state | visits | packages | verified 
+-------+--------+----------+----------
+(0 rows)
+
+DO
+SET
+  kind   | availability | resources 
+---------+--------------+-----------
+ DRIVER  | OFF_SHIFT    |        20
+ VEHICLE | AVAILABLE    |        20
+(2 rows)
+
+DO
+SET
+ state | loads | units | claimed 
+-------+-------+-------+---------
+(0 rows)
+
+DO
+SET
+ state | cargo_runs 
+-------+------------
+(0 rows)
+
+DO
+SET
+ state | route_runs 
+-------+------------
+(0 rows)
+
+DO
+SET
+ state | trips 
+-------+-------
+(0 rows)
+
+ gate_duties 
+-------------
+           0
+(1 row)
+
+ position | inland_boxes 
+----------+--------------
+(0 rows)
+
+DO
+SET
+ shipments | shipped_units 
+-----------+---------------
+         0 |             0
+(1 row)
+
+DO
+SET
+SET
+ kind | gate_events 
+------+-------------
+(0 rows)
+
+DO
+SET
+SET
+ yard_occupied | terminal_moves | yard_runs 
+---------------+----------------+-----------
+             0 |              0 |         0
+(1 row)
+
+DO
+SET
+ kind | driver_reports 
+------+----------------
+(0 rows)
+
+DO
+SET
+ schedule_revisions 
+--------------------
+                  0
+(1 row)
+
+DO
+ failed | skipped | retained 
+--------+---------+----------
+      0 |       0 |        0
+(1 row)
+
+DO
+ action | milestones 
+--------+------------
+(0 rows)
+
+ stage | ordered | delivered 
+-------+---------+-----------
+(0 rows)
+
+DO
+SET
+ source | samples | delayed | reordered 
+--------+---------+---------+-----------
+(0 rows)
+
+DO
+SET
+ journeys | deliveries | meters | empty_meters | documents | amount_cents 
+----------+------------+--------+--------------+-----------+--------------
+        0 |            |        |              |           |             
+(1 row)
+
+DO
+SET
+ decision | reviews 
+----------+---------
+(0 rows)
+
+DO
+SET
+ decision | rescue_reviews 
+----------+----------------
+(0 rows)
+
+DO
+SET
+ action | relief_steps 
+--------+--------------
+(0 rows)
+
+DO
+SET
+ action | custody_changes 
+--------+-----------------
+(0 rows)
+
+DO
+SET
+ decision | recovery_revisions 
+----------+--------------------
+(0 rows)
+
+DO
+SET
+ action | recovery_actions 
+--------+------------------
+(0 rows)
+
+DO
+SET
+ released_teams 
+----------------
+              0
+(1 row)
+
+DO
+SET
+ action | original_returns 
+--------+------------------
+(0 rows)
+
+DO
+SET
+SET
+ affected_trips | proposals | approvals 
+----------------+-----------+-----------
+              0 |         0 |         0
+(1 row)
+
+DO
+SET
+ kind | disruptions 
+------+-------------
+(0 rows)
+
+DO
+SET
+SET
+ kind | permits 
+------+---------
+(0 rows)
+
+DO
+SET
+SET
+ assets | slots | containers | calls 
+--------+-------+------------+-------
+      9 |   144 |          0 |     0
+(1 row)
+
+DO
+SET
+SET
+ quay_runs | feasible | bookings | lifts 
+-----------+----------+----------+-------
+         0 |        0 |        0 |     0
+(1 row)
+
+DO
+SET
+SET
+ export_appointments | scheduled | released 
+---------------------+-----------+----------
+                   0 |         0 |        0
+(1 row)
+
+DO
+BEGIN
+SET
+SET
+DO
+NOTICE:  Export road approaches verified 0
+COMMIT
+SET
+   state   | planning_runs 
+-----------+---------------
+ APPLIED   |             1
+ CANCELLED |             1
+ READY     |             2
+ REJECTED  |             1
+ STALE     |             1
+(5 rows)
+
+DO
+G7 ACCEPTANCE PASS 2be332ee86ea7062c57595482dce3500be1b170f
+atlas_test_g7_2be332e_18918a8aa1_core_1
+Core · saída do contêiner 143 antes de parar as dependências
+atlas_test_g7_2be332e_18918a8aa1_core_1
+atlas_test_g7_2be332e_18918a8aa1_web_1
+atlas_test_g7_2be332e_18918a8aa1_db_1
+atlas_test_g7_2be332e_18918a8aa1_broker_1
+atlas_test_g7_2be332e_18918a8aa1_auth_1
+atlas_test_g7_2be332e_18918a8aa1_engine_1
+atlas_test_g7_2be332e_18918a8aa1_web_1
+atlas_test_g7_2be332e_18918a8aa1_engine_1
+atlas_test_g7_2be332e_18918a8aa1_auth_1
+atlas_test_g7_2be332e_18918a8aa1_core_1
+atlas_test_g7_2be332e_18918a8aa1_broker_1
+atlas_test_g7_2be332e_18918a8aa1_db_1
+8a1be4d9cf63e2b1bcb413fa66aa7f456dcf4626a9337a6d97a8cbe7e43271f4
+atlas_test_g7_2be332e_18918a8aa1_default
