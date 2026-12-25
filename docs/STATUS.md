@@ -1,6 +1,6 @@
-# Atlas Enterprise · PARTIAL · Onda 6
+# Atlas Enterprise · PARTIAL · Onda 7
 
-Em 20/12/2026, **G5 aprovado em e37369b**. A [matriz](TRACEABILITY.md) registra 12 de 12 requisitos aprovados na Onda 5 e 1 de 8 na Onda 6. A contagem mede requisitos aceitos, sem estimativa de esforço. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
+Em 25/12/2026, **G6 aprovado em cfff5de**. A [matriz](TRACEABILITY.md) registra 8 de 8 requisitos aprovados na Onda 6 (PRT-01 a PRT-06, ALG-07 e TWIN-05) e E2E-06 aprovado. G0–G6 aprovados; G7–G10 pendentes. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
 
 ## Histórico de implementação
 
@@ -142,10 +142,12 @@ Em 26ab564 o [cálculo de atraso](adr/072-quay-forecast.md) projeta a perda da j
 
 A [regressão de 26ab564](evidence/wave-06/verify-26ab564.txt) e o [clone da previsão](evidence/wave-06/export-26ab564.txt) passaram. Em 36223c4, o [circuito da viagem ao porto](evidence/wave-06/export-36223c4.txt) passou com reserva, ALG-04, aprovação concorrente, cancelamento, agenda e reinício. [ADR 073](adr/073-gate-route.md), [ADR 074](adr/074-gate-trip.md) e [roteiro](runbooks/port.md). Em 5445c34, a [V60](adr/075-inland-dispatch.md) inclui expedição, custódia e partida. [Verificação local](evidence/wave-06/setup-5445c34.txt). G6 continua aberto.
 
+### Fechamento da Onda 6 (G6 PASS)
+
+A expedição isolada de 5445c34 terminou com código 0 ([evidência](evidence/wave-06/export-5445c34.txt)). As migrações V61–V63 completaram chegada física, fila por faixa, check-in, gate-out, custódia 3D de pátio com suporte inferior e não-bloqueio, integração assíncrona ALG-07-YARD com validação independente no Core, execução sequencial de berço e guindaste (`AT_BERTH → ON_VESSEL`), tarifas e encargos portuários (`HANDLING`/`STORAGE`/`WAITING`), indicadores, manifesto interno fictício, travessia marítima (`PORT-01 → PORT-02`), entrega final dos 8 kits (`DELIVERED`) e gêmeo digital 3D portuário (`TWIN-05`, [captura](evidence/wave-06/port-twin.png)). [ADR 076](adr/076-gate-arrival-queue.md), [ADR 077](adr/077-port-yard-custody.md) e [ADR 078](adr/078-port-multimodal-charges.md).
+
+O [aceite isolado G6](evidence/wave-06/g6-cfff5de.txt) rodou em clone limpo de `cfff5de` via `timeout 1800 scripts/accept-g6` (exit 0), validando lint, testes unitários (67 Core + 107 Engine + 36 Web), contratos OpenAPI/JSON Schema, `KIT-A`, `G4`, cadeia completa dos 8 kits em tempo real (`campus-3`), `port-multimodal`, `PRT-01/PRT-04`, reinício dos contêineres e `scripts/integration`.
+
 ### Próxima implementação
 
-Em main, verificar git status -sb, make doctor smoke test-traceability, scripts/integration e python3 -B scripts/check_traceability.py --history. Lite em 8180 na V60. Demonstração doméstica d2eb0d9 em 38191. Evitar mais de três pilhas simultâneas. Usar scripts/verify-isolated para a regressão geral pois FAB-01 atingiu 64 máquinas na lite. Preservar os volumes.
-
-Em 21/12 por volta de 04h04 BRT foi iniciado ATLAS_EXPORT_DISPATCH_GATE=1 timeout 2200 scripts/accept-warehouse em clone limpo de 5445c34 na porta 38195. Consultar .local/kit60.log e .local/kit60.exit e, se necessário, systemctl --user show -p ActiveState -p SubState -p ExecMainStatus atlas-kit60.service. Clone .local/export-lqad5BLm/atlas com COMPOSE_PROJECT_NAME=atlas_test_factory_wh_5445c34_fe6a436871. Não duplicar o ensaio. Conferir e arquivar resultados, falhas e evidências sanitizadas. A primeira viagem usa o relógio real. A chegada só pode ser confirmada após o instante da partida mais 15.000 segundos.
-
-Prosseguir em PRT-02 e PRT-06 com fila, confirmação de chegada pelo terminal e check-in. O recebimento pelo cliente deve permanecer bloqueado nessa perna. Cobrir também a disputa de cargas distintas pela mesma faixa. Depois integrar gate-out, pátio, içamentos, travessia e destino. A Onda 7 depende de G6.
+Avançar para a **Onda 7 — Integrated Planning & Optimization Studio (G7)**: ALG-03 (alocação de rede min-cost/CP-SAT com baseline e validador independente), ALG-09 (planejamento integrado multi-passe com decomposição, feedback de inviabilidade, objetivo lexicográfico e validador cruzado), PLN-01 a PLN-06 no Core (V64, snapshot versionado, jobs canceláveis com timeout/retry, aprovação independente, aplicação com detecção de 409 STALE e replanejamento por incidente com freeze horizon) e tela `PlanningStudio.tsx`. Em seguida prosseguir autonomamente para Onda 8 (Simulação/TWIN-06), Onda 9 (Financeiro/Torre de Controle/UX) e Onda 10 (Hardening/G10).
