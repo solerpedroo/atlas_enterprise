@@ -84,3 +84,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [078](adr/078-port-multimodal-charges.md) | Execução de embarque no cais, custos portuários, travessia marítima e entrega no destino |
 | [079](adr/079-integrated-planning-studio.md) | Estúdio de planejamento integrado (ALG-03 / ALG-09), separação de funções e revalidação STALE 409 |
 | [080](adr/080-simulation-lab-digital-twin.md) | Laboratório de simulação discreta SimPy (ALG-08 / S00–S09) e Teatro Digital Integrado (TWIN-06) |
+| [081](adr/081-finance-control-tower-ux.md) | Reconciliação financeira (FIN-01..03), Torre de Controle, alertas deduplicados e CSV sanitizado (REP-01..03) |
