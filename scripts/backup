@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Consistent backup of PostgreSQL (atlas + results) and Core local files with SHA-256 checksums (REL-03 / SEC-06).
+set -euo pipefail
+ts=$(date -u +%Y%m%dT%H%M%SZ)
+out_dir="${1:-.local/backups/${ts}}"
+mkdir -p "$out_dir"
+
+echo "[backup] Dumping atlas database (custom format)..."
+scripts/compose exec -T db pg_dump -U postgres -Fc atlas < /dev/null > "${out_dir}/atlas.dump"
+echo "[backup] Dumping results database (custom format)..."
+scripts/compose exec -T db pg_dump -U postgres -Fc results < /dev/null > "${out_dir}/results.dump"
+echo "[backup] Archiving Core local storage (/var/lib/atlas)..."
+scripts/compose exec -T core tar -cf - -C /var/lib atlas < /dev/null | gzip -c > "${out_dir}/core-files.tar.gz"
+
+echo "[backup] Verifying dump table-of-contents via pg_restore --list..."
+scripts/compose exec -T db pg_restore --list < "${out_dir}/atlas.dump" > "${out_dir}/atlas.toc"
+scripts/compose exec -T db pg_restore --list < "${out_dir}/results.dump" > "${out_dir}/results.toc"
+
+(cd "$out_dir" && sha256sum atlas.dump results.dump core-files.tar.gz > SHA256SUMS)
+echo "[backup] Backup complete: ${out_dir}"
+cat "${out_dir}/SHA256SUMS"
+echo "${out_dir}" > .local/last-backup-dir
