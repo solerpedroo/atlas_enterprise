@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "Block": {
+      "additionalProperties": false,
+      "properties": {
+        "bays": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Bays",
+          "type": "integer"
+        },
+        "feet": {
+          "enum": [
+            20,
+            40
+          ],
+          "title": "Feet",
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "maxGrossG": {
+          "maximum": 100000000,
+          "minimum": 1,
+          "title": "Maxgrossg",
+          "type": "integer"
+        },
+        "maxHeightMm": {
+          "maximum": 4000,
+          "minimum": 2591,
+          "title": "Maxheightmm",
+          "type": "integer"
+        },
+        "rows": {
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "tiers": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Tiers",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "bays",
+        "rows",
+        "tiers",
+        "feet",
+        "maxGrossG",
+        "maxHeightMm"
+      ],
+      "title": "Block",
+      "type": "object"
+    },
+    "Position": {
+      "additionalProperties": false,
+      "properties": {
+        "bay": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Bay",
+          "type": "integer"
+        },
+        "block": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Block",
+          "type": "string"
+        },
+        "row": {
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Row",
+          "type": "integer"
+        },
+        "tier": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Tier",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "block",
+        "bay",
+        "row",
+        "tier"
+      ],
+      "title": "Position",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "properties": {
+        "container": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Container",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "STORE",
+            "RETRIEVE"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "container"
+      ],
+      "title": "Task",
+      "type": "object"
+    },
+    "Unit": {
+      "additionalProperties": false,
+      "properties": {
+        "feet": {
+          "enum": [
+            20,
+            40
+          ],
+          "title": "Feet",
+          "type": "integer"
+        },
+        "grossG": {
+          "maximum": 100000000,
+          "minimum": 1,
+          "title": "Grossg",
+          "type": "integer"
+        },
+        "heightMm": {
+          "enum": [
+            2591,
+            2896
+          ],
+          "title": "Heightmm",
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "feet",
+        "heightMm",
+        "grossG",
+        "position"
+      ],
+      "title": "Unit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "blocks": {
+      "items": {
+        "$ref": "#/$defs/Block"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Blocks",
+      "type": "array"
+    },
+    "containers": {
+      "items": {
+        "$ref": "#/$defs/Unit"
+      },
+      "maxItems": 10000,
+      "minItems": 1,
+      "title": "Containers",
+      "type": "array"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/Task"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Tasks",
+      "type": "array"
+    },
+    "timeLimitMs": {
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Timelimitms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "blocks",
+    "containers",
+    "tasks",
+    "timeLimitMs"
+  ],
+  "title": "Yard",
+  "type": "object"
+}
