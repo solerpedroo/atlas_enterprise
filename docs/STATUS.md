@@ -1,6 +1,6 @@
-# Atlas Enterprise · PARTIAL · Onda 9
+# Atlas Enterprise · PARTIAL · Onda 10
 
-Em 25/12/2026, **G8 aprovado em 460429c**. A [matriz](TRACEABILITY.md) registra 8 de 8 requisitos aprovados na Onda 8 (SIM-01 a SIM-06, ALG-08 e TWIN-06), 10 de 10 cenários S00–S09, PERF-05 e E2E-09 aprovados. G0–G8 aprovados; G9–G10 pendentes. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
+Em 25/12/2026, **G9 aprovado em 99155ca**. A [matriz](TRACEABILITY.md) registra 8 de 8 requisitos aprovados na Onda 9 (FIN-01 a FIN-03, REP-01 a REP-03, UX-01 e UX-02), além de E2E-11 e E2E-A/B/C aprovados. G0–G9 (10 de 11 gates) aprovados; Onda 10 / Gate G10 em execução. [Relatório](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
 
 ## Histórico de implementação
 
@@ -156,6 +156,10 @@ A migração V64 (`V64__integrated_planning.sql`), o módulo Core `com.atlas.pla
 
 A migração V65 (`V65__simulation_lab.sql`), o módulo Core `com.atlas.simulation` (`SimulationValidation`, `SimulationDelivery`, `SimulationLab`), o motor discreto Python em SimPy 4.1.2 (`simulation_engine.py`, `simulation_benchmark.py`) e o Teatro Digital (`SimulationTheater.tsx`, `TWIN-06`) completaram a Onda 8 ([ADR 080](adr/080-simulation-lab-digital-twin.md)). O [aceite isolado G8](evidence/wave-08/g8-460429c.txt) rodou em clone limpo de `460429c` via `scripts/accept-g8` (exit 0, 3m11s), validando lint, 73 testes Core, 128 testes Engine, 36 testes Web, contratos OpenAPI/JSON Schema, catálogo `S00`–`S09` determinístico em `seed=42`, benchmark `PERF-05` (10.769 eventos em ~0,10 s e ~37 MiB RSS), busca por checkpoint (`seek`), comparação em réplicas pareadas, conversão para proposta em `planning_run` sem aplicação operacional direta, zero mutação de tabelas operacionais, cancelamento real com worker parado e `scripts/integration`.
 
+### Fechamento da Onda 9 (G9 PASS)
+
+A migração V66 (`V66__finance_control_tower.sql`), os módulos Core `com.atlas.finance` (`CostAllocator`, `FinanceController`) e `com.atlas.reporting` (`CsvSanitizer`, `ControlTowerController`), e as interfaces `Finance.tsx` e `ControlTower.tsx` completaram a Onda 9 ([ADR 081](adr/081-finance-control-tower-ux.md)). O [aceite isolado G9](evidence/wave-09/g9-99155ca.txt) rodou em clone limpo de `99155ca` via `scripts/accept-g9` (exit 0, 3m03s), validando lint, 79 testes Core (incluindo `CostAllocatorTest` com 500 casos aleatórios e `KIT-A` R$ 500 / R$ 25 por kit, `CsvSanitizerTest` e `ArchitectureTest`), 128 testes Engine, 36 testes Web, contratos OpenAPI/JSON Schema, fechamento imutável, reabertura com separação de funções (`403`), exportação CSV sanitizada contra fórmulas e JSON com isolamento de tenant (`404`), alertas deduplicados, responsividade `1440/1920/390` e `scripts/integration`.
+
 ### Próxima implementação
 
-Avançar para a **Onda 9 — Financial Reconciliation, Control Tower & UX Excellence (G9)**: custeio gerencial (`FIN-01..03`, V66, tarifas versionadas, rateio determinístico conservando centavos com teste de propriedade, fechamento e reabertura aprovada com ajustes, conferência do custo-base R$ 500 / R$ 25 por kit do `KIT-A`), Torre de Controle, exportação CSV (sanitizada contra fórmula) e JSON com autorização/expiração, alertas deduplicados (`REP-01..03`), excelência UX/acessibilidade (`UX-01..02`, desktop 1440/1920 e mobile 390) e fluxos `E2E-11`, `E2E-A/B/C`. Em seguida finalizar com Onda 10 / Gate G10.
+Executar a **Onda 10 — Hardening, Security, Reliability, Performance & Final Release (G10)**: threat model STRIDE (`SEC-01..06`), SBOM CycloneDX/SPDX, varredura de segredos e dependências, backup/restore integral (`REL-01..04`, `E2E-14`, `make backup`, `make restore-test`), benchmarks `PERF-01` (API load), `PERF-06` (3D 2000 instâncias + fallback), `PERF-07` (RAM ≤ 9 GiB e startup ≤ 120 s), encerramento dos itens `IN_PROGRESS` com evidência objetiva, manuais (`USER_GUIDE.md`, `architecture/`, `runbooks/`, `DEMO_SCRIPT.md`), release rehearsal completo e `RELEASE_REPORT.md` final no formato da seção 11.3.
