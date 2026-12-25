@@ -5,18 +5,19 @@ import java.util.*;
 final class YardValidation {
   private YardValidation() {}
 
-  record Block(
+  record YardBlock(
       String id, int bays, int rows, int tiers, int feet, int maxGrossG, int maxHeightMm) {}
 
-  record Position(String block, int bay, int row, int tier) {}
+  record YardPosition(String block, int bay, int row, int tier) {}
 
-  record Unit(String id, int feet, int heightMm, int grossG, Position position) {}
+  record YardUnit(String id, int feet, int heightMm, int grossG, YardPosition position) {}
 
-  record Task(String kind, String container) {}
+  record YardTask(String kind, String container) {}
 
-  record YardInput(List<Block> blocks, List<Unit> containers, List<Task> tasks, int timeLimitMs) {}
+  record YardInput(
+      List<YardBlock> blocks, List<YardUnit> containers, List<YardTask> tasks, int timeLimitMs) {}
 
-  record Move(String kind, String container, Position source, Position target) {}
+  record YardMove(String kind, String container, YardPosition source, YardPosition target) {}
 
   record YardScore(int movements, int rehandles, int completed) {}
 
@@ -29,11 +30,11 @@ final class YardValidation {
       String status,
       String selected,
       String reason,
-      List<Move> moves,
+      List<YardMove> moves,
       YardScore score,
-      List<Move> baseline,
+      List<YardMove> baseline,
       YardScore baselineScore,
-      List<Task> pending) {}
+      List<YardTask> pending) {}
 
   private static void check(boolean ok) {
     if (!ok) throw new IllegalArgumentException("invalid yard plan");
@@ -67,15 +68,15 @@ final class YardValidation {
     check(plan.baselineScore == null || plan.score.rehandles <= plan.baselineScore.rehandles);
   }
 
-  static YardScore replay(YardInput data, List<Move> moves) {
-    Map<String, Block> blocks = new HashMap<>();
+  static YardScore replay(YardInput data, List<YardMove> moves) {
+    Map<String, YardBlock> blocks = new HashMap<>();
     for (var b : data.blocks) blocks.put(b.id, b);
-    Map<String, Unit> units = new HashMap<>();
+    Map<String, YardUnit> units = new HashMap<>();
     for (var u : data.containers) units.put(u.id, u);
-    Map<String, Position> positions = new HashMap<>();
-    Map<Position, String> occupied = new HashMap<>();
+    Map<String, YardPosition> positions = new HashMap<>();
+    Map<YardPosition, String> occupied = new HashMap<>();
 
-    List<Unit> ordered = new ArrayList<>(data.containers);
+    List<YardUnit> ordered = new ArrayList<>(data.containers);
     ordered.sort(Comparator.comparingInt(u -> u.position == null ? 0 : u.position.tier));
     for (var u : ordered) {
       if (u.position != null) place(blocks, units, positions, occupied, u.id, u.position);
@@ -104,7 +105,7 @@ final class YardValidation {
       }
       if (!"STORE".equals(m.kind)) {
         check(m.source != null);
-        var above = new Position(m.source.block, m.source.bay, m.source.row, m.source.tier + 1);
+        var above = new YardPosition(m.source.block, m.source.bay, m.source.row, m.source.tier + 1);
         check(!occupied.containsKey(above));
         occupied.remove(m.source);
         positions.remove(m.container);
@@ -121,12 +122,12 @@ final class YardValidation {
   }
 
   private static void place(
-      Map<String, Block> blocks,
-      Map<String, Unit> units,
-      Map<String, Position> positions,
-      Map<Position, String> occupied,
+      Map<String, YardBlock> blocks,
+      Map<String, YardUnit> units,
+      Map<String, YardPosition> positions,
+      Map<YardPosition, String> occupied,
       String uid,
-      Position p) {
+      YardPosition p) {
     var b = blocks.get(p.block);
     var u = units.get(uid);
     check(
@@ -141,7 +142,7 @@ final class YardValidation {
     check(u.feet == b.feet && u.grossG <= b.maxGrossG && u.heightMm <= b.maxHeightMm);
     check(!positions.containsKey(uid) && !occupied.containsKey(p));
     if (p.tier > 1) {
-      check(occupied.containsKey(new Position(p.block, p.bay, p.row, p.tier - 1)));
+      check(occupied.containsKey(new YardPosition(p.block, p.bay, p.row, p.tier - 1)));
     }
     positions.put(uid, p);
     occupied.put(p, uid);
