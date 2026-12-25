@@ -1,0 +1,193 @@
+g6-cfff5de · extratos sanitizados
+
+timeout 1800 scripts/accept-g6 em clone limpo cfff5de
+G6 cfff5de5f4ccd11597c255542d2341feb267182b atlas_test_factory_wh_g6_cfff5de_6388eb566c
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.908 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.port.YardValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.112 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.LoadFitTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.transport.RescuePathTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.transport.TripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.429 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 67, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.8s)
+  1 passed (3.4s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 35 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.470 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.port.YardValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.274 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.transport.LoadFitTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.atlas.transport.RescuePathTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.TripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.479 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 67, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+107 passed, 2 warnings in 9.40s
+      Tests  36 passed (36)
+../../.local/core.json: OK
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.812 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.atlas.port.YardValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.376 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.transport.LoadFitTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.063 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.atlas.transport.RescuePathTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.117 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.TripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.626 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 67, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.04 s -- in com.atlas.manufacturing.FactoryIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.444 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.683 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.679 s -- in com.atlas.transport.TransportPerformanceIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.285 s -- in com.atlas.warehouse.WarehouseIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.045 s -- in com.atlas.inventory.LedgerIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 61      | t
+ 62      | t
+ 63      | t
+ positions | physical | reserved | blocked 
+        0 |      0
+ yard_occupied | terminal_moves | yard_runs 
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 0
+  ✓  1 e2e/kit.spec.ts:14:3 › KIT-A integrado | pedidos, MRP, compras, produção, inspeção e alocação (1.0m)
+  1 passed (1.0m)
+  ✓  1 e2e/warehouse-gate.spec.ts:125:3 › G4 integrado | separação de 12 KIT-A, duas caixas e doca (4.0s)
+  1 passed (4.6s)
+PRT-02 KIT-A docas D-01 e D-02, doméstica de 13 kg e exportação de 9 kg prontas.
+  ✓  1 e2e/multi-gate.spec.ts:35:3 › Dupla KIT preparada | vinte unidades, quatro volumes e duas docas (1.3s)
+  1 passed (1.9s)
+G6 EXPORT CHAIN OK · 8 kits KIT-A percorreram pedido -> produção -> packing -> portão (21s reais) -> fila/check-in -> gate-out -> pátio -> berço -> navio -> travessia PORT-01->PORT-02 -> destino -> entrega DELIVERED (8/8).
+  ✓  1 e2e/g6-export-chain.spec.ts:24:3 › G6 cadeia completa | 8 kits de exportação do portão ao destino e entrega final (1.2m)
+  1 passed (1.2m)
+G6 MULTIMODAL OK · CX-G638J7UVA/CX-G638J7UVB empilhados, ALG-07-YARD SUCCEEDED, rearranjo, embarque sequencial, custos 120000c, manifesto 2 TEU, travessia PORT-01->PORT-02 (+1800s), liberação e TWIN-05 verificados.
+  ✓  1 e2e/port-multimodal.spec.ts:26:1 › PRT-03 PRT-04 PRT-05 PRT-06 ALG-07 TWIN-05 | pátio 3D, ALG-07-YARD, içamento sequencial, custos, manifesto, travessia e gêmeo 3D (3.2s)
+  ✓  2 e2e/port-multimodal.spec.ts:447:1 › TWIN-05 fallback | WebGL indisponível mantém inspeção 2D do porto operável (1.2s)
+  2 passed (4.7s)
+G6 MULTIMODAL OK · CX-G638JBWDA/CX-G638JBWDB empilhados, ALG-07-YARD SUCCEEDED, rearranjo, embarque sequencial, custos 205000c, manifesto 2 TEU, travessia PORT-01->PORT-02 (+1800s), liberação e TWIN-05 verificados.
+  ✓  1 e2e/port-multimodal.spec.ts:26:1 › PRT-03 PRT-04 PRT-05 PRT-06 ALG-07 TWIN-05 | pátio 3D, ALG-07-YARD, içamento sequencial, custos, manifesto, travessia e gêmeo 3D (3.5s)
+PRT-01 LAB-D4D8789B 24 posições, 20 pés no limite, 40 pés, +1 g e altura rejeitados, disputa 200/409, papéis 403 e isolamento 404.
+  ✓  2 e2e/port.spec.ts:23:1 › PRT-01 | terminal, compatibilidade e isolamento do operador (5.0s)
+PRT-06 Atraso de 5 s propagado à segunda escala, primeira janela perdida e agenda aprovada inalterada.
+ALG-07 CAIS-B6707765 244ef0e0c501262ad79fb000ec484e6b12e2ea3324c5380915b32f60fcfbc68a aprovação 200/409, navio ocupado inviável, autoaprovação 403, CP-SAT 2 movimentos, espera 11 s, fim 71 s.
+  ✓  3 e2e/quay.spec.ts:12:1 › PRT-04 ALG-07 | agendamento real, concorrência e bloqueio de navio (8.2s)
+  3 passed (17.3s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 61      | t
+ 62      | t
+ 63      | t
+ positions | physical | reserved | blocked 
+ ContainerMoved           |     12 |        12 |       12
+ ContainerReleased        |      3 |         3 |        3
+ QuayApproved             |      5 |         5 |        5
+ QuayRequested            |      8 |         8 |        8
+ VesselLoaded             |      5 |         5 |        5
+ VoyageArrived            |      3 |         3 |        3
+ VoyageDeparted           |      3 |         3 |        3
+ YardRequested            |      2 |         2 |        2
+        2 |      2
+ yard_occupied | terminal_moves | yard_runs 
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 1
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/g6-export-chain.spec.ts:533:3 › G6 cadeia persistida | pedido entregue, manifesto, custos e custódia após reinício (1.4s)
+  1 passed (1.7s)
+PRT-01 LAB-D4D8789B contêiner, escala e 24 posições preservados
+  ✓  1 e2e/port.spec.ts:265:1 › restart | terminal, escala e compatibilidade física (1.3s)
+ALG-07 CAIS-B6707765 244ef0e0c501262ad79fb000ec484e6b12e2ea3324c5380915b32f60fcfbc68a agenda aprovada preservada
+  ✓  2 e2e/quay.spec.ts:236:1 › restart | persistência da agenda de cais (1.2s)
+  2 passed (3.1s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 61      | t
+ 62      | t
+ 63      | t
+ positions | physical | reserved | blocked 
+ ContainerMoved           |     12 |        12 |       12
+ ContainerReleased        |      3 |         3 |        3
+ QuayApproved             |      5 |         5 |        5
+ QuayRequested            |      8 |         8 |        8
+ VesselLoaded             |      5 |         5 |        5
+ VoyageArrived            |      3 |         3 |        3
+ VoyageDeparted           |      3 |         3 |        3
+ YardRequested            |      2 |         2 |        2
+        2 |      2
+ yard_occupied | terminal_moves | yard_runs 
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 1
+G6 ACCEPTANCE PASS cfff5de5f4ccd11597c255542d2341feb267182b
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
