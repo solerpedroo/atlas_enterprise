@@ -2656,11 +2656,62 @@
                 ],
                 "type": "object"
             },
+            "GateObservation": {
+                "properties": {
+                    "appointmentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "container": {
+                        "maxLength": 64,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "step": {
+                        "enum": [
+                            "ARRIVE",
+                            "CHECK_IN"
+                        ],
+                        "type": "string"
+                    },
+                    "vehicle": {
+                        "maxLength": 64,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "appointmentId",
+                    "container",
+                    "reason",
+                    "siteId",
+                    "step",
+                    "vehicle"
+                ],
+                "type": "object"
+            },
             "GateReservation": {
                 "properties": {
+                    "arrivedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
                     "channel": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "checkedAt": {
+                        "format": "date-time",
+                        "type": "string"
                     },
                     "container": {
                         "type": "string"
@@ -2682,6 +2733,10 @@
                     },
                     "position": {
                         "type": "string"
+                    },
+                    "queueNumber": {
+                        "format": "int64",
+                        "type": "integer"
                     },
                     "startsAt": {
                         "format": "date-time",
@@ -2729,6 +2784,13 @@
                         "maximum": 86400,
                         "minimum": 1,
                         "type": "integer"
+                    },
+                    "network": {
+                        "enum": [
+                            "MICRO",
+                            "CAMPUS"
+                        ],
+                        "type": "string"
                     },
                     "reason": {
                         "maxLength": 200,
@@ -14920,6 +14982,56 @@
                 },
                 "tags": [
                     "gate-schedule"
+                ]
+            }
+        },
+        "/api/v1/port/gates/events": {
+            "post": {
+                "operationId": "observeGate",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GateObservation"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "gate-events"
                 ]
             }
         },
