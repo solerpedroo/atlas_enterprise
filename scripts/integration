@@ -1097,3 +1097,17 @@ BEGIN
  THEN RAISE EXCEPTION 'simulation run invariant violation'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT state,count(*) closes FROM fin_cost_close GROUP BY state ORDER BY state;
+SELECT state,count(*) alerts FROM alert_event GROUP BY state ORDER BY state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM fin_cost_entry e WHERE e.is_internal_transfer AND e.category='PURCHASE')
+ OR EXISTS(SELECT FROM fin_cost_entry e WHERE EXISTS(SELECT FROM fin_cost_allocation a WHERE a.tenant_id=e.tenant_id AND a.cost_entry_id=e.id)
+   AND e.amount_cents <> (SELECT sum(a.allocated_cents) FROM fin_cost_allocation a WHERE a.tenant_id=e.tenant_id AND a.cost_entry_id=e.id))
+ OR EXISTS(SELECT FROM fin_cost_close c WHERE c.reopened_by IS NOT NULL AND c.reopened_by=c.closed_by)
+ THEN RAISE EXCEPTION 'financial invariant violation'; END IF;
+END $$;
+SQL
