@@ -70,3 +70,13 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [064](adr/064-depot-fault.md) | Pane na base, bloqueio da frota e substituição antes do despacho |
 | [065](adr/065-incident-detour.md) | Reatribuição por atraso, interdição dirigida e retorno da missão |
 | [066](adr/066-recovery-permit.md) | Tentativa frustrada, retomada autorizada e prazo da equipe |
+| [067](adr/067-port-registry.md) | Cadastro portuário, capacidade nominal e isolamento por terminal |
+| [068](adr/068-quay-schedule.md) | Programação de berço e guindaste com aprovação independente |
+| [069](adr/069-yard-rearrangement.md) | Planejamento de pátio e rearranjos no motor |
+| [070](adr/070-export-appointment.md) | Reserva de janela no portão, encaixe em contêiner e trecho marítimo |
+| [071](adr/071-gate-vehicle-calendar.md) | Exclusividade do veículo na agenda de portões |
+| [072](adr/072-quay-forecast.md) | Previsão de atraso de berço e impacto em recursos comuns |
+| [073](adr/073-gate-route.md) | Roteamento terrestre até o portão com massa bruta do contêiner |
+| [074](adr/074-gate-trip.md) | Aprovação de viagem ao portão e bloqueio de agenda |
+| [075](adr/075-inland-dispatch.md) | Expedição e custódia terrestre de exportação |
+| [076](adr/076-gate-arrival-queue.md) | Chegada física, fila por faixa, check-in no portão e rede campus-3 |
