@@ -190,6 +190,9 @@ function Registry({
         site={site}
         zone={terminal.zone}
         gates={assets.filter((a) => a.kind === "GATE")}
+        write={
+          terminal.active && ["ADMIN", "PORT_OPERATOR"].includes(member.role)
+        }
       />
       {message && <p role="status">{message}</p>}
       {creating && (
