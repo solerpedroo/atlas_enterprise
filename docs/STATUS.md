@@ -1,6 +1,6 @@
-# Atlas Enterprise · PARTIAL · Onda 8
+# Atlas Enterprise · PARTIAL · Onda 9
 
-Em 25/12/2026, **G7 aprovado em 2be332e**. A [matriz](TRACEABILITY.md) registra 8 de 8 requisitos aprovados na Onda 7 (PLN-01 a PLN-06, ALG-03 e ALG-09) além de E2E-07, E2E-10 e E2E-16 aprovados. G0–G7 aprovados; G8–G10 pendentes. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
+Em 25/12/2026, **G8 aprovado em 460429c**. A [matriz](TRACEABILITY.md) registra 8 de 8 requisitos aprovados na Onda 8 (SIM-01 a SIM-06, ALG-08 e TWIN-06), 10 de 10 cenários S00–S09, PERF-05 e E2E-09 aprovados. G0–G8 aprovados; G9–G10 pendentes. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
 
 ## Histórico de implementação
 
@@ -152,6 +152,10 @@ O [aceite isolado G6](evidence/wave-06/g6-cfff5de.txt) rodou em clone limpo de `
 
 A migração V64 (`V64__integrated_planning.sql`), o módulo Core `com.atlas.planning` (`PlanningValidation`, `PlanningDelivery`, `PlanningStudio`), os motores Python `ALG-03` (`network_solver.py`) e `ALG-09` (`planning_solver.py`) e a interface `PlanningStudio.tsx` completaram o Estúdio de Planejamento Integrado ([ADR 079](adr/079-integrated-planning-studio.md)). O [aceite isolado G7](evidence/wave-07/g7-2be332e.txt) rodou em clone limpo de `2be332e` via `scripts/accept-g7` (exit 0, 3m13s), validando lint, 70 testes Core (incluindo `PlanningValidationTest` e `ArchitectureTest`), 114 testes Engine (incluindo Hypothesis property tests), 36 testes Web, contratos OpenAPI/JSON Schema, fluxo completo `PLN-01..06`, separação de funções (`403`), plano inviável bloqueado (`409`), aplicação idempotente e conflito `409 STALE` sob mutação concorrente, replanejamento com horizonte congelado, cancelamento real com worker parado + fencing pós-restart e integridade SQL (`scripts/integration`).
 
+### Fechamento da Onda 8 (G8 PASS)
+
+A migração V65 (`V65__simulation_lab.sql`), o módulo Core `com.atlas.simulation` (`SimulationValidation`, `SimulationDelivery`, `SimulationLab`), o motor discreto Python em SimPy 4.1.2 (`simulation_engine.py`, `simulation_benchmark.py`) e o Teatro Digital (`SimulationTheater.tsx`, `TWIN-06`) completaram a Onda 8 ([ADR 080](adr/080-simulation-lab-digital-twin.md)). O [aceite isolado G8](evidence/wave-08/g8-460429c.txt) rodou em clone limpo de `460429c` via `scripts/accept-g8` (exit 0, 3m11s), validando lint, 73 testes Core, 128 testes Engine, 36 testes Web, contratos OpenAPI/JSON Schema, catálogo `S00`–`S09` determinístico em `seed=42`, benchmark `PERF-05` (10.769 eventos em ~0,10 s e ~37 MiB RSS), busca por checkpoint (`seek`), comparação em réplicas pareadas, conversão para proposta em `planning_run` sem aplicação operacional direta, zero mutação de tabelas operacionais, cancelamento real com worker parado e `scripts/integration`.
+
 ### Próxima implementação
 
-Avançar para a **Onda 8 — Simulation Lab & Integrated Digital Twin (G8)**: engine de simulação discreta com SimPy (`ALG-08`, `SIM-01..06`), cenários `S00..S09`, `PERF-05` (7 dias / ≥10k eventos ≤60 s), migração V65 com tabelas de simulação isoladas sem escrita em tabelas operacionais, e `SimulationTheater` (`TWIN-06`, rótulo permanente `SIMULAÇÃO`, relógio lógico, play/pause/step/seek/speed, checkpoints e comparação de réplicas pareadas). Em seguida prosseguir autonomamente para Onda 9 (Financeiro/Torre de Controle/UX) e Onda 10 (Hardening/G10).
+Avançar para a **Onda 9 — Financial Reconciliation, Control Tower & UX Excellence (G9)**: custeio gerencial (`FIN-01..03`, V66, tarifas versionadas, rateio determinístico conservando centavos com teste de propriedade, fechamento e reabertura aprovada com ajustes, conferência do custo-base R$ 500 / R$ 25 por kit do `KIT-A`), Torre de Controle, exportação CSV (sanitizada contra fórmula) e JSON com autorização/expiração, alertas deduplicados (`REP-01..03`), excelência UX/acessibilidade (`UX-01..02`, desktop 1440/1920 e mobile 390) e fluxos `E2E-11`, `E2E-A/B/C`. Em seguida finalizar com Onda 10 / Gate G10.
