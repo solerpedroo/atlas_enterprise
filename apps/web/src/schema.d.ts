@@ -445,7 +445,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["arrive"];
+        post: operations["arrive_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1076,6 +1076,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["charges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/port/containers": {
         parameters: {
             query?: never;
@@ -1140,6 +1156,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/manifest/{callId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["manifest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["metrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/operations/lifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lifts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/operations/load-vessel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["loadVessel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/operations/to-berth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["toBerth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/port/quay": {
         parameters: {
             query?: never;
@@ -1172,6 +1268,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/tariffs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tariffs"];
+        put?: never;
+        post: operations["createTariff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/port/terminals": {
         parameters: {
             query?: never;
@@ -1182,6 +1294,86 @@ export interface paths {
         get: operations["terminals"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/twin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["snapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/voyages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["voyages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/voyages/arrive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["arrive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/voyages/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["release_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/voyages/sail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2647,6 +2839,20 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        AssetSpec: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: int32 */
+            lanes?: number;
+            /** Format: int32 */
+            lengthMm?: number;
+            /** Format: int32 */
+            liftG?: number;
+            /** Format: int32 */
+            teu?: number;
+        };
         Balance: {
             /** Format: int64 */
             available?: number;
@@ -2673,6 +2879,27 @@ export interface components {
         Batch: {
             csv: string;
         };
+        BerthVessel: {
+            /** Format: uuid */
+            berthId?: string;
+            callCode?: string;
+            /** Format: uuid */
+            callId?: string;
+            /** Format: uuid */
+            craneId?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: int32 */
+            lengthMm?: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: int32 */
+            teu?: number;
+            vessel?: string;
+            /** Format: uuid */
+            vesselId?: string;
+            voyageStage?: string;
+        };
         BinOption: {
             code?: string;
             /** Format: uuid */
@@ -2683,6 +2910,23 @@ export interface components {
             quantity?: number;
             /** Format: int32 */
             tier?: number;
+        };
+        BlockSpec: {
+            /** Format: int32 */
+            bays?: number;
+            code?: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            maxGrossG?: number;
+            /** Format: int32 */
+            maxHeightMm?: number;
+            /** Format: int32 */
+            rows?: number;
+            /** Format: int32 */
+            tiers?: number;
         };
         BomHistory: {
             /** Format: int32 */
@@ -3025,6 +3269,36 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        ContainerPose: {
+            /** Format: int32 */
+            bay?: number;
+            /** Format: uuid */
+            berthId?: string;
+            block?: string;
+            /** Format: uuid */
+            blockId?: string;
+            blocked?: boolean;
+            /** Format: uuid */
+            callId?: string;
+            code?: string;
+            /** Format: uuid */
+            containerId?: string;
+            /** Format: uuid */
+            craneId?: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: int32 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: int32 */
+            row?: number;
+            stage?: string;
+            /** Format: int32 */
+            tier?: number;
+            /** Format: uuid */
+            vesselId?: string;
+        };
         DebitNote: {
             document: string;
             /** Format: uuid */
@@ -3093,6 +3367,16 @@ export interface components {
             version?: number;
             /** Format: uuid */
             visitId: string;
+        };
+        DestinationReleaseCommand: {
+            /** Format: uuid */
+            callId: string;
+            /** Format: uuid */
+            containerId: string;
+            proof: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
         };
         Detail: {
             lines?: components["schemas"]["Line"][];
@@ -3626,6 +3910,24 @@ export interface components {
             /** Format: uuid */
             siteId: string;
         };
+        GateTruck: {
+            /** Format: uuid */
+            appointmentId?: string;
+            /** Format: date-time */
+            arrivedAt?: string;
+            /** Format: int32 */
+            channel?: number;
+            /** Format: date-time */
+            checkedAt?: string;
+            container?: string;
+            gate?: string;
+            /** Format: uuid */
+            gateId?: string;
+            position?: string;
+            /** Format: int64 */
+            queueNumber?: number;
+            vehicle?: string;
+        };
         Graph: {
             aisles?: components["schemas"]["Aisle"][];
             /** Format: int32 */
@@ -3727,6 +4029,31 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        InternalManifest: {
+            berth?: string;
+            callCode?: string;
+            /** Format: uuid */
+            callId?: string;
+            containers?: components["schemas"]["ManifestContainer"][];
+            crane?: string;
+            destinationTerminal?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            notice?: string;
+            originTerminal?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: int32 */
+            totalContainers?: number;
+            /** Format: int64 */
+            totalGrossG?: number;
+            /** Format: int64 */
+            totalTareG?: number;
+            /** Format: int32 */
+            totalTeu?: number;
+            vessel?: string;
+            voyageStage?: string;
+        };
         Issue: {
             detail?: string;
             /** Format: int64 */
@@ -3807,6 +4134,29 @@ export interface components {
             source?: string;
             /** Format: int64 */
             version?: number;
+        };
+        LiftPlanRow: {
+            /** Format: date-time */
+            atBerthAt?: string;
+            berth?: string;
+            /** Format: uuid */
+            berthId?: string;
+            /** Format: uuid */
+            callId?: string;
+            container?: string;
+            /** Format: uuid */
+            containerId?: string;
+            crane?: string;
+            /** Format: uuid */
+            craneId?: string;
+            /** Format: date-time */
+            onVesselAt?: string;
+            /** Format: int32 */
+            seq?: number;
+            stage?: string;
+            vessel?: string;
+            /** Format: uuid */
+            vesselId?: string;
         };
         Line: {
             /** Format: int64 */
@@ -3959,6 +4309,27 @@ export interface components {
             /** Format: double */
             utilization?: number;
         };
+        ManifestContainer: {
+            code?: string;
+            /** Format: uuid */
+            containerId?: string;
+            customer?: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: int32 */
+            grossG?: number;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: int32 */
+            seq?: number;
+            stage?: string;
+            /** Format: int32 */
+            tareG?: number;
+            /** Format: int64 */
+            units?: number;
+            /** Format: int32 */
+            volumes?: number;
+        };
         MaterialCommand: {
             /** Format: int32 */
             horizon?: number;
@@ -4042,12 +4413,6 @@ export interface components {
             seq?: number;
             /** Format: int32 */
             version?: number;
-        };
-        Move: {
-            container?: string;
-            kind?: string;
-            source?: components["schemas"]["Position"];
-            target?: components["schemas"]["Position"];
         };
         Movement: {
             /** Format: int64 */
@@ -4156,6 +4521,17 @@ export interface components {
             siteId: string;
             /** Format: int32 */
             tareG?: number;
+        };
+        NewPortTariff: {
+            /** Format: int64 */
+            handlingCents?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int64 */
+            storageDayCents?: number;
+            /** Format: int64 */
+            waitHourCents?: number;
         };
         NewProduct: {
             /** Format: int64 */
@@ -4673,6 +5049,24 @@ export interface components {
             /** Format: uuid */
             vesselId?: string;
         };
+        PortChargeView: {
+            /** Format: int64 */
+            amountCents?: number;
+            category?: string;
+            container?: string;
+            currency?: string;
+            /** Format: uuid */
+            id?: string;
+            note?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: int32 */
+            quantity?: number;
+            /** Format: int32 */
+            tariffVersion?: number;
+            /** Format: int64 */
+            unitCents?: number;
+        };
         PortContainer: {
             code?: string;
             /** Format: int32 */
@@ -4690,14 +5084,82 @@ export interface components {
             /** Format: int32 */
             widthMm?: number;
         };
-        Position: {
+        PortLiftCommand: {
+            /** Format: uuid */
+            callId: string;
+            /** Format: uuid */
+            containerId: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        PortMetricsSnapshot: {
             /** Format: int32 */
-            bay?: number;
-            block?: string;
+            activeBookings?: number;
+            /** Format: double */
+            avgDwellSeconds?: number;
             /** Format: int32 */
-            row?: number;
+            berthCount?: number;
             /** Format: int32 */
-            tier?: number;
+            completedLifts?: number;
+            /** Format: int32 */
+            craneCount?: number;
+            currency?: string;
+            /** Format: int32 */
+            gateCheckedInCount?: number;
+            /** Format: int32 */
+            gateQueueCount?: number;
+            /** Format: int64 */
+            handlingCents?: number;
+            /** Format: int32 */
+            movesLast24h?: number;
+            /** Format: double */
+            movesPerHour?: number;
+            /** Format: int32 */
+            pendingInYardCount?: number;
+            /** Format: int64 */
+            storageCents?: number;
+            /** Format: int64 */
+            totalCostCents?: number;
+            /** Format: int64 */
+            waitingCents?: number;
+            /** Format: int32 */
+            yardCapacitySlots?: number;
+            /** Format: int32 */
+            yardOccupiedSlots?: number;
+            /** Format: double */
+            yardUtilizationPct?: number;
+        };
+        PortTariffView: {
+            currency?: string;
+            /** Format: date-time */
+            effectiveAt?: string;
+            /** Format: int64 */
+            handlingCents?: number;
+            /** Format: uuid */
+            id?: string;
+            reason?: string;
+            /** Format: int64 */
+            storageDayCents?: number;
+            /** Format: int32 */
+            version?: number;
+            /** Format: int64 */
+            waitHourCents?: number;
+        };
+        PortTwinSnapshot: {
+            assets?: components["schemas"]["AssetSpec"][];
+            berthVessels?: components["schemas"]["BerthVessel"][];
+            blocks?: components["schemas"]["BlockSpec"][];
+            containers?: components["schemas"]["ContainerPose"][];
+            context?: string;
+            gateTrucks?: components["schemas"]["GateTruck"][];
+            /** Format: int64 */
+            revision?: number;
+            sceneId?: string;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: date-time */
+            time?: string;
         };
         Posting: {
             /** Format: int64 */
@@ -6120,8 +6582,24 @@ export interface components {
             version?: number;
         };
         Task: {
-            container?: string;
-            kind?: string;
+            center?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            machine?: string;
+            /** Format: date-time */
+            pausedAt?: string;
+            /** Format: int64 */
+            pausedMs?: number;
+            /** Format: int32 */
+            position?: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
         };
         TelemetryCommand: {
             /** Format: int32 */
@@ -6445,6 +6923,49 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        VoyageArriveCommand: {
+            /** Format: uuid */
+            callId: string;
+            /** Format: int32 */
+            delayS?: number;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        VoyageSailCommand: {
+            /** Format: uuid */
+            callId: string;
+            /** Format: uuid */
+            destinationSiteId: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+        };
+        VoyageView: {
+            /** Format: date-time */
+            arrivedAt?: string;
+            callCode?: string;
+            /** Format: uuid */
+            callId?: string;
+            /** Format: int32 */
+            containers?: number;
+            /** Format: int32 */
+            delayS?: number;
+            destination?: string;
+            /** Format: uuid */
+            destinationSiteId?: string;
+            origin?: string;
+            /** Format: uuid */
+            originSiteId?: string;
+            /** Format: date-time */
+            plannedEta?: string;
+            /** Format: int32 */
+            released?: number;
+            /** Format: date-time */
+            sailedAt?: string;
+            stage?: string;
+            vessel?: string;
+        };
         WarehouseLayout: {
             /** Format: int64 */
             cursor?: number;
@@ -6533,15 +7054,21 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        YardMove: {
+            container?: string;
+            kind?: string;
+            source?: components["schemas"]["YardPosition"];
+            target?: components["schemas"]["YardPosition"];
+        };
         YardPlan: {
             algorithmId?: string;
-            baseline?: components["schemas"]["Move"][];
+            baseline?: components["schemas"]["YardMove"][];
             baselineScore?: components["schemas"]["YardScore"];
             /** Format: int64 */
             durationMs?: number;
             inputHash?: string;
-            moves?: components["schemas"]["Move"][];
-            pending?: components["schemas"]["Task"][];
+            moves?: components["schemas"]["YardMove"][];
+            pending?: components["schemas"]["YardTask"][];
             reason?: string;
             score?: components["schemas"]["YardScore"];
             selected?: string;
@@ -6558,6 +7085,15 @@ export interface components {
             tasks: components["schemas"]["YardTaskRequest"][];
             /** Format: int32 */
             timeLimitMs?: number;
+        };
+        YardPosition: {
+            /** Format: int32 */
+            bay?: number;
+            block?: string;
+            /** Format: int32 */
+            row?: number;
+            /** Format: int32 */
+            tier?: number;
         };
         YardRunView: {
             /** Format: date-time */
@@ -6600,6 +7136,10 @@ export interface components {
             row?: number;
             /** Format: int32 */
             tier?: number;
+        };
+        YardTask: {
+            container?: string;
+            kind?: string;
         };
         YardTaskRequest: {
             /** Format: uuid */
@@ -7417,7 +7957,7 @@ export interface operations {
             };
         };
     };
-    arrive: {
+    arrive_1: {
         parameters: {
             query?: never;
             header: {
@@ -8770,6 +9310,31 @@ export interface operations {
             };
         };
     };
+    charges: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortChargeView"][];
+                };
+            };
+        };
+    };
     containers: {
         parameters: {
             query: {
@@ -8902,6 +9467,135 @@ export interface operations {
             };
         };
     };
+    manifest: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                callId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InternalManifest"];
+                };
+            };
+        };
+    };
+    metrics: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortMetricsSnapshot"];
+                };
+            };
+        };
+    };
+    lifts: {
+        parameters: {
+            query: {
+                siteId: string;
+                callId?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LiftPlanRow"][];
+                };
+            };
+        };
+    };
+    loadVessel: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortLiftCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    toBerth: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortLiftCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
     quayHistory: {
         parameters: {
             query: {
@@ -8981,6 +9675,57 @@ export interface operations {
             };
         };
     };
+    tariffs: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortTariffView"][];
+                };
+            };
+        };
+    };
+    createTariff: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPortTariff"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
     terminals: {
         parameters: {
             query?: {
@@ -9001,6 +9746,135 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TerminalSite"][];
+                };
+            };
+        };
+    };
+    snapshot: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortTwinSnapshot"];
+                };
+            };
+        };
+    };
+    voyages: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VoyageView"][];
+                };
+            };
+        };
+    };
+    arrive: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoyageArriveCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    release_1: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationReleaseCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    sail: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoyageSailCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
