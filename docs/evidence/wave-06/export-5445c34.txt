@@ -1,0 +1,339 @@
+export-5445c34 · extratos sanitizados
+
+ATLAS_EXPORT_DISPATCH_GATE=1 timeout 2200 scripts/accept-warehouse em clone limpo 5445c34
+Armazém 5445c346fc0a060b73af5bdc5fb69ab4090f93fe atlas_test_factory_wh_5445c34_fe6a436871
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.135 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.054 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.116 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.LoadFitTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.atlas.transport.RescuePathTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.057 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.transport.TripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.433 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+demo pass=1 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+demo pass=2 sites|skus|suppliers|customers|lanes|receipts|physical|reserved|blocked|sea|orders|offers|kit-a|machines|bins|vehicles|drivers|berths|slots 39|80|3|30|38|2|15|0|0|1|0|6|COMP-A=2,COMP-B=1|12|120|20|20|2|144
+  ✓  1 e2e/foundation.spec.ts:5:1 › G0 | autenticação, cálculo persistido, atualização e saída (2.9s)
+  1 passed (4.2s)
+[INFO] BUILD SUCCESS
+All checks passed!
+Success: no issues found in 34 source files
+All matched files use Prettier code style!
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.272 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.109 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.LoadFitTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.atlas.transport.RescuePathTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.TripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.372 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+106 passed, 2 warnings in 9.27s
+../../.local/core.json: OK
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.056 s -- in com.atlas.ArchitectureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in com.atlas.demand.DemandProjectionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.atlas.manufacturing.MaterialBalanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.manufacturing.MaterialDeliveryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.atlas.manufacturing.ProductionMetricsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.atlas.manufacturing.ShopCalendarTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.port.QuayForecastTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.port.QuayValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.atlas.transport.CargoValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.ContainerFitTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.DispatchWindowTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.atlas.transport.GateApproachTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.atlas.transport.GateRoutingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.atlas.transport.GateTripBindingTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.250 s -- in com.atlas.transport.GraphPositionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.atlas.transport.LoadFitTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.atlas.transport.RecoveryExecutionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.atlas.transport.RecoveryRouteTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.atlas.transport.RescuePathTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.RouteCalendarTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.073 s -- in com.atlas.transport.RouteDepotsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in com.atlas.transport.RouteValidationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.atlas.transport.TripBindingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.atlas.transport.TripExecutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.624 s -- in com.atlas.warehouse.PackingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.atlas.warehouse.WalkwayTest
+[INFO] Tests run: 65, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.02 s -- in com.atlas.manufacturing.FactoryIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.655 s -- in com.atlas.manufacturing.MaterialsIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.787 s -- in com.atlas.procurement.SupplyDelayIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.900 s -- in com.atlas.transport.TransportPerformanceIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.499 s -- in com.atlas.warehouse.WarehouseIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.259 s -- in com.atlas.inventory.LedgerIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked 
+        0 |      0
+ position | inland_boxes 
+ shipments | shipped_units 
+         0 |             0
+      0 |       0 |        0
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+      9 |   144 |          0 |     0
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 0
+  ✓  1 e2e/kit.spec.ts:14:3 › KIT-A integrado | pedidos, MRP, compras, produção, inspeção e alocação (1.0m)
+  1 passed (1.0m)
+  ✓  1 e2e/warehouse-gate.spec.ts:125:3 › G4 integrado | separação de 12 KIT-A, duas caixas e doca (4.3s)
+  1 passed (4.9s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked 
+        2 |      2
+ position | inland_boxes 
+ shipments | shipped_units 
+         0 |             0
+      0 |       0 |        0
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+      9 |   144 |          0 |     0
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 0
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/kit.spec.ts:478:3 › KIT-A persistido | genealogia, inspeção e duas alocações (1.3s)
+  ✓  2 e2e/warehouse-gate.spec.ts:322:3 › G4 persistido | estoque, pedido, reservas, coleta, etiquetas e doca (607ms)
+  2 passed (2.5s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked 
+        2 |      2
+ position | inland_boxes 
+ shipments | shipped_units 
+         0 |             0
+      0 |       0 |        0
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+      9 |   144 |          0 |     0
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 0
+PRT-02 KIT-A docas D-01 e D-02, doméstica de 13 kg e exportação de 9 kg prontas.
+  ✓  1 e2e/multi-gate.spec.ts:35:3 › Dupla KIT preparada | vinte unidades, quatro volumes e duas docas (1.5s)
+  1 passed (2.0s)
+PRT-02 Manutenção adjacente aceita, conflitos 409 nos dois sentidos. Acesso via CD-01 em 15000 s. Janela curta recusada. KIT-A 9 kg em dois volumes, contêiner 2209 kg. Massa +1 g e 40 pés recusados. Mesma carga 200/409, cancelamento, nova reserva pela tela, repetição 200 e conflito 409.
+  ✓  1 e2e/export-gate.spec.ts:102:3 › Exportação KIT preparada | agendamento, encaixe e concorrência (8.3s)
+  1 passed (8.9s)
+PRT-02 KIT-A · ALG-04 FAB-01 → PORT-01, 2209000 g, 160800 m, 15000 s. Ida atende a janela nas duas alternativas. Manutenção impede a volta. Outro tenant 404.
+  ✓  1 e2e/gate-route.spec.ts:24:3 › Trajeto KIT ao porto calculado | unidade fechada, frota e janela (10.6s)
+  1 passed (10.9s)
+PRT-02 Viagem terrestre de exportação. Vínculo ao portão, cancelamento preserva a janela, aprovações 200/409, manutenção e despacho 409, isolamento 404.
+  ✓  1 e2e/gate-trip.spec.ts:24:3 › Viagem KIT ao porto aprovada | vínculo, cancelamento e dupla decisão (7.9s)
+  1 passed (8.3s)
+PRT-06 KIT-A PORT-01 → PORT-02 em 172800 s. ETA +300 s, limite +540 s aceito, +541 s perdeu a escala sem reescrever a aprovação.
+  ✓  1 e2e/port-eta.spec.ts:32:3 › ETA KIT calculada | reserva, cais e atraso sem alterar a agenda (2.6s)
+  1 passed (3.0s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked 
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+        2 |      2
+ position | inland_boxes 
+ shipments | shipped_units 
+         0 |             0
+      0 |       0 |        0
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 2
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+PRT-02 Reinício preservou a reserva, liberação anterior e vinte kits em staging.
+  ✓  1 e2e/export-gate.spec.ts:318:3 › Exportação KIT persistida | janela e saldos após reinício (1.5s)
+  1 passed (2.1s)
+  ✓  1 e2e/gate-route.spec.ts:199:3 › Trajeto KIT ao porto persistido | reprodução integral após reinício (539ms)
+  1 passed (870ms)
+  ✓  1 e2e/gate-trip.spec.ts:171:3 › Viagem KIT ao porto persistida | decisão e horários após reinício (482ms)
+  1 passed (811ms)
+  ✓  1 e2e/port-eta.spec.ts:104:3 › ETA KIT persistida | simulação reproduzível após reinício (1.6s)
+  1 passed (1.9s)
+PRT-02 Agendada e liberada em PORT-01. PORT-02 sem reserva, acesso ao transporte 403.
+  ✓  1 e2e/gate-schedule.spec.ts:11:1 › PRT-02 | agenda de portões por terminal e isolamento do operador (2.5s)
+  1 passed (2.8s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked 
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+        2 |      2
+ position | inland_boxes 
+ shipments | shipped_units 
+         0 |             0
+      0 |       0 |        0
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 2
+PRT-02 KIT-A · saída de oito kits no intervalo da doca, repetição 200, segunda baixa e entrega prematura 409, dois volumes, motorista e contêiner de 2209 kg. Saldo doméstico 12/12.
+  ✓  1 e2e/gate-dispatch.spec.ts:75:3 › Saída KIT ao porto | baixa única, saldo doméstico e custódia (5.0m)
+  1 passed (5.0m)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked 
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+        2 |      2
+ position | inland_boxes 
+ INLAND   |            1
+ shipments | shipped_units 
+         1 |             8
+      0 |       0 |        0
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 2
+Core · saída do contêiner 143 antes de parar as dependências
+imagem web verificada por index.html e 2 arquivos de inicialização
+  ✓  1 e2e/gate-dispatch.spec.ts:210:3 › Custódia terrestre KIT | despacho persistido sem chegada automática (1.4s)
+  1 passed (1.8s)
+  ✓  1 e2e/port-eta.spec.ts:104:3 › ETA KIT persistida | simulação reproduzível após reinício (1.3s)
+  1 passed (1.6s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked 
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+        2 |      2
+ position | inland_boxes 
+ INLAND   |            1
+ shipments | shipped_units 
+         1 |             8
+      0 |       0 |        0
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 2
+  ✓  1 e2e/packing.spec.ts:9:1 › WMS-04 WMS-05 WMS-06 TMS-02 | coleta comercial, lacre, etiqueta, reabertura e invalidação (28.6s)
+  ✓  2 e2e/pick-execution.spec.ts:9:1 › WMS-03 WMS-06 | confirmação concorrente, falta, revisão e cancelamento (9.7s)
+  ✓  3 e2e/picking.spec.ts:7:1 › ALG-06 | grafo físico e propostas calculadas a partir de reservas (7.6s)
+  ✓  4 e2e/putaway.spec.ts:9:1 › WMS-02 | quarentena, giro, recusa, divisão, reserva e confirmação idempotente (2.6s)
+  ✓  5 e2e/warehouse-twin.spec.ts:6:1 › TWIN-03 | seleção espacial, evento de entrada, saldo, recarga e perda do WebGL (5.4s)
+  ✓  6 e2e/warehouse.spec.ts:7:1 › WMS-01 | geometria, concorrência entre lotes, capacidade e isolamento (3.0s)
+  ✓  7 e2e/warehouse-fallback.spec.ts:5:1 › TWIN-03 | WebGL desabilitado desde o início mantém a planta operável (2.2s)
+  7 passed (59.9s)
+imagem web verificada por index.html e 2 arquivos de inicialização
+ 54      | t
+ 55      | t
+ 56      | t
+ 57      | t
+ 58      | t
+ 59      | t
+ 60      | t
+ positions | physical | reserved | blocked 
+        46 |        0 |        0 |       0
+ ExportAppointmentBooked   |      2 |         2 |        2
+ ExportAppointmentReleased |      1 |         1 |        1
+ QuayApproved              |      1 |         1 |        1
+ QuayRequested             |      1 |         1 |        1
+        2 |      2
+ position | inland_boxes 
+ INLAND   |            1
+ shipments | shipped_units 
+         1 |             8
+      0 |       0 |        0
+        0 |            |        |              |           |             
+ assets | slots | containers | calls 
+      9 |   144 |          3 |     1
+ quay_runs | feasible | bookings | lifts 
+NOTICE:  Export road approaches verified 2
+Core · saída do contêiner 143 antes de parar as dependências
+exit 0
