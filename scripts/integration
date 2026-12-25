@@ -1070,3 +1070,17 @@ BEGIN
 END $$;
 COMMIT;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT state,count(*) planning_runs FROM planning_run GROUP BY state ORDER BY state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM planning_run r WHERE r.approved_by IS NOT NULL AND r.approved_by=r.actor)
+ OR EXISTS(SELECT FROM planning_run r WHERE r.state='APPLIED' AND (r.approved_by IS NULL OR r.applied_by IS NULL OR r.result->>'status'<>'FEASIBLE'))
+ OR EXISTS(SELECT FROM planning_run r JOIN domain_outbox o ON o.tenant_id=r.tenant_id AND o.event_id=r.request_event
+   WHERE o.event_type<>'PlanningRequested' OR o.aggregate_id<>r.id OR o.payload->>'inputHash'<>r.input_hash)
+ OR EXISTS(SELECT FROM planning_run r WHERE r.state='READY' AND r.result IS NULL)
+ THEN RAISE EXCEPTION 'planning run invariant violation'; END IF;
+END $$;
+SQL
