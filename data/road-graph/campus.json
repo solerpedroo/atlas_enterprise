@@ -1,11 +1,12 @@
 {
-  "version": "campus-2",
+  "version": "campus-3",
   "notice": "Rede sintética — não utilizar para navegação",
   "nodes": [
     {"code": "FAB-01", "lon": -47.08, "lat": -22.91},
     {"code": "PORTARIA", "lon": -47.0796, "lat": -22.9098},
     {"code": "DESVIO", "lon": -47.0793, "lat": -22.9095},
-    {"code": "DEST-01", "lon": -47.079, "lat": -22.91}
+    {"code": "DEST-01", "lon": -47.079, "lat": -22.91},
+    {"code": "PORT-01", "lon": -47.0785, "lat": -22.9092}
   ],
   "roads": [
     {"source": "FAB-01", "target": "PORTARIA", "meters": 50, "seconds": 9},
@@ -13,6 +14,8 @@
     {"source": "PORTARIA", "target": "DESVIO", "meters": 60, "seconds": 12},
     {"source": "DESVIO", "target": "DEST-01", "meters": 80, "seconds": 16},
     {"source": "DEST-01", "target": "PORTARIA", "meters": 70, "seconds": 17},
-    {"source": "PORTARIA", "target": "FAB-01", "meters": 50, "seconds": 11}
+    {"source": "PORTARIA", "target": "FAB-01", "meters": 50, "seconds": 11},
+    {"source": "PORTARIA", "target": "PORT-01", "meters": 60, "seconds": 12},
+    {"source": "PORT-01", "target": "PORTARIA", "meters": 60, "seconds": 12}
   ]
 }
