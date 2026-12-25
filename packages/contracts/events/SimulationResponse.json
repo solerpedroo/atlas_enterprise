@@ -1,0 +1,574 @@
+{
+  "$defs": {
+    "SimCheckpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "activeAlerts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Activealerts",
+          "type": "array"
+        },
+        "cdQueue": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Cdqueue",
+          "type": "integer"
+        },
+        "cumulativeCostCents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Cumulativecostcents",
+          "type": "integer"
+        },
+        "factoryQueue": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Factoryqueue",
+          "type": "integer"
+        },
+        "inventoryUnits": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Inventoryunits",
+          "type": "integer"
+        },
+        "lastSeq": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Lastseq",
+          "type": "integer"
+        },
+        "ordersCreated": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Orderscreated",
+          "type": "integer"
+        },
+        "ordersDelivered": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Ordersdelivered",
+          "type": "integer"
+        },
+        "ordersUnmet": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Ordersunmet",
+          "type": "integer"
+        },
+        "portQueue": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Portqueue",
+          "type": "integer"
+        },
+        "simTimeHours": {
+          "title": "Simtimehours",
+          "type": "number"
+        },
+        "stateHash": {
+          "title": "Statehash",
+          "type": "string"
+        },
+        "vehiclesBusy": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Vehiclesbusy",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "simTimeHours",
+        "lastSeq",
+        "stateHash",
+        "inventoryUnits",
+        "ordersCreated",
+        "ordersDelivered",
+        "ordersUnmet",
+        "factoryQueue",
+        "cdQueue",
+        "portQueue",
+        "vehiclesBusy",
+        "cumulativeCostCents",
+        "activeAlerts"
+      ],
+      "title": "SimCheckpoint",
+      "type": "object"
+    },
+    "SimEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "title": "Payload",
+          "type": "object"
+        },
+        "seq": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "simTimeHours": {
+          "title": "Simtimehours",
+          "type": "number"
+        },
+        "site": {
+          "title": "Site",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "DEMAND",
+            "SUPPLY",
+            "FACTORY",
+            "WAREHOUSE",
+            "TRANSPORT",
+            "PORT",
+            "INTERVENTION"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "simTimeHours",
+        "entity",
+        "source",
+        "kind",
+        "site",
+        "payload"
+      ],
+      "title": "SimEvent",
+      "type": "object"
+    },
+    "SimKpiSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "avgLeadTimeHours": {
+          "title": "Avgleadtimehours",
+          "type": "number"
+        },
+        "cascadingImpacts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Cascadingimpacts",
+          "type": "array"
+        },
+        "cdQueueMax": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Cdqueuemax",
+          "type": "integer"
+        },
+        "factoryUtilPct": {
+          "title": "Factoryutilpct",
+          "type": "number"
+        },
+        "fillRatePct": {
+          "title": "Fillratepct",
+          "type": "number"
+        },
+        "finalStockUnits": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Finalstockunits",
+          "type": "integer"
+        },
+        "otifPct": {
+          "title": "Otifpct",
+          "type": "number"
+        },
+        "p95LeadTimeHours": {
+          "title": "P95Leadtimehours",
+          "type": "number"
+        },
+        "portDwellAvgHours": {
+          "title": "Portdwellavghours",
+          "type": "number"
+        },
+        "throughputUnits": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Throughputunits",
+          "type": "integer"
+        },
+        "totalCostCents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Totalcostcents",
+          "type": "integer"
+        },
+        "unmetUnits": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Unmetunits",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "otifPct",
+        "fillRatePct",
+        "avgLeadTimeHours",
+        "p95LeadTimeHours",
+        "throughputUnits",
+        "factoryUtilPct",
+        "cdQueueMax",
+        "portDwellAvgHours",
+        "finalStockUnits",
+        "unmetUnits",
+        "totalCostCents",
+        "cascadingImpacts"
+      ],
+      "title": "SimKpiSummary",
+      "type": "object"
+    },
+    "SimProposalSuggestion": {
+      "additionalProperties": false,
+      "properties": {
+        "blockedLaneHint": {
+          "title": "Blockedlanehint",
+          "type": "boolean"
+        },
+        "requiresHumanApproval": {
+          "const": true,
+          "default": true,
+          "title": "Requireshumanapproval",
+          "type": "boolean"
+        },
+        "suggestedFreezeDays": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Suggestedfreezedays",
+          "type": "integer"
+        },
+        "suggestedReplenishmentUnits": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Suggestedreplenishmentunits",
+          "type": "integer"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "suggestedReplenishmentUnits",
+        "suggestedFreezeDays",
+        "blockedLaneHint"
+      ],
+      "title": "SimProposalSuggestion",
+      "type": "object"
+    },
+    "SimReplicaStats": {
+      "additionalProperties": false,
+      "properties": {
+        "costMeanCents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Costmeancents",
+          "type": "integer"
+        },
+        "costP10Cents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Costp10Cents",
+          "type": "integer"
+        },
+        "costP50Cents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Costp50Cents",
+          "type": "integer"
+        },
+        "costP90Cents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Costp90Cents",
+          "type": "integer"
+        },
+        "otifMean": {
+          "title": "Otifmean",
+          "type": "number"
+        },
+        "otifP10": {
+          "title": "Otifp10",
+          "type": "number"
+        },
+        "otifP50": {
+          "title": "Otifp50",
+          "type": "number"
+        },
+        "otifP90": {
+          "title": "Otifp90",
+          "type": "number"
+        },
+        "replicas": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Replicas",
+          "type": "integer"
+        },
+        "seeds": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Seeds",
+          "type": "array"
+        },
+        "uncertaintyNote": {
+          "const": "Percentis emp\u00edricos entre r\u00e9plicas pareadas; n\u00e3o representam intervalo de confian\u00e7a param\u00e9trico",
+          "default": "Percentis emp\u00edricos entre r\u00e9plicas pareadas; n\u00e3o representam intervalo de confian\u00e7a param\u00e9trico",
+          "title": "Uncertaintynote",
+          "type": "string"
+        },
+        "unmetMean": {
+          "title": "Unmetmean",
+          "type": "number"
+        }
+      },
+      "required": [
+        "replicas",
+        "seeds",
+        "otifMean",
+        "otifP10",
+        "otifP50",
+        "otifP90",
+        "costMeanCents",
+        "costP10Cents",
+        "costP50Cents",
+        "costP90Cents",
+        "unmetMean"
+      ],
+      "title": "SimReplicaStats",
+      "type": "object"
+    },
+    "SimResult": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithmId": {
+          "const": "ALG-08",
+          "default": "ALG-08",
+          "title": "Algorithmid",
+          "type": "string"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "checkpoints": {
+          "items": {
+            "$ref": "#/$defs/SimCheckpoint"
+          },
+          "title": "Checkpoints",
+          "type": "array"
+        },
+        "durationMs": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Durationms",
+          "type": "integer"
+        },
+        "eventCount": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Eventcount",
+          "type": "integer"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/SimEvent"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "eventsTruncated": {
+          "title": "Eventstruncated",
+          "type": "boolean"
+        },
+        "inputHash": {
+          "title": "Inputhash",
+          "type": "string"
+        },
+        "kpis": {
+          "$ref": "#/$defs/SimKpiSummary"
+        },
+        "normalizedEventHash": {
+          "title": "Normalizedeventhash",
+          "type": "string"
+        },
+        "proposal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SimProposalSuggestion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasonCodes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasoncodes",
+          "type": "array"
+        },
+        "replicaStats": {
+          "$ref": "#/$defs/SimReplicaStats"
+        },
+        "scenarioCode": {
+          "enum": [
+            "S00",
+            "S01",
+            "S02",
+            "S03",
+            "S04",
+            "S05",
+            "S06",
+            "S07",
+            "S08",
+            "S09",
+            "CUSTOM"
+          ],
+          "title": "Scenariocode",
+          "type": "string"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "FEASIBLE",
+            "INFEASIBLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "version": {
+          "const": 1,
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "scenarioCode",
+        "inputHash",
+        "seed",
+        "durationMs",
+        "status",
+        "normalizedEventHash",
+        "eventCount",
+        "eventsTruncated",
+        "events",
+        "checkpoints",
+        "kpis",
+        "replicaStats",
+        "reasonCodes",
+        "proposal",
+        "assumptions"
+      ],
+      "title": "SimResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "aggregateId": {
+      "format": "uuid",
+      "title": "Aggregateid",
+      "type": "string"
+    },
+    "aggregateVersion": {
+      "const": 2,
+      "title": "Aggregateversion",
+      "type": "integer"
+    },
+    "causationId": {
+      "format": "uuid",
+      "title": "Causationid",
+      "type": "string"
+    },
+    "correlationId": {
+      "format": "uuid",
+      "title": "Correlationid",
+      "type": "string"
+    },
+    "eventId": {
+      "format": "uuid",
+      "title": "Eventid",
+      "type": "string"
+    },
+    "occurredAt": {
+      "format": "date-time",
+      "title": "Occurredat",
+      "type": "string"
+    },
+    "payload": {
+      "$ref": "#/$defs/SimResult"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "tenantId": {
+      "format": "uuid",
+      "title": "Tenantid",
+      "type": "string"
+    },
+    "type": {
+      "const": "SimulationCalculated",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "schemaVersion",
+    "tenantId",
+    "aggregateId",
+    "occurredAt",
+    "correlationId",
+    "causationId",
+    "type",
+    "aggregateVersion",
+    "payload"
+  ],
+  "title": "SimulationResponse",
+  "type": "object"
+}
