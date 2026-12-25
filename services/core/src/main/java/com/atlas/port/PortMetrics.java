@@ -361,14 +361,15 @@ class PortMetrics {
  from quay_lift l join port_container c on c.tenant_id=l.tenant_id and c.id=l.container_id
  join container_custody cc on cc.tenant_id=c.tenant_id and cc.container_id=c.id
  left join lateral (
-   select o.id order_id,p.name customer,count(distinct u.unit_id) volumes,coalesce(sum(pl.quantity),0) units
+   select o.id order_id,ps.name customer,count(distinct u.unit_id) volumes,coalesce(sum(pl.quantity),0) units
    from export_appointment ea join transport_load_unit u on u.tenant_id=ea.tenant_id and u.load_id=ea.load_id
    join handling_unit h on h.tenant_id=u.tenant_id and h.id=u.unit_id
    join packed_line pl on pl.tenant_id=h.tenant_id and pl.unit_id=h.id
    join sales_order o on o.tenant_id=h.tenant_id and o.id=h.order_id
    join partner p on p.tenant_id=o.tenant_id and p.id=o.customer_id
+   join site ps on ps.tenant_id=p.tenant_id and ps.id=p.site_id
    where ea.tenant_id=l.tenant_id and ea.container_id=l.container_id and ea.state='SCHEDULED'
-   group by o.id,p.name limit 1
+   group by o.id,ps.name limit 1
  ) ord on true
  where l.tenant_id=? and l.call_id=? order by l.seq
  """)
