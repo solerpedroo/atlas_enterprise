@@ -41,7 +41,7 @@ if (
     const domesticOrder = kit.orders.find((o) => o.quantity === 12)!;
     expect(exportOrder).toBeTruthy();
 
-    // Reposition PORT-01 to campus-3 node (-47.0785, -22.9092) and add short ROAD lane (21 s)
+    // Reposition PORT-01 to campus-3 node (-47.0785, -22.9092) keeping active=true
     await api.create("sites/" + port1.id + "/configure", {
       name: port1.name,
       longitude: -47.0785,
@@ -52,19 +52,36 @@ if (
       weekdays: "1234567",
       opens: "00:00",
       closes: "23:59",
+      active: true,
       reason,
     });
-    await api.create("lanes", {
-      source: fab.id,
-      destination: port1.id,
-      mode: "ROAD",
-      distanceM: 110,
-      durationS: 21,
-      capacityKg: 40000,
-      reason,
-    });
+    // Ensure direct short ROAD lane FAB-01 -> PORT-01 (21s) matching campus-3
+    const allLanes = await read<Row<"Lane">[]>(api, "lanes");
+    const existingLane = allLanes.find(
+      (l) =>
+        l.source === fab.id && l.destination === port1.id && l.mode === "ROAD",
+    );
+    if (existingLane) {
+      await api.create(`lanes/${existingLane.id}/configure`, {
+        version: existingLane.version,
+        durationS: 21,
+        capacityKg: 40000,
+        costCents: 1000,
+        active: true,
+        reason,
+      });
+    } else {
+      await api.create("lanes", {
+        source: fab.id,
+        destination: port1.id,
+        mode: "ROAD",
+        durationS: 21,
+        capacityKg: 40000,
+        costCents: 1000,
+      });
+    }
 
-    // Find export visit booked by Dupla KIT preparada -> cancel and rebook dock slot starting in ~15s (duration 20s)
+    // Read existing export dock visit prepared by Dupla KIT preparada
     const visits = await read<Row<"DockVisit">[]>(
       api,
       "warehouse/docks/visits?siteId=" + fab.id,
@@ -73,71 +90,107 @@ if (
       (v) => v.orderId === exportOrder.id && v.state === "READY",
     )!;
     expect(oldVisit).toBeTruthy();
-    const visitDetail = await read<{
-      visit: Row<"DockVisit">;
-      packages: { unitId: string; unitVersion: number; code: string }[];
-    }>(api, `warehouse/docks/visits/${oldVisit.id}?siteId=${fab.id}`);
-    const unitIds = visitDetail.packages.map((p) => p.unitId);
+    const packages = await read<Row<"PackageSummary">[]>(
+      api,
+      "warehouse/packages?siteId=" + fab.id,
+    );
+    const exportPackages = packages.filter(
+      (p) => p.orderId === exportOrder.id && p.state === "SEALED",
+    );
+    expect(exportPackages).toHaveLength(2);
+    const labels: string[] = [];
+    for (const pkg of exportPackages) {
+      const detail = await read<Row<"PackageDetail">>(
+        api,
+        `warehouse/packages/${pkg.id}?siteId=${fab.id}`,
+      );
+      labels.push(detail.code);
+    }
 
-    // Cancel old dock visit and create a short imminent slot (starts in 20s, lasts 35s)
+    // Cancel prior dock visit and book an imminent slot on D-02 (starts in 25s, lasts 35s)
     await api.create(`warehouse/docks/visits/${oldVisit.id}/cancel`, {
       siteId: fab.id,
       version: oldVisit.version,
       reason,
     });
-    const docks = (
-      await read<{ id: string; kind: string; code: string }[]>(
+    const layout = await read<Row<"WarehouseLayout">>(
+      api,
+      "warehouse/layout?siteId=" + fab.id,
+    );
+    const dockId = layout.places.find((p) => p.code === "D-02")!.id!;
+    const dockOrder = (
+      await read<Row<"DockOrder">[]>(
         api,
-        "warehouse/places?siteId=" + fab.id,
+        "warehouse/docks/orders?siteId=" + fab.id,
       )
-    ).filter((p) => p.kind === "DOCK");
-    const dock = docks[0]!;
+    ).find((o) => o.orderId === exportOrder.id)!;
+
     const now = Date.now();
-    const dockStart = new Date(now + 20000);
+    const dockStart = new Date(now + 25000);
     dockStart.setMilliseconds(0);
     const dockEnd = new Date(dockStart.getTime() + 35000);
     const slotId = await api.create("warehouse/docks/slots", {
       siteId: fab.id,
-      dockId: dock.id,
+      dockId,
       startsAt: dockStart.toISOString(),
       endsAt: dockEnd.toISOString(),
-      maxGrossG: 50000000,
-      maxVolumeMm3: 100000000000,
+      maxGrossG: 10000,
+      maxVolumeMm3: 10000000,
       reason,
     });
     const visitId = await api.create("warehouse/docks/visits", {
       siteId: fab.id,
-      slotId,
       orderId: exportOrder.id,
-      unitIds,
+      orderVersion: dockOrder.orderVersion,
+      slotId,
+      slotVersion: 1,
       reason,
     });
-    for (const pkg of visitDetail.packages) {
-      await api.create(`warehouse/docks/visits/${visitId}/check`, {
+    for (const [i, code] of labels.entries()) {
+      await api.create(`warehouse/docks/visits/${visitId}/verify`, {
         siteId: fab.id,
-        unitId: pkg.unitId,
-        code: pkg.code,
+        version: i + 1,
+        code,
         reason,
       });
     }
 
-    // Create truck load & compute 3D cargo packing (ALG-05)
-    const vehicles = await read<Row<"FleetResource">[]>(
-      api,
-      "transport/fleet?kind=VEHICLE&siteId=" + fab.id,
-    );
-    const truck = vehicles.find((v) => v.vehicleClass === "TRUCK")!;
+    // Register truck sized for 20ft container, consolidate load & run ALG-05 3D packing
+    const loadCandidate = (
+      await read<Row<"LoadCandidate">[]>(
+        api,
+        "transport/loads/candidates?siteId=" + fab.id,
+      )
+    ).find((c) => c.visitId === visitId)!;
+    const truckId = await api.create("transport/fleet", {
+      siteId: fab.id,
+      kind: "VEHICLE",
+      code: "TRUCK-G6",
+      vehicleClass: "TRUCK",
+      reason,
+      vehicle: {
+        ownership: "OWN",
+        temperature: "AMBIENT",
+        widthMm: 2500,
+        heightMm: 3000,
+        depthMm: 6500,
+        payloadG: 18000000,
+        fixedCents: 20000,
+        kmCents: 180,
+        hourCents: 500,
+      },
+    });
     const loadId = await api.create("transport/loads", {
       siteId: fab.id,
-      vehicleId: truck.id,
-      vehicleVersion: truck.version,
-      visits: [{ visitId, version: 1 + unitIds.length }],
+      vehicleId: truckId,
+      vehicleVersion: 1,
+      visitIds: [visitId],
       reason,
     });
-    const cargoId = await api.create(`transport/loads/${loadId}/cargo`, {
+    const cargoId = await api.create(`transport/loads/${loadId}/packing`, {
       siteId: fab.id,
-      loadVersion: 1,
-      timeLimitMs: 3000,
+      version: 1,
+      destinations: [loadCandidate.destination],
       reason,
     });
     await expect
@@ -146,7 +199,7 @@ if (
           (
             await read<Row<"CargoDetail">>(
               api,
-              `transport/loads/${loadId}/cargo/${cargoId}?siteId=${fab.id}`,
+              `transport/loads/${loadId}/packing/${cargoId}?siteId=${fab.id}`,
             )
           ).run.state,
         { timeout: 25000, intervals: [500, 1000] },
@@ -154,9 +207,10 @@ if (
       .toBe("SUCCEEDED");
     const cargoDetail = await read<Row<"CargoDetail">>(
       api,
-      `transport/loads/${loadId}/cargo/${cargoId}?siteId=${fab.id}`,
+      `transport/loads/${loadId}/packing/${cargoId}?siteId=${fab.id}`,
     );
     const cargoMassG = cargoDetail.result.proposal!.massG!;
+    expect(cargoMassG).toBe(9000);
 
     // Register 20ft dry container CX-KIT-G6 with exact grossG = tare + cargo
     const portPage = await browser.newPage();
@@ -177,8 +231,8 @@ if (
     );
     const gate = exportGates.find((g) => g.terminal === "PORT-01")!;
 
-    // Book gate window opening at dockStart + 50s and lasting 30 min
-    const gateStart = new Date(dockStart.getTime() + 50000);
+    // Book gate window opening at dockStart + 45s and lasting 30 min
+    const gateStart = new Date(dockStart.getTime() + 45000);
     const gateEnd = new Date(gateStart.getTime() + 30 * 60000);
     const appointmentId = await api.create("transport/exports", {
       siteId: fab.id,
@@ -240,19 +294,14 @@ if (
     const tripId = await api.create("transport/trips", {
       siteId: fab.id,
       runId: routeRunId,
-      alternative: "PROPOSAL",
-      vehicleId: truck.id,
       loadId,
       cargoId,
+      alternative: "PROPOSAL",
       reason,
     });
-    const tripDetail0 = await read<Row<"TripDetail">>(
-      api,
-      `transport/trips/${tripId}?siteId=${fab.id}`,
-    );
     await api.create(`transport/trips/${tripId}/approve`, {
       siteId: fab.id,
-      version: tripDetail0.trip.version,
+      version: 1,
       reason,
     });
 
@@ -299,7 +348,7 @@ if (
       siteId: port1.id,
       appointmentId,
       step: "ARRIVE",
-      vehicle: truck.code,
+      vehicle: "TRUCK-G6",
       container: "CX-KIT-G6",
       reason: "Chegada prematura",
     });
@@ -314,7 +363,7 @@ if (
       siteId: port1.id,
       appointmentId,
       step: "ARRIVE",
-      vehicle: truck.code,
+      vehicle: "TRUCK-G6",
       container: "CX-KIT-G6",
       reason: "Chegada física do caminhão com 8 kits",
     });
@@ -327,7 +376,7 @@ if (
       siteId: port1.id,
       appointmentId,
       step: "CHECK_IN",
-      vehicle: truck.code,
+      vehicle: "TRUCK-G6",
       container: "CX-KIT-G6",
       reason: "Check-in confirmado na faixa 1",
     });
