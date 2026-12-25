@@ -27,4 +27,14 @@ A [V51](adr/064-depot-fault.md) exige declaração de presença na base por oper
 
 ## Operação portuária
 
-O cadastro, pátio, agenda de cais, execução de içamento, custeio gerencial, travessia marítima abstrata e gêmeo digital 3D (`TWIN-05`) foram aprovados no Gate G6 (`cfff5de`) dentro do escopo experimental. Limitações mantidas: um guindaste alcança todos os berços do terminal; sem certificação de estabilidade naval, hidrodinâmica ou transmissão aduaneira real (o manifesto interno é explicitamente rotulado como fictício); benchmark de GPU para 2.000 instâncias em 3D segue pendente para a Onda 10.
+O cadastro, pátio, agenda de cais, execução de içamento, custeio gerencial, travessia marítima abstrata e gêmeo digital 3D (`TWIN-05`) foram aprovados no Gate G6 (`cfff5de`) dentro do escopo experimental. Limitações mantidas: um guindaste alcança todos os berços do terminal; sem certificação de estabilidade naval, hidrodinâmica ou transmissão aduaneira real (o manifesto interno é explicitamente rotulado como fictício).
+
+## Planejamento, Simulação, Finanças e Hardening (Ondas 7–10)
+
+- **Planejamento Integrado (`ALG-03` / `ALG-09`)**: usa decomposição coordenada por horizonte (até 3 passes) com garantia de não piorar o baseline factível; sem prova de ótimo global multi-domínio.
+- **Simulação (`ALG-08` / SimPy 4.1.2)**: modelos de trânsito e consumo discretos e simplificados, sem física industrial/naval contínua; percentis de réplicas pareadas (`P10/P50/P90`) são empíricos e não representam intervalos de confiança paramétricos.
+- **Custeio e Torre (`FIN-01..03` / `REP-01..03`)**: custeio gerencial em BRL sem integração fiscal/contábil/bancária real.
+- **Benchmark `PERF-01` sem `k6`**: `k6` não está instalado no host de referência; a medição usou `scripts/perf-bench` (20 VUs concorrentes 80/20 autenticados por OIDC PKCE S256 real).
+- **Benchmark 3D `PERF-06` sem GPU dedicada**: o host headless executou WebGL via software renderer **SwiftShader** (59,9 FPS na sonda + fallback 2D validado em `E2E-13`), motivo pelo qual `PERF-06` permanece `BLOCKED` até medição em GPU dedicada real.
+- **Cobertura de código e revisão independente**: testes unitários, propriedade, integração e E2E cobrem os fluxos críticos das Ondas 0–10, porém não há relatório global consolidado de cobertura ≥80%/≥90% por módulo nem revisão independente por terceiro (Seção 10.3).
+- **Itens históricos `IN_PROGRESS` (Ondas 1–3)**: sub-requisitos parciais herdados das Ondas 1–3 (`IAM-01..04`, `NET-01..03`, `INV-01/03..06`, `ORD-01..03`, `PUR-02..03`, `MFG-01..03/06`, `ALG-01/02`, `TWIN-02`) permanecem abertos na matriz por lacunas específicas listadas acima (ex.: 300 pedidos históricos no seed demo, múltiplos endereços por parceiro, animação de transferências fabris em `TWIN-02`), mantendo o status final honestamente em `PARTIAL` até o fechamento integral.
