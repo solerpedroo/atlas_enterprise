@@ -1,22 +1,35 @@
-# Demonstração local do KIT-A · parcial até a Onda 5
+# Roteiro de Demonstração Guiada (5–8 minutos) — Atlas Enterprise 1.0
 
-Este percurso mostra a rastreabilidade de uma carga doméstica até a segunda pane na base. A preparação usa o Core, o motor, PostgreSQL, Keycloak, RabbitMQ e o navegador. A demonstração integral do contrato ainda depende da torre integrada, do porto, da simulação e da avaliação das seis cenas.
+Roteiro reproduzível sobre dados 100% fictícios em ambiente local (`http://localhost:8180`, `seed=42`).
 
-## Preparação antes da apresentação
+## Preparação (1 minuto)
+```bash
+make doctor && make up && make smoke
+```
+Confirme os 6 contêineres saudáveis (`db`, `broker`, `auth`, `core`, `engine`, `web`) e faça login como `admin.demo` (ou abra janelas separadas para `planejamento.demo` e `porto.demo`).
 
-1. Siga os [pré-requisitos](../README.md) e reserve localhost na porta 38191. Execute `make demo` a partir de uma cópia limpa do repositório, sem COMPOSE_PROJECT_NAME. O comando prepara um novo clone em .local com um projeto Compose próprio. Permita tempo para a instalação, o cálculo e os reinícios. O limite do ensaio de preparação é 1.250 segundos. Cada nova preparação mantém o laboratório anterior.
-2. Guarde o diretório e os dois comandos que o programa imprime. Eles param e reabrem a mesma pilha. A senha sintética fica no arquivo privado .env do clone. Não exiba o arquivo em tela. Depois da conferência no navegador, abra [o laboratório](http://localhost:38191) com admin.demo para percorrer os módulos ou transporte.demo para conferir a frota.
-3. Identifique a visita em .local/warehouse-kit.json no clone. Anote os primeiros oito caracteres de original e replacement em .local/kit-fault.json. Use esses identificadores para evitar confundir operações dos outros testes. Faça a apresentação em consulta. A reabertura verifica que a segunda pane continua pendente.
+## Passo 1 — Torre de Controle (1 min)
+- Acesse a aba **Torre**.
+- Mostre os indicadores reais vindos do PostgreSQL: OTIF, Lead Time médio/P95 com contagem censurada, pedidos em risco, paradas de máquina, contêineres no pátio e separação explícita entre **Custos Planejado / Realizado / Simulado**.
+- Clique em **Avaliar regras de alerta** (deduplicação) e gere uma exportação **CSV (sanitizado)** ou **JSON**.
 
-## Percurso sugerido de seis minutos
+## Passo 2 — Pedido `KIT-A`, Produção e Fábrica 3D (`TWIN-02`, 1 min)
+- Em **Pedidos** e **Produção**, mostre o `KIT-A` (`2 COMP-A + 1 COMP-B`), MRP (`ALG-01`), programação CP-SAT (`ALG-02`), Gantt e o gêmeo digital 3D da fábrica (`TWIN-02`) com inspeção e genealogia.
 
-| Minuto | Onde verificar | O que conferir |
-| --- | --- | --- |
-| 0–1 | Pedidos e fábrica | Use o pedido da visita. Dos 20 kits fabricados, 12 foram reservados para esta entrega. Confira a [produção](evidence/wave-03/production-118755e.txt) e as quantidades do ensaio atual. |
-| 1–2 | Armazém | Confira a separação dos 12 kits, a visita à doca e os dois volumes de 6.500 g. A carga permaneceu na base. |
-| 2–3 | Transporte → FAB-01 → Cargas | Consulte o histórico dos arranjos da VAN-KIT. Compare a porta de 299 mm, com omissão, à de 300 mm, com os dois volumes. Selecione um volume e confira os dados da tabela. |
-| 3–4 | Transporte → Rotas | Confira a execução inicial, a pausa e os trechos de ida e volta. Alterne entre referência e solver. Consulte o identificador da viagem original e o da substituta. Ambas foram canceladas em momentos diferentes. |
-| 4–5 | Transporte → Ocorrências → Resolvidas | Confira VEH-01, a aprovação do reparo OS-BASE-01 e o vínculo para a nova pane da VAN-KIT. A primeira aprovação aparece na [captura anterior à segunda pane](evidence/wave-05/depot-05e27a3.png). |
-| 5–6 | Ocorrências → Em aberto | Localize a nova referência e os dois volumes. A VAN-KIT está bloqueada e aguarda proposta. Confira o histórico, o saldo e a [conferência do G5](evidence/wave-05/g5.md). |
+## Passo 3 — Armazém 3D (`TWIN-03`), Packing 3D (`TWIN-04`) e Roteamento (`TWIN-01`, 1,5 min)
+- Em **Estoque → Planta do armazém**, exiba o gêmeo 3D (`TWIN-03`), coleta otimizada (`ALG-06`) e docas.
+- Em **Transporte**, exiba o Estúdio de Carga 3D (`ALG-05` / `TWIN-04`), propostas de rota (`ALG-04`) no mapa offline (`TWIN-01`) e o portal móvel do motorista (`390px`).
 
-As durações são sugestões de apresentação. O ensaio termina antes do despacho. Os comprovantes de entrega em [outro circuito](evidence/wave-05/kit-field-23af30c.txt) pertencem a outro banco. A reatribuição, o reparo e o retorno têm [instruções operacionais](runbooks/routes.md) separadas.
+## Passo 4 — Terminal Portuário, Cadeia Multimodal e Gêmeo 3D (`TWIN-05`, 1 min)
+- Em **Porto** (como `porto.demo`), mostre a agenda de portão (`campus-3`), o pátio 3D com restrição de suporte e rearranjos `ALG-07-YARD`, o cais CP-SAT `ALG-07`, o manifesto interno fictício, a travessia `PORT-01 → PORT-02` e o gêmeo 3D portuário (`TWIN-05`, incluindo fallback 2D).
+
+## Passo 5 — Estúdio de Planejamento Integrado (`ALG-03`/`ALG-09`, 1 min)
+- Em **Planejamento** (como `planejamento.demo`), gere uma proposta integrada, compare `Baseline vs Proposta`, mostre o aviso de decomposição e aprove como `admin.demo` (separação de funções). Demonstre o bloqueio `409 STALE` em mutação concorrente e o replanejamento com `freezeDays`.
+
+## Passo 6 — Laboratório de Simulação (`ALG-08`/`TWIN-06`) e Financeiro (1,5 min)
+- Em **Simulação**, destaque o banner permanente **MODO SIMULAÇÃO** (zero escrita operacional), execute `S00` (baseline) e `S08` (falha combinada `S01+S02+S03`) com `seed=42`, navegue na linha do tempo com **Play/Step/Seek/Speed** e compare os KPIs lado a lado.
+- Em **Financeiro**, mostre o fechamento do `KIT-A` (custo-base exato R$ 500,00 / R$ 25,00 por kit), rateio conservando centavos e a reabertura com separação de funções.
+
+## Evidências e Capturas
+- Capturas reais do laboratório em `docs/evidence/wave-03/` (Fábrica 3D), `wave-04/` (Armazém 3D), `wave-05/` (Carga 3D, Rede/Mapa e Portal Móvel), `wave-06/` (Porto 3D `port-twin.png`) e relatórios automatizados em `wave-07/` a `wave-10/`.
+- Nota: gravação de vídeo MP4 não é executada automaticamente no ambiente headless; para gravar localmente, execute `PLAYWRIGHT_VIDEO=on scripts/browser ...`.
