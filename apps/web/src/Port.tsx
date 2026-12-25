@@ -1,4 +1,6 @@
 import GateSchedule from "./GateSchedule";
+import PortMultimodal from "./PortMultimodal";
+import PortTwin from "./PortTwin";
 import PortYard from "./PortYard";
 import Quay from "./Quay";
 import { useState, type ReactNode } from "react";
@@ -186,6 +188,7 @@ function Registry({
             )}
         </div>
       </div>
+      <PortTwin tenant={tenant} site={site} />
       <GateSchedule
         tenant={tenant}
         site={site}
@@ -280,6 +283,14 @@ function Registry({
           terminal.active && ["ADMIN", "PORT_OPERATOR"].includes(member.role)
         }
         admin={member.role === "ADMIN"}
+      />
+      <PortMultimodal
+        tenant={tenant}
+        site={site}
+        zone={terminal.zone}
+        write={
+          terminal.active && ["ADMIN", "PORT_OPERATOR"].includes(member.role)
+        }
       />
       <div className="port-lists">
         <RegisterTable
