@@ -2699,6 +2699,52 @@
                 ],
                 "type": "object"
             },
+            "GateOutCommand": {
+                "properties": {
+                    "appointmentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "bay": {
+                        "format": "int32",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "blockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "row": {
+                        "format": "int32",
+                        "maximum": 32,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "maximum": 10,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "appointmentId",
+                    "blockId",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "GateReservation": {
                 "properties": {
                     "arrivedAt": {
@@ -2721,6 +2767,10 @@
                         "type": "string"
                     },
                     "gate": {
+                        "type": "string"
+                    },
+                    "gateOutAt": {
+                        "format": "date-time",
                         "type": "string"
                     },
                     "grossG": {
@@ -3852,6 +3902,23 @@
                     "version": {
                         "format": "int32",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "Move": {
+                "properties": {
+                    "container": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "$ref": "#/components/schemas/Position"
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/Position"
                     }
                 },
                 "type": "object"
@@ -5596,6 +5663,26 @@
                 },
                 "type": "object"
             },
+            "Position": {
+                "properties": {
+                    "bay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "block": {
+                        "type": "string"
+                    },
+                    "row": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Posting": {
                 "properties": {
                     "amountCents": {
@@ -7094,6 +7181,52 @@
                     "reason",
                     "siteId",
                     "vehicleClass"
+                ],
+                "type": "object"
+            },
+            "RehandleCommand": {
+                "properties": {
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "targetBay": {
+                        "format": "int32",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "targetBlockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "targetRow": {
+                        "format": "int32",
+                        "maximum": 32,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "targetTier": {
+                        "format": "int32",
+                        "maximum": 10,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "containerId",
+                    "reason",
+                    "siteId",
+                    "targetBlockId"
                 ],
                 "type": "object"
             },
@@ -9252,6 +9385,52 @@
                 ],
                 "type": "object"
             },
+            "StoreCommand": {
+                "properties": {
+                    "bay": {
+                        "format": "int32",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "blockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "row": {
+                        "format": "int32",
+                        "maximum": 32,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "maximum": 10,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "blockId",
+                    "containerId",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
             "StoredLot": {
                 "properties": {
                     "blocked": {
@@ -9395,42 +9574,10 @@
             },
             "Task": {
                 "properties": {
-                    "center": {
+                    "container": {
                         "type": "string"
                     },
-                    "endsAt": {
-                        "format": "date-time",
-                        "type": "string"
-                    },
-                    "finishedAt": {
-                        "format": "date-time",
-                        "type": "string"
-                    },
-                    "id": {
-                        "format": "uuid",
-                        "type": "string"
-                    },
-                    "machine": {
-                        "type": "string"
-                    },
-                    "pausedAt": {
-                        "format": "date-time",
-                        "type": "string"
-                    },
-                    "pausedMs": {
-                        "format": "int64",
-                        "type": "integer"
-                    },
-                    "position": {
-                        "format": "int32",
-                        "type": "integer"
-                    },
-                    "startedAt": {
-                        "format": "date-time",
-                        "type": "string"
-                    },
-                    "startsAt": {
-                        "format": "date-time",
+                    "kind": {
                         "type": "string"
                     }
                 },
@@ -9560,6 +9707,68 @@
                     },
                     "source": {
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TerminalMoveView": {
+                "properties": {
+                    "container": {
+                        "type": "string"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "fromBay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "fromBlock": {
+                        "type": "string"
+                    },
+                    "fromRow": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "fromStage": {
+                        "type": "string"
+                    },
+                    "fromTier": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "toBay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "toBlock": {
+                        "type": "string"
+                    },
+                    "toRow": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "toStage": {
+                        "type": "string"
+                    },
+                    "toTier": {
+                        "format": "int32",
+                        "type": "integer"
                     }
                 },
                 "type": "object"
@@ -10449,6 +10658,205 @@
                         "type": "integer"
                     }
                 },
+                "type": "object"
+            },
+            "YardPlan": {
+                "properties": {
+                    "algorithmId": {
+                        "type": "string"
+                    },
+                    "baseline": {
+                        "items": {
+                            "$ref": "#/components/schemas/Move"
+                        },
+                        "type": "array"
+                    },
+                    "baselineScore": {
+                        "$ref": "#/components/schemas/YardScore"
+                    },
+                    "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "moves": {
+                        "items": {
+                            "$ref": "#/components/schemas/Move"
+                        },
+                        "type": "array"
+                    },
+                    "pending": {
+                        "items": {
+                            "$ref": "#/components/schemas/Task"
+                        },
+                        "type": "array"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "score": {
+                        "$ref": "#/components/schemas/YardScore"
+                    },
+                    "selected": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "YardPlanRequest": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tasks": {
+                        "items": {
+                            "$ref": "#/components/schemas/YardTaskRequest"
+                        },
+                        "maxItems": 100,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "maximum": 10000,
+                        "minimum": 100,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "siteId",
+                    "tasks"
+                ],
+                "type": "object"
+            },
+            "YardRunView": {
+                "properties": {
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/YardPlan"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "YardScore": {
+                "properties": {
+                    "completed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "movements": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "rehandles": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "YardSlotView": {
+                "properties": {
+                    "bay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "block": {
+                        "type": "string"
+                    },
+                    "blockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "blocked": {
+                        "type": "boolean"
+                    },
+                    "container": {
+                        "type": "string"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "placedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "row": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "YardTaskRequest": {
+                "properties": {
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "pattern": "STORE|RETRIEVE",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "containerId",
+                    "kind"
+                ],
                 "type": "object"
             }
         },
@@ -15227,6 +15635,372 @@
                 },
                 "tags": [
                     "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/yard/gate-out": {
+            "post": {
+                "operationId": "gateOut",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GateOutCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-yard"
+                ]
+            }
+        },
+        "/api/v1/port/yard/moves": {
+            "get": {
+                "operationId": "moves",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/TerminalMoveView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-yard"
+                ]
+            }
+        },
+        "/api/v1/port/yard/plans": {
+            "get": {
+                "operationId": "plans",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/YardRunView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-yard"
+                ]
+            },
+            "post": {
+                "operationId": "computePlan",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/YardPlanRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-yard"
+                ]
+            }
+        },
+        "/api/v1/port/yard/rehandle": {
+            "post": {
+                "operationId": "rehandle",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RehandleCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-yard"
+                ]
+            }
+        },
+        "/api/v1/port/yard/slots": {
+            "get": {
+                "operationId": "slots_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "blockId",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/YardSlotView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-yard"
+                ]
+            }
+        },
+        "/api/v1/port/yard/store": {
+            "post": {
+                "operationId": "store",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-yard"
                 ]
             }
         },
