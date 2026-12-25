@@ -17,6 +17,7 @@ from .cargo_events import CargoRequest, arrange
 from .jobs import Request, compute
 from .material_events import MaterialRequest, plan
 from .picking_events import PickRequest, route
+from .planning_events import PlanningRequest, plan_integrated
 from .quay_events import QuayRequest, arrange_quay
 from .route_events import RouteRequest, itinerary
 from .schedule_events import ScheduleRequest, program
@@ -35,6 +36,7 @@ def persist(
     | CargoRequest
     | QuayRequest
     | YardRequest
+    | PlanningRequest
     | RouteRequest,
 ) -> bytes:
     with db.transaction():
@@ -49,6 +51,8 @@ def persist(
             if isinstance(request, QuayRequest)
             else arrange_yard(request)
             if isinstance(request, YardRequest)
+            else plan_integrated(request)
+            if isinstance(request, PlanningRequest)
             else itinerary(request)
             if isinstance(request, RouteRequest)
             else arrange(request)
@@ -123,6 +127,7 @@ def consume(stop: threading.Event) -> None:
                             | CargoRequest
                             | QuayRequest
                             | YardRequest
+                            | PlanningRequest
                             | RouteRequest
                         )
                         raw = json.loads(body)
@@ -159,6 +164,11 @@ def consume(stop: threading.Event) -> None:
                             isinstance(raw, dict) and raw.get("type") == "YardRequested"
                         ):
                             request = YardRequest.model_validate_json(body)
+                        elif (
+                            isinstance(raw, dict)
+                            and raw.get("type") == "PlanningRequested"
+                        ):
+                            request = PlanningRequest.model_validate_json(body)
                         elif len(body) <= 16384:
                             request = Request.model_validate_json(body)
                         else:
@@ -184,6 +194,8 @@ def consume(stop: threading.Event) -> None:
                         if isinstance(request, QuayRequest)
                         else "atlas.yard.result"
                         if isinstance(request, YardRequest)
+                        else "atlas.planning.result"
+                        if isinstance(request, PlanningRequest)
                         else "atlas.result",
                         body=response,
                         mandatory=True,
