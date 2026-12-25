@@ -46,6 +46,7 @@ class GateSchedule {
       @JsonInclude(JsonInclude.Include.NON_NULL) String position,
       @JsonInclude(JsonInclude.Include.NON_NULL) Instant arrivedAt,
       @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkedAt,
+      @JsonInclude(JsonInclude.Include.NON_NULL) Instant gateOutAt,
       @JsonInclude(JsonInclude.Include.NON_NULL) Long queueNumber) {}
 
   @GetMapping
@@ -66,7 +67,7 @@ class GateSchedule {
  when e.ends_at<=now() then 'EXPIRED'
  when not n.active or not a.active or not b.active or n.version<>e.lane_version or (i.trip_id is null and not exists(
  select from cargo_ready r where r.tenant_id=e.tenant_id and r.id=e.load_id)) then 'REVIEW'
- when e.starts_at<=now() then 'OPEN' else 'PLANNED' end status,i.position,i.arrived_at,i.checked_at,i.queue_number
+ when e.starts_at<=now() then 'OPEN' else 'PLANNED' end status,i.position,i.arrived_at,i.checked_at,i.gate_out_at,i.queue_number
  from export_appointment e join port_asset g on g.tenant_id=e.tenant_id and g.id=e.gate_id
  join port_container c on c.tenant_id=e.tenant_id and c.id=e.container_id
  left join gate_transit i on i.tenant_id=e.tenant_id and i.appointment_id=e.id
