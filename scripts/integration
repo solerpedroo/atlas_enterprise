@@ -382,17 +382,40 @@ BEGIN
  THEN RAISE EXCEPTION 'dispatch, packing or ledger mismatch'; END IF;
  IF EXISTS(SELECT FROM transport_trip t JOIN route_run r ON (r.tenant_id,r.id)=(t.tenant_id,t.run_id)
  JOIN export_appointment e ON (e.tenant_id,e.id)=(r.tenant_id,r.appointment_id)
- WHERE t.dispatched_at IS NOT NULL AND (
- NOT EXISTS(SELECT FROM inland_container i WHERE (i.tenant_id,i.trip_id,i.appointment_id,i.container_id,i.load_id,i.dispatched_at,i.position)
- =(t.tenant_id,t.id,e.id,e.container_id,e.load_id,t.dispatched_at,'INLAND'))
+ WHERE t.dispatched_at IS NOT NULL AND t.state IN ('DISPATCHED','IN_TRANSIT') AND (
+ NOT EXISTS(SELECT FROM gate_transit i WHERE (i.tenant_id,i.trip_id,i.appointment_id,i.container_id,i.load_id,i.dispatched_at)
+ =(t.tenant_id,t.id,e.id,e.container_id,e.load_id,t.dispatched_at))
  OR EXISTS(SELECT FROM trip_execution x WHERE x.tenant_id=t.tenant_id AND x.trip_id=t.id AND x.action<>'DEPART')
  OR EXISTS(SELECT FROM transport_load_unit u JOIN handling_unit h ON (h.tenant_id,h.id)=(u.tenant_id,u.unit_id)
  JOIN sales_order o ON (o.tenant_id,o.id)=(h.tenant_id,h.order_id)
  LEFT JOIN delivery_unit d ON (d.tenant_id,d.unit_id)=(u.tenant_id,u.unit_id)
  WHERE u.tenant_id=t.tenant_id AND u.load_id=t.load_id
  AND (o.mode<>'EXPORT' OR o.stage<>'FULFILLING' OR d.unit_id IS NOT NULL))))
- OR EXISTS(SELECT FROM inland_container GROUP BY tenant_id,container_id HAVING count(*)>1)
+ OR EXISTS(SELECT FROM gate_transit GROUP BY tenant_id,container_id HAVING count(*)>1)
  THEN RAISE EXCEPTION 'invalid inland dispatch, custody or customer receipt'; END IF;
+END $$;
+SQL
+
+timeout 45 scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SET statement_timeout='20s';
+SELECT kind,count(*) gate_events FROM gate_event GROUP BY kind ORDER BY kind;
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.gate_event','UPDATE,DELETE,TRUNCATE')
+ OR EXISTS(SELECT FROM gate_transit t JOIN export_appointment e ON (e.tenant_id,e.id)=(t.tenant_id,t.appointment_id)
+ WHERE t.checked_at IS NOT NULL GROUP BY e.tenant_id,e.gate_id,e.channel HAVING count(*)>1)
+ OR EXISTS(SELECT FROM gate_event g JOIN export_appointment e ON (e.tenant_id,e.id)=(g.tenant_id,g.appointment_id)
+ LEFT JOIN gate_event a ON a.tenant_id=g.tenant_id AND a.appointment_id=g.appointment_id AND a.kind='ARRIVE'
+ WHERE g.terminal_id<>e.terminal_id
+ OR (g.kind='CHECK_IN' AND (a.id IS NULL OR g.occurred_at<a.occurred_at OR g.occurred_at<e.starts_at))
+ OR NOT EXISTS(SELECT FROM domain_outbox o JOIN audit_entry j ON j.tenant_id=o.tenant_id AND j.action=o.event_type
+ AND j.correlation_id=o.correlation_id AND j.command_key=o.causation_id AND j.resource=o.aggregate_id
+ WHERE o.tenant_id=g.tenant_id AND o.aggregate_id=g.id AND o.aggregate_version=1
+ AND o.event_type=CASE g.kind WHEN 'ARRIVE' THEN 'TruckArrived' ELSE 'GateCheckedIn' END
+ AND o.payload->>'siteId'=g.terminal_id::text AND o.payload->>'appointmentId'=g.appointment_id::text
+ AND j.actor=g.actor))
+ THEN RAISE EXCEPTION 'gate arrival, queue, check-in or audit mismatch'; END IF;
 END $$;
 SQL
 
