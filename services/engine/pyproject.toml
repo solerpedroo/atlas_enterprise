@@ -10,6 +10,7 @@ dependencies = [
     "pydantic>=2.10,<3",
     "prometheus-client>=0.22,<1",
     "ortools>=9.14,<10",
+    "simpy>=4.1,<5",
 ]
 
 [dependency-groups]
