@@ -21,6 +21,7 @@ class GateRouting {
   }
 
   record GateRouteCommand(
+      Network network,
       @NotNull UUID siteId,
       @NotNull UUID appointmentId,
       @NotNull UUID driverId,
@@ -110,7 +111,13 @@ class GateRouting {
             .toList();
     return new Plan(
         new RouteCommand(
-            Network.MICRO, r.siteId, List.of(pair), windows, List.of(), 2000, r.reason),
+            r.network == null ? Network.MICRO : r.network,
+            r.siteId,
+            List.of(pair),
+            windows,
+            List.of(),
+            2000,
+            r.reason),
         booking,
         visits);
   }
