@@ -390,7 +390,11 @@ BEGIN
  JOIN sales_order o ON (o.tenant_id,o.id)=(h.tenant_id,h.order_id)
  LEFT JOIN delivery_unit d ON (d.tenant_id,d.unit_id)=(u.tenant_id,u.unit_id)
  WHERE u.tenant_id=t.tenant_id AND u.load_id=t.load_id
- AND (o.mode<>'EXPORT' OR o.stage<>'FULFILLING' OR d.unit_id IS NOT NULL))))
+ AND (o.mode<>'EXPORT'
+  OR (NOT EXISTS(SELECT FROM destination_release dr WHERE dr.tenant_id=e.tenant_id AND dr.container_id=e.container_id)
+      AND (o.stage<>'FULFILLING' OR d.unit_id IS NOT NULL))
+  OR (EXISTS(SELECT FROM destination_release dr WHERE dr.tenant_id=e.tenant_id AND dr.container_id=e.container_id)
+      AND (d.release_id IS NULL OR o.stage NOT IN ('PARTIALLY_DELIVERED','DELIVERED')))))))
  OR EXISTS(SELECT FROM gate_transit GROUP BY tenant_id,container_id HAVING count(*)>1)
  THEN RAISE EXCEPTION 'invalid inland dispatch, custody or customer receipt'; END IF;
 END $$;
@@ -438,7 +442,15 @@ BEGIN
  OR (s.tier>1 AND NOT EXISTS(SELECT FROM yard_slot lo WHERE (lo.tenant_id,lo.site_id,lo.block_id,lo.bay,lo.row_no,lo.tier)=(s.tenant_id,s.site_id,s.block_id,s.bay,s.row_no,s.tier-1))))
  OR EXISTS(SELECT FROM terminal_move m WHERE NOT EXISTS(
  SELECT FROM domain_outbox o WHERE o.tenant_id=m.tenant_id AND o.aggregate_id=m.id AND o.event_type IN ('ContainerMoved','VesselLoaded')))
- THEN RAISE EXCEPTION 'yard stack support, capacity or move audit mismatch'; END IF;
+ OR EXISTS(SELECT FROM quay_lift_execution e JOIN yard_slot ys ON ys.tenant_id=e.tenant_id AND ys.container_id=e.container_id)
+ OR EXISTS(SELECT FROM quay_lift_execution v WHERE v.stage='ON_VESSEL' AND NOT EXISTS(
+ SELECT FROM quay_lift_execution b WHERE b.tenant_id=v.tenant_id AND b.call_id=v.call_id AND b.seq=v.seq AND b.stage='AT_BERTH'))
+ OR EXISTS(SELECT FROM port_charge c WHERE c.amount_cents<>c.quantity*c.unit_cents OR c.currency<>'BRL')
+ OR EXISTS(SELECT FROM voyage_event a WHERE a.kind='ARRIVE_DEST' AND NOT EXISTS(
+ SELECT FROM voyage_event s WHERE s.tenant_id=a.tenant_id AND s.call_id=a.call_id AND s.kind='SAIL'))
+ OR EXISTS(SELECT FROM destination_release r WHERE NOT EXISTS(
+ SELECT FROM voyage_event a WHERE a.tenant_id=r.tenant_id AND a.call_id=r.call_id AND a.kind='ARRIVE_DEST'))
+ THEN RAISE EXCEPTION 'yard stack support, capacity, quay lift, charges or voyage mismatch'; END IF;
 END $$;
 SQL
 
