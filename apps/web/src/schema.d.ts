@@ -1188,6 +1188,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/yard/gate-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["gateOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/yard/moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moves"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/yard/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["plans"];
+        put?: never;
+        post: operations["computePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/yard/rehandle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rehandle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/yard/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["slots_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/port/yard/store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products": {
         parameters: {
             query?: never;
@@ -3469,6 +3565,21 @@ export interface components {
             step: "ARRIVE" | "CHECK_IN";
             vehicle: string;
         };
+        GateOutCommand: {
+            /** Format: uuid */
+            appointmentId: string;
+            /** Format: int32 */
+            bay?: number;
+            /** Format: uuid */
+            blockId: string;
+            reason: string;
+            /** Format: int32 */
+            row?: number;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            tier?: number;
+        };
         GateReservation: {
             /** Format: date-time */
             arrivedAt?: string;
@@ -3480,6 +3591,8 @@ export interface components {
             /** Format: date-time */
             endsAt?: string;
             gate?: string;
+            /** Format: date-time */
+            gateOutAt?: string;
             /** Format: int32 */
             grossG?: number;
             /** Format: uuid */
@@ -3929,6 +4042,12 @@ export interface components {
             seq?: number;
             /** Format: int32 */
             version?: number;
+        };
+        Move: {
+            container?: string;
+            kind?: string;
+            source?: components["schemas"]["Position"];
+            target?: components["schemas"]["Position"];
         };
         Movement: {
             /** Format: int64 */
@@ -4571,6 +4690,15 @@ export interface components {
             /** Format: int32 */
             widthMm?: number;
         };
+        Position: {
+            /** Format: int32 */
+            bay?: number;
+            block?: string;
+            /** Format: int32 */
+            row?: number;
+            /** Format: int32 */
+            tier?: number;
+        };
         Posting: {
             /** Format: int64 */
             amountCents?: number;
@@ -5127,6 +5255,21 @@ export interface components {
             vehicle?: components["schemas"]["VehicleSpec"];
             /** @enum {string} */
             vehicleClass: "VAN" | "UTILITY" | "TRUCK";
+        };
+        RehandleCommand: {
+            /** Format: uuid */
+            containerId: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            targetBay?: number;
+            /** Format: uuid */
+            targetBlockId: string;
+            /** Format: int32 */
+            targetRow?: number;
+            /** Format: int32 */
+            targetTier?: number;
         };
         Release: {
             reason: string;
@@ -5897,6 +6040,21 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
         };
+        StoreCommand: {
+            /** Format: int32 */
+            bay?: number;
+            /** Format: uuid */
+            blockId: string;
+            /** Format: uuid */
+            containerId: string;
+            reason: string;
+            /** Format: int32 */
+            row?: number;
+            /** Format: uuid */
+            siteId: string;
+            /** Format: int32 */
+            tier?: number;
+        };
         StoredLot: {
             /** Format: int64 */
             blocked?: number;
@@ -5962,24 +6120,8 @@ export interface components {
             version?: number;
         };
         Task: {
-            center?: string;
-            /** Format: date-time */
-            endsAt?: string;
-            /** Format: date-time */
-            finishedAt?: string;
-            /** Format: uuid */
-            id?: string;
-            machine?: string;
-            /** Format: date-time */
-            pausedAt?: string;
-            /** Format: int64 */
-            pausedMs?: number;
-            /** Format: int32 */
-            position?: number;
-            /** Format: date-time */
-            startedAt?: string;
-            /** Format: date-time */
-            startsAt?: string;
+            container?: string;
+            kind?: string;
         };
         TelemetryCommand: {
             /** Format: int32 */
@@ -6029,6 +6171,33 @@ export interface components {
             /** Format: int32 */
             sequenceNo?: number;
             source?: string;
+        };
+        TerminalMoveView: {
+            container?: string;
+            /** Format: uuid */
+            containerId?: string;
+            /** Format: int32 */
+            fromBay?: number;
+            fromBlock?: string;
+            /** Format: int32 */
+            fromRow?: number;
+            fromStage?: string;
+            /** Format: int32 */
+            fromTier?: number;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            reason?: string;
+            /** Format: int32 */
+            toBay?: number;
+            toBlock?: string;
+            /** Format: int32 */
+            toRow?: number;
+            toStage?: string;
+            /** Format: int32 */
+            toTier?: number;
         };
         TerminalSite: {
             active?: boolean;
@@ -6363,6 +6532,79 @@ export interface components {
             stage?: string;
             /** Format: int32 */
             version?: number;
+        };
+        YardPlan: {
+            algorithmId?: string;
+            baseline?: components["schemas"]["Move"][];
+            baselineScore?: components["schemas"]["YardScore"];
+            /** Format: int64 */
+            durationMs?: number;
+            inputHash?: string;
+            moves?: components["schemas"]["Move"][];
+            pending?: components["schemas"]["Task"][];
+            reason?: string;
+            score?: components["schemas"]["YardScore"];
+            selected?: string;
+            status?: string;
+            /** Format: int32 */
+            timeLimitMs?: number;
+            /** Format: int32 */
+            version?: number;
+        };
+        YardPlanRequest: {
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            tasks: components["schemas"]["YardTaskRequest"][];
+            /** Format: int32 */
+            timeLimitMs?: number;
+        };
+        YardRunView: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            result?: components["schemas"]["YardPlan"];
+            state?: string;
+        };
+        YardScore: {
+            /** Format: int32 */
+            completed?: number;
+            /** Format: int32 */
+            movements?: number;
+            /** Format: int32 */
+            rehandles?: number;
+        };
+        YardSlotView: {
+            /** Format: int32 */
+            bay?: number;
+            block?: string;
+            /** Format: uuid */
+            blockId?: string;
+            blocked?: boolean;
+            container?: string;
+            /** Format: uuid */
+            containerId?: string;
+            /** Format: int32 */
+            feet?: number;
+            /** Format: int32 */
+            grossG?: number;
+            /** Format: int32 */
+            heightMm?: number;
+            /** Format: date-time */
+            placedAt?: string;
+            /** Format: int32 */
+            row?: number;
+            /** Format: int32 */
+            tier?: number;
+        };
+        YardTaskRequest: {
+            /** Format: uuid */
+            containerId: string;
+            kind: string;
         };
     };
     responses: never;
@@ -8759,6 +9001,190 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TerminalSite"][];
+                };
+            };
+        };
+    };
+    gateOut: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GateOutCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    moves: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TerminalMoveView"][];
+                };
+            };
+        };
+    };
+    plans: {
+        parameters: {
+            query: {
+                siteId: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["YardRunView"][];
+                };
+            };
+        };
+    };
+    computePlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YardPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    rehandle: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RehandleCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    slots_1: {
+        parameters: {
+            query: {
+                siteId: string;
+                blockId?: string;
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["YardSlotView"][];
+                };
+            };
+        };
+    };
+    store: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
