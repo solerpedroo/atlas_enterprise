@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Full Gate G9 acceptance in a clean clone: FIN-01..03, REP-01..03, UX-01..02, E2E-11, KIT-A R$500, E2E-A/B/C.
+set -euo pipefail
+if [[ -e .env || -e .local || -n $(git status --porcelain) || -n ${COMPOSE_PROJECT_NAME:-} ]]; then
+  echo "Use um clone limpo sem projeto Compose definido" >&2
+  exit 2
+fi
+rev=$(git rev-parse --short HEAD)
+export COMPOSE_PROJECT_NAME=atlas_test_g9_${rev}_$(python3 -c 'import secrets; print(secrets.token_hex(5))')
+echo "G9 $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
+scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=38199/' .env
+make doctor bootstrap
+trap 'scripts/stop-stack' EXIT
+make up
+scripts/check-fixture demo
+make smoke lint test-unit test-contract test-integration
+scripts/browser finance-control-tower.spec.ts
+scripts/integration
+echo "G9 ACCEPTANCE PASS $(git rev-parse HEAD)"
