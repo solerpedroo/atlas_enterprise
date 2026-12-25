@@ -450,6 +450,7 @@ test("TWIN-05 fallback | WebGL indisponível mantém inspeção 2D do porto oper
   await page.addInitScript(() => {
     const orig = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
       type: string,
       ...args: unknown[]
     ) {
