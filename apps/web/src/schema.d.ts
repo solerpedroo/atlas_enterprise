@@ -1028,6 +1028,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planning/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRuns"];
+        put?: never;
+        post: operations["submitRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/runs/{id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["applyRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/runs/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/runs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/runs/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rejectRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/port/assets": {
         parameters: {
             query?: never;
@@ -4983,6 +5079,311 @@ export interface components {
             /** Format: int32 */
             zMm?: number;
         };
+        PlanActionCommand: {
+            reason: string;
+        };
+        PlanAllocation: {
+            /** Format: int32 */
+            allocated?: number;
+            /** Format: int32 */
+            deliveryDay?: number;
+            frozenPreserved?: boolean;
+            /** Format: int32 */
+            lateDays?: number;
+            orderId?: string;
+            site?: string;
+            sku?: string;
+            /** Format: int32 */
+            unmet?: number;
+        };
+        PlanAlternative: {
+            allocations?: components["schemas"]["PlanAllocation"][];
+            explanations?: string[];
+            name?: string;
+            /** Format: int32 */
+            passesExecuted?: number;
+            productions?: components["schemas"]["PlanProduction"][];
+            purchases?: components["schemas"]["PlanPurchase"][];
+            score?: components["schemas"]["PlanScore"];
+            status?: string;
+            transfers?: components["schemas"]["PlanTransfer"][];
+            unmet?: components["schemas"]["PlanUnmetReason"][];
+        };
+        PlanAppliedActionView: {
+            /** Format: date-time */
+            appliedAt?: string;
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: int32 */
+            quantity?: number;
+            refCode?: string;
+            /** Format: int32 */
+            seq?: number;
+            siteCode?: string;
+            sku?: string;
+        };
+        PlanBomEdge: {
+            componentSku?: string;
+            parentSku?: string;
+            /** Format: int32 */
+            qtyPerUnit?: number;
+        };
+        PlanDecisionView: {
+            action?: string;
+            /** Format: uuid */
+            actor?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            reason?: string;
+            stateFingerprint?: string;
+        };
+        PlanDemand: {
+            allowLate?: boolean;
+            /** Format: int32 */
+            dueDay?: number;
+            frozen?: boolean;
+            /** Format: int64 */
+            latenessPenaltyCents?: number;
+            mode?: string;
+            orderId?: string;
+            /** Format: int32 */
+            priority?: number;
+            /** Format: int32 */
+            quantity?: number;
+            site?: string;
+            sku?: string;
+            /** Format: int64 */
+            unmetPenaltyCents?: number;
+        };
+        PlanExtraDemand: {
+            allowLate?: boolean;
+            /** Format: int32 */
+            dueDay?: number;
+            frozen?: boolean;
+            mode?: string;
+            orderId: string;
+            /** Format: int32 */
+            priority?: number;
+            /** Format: int32 */
+            quantity?: number;
+            site: string;
+            sku: string;
+        };
+        PlanLane: {
+            blocked?: boolean;
+            /** Format: int32 */
+            capacityUnitsPerDay?: number;
+            destination?: string;
+            id?: string;
+            mode?: string;
+            source?: string;
+            /** Format: int32 */
+            transitDays?: number;
+            /** Format: int64 */
+            unitCostCents?: number;
+        };
+        PlanMachine: {
+            /** Format: int32 */
+            capacityMinutesPerDay?: number;
+            /** Format: int32 */
+            minutesPerUnit?: number;
+            /** Format: int64 */
+            productionCostCents?: number;
+            site?: string;
+            sku?: string;
+            unavailableDays?: number[];
+        };
+        PlanProduction: {
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: int32 */
+            day?: number;
+            /** Format: int32 */
+            minutesUsed?: number;
+            /** Format: int32 */
+            quantity?: number;
+            site?: string;
+            sku?: string;
+        };
+        PlanPurchase: {
+            /** Format: int32 */
+            arrivalDay?: number;
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: int32 */
+            orderDay?: number;
+            /** Format: int32 */
+            quantity?: number;
+            site?: string;
+            sku?: string;
+            supplier?: string;
+        };
+        PlanResult: {
+            algorithmId?: string;
+            baseline?: components["schemas"]["PlanAlternative"];
+            decompositionNotice?: string;
+            /** Format: int64 */
+            durationMs?: number;
+            inputHash?: string;
+            proposal?: components["schemas"]["PlanAlternative"];
+            reason?: string;
+            /** Format: int32 */
+            seed?: number;
+            selected?: string;
+            status?: string;
+            /** Format: int32 */
+            timeLimitMs?: number;
+            /** Format: int32 */
+            version?: number;
+            violations?: string[];
+        };
+        PlanRunCommand: {
+            blockedLaneIds?: string[];
+            excludeExistingSupply?: boolean;
+            extraDemands?: components["schemas"]["PlanExtraDemand"][];
+            /** Format: int32 */
+            freezeDays?: number;
+            frozenOrderIds?: string[];
+            /** Format: int32 */
+            horizonDays?: number;
+            /** Format: int32 */
+            maxPasses?: number;
+            /** Format: uuid */
+            parentRunId?: string;
+            reason: string;
+            /** Format: int32 */
+            seed?: number;
+            /** Format: int32 */
+            timeLimitMs?: number;
+        };
+        PlanRunDetail: {
+            appliedActions?: components["schemas"]["PlanAppliedActionView"][];
+            currentStateFingerprint?: string;
+            decisions?: components["schemas"]["PlanDecisionView"][];
+            result?: components["schemas"]["PlanResult"];
+            run?: components["schemas"]["PlanRunSummary"];
+            snapshot?: components["schemas"]["PlanSnapshot"];
+            stateStale?: boolean;
+        };
+        PlanRunSummary: {
+            /** Format: uuid */
+            actor?: string;
+            /** Format: date-time */
+            appliedAt?: string;
+            /** Format: uuid */
+            appliedBy?: string;
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            approvedBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: int32 */
+            freezeDays?: number;
+            /** Format: int32 */
+            horizonDays?: number;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            /** Format: int32 */
+            maxPasses?: number;
+            /** Format: uuid */
+            parentRunId?: string;
+            reason?: string;
+            /** Format: int32 */
+            seed?: number;
+            state?: string;
+            stateFingerprint?: string;
+            /** Format: int32 */
+            timeLimitMs?: number;
+        };
+        PlanScore: {
+            /** Format: double */
+            fillRatePct?: number;
+            /** Format: int64 */
+            lateDaysTotal?: number;
+            /** Format: int64 */
+            latenessPenaltyCents?: number;
+            /** Format: int64 */
+            planChanges?: number;
+            /** Format: int64 */
+            productionCostCents?: number;
+            /** Format: int64 */
+            purchaseCostCents?: number;
+            /** Format: int64 */
+            totalOperationalCostCents?: number;
+            /** Format: int64 */
+            transportCostCents?: number;
+            /** Format: int64 */
+            unmetPenaltyCents?: number;
+            /** Format: int64 */
+            unmetPriorityUnits?: number;
+            /** Format: int64 */
+            unmetUnits?: number;
+        };
+        PlanSnapshot: {
+            bom?: components["schemas"]["PlanBomEdge"][];
+            demands?: components["schemas"]["PlanDemand"][];
+            /** Format: int32 */
+            freezeDays?: number;
+            /** Format: int32 */
+            horizonDays?: number;
+            lanes?: components["schemas"]["PlanLane"][];
+            machines?: components["schemas"]["PlanMachine"][];
+            /** Format: int32 */
+            maxPasses?: number;
+            offers?: components["schemas"]["PlanSupplierOffer"][];
+            priorPlanOrderIds?: string[];
+            /** Format: int32 */
+            seed?: number;
+            supplies?: components["schemas"]["PlanSupply"][];
+            /** Format: int32 */
+            timeLimitMs?: number;
+        };
+        PlanSupplierOffer: {
+            /** Format: int32 */
+            capacity?: number;
+            /** Format: int32 */
+            leadDays?: number;
+            /** Format: int32 */
+            moq?: number;
+            /** Format: int32 */
+            multiple?: number;
+            site?: string;
+            sku?: string;
+            supplier?: string;
+            /** Format: int64 */
+            unitCostCents?: number;
+        };
+        PlanSupply: {
+            /** Format: int32 */
+            available?: number;
+            site?: string;
+            sku?: string;
+            /** Format: int64 */
+            unitCostCents?: number;
+        };
+        PlanTransfer: {
+            /** Format: int32 */
+            arrivalDay?: number;
+            /** Format: int64 */
+            costCents?: number;
+            /** Format: int32 */
+            day?: number;
+            destination?: string;
+            laneId?: string;
+            /** Format: int32 */
+            quantity?: number;
+            sku?: string;
+            source?: string;
+        };
         PlanTrip: {
             /** @enum {string} */
             alternative: "BASELINE" | "OR_TOOLS";
@@ -4995,6 +5396,14 @@ export interface components {
             runId: string;
             /** Format: uuid */
             siteId: string;
+        };
+        PlanUnmetReason: {
+            explanation?: string;
+            orderId?: string;
+            reasonCode?: string;
+            /** Format: int32 */
+            shortage?: number;
+            sku?: string;
         };
         Point: {
             /** Format: int32 */
@@ -9149,6 +9558,197 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    listRuns: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanRunSummary"][];
+                };
+            };
+        };
+    };
+    submitRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRunCommand"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanRunSummary"];
+                };
+            };
+        };
+    };
+    getRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanRunDetail"];
+                };
+            };
+        };
+    };
+    applyRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanRunDetail"];
+                };
+            };
+        };
+    };
+    approveRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanRunDetail"];
+                };
+            };
+        };
+    };
+    cancelRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanRunDetail"];
+                };
+            };
+        };
+    };
+    rejectRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanRunDetail"];
                 };
             };
         };
