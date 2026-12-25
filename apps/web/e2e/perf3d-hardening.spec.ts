@@ -53,6 +53,7 @@ test("PERF-06 E2E-13 | verificação 3D (2000 instâncias + detecção de render
   await noGlCtx.addInitScript(() => {
     const orig = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
       type: string,
       ...args: unknown[]
     ) {
@@ -78,6 +79,7 @@ test("PERF-06 E2E-13 | verificação 3D (2000 instâncias + detecção de render
   await noGlAdminCtx.addInitScript(() => {
     const orig = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
       type: string,
       ...args: unknown[]
     ) {
