@@ -1,4 +1,5 @@
 import GateSchedule from "./GateSchedule";
+import PortYard from "./PortYard";
 import Quay from "./Quay";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -190,6 +191,16 @@ function Registry({
         site={site}
         zone={terminal.zone}
         gates={assets.filter((a) => a.kind === "GATE")}
+        write={
+          terminal.active && ["ADMIN", "PORT_OPERATOR"].includes(member.role)
+        }
+      />
+      <PortYard
+        tenant={tenant}
+        site={site}
+        zone={terminal.zone}
+        blocks={blocks}
+        containers={containers}
         write={
           terminal.active && ["ADMIN", "PORT_OPERATOR"].includes(member.role)
         }
