@@ -6,8 +6,8 @@ if [[ -e .env || -e .local || -n $(git status --porcelain) || -n ${COMPOSE_PROJE
   exit 2
 fi
 rev=$(git rev-parse --short HEAD)
-export COMPOSE_PROJECT_NAME=atlas_test_g6_${rev}_$(python3 -c 'import secrets; print(secrets.token_hex(5))')
-export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1 ATLAS_G6_GATE=1
+export COMPOSE_PROJECT_NAME=atlas_test_factory_wh_g6_${rev}_$(python3 -c 'import secrets; print(secrets.token_hex(5))')
+export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1 ATLAS_EXPORT_GATE=1 ATLAS_G6_GATE=1
 echo "G6 $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
 scripts/bootstrap
 sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=38196/' .env
