@@ -2669,6 +2669,424 @@
                 },
                 "type": "object"
             },
+            "FinAllocTargetReq": {
+                "properties": {
+                    "targetRef": {
+                        "maxLength": 80,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "weight": {
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "targetRef"
+                ],
+                "type": "object"
+            },
+            "FinAllocateCommand": {
+                "properties": {
+                    "policy": {
+                        "minLength": 1,
+                        "pattern": "QUANTITY|WEIGHT|VOLUME|VALUE",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "targets": {
+                        "items": {
+                            "$ref": "#/components/schemas/FinAllocTargetReq"
+                        },
+                        "maxItems": 100,
+                        "minItems": 0,
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "policy",
+                    "reason",
+                    "targets"
+                ],
+                "type": "object"
+            },
+            "FinAllocationView": {
+                "properties": {
+                    "allocatedCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "costEntryId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "policy": {
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "targetRef": {
+                        "type": "string"
+                    },
+                    "weightNum": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "FinCategoryTotal": {
+                "properties": {
+                    "actualCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "plannedCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "FinCloseCommand": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "scopeKind": {
+                        "minLength": 1,
+                        "pattern": "ORDER|TRIP|PERIOD",
+                        "type": "string"
+                    },
+                    "scopeRef": {
+                        "maxLength": 80,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "scopeKind",
+                    "scopeRef"
+                ],
+                "type": "object"
+            },
+            "FinCloseView": {
+                "properties": {
+                    "actualCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "closedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "closedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "entryCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "plannedCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "reopenReason": {
+                        "type": "string"
+                    },
+                    "reopenedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "reopenedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "scopeKind": {
+                        "type": "string"
+                    },
+                    "scopeRef": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "varianceCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "FinEntryCommand": {
+                "properties": {
+                    "category": {
+                        "minLength": 1,
+                        "pattern": "PURCHASE|PRODUCTION|STORAGE|TRANSPORT|HANDLING|WAITING|SCRAP|ADJUSTMENT",
+                        "type": "string"
+                    },
+                    "internalTransfer": {
+                        "type": "boolean"
+                    },
+                    "nature": {
+                        "minLength": 1,
+                        "pattern": "PLANNED|ACTUAL",
+                        "type": "string"
+                    },
+                    "note": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "refId": {
+                        "maxLength": 80,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "refKind": {
+                        "minLength": 1,
+                        "pattern": "ORDER|TRIP|WORK_ORDER|CONTAINER|PERIOD",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tariffVersion": {
+                        "format": "int32",
+                        "maximum": 1000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "unitCents": {
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "minimum": -1000000000,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "category",
+                    "nature",
+                    "note",
+                    "refId",
+                    "refKind"
+                ],
+                "type": "object"
+            },
+            "FinEntryView": {
+                "properties": {
+                    "actor": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "amountCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "closeId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "internalTransfer": {
+                        "type": "boolean"
+                    },
+                    "nature": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "productId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "refId": {
+                        "type": "string"
+                    },
+                    "refKind": {
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tariffVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "unitCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "FinReopenCommand": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "FinSummaryView": {
+                "properties": {
+                    "byCategory": {
+                        "items": {
+                            "$ref": "#/components/schemas/FinCategoryTotal"
+                        },
+                        "type": "array"
+                    },
+                    "landedCostPolicy": {
+                        "type": "string"
+                    },
+                    "portActualChargesCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "simulatedLatestCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "totalActualCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "totalPlannedCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "varianceCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "FinTariffCommand": {
+                "properties": {
+                    "code": {
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9._-]{1,40}$",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "scopeKind": {
+                        "minLength": 1,
+                        "pattern": "PURCHASE|PRODUCTION|STORAGE|TRANSPORT|HANDLING|WAITING|SCRAP",
+                        "type": "string"
+                    },
+                    "unitCents": {
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "code",
+                    "reason",
+                    "scopeKind"
+                ],
+                "type": "object"
+            },
+            "FinTariffView": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "effectiveAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "scopeKind": {
+                        "type": "string"
+                    },
+                    "unitCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "FleetResource": {
                 "properties": {
                     "availability": {
@@ -8854,6 +9272,290 @@
                 ],
                 "type": "object"
             },
+            "RepAlertActionCommand": {
+                "properties": {
+                    "note": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "note"
+                ],
+                "type": "object"
+            },
+            "RepAlertView": {
+                "properties": {
+                    "ackBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "entityRef": {
+                        "type": "string"
+                    },
+                    "entityType": {
+                        "type": "string"
+                    },
+                    "firstSeenAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "hitCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "lastSeenAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "resolutionNote": {
+                        "type": "string"
+                    },
+                    "resolvedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "ruleCode": {
+                        "type": "string"
+                    },
+                    "severity": {
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RepControlTowerView": {
+                "properties": {
+                    "activeMachineStops": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "actualCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "avgLeadTimeHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "censoredOpenCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "deliveredOrders": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "generatedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "openAlertsCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "openOrders": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "ordersAtRisk": {
+                        "items": {
+                            "$ref": "#/components/schemas/RepOrderRisk"
+                        },
+                        "type": "array"
+                    },
+                    "ordersAtRiskCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "otifPct": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "p95LeadTimeHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "plannedCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "portContainersInYard": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "recentAlerts": {
+                        "items": {
+                            "$ref": "#/components/schemas/RepAlertView"
+                        },
+                        "type": "array"
+                    },
+                    "simulatedCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "siteFilter": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "stockRisks": {
+                        "items": {
+                            "$ref": "#/components/schemas/RepStockRisk"
+                        },
+                        "type": "array"
+                    },
+                    "stockoutRiskCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "totalOrders": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "windowDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "RepExportCommand": {
+                "properties": {
+                    "format": {
+                        "minLength": 1,
+                        "pattern": "CSV|JSON",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "minLength": 1,
+                        "pattern": "CONTROL_TOWER|COSTS|ALERTS|PLANNING|SIMULATION",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "ttlHours": {
+                        "format": "int32",
+                        "maximum": 168,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "format",
+                    "kind",
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "RepExportSummary": {
+                "properties": {
+                    "actor": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "contentSha256": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "expired": {
+                        "type": "boolean"
+                    },
+                    "expiresAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "rowCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "RepOrderRisk": {
+                "properties": {
+                    "mode": {
+                        "type": "string"
+                    },
+                    "orderId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "orderedQty": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "overdue": {
+                        "type": "boolean"
+                    },
+                    "priority": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "promisedOn": {
+                        "type": "string"
+                    },
+                    "siteCode": {
+                        "type": "string"
+                    },
+                    "stage": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RepStockRisk": {
+                "properties": {
+                    "available": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "safety": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "siteCode": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "RepairReview": {
                 "properties": {
                     "decision": {
@@ -14081,6 +14783,471 @@
                 },
                 "tags": [
                     "exports"
+                ]
+            }
+        },
+        "/api/v1/finance/closes": {
+            "get": {
+                "operationId": "listCloses",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FinCloseView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            },
+            "post": {
+                "operationId": "closeScope",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FinCloseCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FinCloseView"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            }
+        },
+        "/api/v1/finance/closes/{id}/reopen": {
+            "post": {
+                "operationId": "reopenScope",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FinReopenCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FinCloseView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            }
+        },
+        "/api/v1/finance/entries": {
+            "get": {
+                "operationId": "listEntries",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "refKind",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "refId",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "nature",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FinEntryView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            },
+            "post": {
+                "operationId": "recordEntry",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FinEntryCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FinEntryView"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            }
+        },
+        "/api/v1/finance/entries/{id}/allocate": {
+            "post": {
+                "operationId": "allocateEntry",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FinAllocateCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FinAllocationView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            }
+        },
+        "/api/v1/finance/entries/{id}/allocations": {
+            "get": {
+                "operationId": "listAllocations",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FinAllocationView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            }
+        },
+        "/api/v1/finance/summary": {
+            "get": {
+                "operationId": "summary",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FinSummaryView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            }
+        },
+        "/api/v1/finance/tariffs": {
+            "get": {
+                "operationId": "listTariffs",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FinTariffView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
+                ]
+            },
+            "post": {
+                "operationId": "createTariff_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FinTariffCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FinTariffView"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "finance-controller"
                 ]
             }
         },
@@ -20149,6 +21316,381 @@
                 },
                 "tags": [
                     "purchases"
+                ]
+            }
+        },
+        "/api/v1/reporting/alerts": {
+            "get": {
+                "operationId": "listAlerts",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "state",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RepAlertView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "control-tower-controller"
+                ]
+            }
+        },
+        "/api/v1/reporting/alerts/evaluate": {
+            "post": {
+                "operationId": "evaluateAlerts",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RepAlertView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "control-tower-controller"
+                ]
+            }
+        },
+        "/api/v1/reporting/alerts/{id}/ack": {
+            "post": {
+                "operationId": "ackAlert",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RepAlertActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RepAlertView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "control-tower-controller"
+                ]
+            }
+        },
+        "/api/v1/reporting/alerts/{id}/resolve": {
+            "post": {
+                "operationId": "resolveAlert",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RepAlertActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RepAlertView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "control-tower-controller"
+                ]
+            }
+        },
+        "/api/v1/reporting/control-tower": {
+            "get": {
+                "operationId": "controlTower",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "days",
+                        "required": false,
+                        "schema": {
+                            "default": 30,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RepControlTowerView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "control-tower-controller"
+                ]
+            }
+        },
+        "/api/v1/reporting/exports": {
+            "get": {
+                "operationId": "listExports",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RepExportSummary"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "control-tower-controller"
+                ]
+            },
+            "post": {
+                "operationId": "createExport",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RepExportCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RepExportSummary"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "control-tower-controller"
+                ]
+            }
+        },
+        "/api/v1/reporting/exports/{id}/download": {
+            "get": {
+                "operationId": "downloadExport",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "control-tower-controller"
                 ]
             }
         },
