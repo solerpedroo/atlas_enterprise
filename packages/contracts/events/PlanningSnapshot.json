@@ -1,0 +1,454 @@
+{
+  "$defs": {
+    "PlanningBomEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "componentSku": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Componentsku",
+          "type": "string"
+        },
+        "parentSku": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Parentsku",
+          "type": "string"
+        },
+        "qtyPerUnit": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Qtyperunit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "parentSku",
+        "componentSku",
+        "qtyPerUnit"
+      ],
+      "title": "PlanningBomEdge",
+      "type": "object"
+    },
+    "PlanningDemand": {
+      "additionalProperties": false,
+      "properties": {
+        "allowLate": {
+          "default": true,
+          "title": "Allowlate",
+          "type": "boolean"
+        },
+        "dueDay": {
+          "maximum": 365,
+          "minimum": 0,
+          "title": "Dueday",
+          "type": "integer"
+        },
+        "frozen": {
+          "default": false,
+          "title": "Frozen",
+          "type": "boolean"
+        },
+        "latenessPenaltyCents": {
+          "default": 5000,
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Latenesspenaltycents",
+          "type": "integer"
+        },
+        "mode": {
+          "default": "DOMESTIC",
+          "enum": [
+            "DOMESTIC",
+            "EXPORT"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "orderId": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Orderid",
+          "type": "string"
+        },
+        "priority": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "quantity": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "site": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Site",
+          "type": "string"
+        },
+        "sku": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Sku",
+          "type": "string"
+        },
+        "unmetPenaltyCents": {
+          "default": 50000,
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Unmetpenaltycents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "orderId",
+        "site",
+        "sku",
+        "quantity",
+        "dueDay",
+        "priority"
+      ],
+      "title": "PlanningDemand",
+      "type": "object"
+    },
+    "PlanningLane": {
+      "additionalProperties": false,
+      "properties": {
+        "blocked": {
+          "default": false,
+          "title": "Blocked",
+          "type": "boolean"
+        },
+        "capacityUnitsPerDay": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Capacityunitsperday",
+          "type": "integer"
+        },
+        "destination": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Destination",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "ROAD",
+            "SEA"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Source",
+          "type": "string"
+        },
+        "transitDays": {
+          "maximum": 90,
+          "minimum": 0,
+          "title": "Transitdays",
+          "type": "integer"
+        },
+        "unitCostCents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Unitcostcents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "destination",
+        "mode",
+        "transitDays",
+        "capacityUnitsPerDay",
+        "unitCostCents"
+      ],
+      "title": "PlanningLane",
+      "type": "object"
+    },
+    "PlanningMachine": {
+      "additionalProperties": false,
+      "properties": {
+        "capacityMinutesPerDay": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Capacityminutesperday",
+          "type": "integer"
+        },
+        "minutesPerUnit": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Minutesperunit",
+          "type": "integer"
+        },
+        "productionCostCents": {
+          "default": 0,
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Productioncostcents",
+          "type": "integer"
+        },
+        "site": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Site",
+          "type": "string"
+        },
+        "sku": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Sku",
+          "type": "string"
+        },
+        "unavailableDays": {
+          "items": {
+            "maximum": 365,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Unavailabledays",
+          "type": "array"
+        }
+      },
+      "required": [
+        "site",
+        "sku",
+        "minutesPerUnit",
+        "capacityMinutesPerDay"
+      ],
+      "title": "PlanningMachine",
+      "type": "object"
+    },
+    "PlanningSupplierOffer": {
+      "additionalProperties": false,
+      "properties": {
+        "capacity": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Capacity",
+          "type": "integer"
+        },
+        "leadDays": {
+          "maximum": 365,
+          "minimum": 0,
+          "title": "Leaddays",
+          "type": "integer"
+        },
+        "moq": {
+          "default": 1,
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Moq",
+          "type": "integer"
+        },
+        "multiple": {
+          "default": 1,
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Multiple",
+          "type": "integer"
+        },
+        "site": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Site",
+          "type": "string"
+        },
+        "sku": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Sku",
+          "type": "string"
+        },
+        "supplier": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Supplier",
+          "type": "string"
+        },
+        "unitCostCents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Unitcostcents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "supplier",
+        "site",
+        "sku",
+        "leadDays",
+        "capacity",
+        "unitCostCents"
+      ],
+      "title": "PlanningSupplierOffer",
+      "type": "object"
+    },
+    "PlanningSupply": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Available",
+          "type": "integer"
+        },
+        "site": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Site",
+          "type": "string"
+        },
+        "sku": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Sku",
+          "type": "string"
+        },
+        "unitCostCents": {
+          "default": 0,
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Unitcostcents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "site",
+        "sku",
+        "available"
+      ],
+      "title": "PlanningSupply",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "bom": {
+      "items": {
+        "$ref": "#/$defs/PlanningBomEdge"
+      },
+      "maxItems": 1000,
+      "title": "Bom",
+      "type": "array"
+    },
+    "demands": {
+      "items": {
+        "$ref": "#/$defs/PlanningDemand"
+      },
+      "maxItems": 2000,
+      "minItems": 1,
+      "title": "Demands",
+      "type": "array"
+    },
+    "freezeDays": {
+      "default": 0,
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Freezedays",
+      "type": "integer"
+    },
+    "horizonDays": {
+      "maximum": 90,
+      "minimum": 1,
+      "title": "Horizondays",
+      "type": "integer"
+    },
+    "lanes": {
+      "items": {
+        "$ref": "#/$defs/PlanningLane"
+      },
+      "maxItems": 1000,
+      "title": "Lanes",
+      "type": "array"
+    },
+    "machines": {
+      "items": {
+        "$ref": "#/$defs/PlanningMachine"
+      },
+      "maxItems": 500,
+      "title": "Machines",
+      "type": "array"
+    },
+    "maxPasses": {
+      "default": 3,
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Maxpasses",
+      "type": "integer"
+    },
+    "offers": {
+      "items": {
+        "$ref": "#/$defs/PlanningSupplierOffer"
+      },
+      "maxItems": 2000,
+      "title": "Offers",
+      "type": "array"
+    },
+    "priorPlanOrderIds": {
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9._-]+$",
+        "type": "string"
+      },
+      "maxItems": 2000,
+      "title": "Priorplanorderids",
+      "type": "array"
+    },
+    "seed": {
+      "default": 42,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "supplies": {
+      "items": {
+        "$ref": "#/$defs/PlanningSupply"
+      },
+      "maxItems": 2000,
+      "title": "Supplies",
+      "type": "array"
+    },
+    "timeLimitMs": {
+      "default": 5000,
+      "maximum": 30000,
+      "minimum": 100,
+      "title": "Timelimitms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "horizonDays",
+    "demands"
+  ],
+  "title": "PlanningSnapshot",
+  "type": "object"
+}
