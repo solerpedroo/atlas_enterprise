@@ -10457,6 +10457,697 @@
                 },
                 "type": "object"
             },
+            "SimActionCommand": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "SimCheckpoint": {
+                "properties": {
+                    "activeAlerts": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "cdQueue": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "cumulativeCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "factoryQueue": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "inventoryUnits": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "lastSeq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "ordersCreated": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "ordersDelivered": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "ordersUnmet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "portQueue": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "simTimeHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "stateHash": {
+                        "type": "string"
+                    },
+                    "vehiclesBusy": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "SimComparisonView": {
+                "properties": {
+                    "baselineCode": {
+                        "type": "string"
+                    },
+                    "baselineKpis": {
+                        "$ref": "#/components/schemas/SimKpiSummary"
+                    },
+                    "baselineReplicas": {
+                        "$ref": "#/components/schemas/SimReplicaStats"
+                    },
+                    "baselineRunId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "candidateCode": {
+                        "type": "string"
+                    },
+                    "candidateKpis": {
+                        "$ref": "#/components/schemas/SimKpiSummary"
+                    },
+                    "candidateReplicas": {
+                        "$ref": "#/components/schemas/SimReplicaStats"
+                    },
+                    "candidateRunId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "deltaCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "deltaFillRatePct": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "deltaOtifPct": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "deltaUnmetUnits": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "sameOperationalSnapshot": {
+                        "type": "boolean"
+                    },
+                    "sameSeed": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "SimConvertResponse": {
+                "properties": {
+                    "planningRunId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "planningState": {
+                        "type": "string"
+                    },
+                    "simulationRunId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "SimEvent": {
+                "properties": {
+                    "entity": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "payload": {
+                        "additionalProperties": {},
+                        "type": "object"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "simTimeHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "SimIntervention": {
+                "properties": {
+                    "berthDelayHours": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "blockedRoadLane": {
+                        "type": "boolean"
+                    },
+                    "cdStagingCapacityPct": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "demandMultiplierPct": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "infeasibleZeroSupply": {
+                        "type": "boolean"
+                    },
+                    "machineOutageDurationHours": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "machineOutageStartHour": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "supplierDelayHours": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "vehicleUnavailableAtHour": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "vehicleUnavailableCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "SimKpiSummary": {
+                "properties": {
+                    "avgLeadTimeHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "cascadingImpacts": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "cdQueueMax": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "factoryUtilPct": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "fillRatePct": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "finalStockUnits": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "otifPct": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "p95LeadTimeHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "portDwellAvgHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "throughputUnits": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "totalCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "unmetUnits": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "SimProposalSuggestion": {
+                "properties": {
+                    "blockedLaneHint": {
+                        "type": "boolean"
+                    },
+                    "requiresHumanApproval": {
+                        "type": "boolean"
+                    },
+                    "suggestedFreezeDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "suggestedReplenishmentUnits": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "summary": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "SimReplicaStats": {
+                "properties": {
+                    "costMeanCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "costP10Cents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "costP50Cents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "costP90Cents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "otifMean": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "otifP10": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "otifP50": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "otifP90": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "replicas": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "seeds": {
+                        "items": {
+                            "format": "int32",
+                            "type": "integer"
+                        },
+                        "type": "array"
+                    },
+                    "uncertaintyNote": {
+                        "type": "string"
+                    },
+                    "unmetMean": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "SimResult": {
+                "properties": {
+                    "algorithmId": {
+                        "type": "string"
+                    },
+                    "assumptions": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "checkpoints": {
+                        "items": {
+                            "$ref": "#/components/schemas/SimCheckpoint"
+                        },
+                        "type": "array"
+                    },
+                    "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "eventCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "events": {
+                        "items": {
+                            "$ref": "#/components/schemas/SimEvent"
+                        },
+                        "type": "array"
+                    },
+                    "eventsTruncated": {
+                        "type": "boolean"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "kpis": {
+                        "$ref": "#/components/schemas/SimKpiSummary"
+                    },
+                    "normalizedEventHash": {
+                        "type": "string"
+                    },
+                    "proposal": {
+                        "$ref": "#/components/schemas/SimProposalSuggestion"
+                    },
+                    "reasonCodes": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "replicaStats": {
+                        "$ref": "#/components/schemas/SimReplicaStats"
+                    },
+                    "scenarioCode": {
+                        "type": "string"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "SimRunDetail": {
+                "properties": {
+                    "currentOperationalFingerprint": {
+                        "type": "string"
+                    },
+                    "operationalStateUnchanged": {
+                        "type": "boolean"
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/SimResult"
+                    },
+                    "run": {
+                        "$ref": "#/components/schemas/SimRunSummary"
+                    },
+                    "snapshot": {
+                        "$ref": "#/components/schemas/SimSnapshot"
+                    }
+                },
+                "type": "object"
+            },
+            "SimRunSummary": {
+                "properties": {
+                    "actor": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "eventCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "normalizedEventHash": {
+                        "type": "string"
+                    },
+                    "operationalFingerprint": {
+                        "type": "string"
+                    },
+                    "scenarioCode": {
+                        "type": "string"
+                    },
+                    "scenarioId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "scenarioName": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "SimScenarioCommand": {
+                "properties": {
+                    "customIntervention": {
+                        "$ref": "#/components/schemas/SimIntervention"
+                    },
+                    "horizonHours": {
+                        "format": "int32",
+                        "maximum": 720,
+                        "minimum": 4,
+                        "type": "integer"
+                    },
+                    "name": {
+                        "maxLength": 120,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "ordersPerHour": {
+                        "format": "int32",
+                        "maximum": 50,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "replicas": {
+                        "format": "int32",
+                        "maximum": 30,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "scenarioCode": {
+                        "minLength": 1,
+                        "pattern": "S00|S01|S02|S03|S04|S05|S06|S07|S08|S09|CUSTOM",
+                        "type": "string"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "name",
+                    "reason",
+                    "scenarioCode"
+                ],
+                "type": "object"
+            },
+            "SimScenarioView": {
+                "properties": {
+                    "actor": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "horizonHours": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "operationalFingerprint": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "replicas": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "scenarioCode": {
+                        "type": "string"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "SimSeekState": {
+                "properties": {
+                    "checkpointHour": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "deltaEvents": {
+                        "items": {
+                            "$ref": "#/components/schemas/SimEvent"
+                        },
+                        "type": "array"
+                    },
+                    "eventsReplayed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "reconstructedState": {
+                        "$ref": "#/components/schemas/SimCheckpoint"
+                    },
+                    "requestedHour": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "runId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "SimSnapshot": {
+                "properties": {
+                    "baseStockUnits": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "cdStagingSlots": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "checkpointIntervalHours": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "horizonHours": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "initialOrderBatchQty": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "intervention": {
+                        "$ref": "#/components/schemas/SimIntervention"
+                    },
+                    "machineCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxStoredEvents": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "ordersPerHour": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "portBerthCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "portHandlingCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "replicas": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "roadTransitHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "scenarioCode": {
+                        "type": "string"
+                    },
+                    "seaTransitHours": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "unitConversionCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "unitMaterialCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "unitTransportCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "vehicleCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Site": {
                 "properties": {
                     "active": {
@@ -16578,7 +17269,7 @@
                 ]
             },
             "post": {
-                "operationId": "submitRun",
+                "operationId": "submitRun_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -16628,7 +17319,7 @@
         },
         "/api/v1/planning/runs/{id}": {
             "get": {
-                "operationId": "getRun",
+                "operationId": "getRun_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -16786,7 +17477,7 @@
         },
         "/api/v1/planning/runs/{id}/cancel": {
             "post": {
-                "operationId": "cancelRun",
+                "operationId": "cancelRun_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -19618,6 +20309,500 @@
                 },
                 "tags": [
                     "inventory"
+                ]
+            }
+        },
+        "/api/v1/simulation/compare": {
+            "get": {
+                "operationId": "compareRuns",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "baselineRunId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "candidateRunId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SimComparisonView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/runs": {
+            "get": {
+                "operationId": "listRuns_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/SimRunSummary"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/runs/{id}": {
+            "get": {
+                "operationId": "getRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SimRunDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/runs/{id}/cancel": {
+            "post": {
+                "operationId": "cancelRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SimActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SimRunSummary"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/runs/{id}/convert-to-plan": {
+            "post": {
+                "operationId": "convertToPlan",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SimActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SimConvertResponse"
+                                }
+                            }
+                        },
+                        "description": "Accepted"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/runs/{id}/events": {
+            "get": {
+                "operationId": "getEvents",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "fromSeq",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "required": false,
+                        "schema": {
+                            "default": 100,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/SimEvent"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/runs/{id}/seek": {
+            "get": {
+                "operationId": "seekRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "atHour",
+                        "required": true,
+                        "schema": {
+                            "format": "double",
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SimSeekState"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/scenarios": {
+            "get": {
+                "operationId": "listScenarios",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/SimScenarioView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            },
+            "post": {
+                "operationId": "createScenario",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SimScenarioCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SimScenarioView"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/scenarios/{scenarioId}/runs": {
+            "post": {
+                "operationId": "submitRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "scenarioId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SimActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SimRunSummary"
+                                }
+                            }
+                        },
+                        "description": "Accepted"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
                 ]
             }
         },
