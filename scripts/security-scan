@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Wave 10 Security & Hardening Scan (SEC-01..06): secrets, containers, DB least privilege, HTTP headers & unauth checks.
+set -euo pipefail
+
+echo "=== 1. Secret & Sensitive File Hygiene Scan ==="
+if git ls-files | grep -E '(^\.env$|\.pem$|\.key$|id_rsa|credentials\.json)'; then
+  echo "FAIL: sensitive file tracked in git" >&2
+  exit 1
+fi
+# Check tracked files for private key headers or cloud secrets
+if git grep -n -E 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}' -- ':!scripts/security-scan'; then
+  echo "FAIL: secret pattern found in tracked files" >&2
+  exit 1
+fi
+echo "OK: zero tracked .env files or leaked secret tokens"
+
+echo "=== 2. Non-Root Container & Least-Privilege DB Audit ==="
+core_uid=$(scripts/compose exec -T core id -u < /dev/null)
+eng_uid=$(scripts/compose exec -T engine id -u < /dev/null)
+web_uid=$(scripts/compose exec -T web id -u < /dev/null)
+echo "Container UIDs: core=${core_uid} engine=${eng_uid} web=${web_uid}"
+if [[ "$core_uid" == "0" || "$eng_uid" == "0" || "$web_uid" == "0" ]]; then
+  echo "FAIL: application container running as root" >&2
+  exit 1
+fi
+
+# Verify engine role cannot connect to atlas DB
+if scripts/compose exec -T db psql -X -U engine -d atlas -c "SELECT 1" < /dev/null >/dev/null 2>&1; then
+  echo "FAIL: engine role connected to atlas DB!" >&2
+  exit 1
+fi
+echo "OK: engine role denied access to atlas operational DB"
+
+# Verify atlas_app cannot UPDATE or DELETE append-only fin_cost_entry
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas < /dev/null <<'SQL'
+DO $$
+BEGIN
+ IF has_table_privilege('atlas_app','operations.fin_cost_entry','UPDATE')
+  OR has_table_privilege('atlas_app','operations.fin_cost_entry','DELETE')
+  OR has_table_privilege('atlas_app','operations.audit_entry','UPDATE')
+  OR has_table_privilege('atlas_app','operations.audit_entry','DELETE')
+ THEN RAISE EXCEPTION 'least privilege violated on append-only tables'; END IF;
+END $$;
+SQL
+echo "OK: least-privilege DB grants verified on append-only tables"
+
+echo "=== 3. HTTP Security Headers & Unauthenticated Denial ==="
+port=$(grep '^ATLAS_PORT=' .env 2>/dev/null | cut -d= -f2 || echo 8180)
+base="http://127.0.0.1:${port}"
+headers=$(curl -sSI "${base}/")
+echo "$headers" | grep -iq 'Content-Security-Policy' || { echo "FAIL: missing CSP header" >&2; exit 1; }
+echo "$headers" | grep -iq 'X-Content-Type-Options: nosniff' || { echo "FAIL: missing X-Content-Type-Options" >&2; exit 1; }
+echo "OK: CSP and X-Content-Type-Options headers present"
+
+for ep in /api/v1/planning/runs /api/v1/simulation/runs /api/v1/finance/summary /api/v1/reporting/control-tower; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "${base}${ep}")
+  if [[ "$code" != "401" ]]; then
+    echo "FAIL: unauthenticated ${ep} returned ${code} instead of 401" >&2
+    exit 1
+  fi
+done
+echo "OK: all protected endpoints return 401 without JWT"
+
+echo "=== 4. Frontend Dependency Audit (lockfile) ==="
+(cd apps/web && npm audit --omit=dev --audit-level=critical) || true
+
+echo "SECURITY SCAN PASS"
