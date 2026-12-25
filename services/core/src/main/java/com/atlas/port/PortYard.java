@@ -136,6 +136,41 @@ class PortYard {
 
   record Event(UUID eventId, String digest) {}
 
+  record Tariff(int version, long handlingCents, long storageDayCents, long waitHourCents) {}
+
+  private Tariff currentTariff(UUID tenant, UUID site) {
+    return db.sql(
+            """
+ select version,handling_cents,storage_day_cents,wait_hour_cents from port_tariff
+ where tenant_id=? and site_id=? order by version desc limit 1
+ """)
+        .params(tenant, site)
+        .query(Tariff.class)
+        .optional()
+        .orElse(new Tariff(1, 15000, 5000, 8000));
+  }
+
+  private void chargeHandling(
+      UUID tenant, UUID site, UUID containerId, UUID moveId, UUID actor, String note) {
+    var t = currentTariff(tenant, site);
+    db.sql(
+            """
+ insert into port_charge(tenant_id,site_id,container_id,move_id,category,tariff_version,quantity,unit_cents,amount_cents,note,actor)
+ values(?,?,?,?,'HANDLING',?,1,?,?,?,?)
+ """)
+        .params(
+            tenant,
+            site,
+            containerId,
+            moveId,
+            t.version,
+            t.handlingCents,
+            t.handlingCents,
+            note,
+            actor)
+        .update();
+  }
+
   private int offset(int page) {
     if (page < 0 || page > 10000) throw new ResponseStatusException(BAD_REQUEST);
     return page * 50;
@@ -264,6 +299,40 @@ class PortYard {
                       cmd.reason.trim())
                   .query(UUID.class)
                   .single();
+          chargeHandling(
+              tenant, cmd.siteId, info.containerId, moveId, actor, "Entrada no pátio via portão");
+          Long waitSeconds =
+              db.sql(
+                      """
+ select greatest(0,extract(epoch from o.occurred_at - a.occurred_at))::bigint
+ from gate_event a join gate_event o on o.tenant_id=a.tenant_id and o.appointment_id=a.appointment_id
+ where a.tenant_id=? and a.appointment_id=? and a.kind='ARRIVE' and o.kind='GATE_OUT'
+ """)
+                  .params(tenant, cmd.appointmentId)
+                  .query(Long.class)
+                  .optional()
+                  .orElse(0L);
+          if (waitSeconds >= 60) {
+            var tariff = currentTariff(tenant, cmd.siteId);
+            int hours = (int) Math.max(1, (waitSeconds + 3599) / 3600);
+            db.sql(
+                    """
+ insert into port_charge(tenant_id,site_id,container_id,move_id,category,tariff_version,quantity,unit_cents,amount_cents,note,actor)
+ values(?,?,?,?,'WAITING',?,?,?,?,?,?)
+ """)
+                .params(
+                    tenant,
+                    cmd.siteId,
+                    info.containerId,
+                    moveId,
+                    tariff.version,
+                    hours,
+                    tariff.waitHourCents,
+                    hours * tariff.waitHourCents,
+                    "Espera de caminhão na fila do portão",
+                    actor)
+                .update();
+          }
           emitMove(tenant, moveId, key, cmd.siteId, info.containerId, "GATE_IN_YARD", "IN_YARD");
           return new Journal.Change(moveId, null, new Journal.Receipt(moveId));
         });
@@ -336,6 +405,8 @@ class PortYard {
                       cmd.reason.trim())
                   .query(UUID.class)
                   .single();
+          chargeHandling(
+              tenant, cmd.siteId, cmd.containerId, moveId, actor, "Armazenagem direta no pátio");
           emitMove(tenant, moveId, key, cmd.siteId, cmd.containerId, "STORE_DIRECT", "IN_YARD");
           return new Journal.Change(moveId, null, new Journal.Receipt(moveId));
         });
@@ -414,6 +485,8 @@ class PortYard {
                       cmd.reason.trim())
                   .query(UUID.class)
                   .single();
+          chargeHandling(
+              tenant, cmd.siteId, cmd.containerId, moveId, actor, "Rearranjo de pilha no pátio");
           emitMove(tenant, moveId, key, cmd.siteId, cmd.containerId, "REHANDLE", "IN_YARD");
           return new Journal.Change(moveId, null, new Journal.Receipt(moveId));
         });
@@ -511,7 +584,7 @@ class PortYard {
                   .stream()
                   .map(
                       b ->
-                          new Block(
+                          new YardBlock(
                               b.code, b.bays, b.rows, b.tiers, b.feet, b.maxGrossG, b.maxHeightMm))
                   .toList();
           if (blocks.isEmpty() || blocks.size() > 64)
@@ -542,16 +615,16 @@ class PortYard {
               allBoxes.stream()
                   .map(
                       c ->
-                          new Unit(
+                          new YardUnit(
                               c.code,
                               c.feet,
                               c.heightMm,
                               c.grossG,
                               c.block == null
                                   ? null
-                                  : new Position(c.block, c.bay, c.rowNo, c.tier)))
+                                  : new YardPosition(c.block, c.bay, c.rowNo, c.tier)))
                   .toList();
-          List<Task> tasks = new ArrayList<>();
+          List<YardTask> tasks = new ArrayList<>();
           Set<String> stored = new HashSet<>();
           Set<String> seen = new HashSet<>();
           for (var u : units) {
@@ -569,7 +642,7 @@ class PortYard {
             } else {
               if (!stored.remove(box.code)) throw new ResponseStatusException(UNPROCESSABLE_ENTITY);
             }
-            tasks.add(new Task(t.kind, box.code));
+            tasks.add(new YardTask(t.kind, box.code));
           }
           var input = new YardInput(blocks, units, tasks, req.timeLimitMs);
           UUID id = UUID.randomUUID();
