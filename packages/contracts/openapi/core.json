@@ -202,6 +202,37 @@
                 ],
                 "type": "object"
             },
+            "AssetSpec": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "lanes": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "lengthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "liftG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "teu": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Balance": {
                 "properties": {
                     "available": {
@@ -267,6 +298,52 @@
                 ],
                 "type": "object"
             },
+            "BerthVessel": {
+                "properties": {
+                    "berthId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "callCode": {
+                        "type": "string"
+                    },
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "craneId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "lengthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "teu": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "vessel": {
+                        "type": "string"
+                    },
+                    "vesselId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "voyageStage": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "BinOption": {
                 "properties": {
                     "code": {
@@ -285,6 +362,42 @@
                         "type": "integer"
                     },
                     "tier": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "BlockSpec": {
+                "properties": {
+                    "bays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "maxGrossG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "maxHeightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "rows": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tiers": {
                         "format": "int32",
                         "type": "integer"
                     }
@@ -1204,6 +1317,71 @@
                 ],
                 "type": "object"
             },
+            "ContainerPose": {
+                "properties": {
+                    "bay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "berthId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "block": {
+                        "type": "string"
+                    },
+                    "blockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "blocked": {
+                        "type": "boolean"
+                    },
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "craneId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "heightMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "row": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "vesselId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "DebitNote": {
                 "properties": {
                     "document": {
@@ -1441,6 +1619,39 @@
                 "required": [
                     "deliveryDay",
                     "visitId"
+                ],
+                "type": "object"
+            },
+            "DestinationReleaseCommand": {
+                "properties": {
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "proof": {
+                        "pattern": "POD-[A-Z0-9-]{4,60}",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "callId",
+                    "containerId",
+                    "proof",
+                    "reason",
+                    "siteId"
                 ],
                 "type": "object"
             },
@@ -2869,6 +3080,47 @@
                 ],
                 "type": "object"
             },
+            "GateTruck": {
+                "properties": {
+                    "appointmentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "arrivedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "channel": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "checkedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "container": {
+                        "type": "string"
+                    },
+                    "gate": {
+                        "type": "string"
+                    },
+                    "gateId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "position": {
+                        "type": "string"
+                    },
+                    "queueNumber": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "vehicle": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Graph": {
                 "properties": {
                     "aisles": {
@@ -3142,6 +3394,69 @@
                 ],
                 "type": "object"
             },
+            "InternalManifest": {
+                "properties": {
+                    "berth": {
+                        "type": "string"
+                    },
+                    "callCode": {
+                        "type": "string"
+                    },
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "containers": {
+                        "items": {
+                            "$ref": "#/components/schemas/ManifestContainer"
+                        },
+                        "type": "array"
+                    },
+                    "crane": {
+                        "type": "string"
+                    },
+                    "destinationTerminal": {
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "notice": {
+                        "type": "string"
+                    },
+                    "originTerminal": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "totalContainers": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "totalGrossG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "totalTareG": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "totalTeu": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "vessel": {
+                        "type": "string"
+                    },
+                    "voyageStage": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Issue": {
                 "properties": {
                     "detail": {
@@ -3320,6 +3635,58 @@
                     "version": {
                         "format": "int64",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "LiftPlanRow": {
+                "properties": {
+                    "atBerthAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "berth": {
+                        "type": "string"
+                    },
+                    "berthId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "container": {
+                        "type": "string"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "crane": {
+                        "type": "string"
+                    },
+                    "craneId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "onVesselAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "vessel": {
+                        "type": "string"
+                    },
+                    "vesselId": {
+                        "format": "uuid",
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -3709,6 +4076,52 @@
                 },
                 "type": "object"
             },
+            "ManifestContainer": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "customer": {
+                        "type": "string"
+                    },
+                    "feet": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "grossG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "orderId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "tareG": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "units": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "volumes": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "MaterialCommand": {
                 "properties": {
                     "horizon": {
@@ -3902,23 +4315,6 @@
                     "version": {
                         "format": "int32",
                         "type": "integer"
-                    }
-                },
-                "type": "object"
-            },
-            "Move": {
-                "properties": {
-                    "container": {
-                        "type": "string"
-                    },
-                    "kind": {
-                        "type": "string"
-                    },
-                    "source": {
-                        "$ref": "#/components/schemas/Position"
-                    },
-                    "target": {
-                        "$ref": "#/components/schemas/Position"
                     }
                 },
                 "type": "object"
@@ -4241,6 +4637,42 @@
                 },
                 "required": [
                     "code",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "NewPortTariff": {
+                "properties": {
+                    "handlingCents": {
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "storageDayCents": {
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "waitHourCents": {
+                        "format": "int64",
+                        "maximum": 1000000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    }
+                },
+                "required": [
                     "reason",
                     "siteId"
                 ],
@@ -5627,6 +6059,47 @@
                 },
                 "type": "object"
             },
+            "PortChargeView": {
+                "properties": {
+                    "amountCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "container": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tariffVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "unitCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "PortContainer": {
                 "properties": {
                     "code": {
@@ -5663,22 +6136,194 @@
                 },
                 "type": "object"
             },
-            "Position": {
+            "PortLiftCommand": {
                 "properties": {
-                    "bay": {
-                        "format": "int32",
-                        "type": "integer"
-                    },
-                    "block": {
+                    "callId": {
+                        "format": "uuid",
                         "type": "string"
                     },
-                    "row": {
+                    "containerId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "callId",
+                    "containerId",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "PortMetricsSnapshot": {
+                "properties": {
+                    "activeBookings": {
                         "format": "int32",
                         "type": "integer"
                     },
-                    "tier": {
+                    "avgDwellSeconds": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "berthCount": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "completedLifts": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "craneCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "gateCheckedInCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "gateQueueCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "handlingCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "movesLast24h": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "movesPerHour": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "pendingInYardCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "storageCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "totalCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "waitingCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "yardCapacitySlots": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "yardOccupiedSlots": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "yardUtilizationPct": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "PortTariffView": {
+                "properties": {
+                    "currency": {
+                        "type": "string"
+                    },
+                    "effectiveAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "handlingCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "storageDayCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "waitHourCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PortTwinSnapshot": {
+                "properties": {
+                    "assets": {
+                        "items": {
+                            "$ref": "#/components/schemas/AssetSpec"
+                        },
+                        "type": "array"
+                    },
+                    "berthVessels": {
+                        "items": {
+                            "$ref": "#/components/schemas/BerthVessel"
+                        },
+                        "type": "array"
+                    },
+                    "blocks": {
+                        "items": {
+                            "$ref": "#/components/schemas/BlockSpec"
+                        },
+                        "type": "array"
+                    },
+                    "containers": {
+                        "items": {
+                            "$ref": "#/components/schemas/ContainerPose"
+                        },
+                        "type": "array"
+                    },
+                    "context": {
+                        "type": "string"
+                    },
+                    "gateTrucks": {
+                        "items": {
+                            "$ref": "#/components/schemas/GateTruck"
+                        },
+                        "type": "array"
+                    },
+                    "revision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sceneId": {
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "time": {
+                        "format": "date-time",
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -9574,10 +10219,42 @@
             },
             "Task": {
                 "properties": {
-                    "container": {
+                    "center": {
                         "type": "string"
                     },
-                    "kind": {
+                    "endsAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "machine": {
+                        "type": "string"
+                    },
+                    "pausedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "pausedMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "position": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "startedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "format": "date-time",
                         "type": "string"
                     }
                 },
@@ -10433,6 +11110,119 @@
                 ],
                 "type": "object"
             },
+            "VoyageArriveCommand": {
+                "properties": {
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "delayS": {
+                        "format": "int32",
+                        "maximum": 604800,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "callId",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "VoyageSailCommand": {
+                "properties": {
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "destinationSiteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "callId",
+                    "destinationSiteId",
+                    "reason",
+                    "siteId"
+                ],
+                "type": "object"
+            },
+            "VoyageView": {
+                "properties": {
+                    "arrivedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "callCode": {
+                        "type": "string"
+                    },
+                    "callId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "containers": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "delayS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "destination": {
+                        "type": "string"
+                    },
+                    "destinationSiteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "origin": {
+                        "type": "string"
+                    },
+                    "originSiteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "plannedEta": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "released": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "sailedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "vessel": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "WarehouseLayout": {
                 "properties": {
                     "cursor": {
@@ -10660,6 +11450,23 @@
                 },
                 "type": "object"
             },
+            "YardMove": {
+                "properties": {
+                    "container": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "$ref": "#/components/schemas/YardPosition"
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/YardPosition"
+                    }
+                },
+                "type": "object"
+            },
             "YardPlan": {
                 "properties": {
                     "algorithmId": {
@@ -10667,7 +11474,7 @@
                     },
                     "baseline": {
                         "items": {
-                            "$ref": "#/components/schemas/Move"
+                            "$ref": "#/components/schemas/YardMove"
                         },
                         "type": "array"
                     },
@@ -10683,13 +11490,13 @@
                     },
                     "moves": {
                         "items": {
-                            "$ref": "#/components/schemas/Move"
+                            "$ref": "#/components/schemas/YardMove"
                         },
                         "type": "array"
                     },
                     "pending": {
                         "items": {
-                            "$ref": "#/components/schemas/Task"
+                            "$ref": "#/components/schemas/YardTask"
                         },
                         "type": "array"
                     },
@@ -10747,6 +11554,26 @@
                     "siteId",
                     "tasks"
                 ],
+                "type": "object"
+            },
+            "YardPosition": {
+                "properties": {
+                    "bay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "block": {
+                        "type": "string"
+                    },
+                    "row": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tier": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
                 "type": "object"
             },
             "YardRunView": {
@@ -10838,6 +11665,17 @@
                     "tier": {
                         "format": "int32",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "YardTask": {
+                "properties": {
+                    "container": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -12511,7 +13349,7 @@
         },
         "/api/v1/inventory/transfers/{id}/arrive": {
             "post": {
-                "operationId": "arrive",
+                "operationId": "arrive_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -15160,6 +15998,59 @@
                 ]
             }
         },
+        "/api/v1/port/charges": {
+            "get": {
+                "operationId": "charges",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PortChargeView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-metrics"
+                ]
+            }
+        },
         "/api/v1/port/containers": {
             "get": {
                 "operationId": "containers",
@@ -15443,6 +16334,247 @@
                 ]
             }
         },
+        "/api/v1/port/manifest/{callId}": {
+            "get": {
+                "operationId": "manifest",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "callId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InternalManifest"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-metrics"
+                ]
+            }
+        },
+        "/api/v1/port/metrics": {
+            "get": {
+                "operationId": "metrics",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PortMetricsSnapshot"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-metrics"
+                ]
+            }
+        },
+        "/api/v1/port/operations/lifts": {
+            "get": {
+                "operationId": "lifts",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "callId",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/LiftPlanRow"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-operations"
+                ]
+            }
+        },
+        "/api/v1/port/operations/load-vessel": {
+            "post": {
+                "operationId": "loadVessel",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PortLiftCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-operations"
+                ]
+            }
+        },
+        "/api/v1/port/operations/to-berth": {
+            "post": {
+                "operationId": "toBerth",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PortLiftCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-operations"
+                ]
+            }
+        },
         "/api/v1/port/quay": {
             "get": {
                 "operationId": "quayHistory",
@@ -15594,6 +16726,97 @@
                 ]
             }
         },
+        "/api/v1/port/tariffs": {
+            "get": {
+                "operationId": "tariffs",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PortTariffView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-metrics"
+                ]
+            },
+            "post": {
+                "operationId": "createTariff",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewPortTariff"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-metrics"
+                ]
+            }
+        },
         "/api/v1/port/terminals": {
             "get": {
                 "operationId": "terminals",
@@ -15635,6 +16858,239 @@
                 },
                 "tags": [
                     "port-registry"
+                ]
+            }
+        },
+        "/api/v1/port/twin": {
+            "get": {
+                "operationId": "snapshot",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PortTwinSnapshot"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-twin-endpoint"
+                ]
+            }
+        },
+        "/api/v1/port/voyages": {
+            "get": {
+                "operationId": "voyages",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/VoyageView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-voyages"
+                ]
+            }
+        },
+        "/api/v1/port/voyages/arrive": {
+            "post": {
+                "operationId": "arrive",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VoyageArriveCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-voyages"
+                ]
+            }
+        },
+        "/api/v1/port/voyages/release": {
+            "post": {
+                "operationId": "release_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DestinationReleaseCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-voyages"
+                ]
+            }
+        },
+        "/api/v1/port/voyages/sail": {
+            "post": {
+                "operationId": "sail",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VoyageSailCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Receipt"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "port-voyages"
                 ]
             }
         },
