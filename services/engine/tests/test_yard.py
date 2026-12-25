@@ -1,11 +1,16 @@
+from datetime import UTC, datetime
+from hashlib import sha256
 from itertools import permutations
 from time import monotonic_ns
+from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
 
+from atlas_engine.material_events import MaterialInput
 from atlas_engine.yard import Block, Move, Position, Task, Unit, Yard
 from atlas_engine.yard_check import replay
+from atlas_engine.yard_events import YardRequest, arrange_yard
 from atlas_engine.yard_solver import _generate, plan_yard
 
 
@@ -120,3 +125,27 @@ def test_all_departure_orders_of_four_containers():
         assert p.score.movements == 8 + p.score.rehandles
         assert p.score.rehandles <= p.baselineScore.rehandles
         assert replay(data, p.moves) == p.score
+
+
+def test_yard_event_roundtrip():
+    data = fixture([unit("A", pos(1)), unit("B")], [task("B", True), task("A")])
+    snap = data.model_dump_json()
+    req = YardRequest(
+        eventId=uuid4(),
+        type="YardRequested",
+        schemaVersion=1,
+        aggregateVersion=1,
+        tenantId=uuid4(),
+        aggregateId=uuid4(),
+        occurredAt=datetime.now(UTC),
+        correlationId=uuid4(),
+        causationId=uuid4(),
+        payload=MaterialInput(
+            snapshot=snap, inputHash=sha256(snap.encode()).hexdigest()
+        ),
+    )
+    res = arrange_yard(req)
+    assert res.type == "YardCalculated"
+    assert res.causationId == req.eventId
+    assert res.payload.status == "FEASIBLE"
+    assert res.payload.score is not None and res.payload.score.rehandles == 0
