@@ -19,6 +19,7 @@ import {
   ClipboardList,
   Boxes,
   FolderTree,
+  Compass,
 } from "lucide-react";
 import { auth, api, signIn } from "./session";
 import { Inventory } from "./Inventory";
@@ -27,6 +28,7 @@ import "@fontsource-variable/inter/index.css";
 import "./theme.css";
 
 const Port = lazy(() => import("./Port"));
+const PlanningStudio = lazy(() => import("./PlanningStudio"));
 const Fleet = lazy(() => import("./Fleet"));
 const Materials = lazy(() => import("./Materials"));
 const Permissions = lazy(() => import("./Permissions"));
@@ -104,6 +106,8 @@ function Shell() {
     ["ADMIN", "TRANSPORT", "PLANNER", "AUDITOR"].includes(member.role);
   const canBuy =
     !!member && ["ADMIN", "BUYER", "AUDITOR"].includes(member.role);
+  const canPlan =
+    !!member && ["ADMIN", "PLANNER", "AUDITOR"].includes(member.role);
   const scope = member?.tenantId + "-" + member?.version;
   return (
     <>
@@ -193,6 +197,15 @@ function Shell() {
               Compras
             </button>
           )}
+          {canPlan && (
+            <button
+              aria-pressed={section === "planning"}
+              onClick={() => navigate("planning")}
+            >
+              <Compass />
+              Planejamento
+            </button>
+          )}
           <button
             aria-pressed={section === "profile"}
             onClick={() => navigate("profile")}
@@ -268,6 +281,10 @@ function Shell() {
           ) : section === "purchases" && canBuy ? (
             <Suspense fallback={<p>Carregando compras…</p>}>
               <Purchases member={member} />
+            </Suspense>
+          ) : section === "planning" && canPlan ? (
+            <Suspense fallback={<p>Carregando planejamento…</p>}>
+              <PlanningStudio key={scope} member={member} />
             </Suspense>
           ) : section === "catalog" ? (
             <Suspense fallback={<p>Carregando cadastros…</p>}>
