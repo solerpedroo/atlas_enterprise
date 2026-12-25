@@ -228,6 +228,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/closes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCloses"];
+        put?: never;
+        post: operations["closeScope"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/closes/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reopenScope"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEntries"];
+        put?: never;
+        post: operations["recordEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/entries/{id}/allocate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["allocateEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/entries/{id}/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAllocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/tariffs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listTariffs"];
+        put?: never;
+        post: operations["createTariff_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/balances": {
         parameters: {
             query?: never;
@@ -1774,6 +1886,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reporting/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reporting/alerts/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["evaluateAlerts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reporting/alerts/{id}/ack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ackAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reporting/alerts/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolveAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reporting/control-tower": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["controlTower"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reporting/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listExports"];
+        put?: never;
+        post: operations["createExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reporting/exports/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadExport"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4002,6 +4226,152 @@ export interface components {
             repairedAt?: string;
             route?: components["schemas"]["RoadPath"];
             vehicle?: string;
+        };
+        FinAllocTargetReq: {
+            targetRef: string;
+            /** Format: int64 */
+            weight?: number;
+        };
+        FinAllocateCommand: {
+            policy: string;
+            reason: string;
+            targets: components["schemas"]["FinAllocTargetReq"][];
+        };
+        FinAllocationView: {
+            /** Format: int64 */
+            allocatedCents?: number;
+            /** Format: uuid */
+            costEntryId?: string;
+            /** Format: uuid */
+            id?: string;
+            policy?: string;
+            /** Format: int32 */
+            seq?: number;
+            targetRef?: string;
+            /** Format: int64 */
+            weightNum?: number;
+        };
+        FinCategoryTotal: {
+            /** Format: int64 */
+            actualCents?: number;
+            category?: string;
+            /** Format: int64 */
+            plannedCents?: number;
+        };
+        FinCloseCommand: {
+            reason: string;
+            scopeKind: string;
+            scopeRef: string;
+        };
+        FinCloseView: {
+            /** Format: int64 */
+            actualCents?: number;
+            /** Format: date-time */
+            closedAt?: string;
+            /** Format: uuid */
+            closedBy?: string;
+            /** Format: int32 */
+            entryCount?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            plannedCents?: number;
+            reason?: string;
+            reopenReason?: string;
+            /** Format: date-time */
+            reopenedAt?: string;
+            /** Format: uuid */
+            reopenedBy?: string;
+            scopeKind?: string;
+            scopeRef?: string;
+            state?: string;
+            /** Format: int64 */
+            varianceCents?: number;
+        };
+        FinEntryCommand: {
+            category: string;
+            internalTransfer?: boolean;
+            nature: string;
+            note: string;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int32 */
+            quantity?: number;
+            refId: string;
+            refKind: string;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: int32 */
+            tariffVersion?: number;
+            /** Format: int64 */
+            unitCents?: number;
+        };
+        FinEntryView: {
+            /** Format: uuid */
+            actor?: string;
+            /** Format: int64 */
+            amountCents?: number;
+            category?: string;
+            /** Format: uuid */
+            closeId?: string;
+            currency?: string;
+            /** Format: uuid */
+            id?: string;
+            internalTransfer?: boolean;
+            nature?: string;
+            note?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: uuid */
+            productId?: string;
+            /** Format: int32 */
+            quantity?: number;
+            refId?: string;
+            refKind?: string;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: int32 */
+            tariffVersion?: number;
+            /** Format: int64 */
+            unitCents?: number;
+        };
+        FinReopenCommand: {
+            reason: string;
+        };
+        FinSummaryView: {
+            byCategory?: components["schemas"]["FinCategoryTotal"][];
+            landedCostPolicy?: string;
+            /** Format: int64 */
+            portActualChargesCents?: number;
+            /** Format: int64 */
+            simulatedLatestCostCents?: number;
+            /** Format: int64 */
+            totalActualCents?: number;
+            /** Format: int64 */
+            totalPlannedCents?: number;
+            /** Format: int64 */
+            varianceCents?: number;
+        };
+        FinTariffCommand: {
+            code: string;
+            reason: string;
+            scopeKind: string;
+            /** Format: int64 */
+            unitCents?: number;
+        };
+        FinTariffView: {
+            code?: string;
+            currency?: string;
+            /** Format: date-time */
+            effectiveAt?: string;
+            /** Format: uuid */
+            id?: string;
+            reason?: string;
+            scopeKind?: string;
+            /** Format: int64 */
+            unitCents?: number;
+            /** Format: int32 */
+            version?: number;
         };
         FleetResource: {
             availability?: string;
@@ -6324,6 +6694,118 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        RepAlertActionCommand: {
+            note: string;
+        };
+        RepAlertView: {
+            /** Format: uuid */
+            ackBy?: string;
+            entityRef?: string;
+            entityType?: string;
+            /** Format: date-time */
+            firstSeenAt?: string;
+            /** Format: int32 */
+            hitCount?: number;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: date-time */
+            lastSeenAt?: string;
+            message?: string;
+            resolutionNote?: string;
+            /** Format: uuid */
+            resolvedBy?: string;
+            ruleCode?: string;
+            severity?: string;
+            /** Format: uuid */
+            siteId?: string;
+            state?: string;
+        };
+        RepControlTowerView: {
+            /** Format: int32 */
+            activeMachineStops?: number;
+            /** Format: int64 */
+            actualCostCents?: number;
+            /** Format: double */
+            avgLeadTimeHours?: number;
+            /** Format: int32 */
+            censoredOpenCount?: number;
+            /** Format: int32 */
+            deliveredOrders?: number;
+            /** Format: date-time */
+            generatedAt?: string;
+            /** Format: int32 */
+            openAlertsCount?: number;
+            /** Format: int32 */
+            openOrders?: number;
+            ordersAtRisk?: components["schemas"]["RepOrderRisk"][];
+            /** Format: int32 */
+            ordersAtRiskCount?: number;
+            /** Format: double */
+            otifPct?: number;
+            /** Format: double */
+            p95LeadTimeHours?: number;
+            /** Format: int64 */
+            plannedCostCents?: number;
+            /** Format: int32 */
+            portContainersInYard?: number;
+            recentAlerts?: components["schemas"]["RepAlertView"][];
+            /** Format: int64 */
+            simulatedCostCents?: number;
+            /** Format: uuid */
+            siteFilter?: string;
+            stockRisks?: components["schemas"]["RepStockRisk"][];
+            /** Format: int32 */
+            stockoutRiskCount?: number;
+            /** Format: int32 */
+            totalOrders?: number;
+            /** Format: int32 */
+            windowDays?: number;
+        };
+        RepExportCommand: {
+            format: string;
+            kind: string;
+            reason: string;
+            /** Format: int32 */
+            ttlHours?: number;
+        };
+        RepExportSummary: {
+            /** Format: uuid */
+            actor?: string;
+            contentSha256?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            expired?: boolean;
+            /** Format: date-time */
+            expiresAt?: string;
+            format?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: int32 */
+            rowCount?: number;
+        };
+        RepOrderRisk: {
+            mode?: string;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: int64 */
+            orderedQty?: number;
+            overdue?: boolean;
+            /** Format: int32 */
+            priority?: number;
+            promisedOn?: string;
+            siteCode?: string;
+            stage?: string;
+        };
+        RepStockRisk: {
+            /** Format: int64 */
+            available?: number;
+            /** Format: int64 */
+            safety?: number;
+            siteCode?: string;
+            sku?: string;
+        };
         RepairReview: {
             /** @enum {string} */
             decision: "PROPOSE" | "APPROVE" | "REJECT";
@@ -8412,6 +8894,261 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+        };
+    };
+    listCloses: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinCloseView"][];
+                };
+            };
+        };
+    };
+    closeScope: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinCloseCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinCloseView"];
+                };
+            };
+        };
+    };
+    reopenScope: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinReopenCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinCloseView"];
+                };
+            };
+        };
+    };
+    listEntries: {
+        parameters: {
+            query?: {
+                refKind?: string;
+                refId?: string;
+                nature?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinEntryView"][];
+                };
+            };
+        };
+    };
+    recordEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinEntryCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinEntryView"];
+                };
+            };
+        };
+    };
+    allocateEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinAllocateCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinAllocationView"][];
+                };
+            };
+        };
+    };
+    listAllocations: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinAllocationView"][];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinSummaryView"];
+                };
+            };
+        };
+    };
+    listTariffs: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinTariffView"][];
+                };
+            };
+        };
+    };
+    createTariff_1: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinTariffCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinTariffView"];
                 };
             };
         };
@@ -11492,6 +12229,209 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    listAlerts: {
+        parameters: {
+            query?: {
+                state?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RepAlertView"][];
+                };
+            };
+        };
+    };
+    evaluateAlerts: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RepAlertView"][];
+                };
+            };
+        };
+    };
+    ackAlert: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepAlertActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RepAlertView"];
+                };
+            };
+        };
+    };
+    resolveAlert: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepAlertActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RepAlertView"];
+                };
+            };
+        };
+    };
+    controlTower: {
+        parameters: {
+            query?: {
+                days?: number;
+                siteId?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RepControlTowerView"];
+                };
+            };
+        };
+    };
+    listExports: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RepExportSummary"][];
+                };
+            };
+        };
+    };
+    createExport: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepExportCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RepExportSummary"];
+                };
+            };
+        };
+    };
+    downloadExport: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };
