@@ -296,7 +296,7 @@ if (
       runId: routeRunId,
       loadId,
       cargoId,
-      alternative: "PROPOSAL",
+      alternative: "OR_TOOLS",
       reason,
     });
     await api.create(`transport/trips/${tripId}/approve`, {
