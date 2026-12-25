@@ -505,15 +505,16 @@ class RouteRuns {
       if (gate == null) {
         input = snapshot(tenant, r, calendar, depots);
       } else {
+        var graph = r.network == Network.CAMPUS ? campus : micro;
         var b = gate.booking();
-        locate(micro, b.terminal(), b.lon(), b.lat());
-        var base = depotCode(tenant, r.siteId, micro);
+        locate(graph, b.terminal(), b.lon(), b.lat());
+        var base = depotCode(tenant, r.siteId, graph);
         var vehicle =
             equipment(tenant, r.siteId, base, r.pairs.getFirst(), calendar, appointment).vehicle();
         var shipment = GateRouting.shipment(appointment, gate, base, vehicle, calendar);
         input =
             new RouteInput(
-                micro,
+                graph,
                 List.of(),
                 new RoutingProblem(List.of(vehicle), List.of(shipment), r.timeLimitMs, 42));
       }
