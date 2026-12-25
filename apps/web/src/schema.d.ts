@@ -1037,7 +1037,7 @@ export interface paths {
         };
         get: operations["listRuns"];
         put?: never;
-        post: operations["submitRun"];
+        post: operations["submitRun_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1051,7 +1051,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getRun"];
+        get: operations["getRun_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1101,7 +1101,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancelRun"];
+        post: operations["cancelRun_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1806,6 +1806,150 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["release"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["compareRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRuns_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/runs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/runs/{id}/convert-to-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["convertToPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/runs/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/runs/{id}/seek": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["seekRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listScenarios"];
+        put?: never;
+        post: operations["createScenario"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulation/scenarios/{scenarioId}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitRun"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6754,6 +6898,291 @@ export interface components {
             /** Format: int32 */
             timeLimitMs?: number;
         };
+        SimActionCommand: {
+            reason: string;
+        };
+        SimCheckpoint: {
+            activeAlerts?: string[];
+            /** Format: int32 */
+            cdQueue?: number;
+            /** Format: int64 */
+            cumulativeCostCents?: number;
+            /** Format: int32 */
+            factoryQueue?: number;
+            /** Format: int32 */
+            inventoryUnits?: number;
+            /** Format: int32 */
+            lastSeq?: number;
+            /** Format: int32 */
+            ordersCreated?: number;
+            /** Format: int32 */
+            ordersDelivered?: number;
+            /** Format: int32 */
+            ordersUnmet?: number;
+            /** Format: int32 */
+            portQueue?: number;
+            /** Format: double */
+            simTimeHours?: number;
+            stateHash?: string;
+            /** Format: int32 */
+            vehiclesBusy?: number;
+        };
+        SimComparisonView: {
+            baselineCode?: string;
+            baselineKpis?: components["schemas"]["SimKpiSummary"];
+            baselineReplicas?: components["schemas"]["SimReplicaStats"];
+            /** Format: uuid */
+            baselineRunId?: string;
+            candidateCode?: string;
+            candidateKpis?: components["schemas"]["SimKpiSummary"];
+            candidateReplicas?: components["schemas"]["SimReplicaStats"];
+            /** Format: uuid */
+            candidateRunId?: string;
+            /** Format: int64 */
+            deltaCostCents?: number;
+            /** Format: double */
+            deltaFillRatePct?: number;
+            /** Format: double */
+            deltaOtifPct?: number;
+            /** Format: int32 */
+            deltaUnmetUnits?: number;
+            sameOperationalSnapshot?: boolean;
+            sameSeed?: boolean;
+        };
+        SimConvertResponse: {
+            /** Format: uuid */
+            planningRunId?: string;
+            planningState?: string;
+            /** Format: uuid */
+            simulationRunId?: string;
+        };
+        SimEvent: {
+            entity?: string;
+            kind?: string;
+            payload?: {
+                [key: string]: unknown;
+            };
+            /** Format: int32 */
+            seq?: number;
+            /** Format: double */
+            simTimeHours?: number;
+            site?: string;
+            source?: string;
+        };
+        SimIntervention: {
+            /** Format: int32 */
+            berthDelayHours?: number;
+            blockedRoadLane?: boolean;
+            /** Format: int32 */
+            cdStagingCapacityPct?: number;
+            /** Format: int32 */
+            demandMultiplierPct?: number;
+            infeasibleZeroSupply?: boolean;
+            /** Format: int32 */
+            machineOutageDurationHours?: number;
+            /** Format: int32 */
+            machineOutageStartHour?: number;
+            /** Format: int32 */
+            supplierDelayHours?: number;
+            /** Format: int32 */
+            vehicleUnavailableAtHour?: number;
+            /** Format: int32 */
+            vehicleUnavailableCount?: number;
+        };
+        SimKpiSummary: {
+            /** Format: double */
+            avgLeadTimeHours?: number;
+            cascadingImpacts?: string[];
+            /** Format: int32 */
+            cdQueueMax?: number;
+            /** Format: double */
+            factoryUtilPct?: number;
+            /** Format: double */
+            fillRatePct?: number;
+            /** Format: int32 */
+            finalStockUnits?: number;
+            /** Format: double */
+            otifPct?: number;
+            /** Format: double */
+            p95LeadTimeHours?: number;
+            /** Format: double */
+            portDwellAvgHours?: number;
+            /** Format: int32 */
+            throughputUnits?: number;
+            /** Format: int64 */
+            totalCostCents?: number;
+            /** Format: int32 */
+            unmetUnits?: number;
+        };
+        SimProposalSuggestion: {
+            blockedLaneHint?: boolean;
+            requiresHumanApproval?: boolean;
+            /** Format: int32 */
+            suggestedFreezeDays?: number;
+            /** Format: int32 */
+            suggestedReplenishmentUnits?: number;
+            summary?: string;
+        };
+        SimReplicaStats: {
+            /** Format: int64 */
+            costMeanCents?: number;
+            /** Format: int64 */
+            costP10Cents?: number;
+            /** Format: int64 */
+            costP50Cents?: number;
+            /** Format: int64 */
+            costP90Cents?: number;
+            /** Format: double */
+            otifMean?: number;
+            /** Format: double */
+            otifP10?: number;
+            /** Format: double */
+            otifP50?: number;
+            /** Format: double */
+            otifP90?: number;
+            /** Format: int32 */
+            replicas?: number;
+            seeds?: number[];
+            uncertaintyNote?: string;
+            /** Format: double */
+            unmetMean?: number;
+        };
+        SimResult: {
+            algorithmId?: string;
+            assumptions?: string[];
+            checkpoints?: components["schemas"]["SimCheckpoint"][];
+            /** Format: int64 */
+            durationMs?: number;
+            /** Format: int32 */
+            eventCount?: number;
+            events?: components["schemas"]["SimEvent"][];
+            eventsTruncated?: boolean;
+            inputHash?: string;
+            kpis?: components["schemas"]["SimKpiSummary"];
+            normalizedEventHash?: string;
+            proposal?: components["schemas"]["SimProposalSuggestion"];
+            reasonCodes?: string[];
+            replicaStats?: components["schemas"]["SimReplicaStats"];
+            scenarioCode?: string;
+            /** Format: int32 */
+            seed?: number;
+            status?: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        SimRunDetail: {
+            currentOperationalFingerprint?: string;
+            operationalStateUnchanged?: boolean;
+            result?: components["schemas"]["SimResult"];
+            run?: components["schemas"]["SimRunSummary"];
+            snapshot?: components["schemas"]["SimSnapshot"];
+        };
+        SimRunSummary: {
+            /** Format: uuid */
+            actor?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int64 */
+            durationMs?: number;
+            /** Format: int32 */
+            eventCount?: number;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: uuid */
+            id?: string;
+            inputHash?: string;
+            normalizedEventHash?: string;
+            operationalFingerprint?: string;
+            scenarioCode?: string;
+            /** Format: uuid */
+            scenarioId?: string;
+            scenarioName?: string;
+            state?: string;
+        };
+        SimScenarioCommand: {
+            customIntervention?: components["schemas"]["SimIntervention"];
+            /** Format: int32 */
+            horizonHours?: number;
+            name: string;
+            /** Format: int32 */
+            ordersPerHour?: number;
+            reason: string;
+            /** Format: int32 */
+            replicas?: number;
+            scenarioCode: string;
+            /** Format: int32 */
+            seed?: number;
+        };
+        SimScenarioView: {
+            /** Format: uuid */
+            actor?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int32 */
+            horizonHours?: number;
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            operationalFingerprint?: string;
+            reason?: string;
+            /** Format: int32 */
+            replicas?: number;
+            scenarioCode?: string;
+            /** Format: int32 */
+            seed?: number;
+        };
+        SimSeekState: {
+            /** Format: double */
+            checkpointHour?: number;
+            deltaEvents?: components["schemas"]["SimEvent"][];
+            /** Format: int32 */
+            eventsReplayed?: number;
+            reconstructedState?: components["schemas"]["SimCheckpoint"];
+            /** Format: double */
+            requestedHour?: number;
+            /** Format: uuid */
+            runId?: string;
+        };
+        SimSnapshot: {
+            /** Format: int32 */
+            baseStockUnits?: number;
+            /** Format: int32 */
+            cdStagingSlots?: number;
+            /** Format: int32 */
+            checkpointIntervalHours?: number;
+            /** Format: int32 */
+            horizonHours?: number;
+            /** Format: int32 */
+            initialOrderBatchQty?: number;
+            intervention?: components["schemas"]["SimIntervention"];
+            /** Format: int32 */
+            machineCount?: number;
+            /** Format: int32 */
+            maxStoredEvents?: number;
+            /** Format: int32 */
+            ordersPerHour?: number;
+            /** Format: int32 */
+            portBerthCount?: number;
+            /** Format: int64 */
+            portHandlingCents?: number;
+            /** Format: int32 */
+            replicas?: number;
+            /** Format: double */
+            roadTransitHours?: number;
+            scenarioCode?: string;
+            /** Format: double */
+            seaTransitHours?: number;
+            /** Format: int32 */
+            seed?: number;
+            /** Format: int64 */
+            unitConversionCostCents?: number;
+            /** Format: int64 */
+            unitMaterialCostCents?: number;
+            /** Format: int64 */
+            unitTransportCostCents?: number;
+            /** Format: int32 */
+            vehicleCount?: number;
+        };
         Site: {
             active?: boolean;
             /** Format: int32 */
@@ -9586,7 +10015,7 @@ export interface operations {
             };
         };
     };
-    submitRun: {
+    submitRun_1: {
         parameters: {
             query?: never;
             header: {
@@ -9613,7 +10042,7 @@ export interface operations {
             };
         };
     };
-    getRun: {
+    getRun_1: {
         parameters: {
             query?: never;
             header: {
@@ -9695,7 +10124,7 @@ export interface operations {
             };
         };
     };
-    cancelRun: {
+    cancelRun_1: {
         parameters: {
             query?: never;
             header: {
@@ -11144,6 +11573,266 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    compareRuns: {
+        parameters: {
+            query: {
+                baselineRunId: string;
+                candidateRunId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimComparisonView"];
+                };
+            };
+        };
+    };
+    listRuns_1: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimRunSummary"][];
+                };
+            };
+        };
+    };
+    getRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimRunDetail"];
+                };
+            };
+        };
+    };
+    cancelRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimRunSummary"];
+                };
+            };
+        };
+    };
+    convertToPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimActionCommand"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimConvertResponse"];
+                };
+            };
+        };
+    };
+    getEvents: {
+        parameters: {
+            query?: {
+                fromSeq?: number;
+                limit?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimEvent"][];
+                };
+            };
+        };
+    };
+    seekRun: {
+        parameters: {
+            query: {
+                atHour: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimSeekState"];
+                };
+            };
+        };
+    };
+    listScenarios: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimScenarioView"][];
+                };
+            };
+        };
+    };
+    createScenario: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimScenarioCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimScenarioView"];
+                };
+            };
+        };
+    };
+    submitRun: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                scenarioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimActionCommand"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimRunSummary"];
                 };
             };
         };
