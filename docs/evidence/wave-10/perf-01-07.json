@@ -1,0 +1,35 @@
+{
+  "PERF-07": {
+    "containersMiB": {
+      "atlas_lite_db_1": 72.29,
+      "atlas_lite_broker_1": 108.0,
+      "atlas_lite_core_1": 284.8,
+      "atlas_lite_auth_1": 467.9,
+      "atlas_lite_engine_1": 108.7,
+      "atlas_lite_web_1": 4.41
+    },
+    "totalMiB": 1046.1,
+    "totalGiB": 1.022,
+    "ramBudgetGiB": 9.0,
+    "startupSeconds": 23.65,
+    "startupBudgetSeconds": 120.0,
+    "pass": true
+  },
+  "PERF-01": {
+    "tool": "python-concurrent-20vu-pkce (k6 unavailable on host)",
+    "vus": 20,
+    "warmupSeconds": 10,
+    "durationSeconds": 30,
+    "totalRequests": 14097,
+    "readCount": 11271,
+    "writeCount": 2826,
+    "readP50Ms": 32.2,
+    "readP95Ms": 106.27,
+    "readBudgetP95Ms": 300.0,
+    "writeP50Ms": 33.13,
+    "writeP95Ms": 51.98,
+    "writeBudgetP95Ms": 600.0,
+    "unexpectedErrorPct": 0.0,
+    "pass": true
+  }
+}
