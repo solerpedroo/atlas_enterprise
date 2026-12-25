@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Isolated backup restore rehearsal (REL-03 / E2E-14): never touches the live database!
+set -euo pipefail
+backup_dir="${1:-$(cat .local/last-backup-dir 2>/dev/null || true)}"
+if [[ -z "$backup_dir" || ! -f "$backup_dir/atlas.dump" || ! -f "$backup_dir/SHA256SUMS" ]]; then
+  echo "Backup directory missing; run scripts/backup first." >&2
+  exit 2
+fi
+
+echo "[restore-test] Verifying SHA-256 checksums in ${backup_dir}..."
+(cd "$backup_dir" && sha256sum -c SHA256SUMS)
+
+# Capture live source counts before restore comparison
+src_counts=$(scripts/compose exec -T db psql -q -X -At -U postgres -d atlas < /dev/null <<'SQL'
+SET search_path=operations,public;
+SELECT (SELECT count(*) FROM stock) || '|' ||
+       (SELECT count(*) FROM sales_order) || '|' ||
+       (SELECT count(*) FROM fin_cost_entry) || '|' ||
+       (SELECT count(*) FROM planning_run) || '|' ||
+       (SELECT count(*) FROM sim_run) || '|' ||
+       (SELECT coalesce(sum(physical),0) FROM stock);
+SQL
+)
+echo "[restore-test] Source live counts (stock|orders|costs|planning|sim|sum_physical): ${src_counts}"
+
+# Determine exact PostGIS image used by compose
+proj="${COMPOSE_PROJECT_NAME:-$(grep '^COMPOSE_PROJECT_NAME=' .env 2>/dev/null | cut -d= -f2 || echo atlas_lite)}"
+db_image=$(podman inspect --format '{{.ImageName}}' "${proj}_db_1")
+cname="atlas_restore_test_$(date +%s)"
+trap 'podman rm -f "$cname" >/dev/null 2>&1 || true' EXIT
+
+t0=$(date +%s)
+echo "[restore-test] Starting isolated PostGIS container ${cname} (${db_image})..."
+podman run -d --name "$cname" -e POSTGRES_PASSWORD=restore_test_only "$db_image" >/dev/null
+
+for _ in $(seq 1 60); do
+  if [[ $(podman logs "$cname" 2>&1 | grep -c "database system is ready to accept connections" || true) -ge 2 ]] \
+     && podman exec "$cname" pg_isready -U postgres >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.5
+done
+
+echo "[restore-test] Creating roles and databases in isolated container..."
+podman exec -i "$cname" psql -v ON_ERROR_STOP=1 -U postgres <<'SQL'
+CREATE ROLE migrator LOGIN PASSWORD 'tmp';
+CREATE ROLE atlas_app LOGIN PASSWORD 'tmp';
+CREATE ROLE engine LOGIN PASSWORD 'tmp';
+CREATE DATABASE atlas;
+CREATE DATABASE results OWNER engine;
+SQL
+podman exec -i "$cname" psql -v ON_ERROR_STOP=1 -U postgres -d atlas -c "CREATE EXTENSION IF NOT EXISTS postgis;" >/dev/null
+
+echo "[restore-test] Restoring atlas.dump and results.dump..."
+podman exec -i "$cname" pg_restore -U postgres -d atlas --no-owner --exit-on-error < "${backup_dir}/atlas.dump"
+podman exec -i "$cname" pg_restore -U postgres -d results --no-owner --exit-on-error < "${backup_dir}/results.dump"
+
+echo "[restore-test] Verifying restored ledger integrity & exact row counts..."
+restored_counts=$(podman exec -i "$cname" psql -q -X -At -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM stock s WHERE s.physical<0 OR s.reserved<0 OR s.blocked<0) THEN
+  RAISE EXCEPTION 'negative restored stock';
+ END IF;
+END $$;
+SELECT (SELECT count(*) FROM stock) || '|' ||
+       (SELECT count(*) FROM sales_order) || '|' ||
+       (SELECT count(*) FROM fin_cost_entry) || '|' ||
+       (SELECT count(*) FROM planning_run) || '|' ||
+       (SELECT count(*) FROM sim_run) || '|' ||
+       (SELECT coalesce(sum(physical),0) FROM stock);
+SQL
+)
+t1=$(date +%s)
+rto=$((t1 - t0))
+echo "[restore-test] Restored counts: ${restored_counts} (RTO=${rto}s)"
+if [[ "$src_counts" != "$restored_counts" ]]; then
+  echo "RESTORE MISMATCH: source=${src_counts} restored=${restored_counts}" >&2
+  exit 1
+fi
+if (( rto > 900 )); then
+  echo "RTO EXCEEDED 900s (15 min): ${rto}s" >&2
+  exit 1
+fi
+echo "[restore-test] Verifying core-files.tar.gz archive integrity..."
+tar -tzf "${backup_dir}/core-files.tar.gz" >/dev/null
+echo "RESTORE TEST PASS (RTO=${rto}s <= 900s, counts exact match)"
