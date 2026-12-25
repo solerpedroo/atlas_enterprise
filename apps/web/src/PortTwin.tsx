@@ -468,7 +468,9 @@ export default function PortTwin({
                   )
                   .map((c) => (
                     <tr key={c.containerId}>
-                      <td>{c.code}</td>
+                      <td>
+                        {c.code} · {c.feet} pés
+                      </td>
                       <td>{c.stage}</td>
                       <td>
                         {c.block
