@@ -7,11 +7,12 @@ import type { Asset } from "./PortRegistration";
 
 type Reservation = Omit<
   Required<components["schemas"]["GateReservation"]>,
-  "position" | "arrivedAt" | "checkedAt" | "queueNumber"
+  "position" | "arrivedAt" | "checkedAt" | "gateOutAt" | "queueNumber"
 > & {
   position?: string;
   arrivedAt?: string;
   checkedAt?: string;
+  gateOutAt?: string;
   queueNumber?: number;
 };
 
@@ -285,6 +286,15 @@ export default function GateSchedule({
                         {" "}
                         · Check-in concluído em{" "}
                         {date.format(new Date(r.checkedAt))}
+                      </small>
+                    )}
+                    {r.position === "IN_YARD" && (
+                      <small>
+                        {" "}
+                        · No pátio
+                        {r.gateOutAt
+                          ? ` · Gate-out ${date.format(new Date(r.gateOutAt))}`
+                          : ""}
                       </small>
                     )}
                   </td>
