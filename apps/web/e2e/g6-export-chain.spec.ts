@@ -126,9 +126,9 @@ if (
     ).find((o) => o.orderId === exportOrder.id)!;
 
     const now = Date.now();
-    const dockStart = new Date(now + 25000);
+    const dockStart = new Date(now + 20000);
     dockStart.setMilliseconds(0);
-    const dockEnd = new Date(dockStart.getTime() + 35000);
+    const dockEnd = new Date(dockStart.getTime() + 60000);
     const slotId = await api.create("warehouse/docks/slots", {
       siteId: fab.id,
       dockId,
@@ -231,8 +231,8 @@ if (
     );
     const gate = exportGates.find((g) => g.terminal === "PORT-01")!;
 
-    // Book gate window opening at dockStart + 45s and lasting 30 min
-    const gateStart = new Date(dockStart.getTime() + 45000);
+    // Book gate window opening at dockStart + 50s and lasting 30 min
+    const gateStart = new Date(dockStart.getTime() + 50000);
     const gateEnd = new Date(gateStart.getTime() + 30 * 60000);
     const appointmentId = await api.create("transport/exports", {
       siteId: fab.id,
@@ -304,11 +304,17 @@ if (
       version: 1,
       reason,
     });
+    const approvedDetail = await read<Row<"TripDetail">>(
+      api,
+      `transport/trips/${tripId}?siteId=${fab.id}`,
+    );
+    const dispatchStart = Date.parse(approvedDetail.dispatchWindow.startsAt!);
+    const dispatchEnd = Date.parse(approvedDetail.dispatchWindow.endsAt!);
 
-    // Wait for dock dispatch window, dispatch trip, driver takes custody & departs
+    // Wait for exact dispatch window start, dispatch trip, driver takes custody & departs
     await expect
-      .poll(() => Date.now(), { timeout: 60000, intervals: [500] })
-      .toBeGreaterThanOrEqual(dockStart.getTime());
+      .poll(() => Date.now(), { timeout: 90000, intervals: [500] })
+      .toBeGreaterThanOrEqual(dispatchStart + 500);
     await api.create(`transport/trips/${tripId}/dispatch`, {
       siteId: fab.id,
       version: 2,
@@ -324,18 +330,9 @@ if (
       kind: "CUSTODY",
       reason,
     });
-    const tripDetail3 = await read<Row<"TripDetail">>(
-      api,
-      `transport/trips/${tripId}?siteId=${fab.id}`,
-    );
-    const pickupEnd = Math.max(
-      ...tripDetail3.stops
-        .filter((s) => s.kind === "PICKUP")
-        .map((s) => Date.parse(s.endsAt!)),
-    );
     await expect
-      .poll(() => Date.now(), { timeout: 60000, intervals: [500] })
-      .toBeGreaterThanOrEqual(pickupEnd + 1000);
+      .poll(() => Date.now(), { timeout: 90000, intervals: [500] })
+      .toBeGreaterThanOrEqual(dispatchEnd + 500);
     await driverApi.create(`driver/trips/${tripId}/execution`, {
       version: 3,
       action: "DEPART",
