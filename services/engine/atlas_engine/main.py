@@ -20,6 +20,7 @@ from .picking_events import PickRequest, route
 from .quay_events import QuayRequest, arrange_quay
 from .route_events import RouteRequest, itinerary
 from .schedule_events import ScheduleRequest, program
+from .yard_events import YardRequest, arrange_yard
 
 ready = threading.Event()
 completed = Counter("atlas_engine_published", "Confirmed results")
@@ -33,6 +34,7 @@ def persist(
     | PickRequest
     | CargoRequest
     | QuayRequest
+    | YardRequest
     | RouteRequest,
 ) -> bytes:
     with db.transaction():
@@ -45,6 +47,8 @@ def persist(
         result = (
             arrange_quay(request)
             if isinstance(request, QuayRequest)
+            else arrange_yard(request)
+            if isinstance(request, YardRequest)
             else itinerary(request)
             if isinstance(request, RouteRequest)
             else arrange(request)
@@ -118,6 +122,7 @@ def consume(stop: threading.Event) -> None:
                             | PickRequest
                             | CargoRequest
                             | QuayRequest
+                            | YardRequest
                             | RouteRequest
                         )
                         raw = json.loads(body)
@@ -150,6 +155,10 @@ def consume(stop: threading.Event) -> None:
                             isinstance(raw, dict) and raw.get("type") == "QuayRequested"
                         ):
                             request = QuayRequest.model_validate_json(body)
+                        elif (
+                            isinstance(raw, dict) and raw.get("type") == "YardRequested"
+                        ):
+                            request = YardRequest.model_validate_json(body)
                         elif len(body) <= 16384:
                             request = Request.model_validate_json(body)
                         else:
@@ -173,6 +182,8 @@ def consume(stop: threading.Event) -> None:
                         if isinstance(request, RouteRequest)
                         else "atlas.quay.result"
                         if isinstance(request, QuayRequest)
+                        else "atlas.yard.result"
+                        if isinstance(request, YardRequest)
                         else "atlas.result",
                         body=response,
                         mandatory=True,
