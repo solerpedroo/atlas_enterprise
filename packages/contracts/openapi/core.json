@@ -5899,6 +5899,833 @@
                 ],
                 "type": "object"
             },
+            "PlanActionCommand": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "PlanAllocation": {
+                "properties": {
+                    "allocated": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "deliveryDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "frozenPreserved": {
+                        "type": "boolean"
+                    },
+                    "lateDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "orderId": {
+                        "type": "string"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "unmet": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanAlternative": {
+                "properties": {
+                    "allocations": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanAllocation"
+                        },
+                        "type": "array"
+                    },
+                    "explanations": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "passesExecuted": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "productions": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanProduction"
+                        },
+                        "type": "array"
+                    },
+                    "purchases": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanPurchase"
+                        },
+                        "type": "array"
+                    },
+                    "score": {
+                        "$ref": "#/components/schemas/PlanScore"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "transfers": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanTransfer"
+                        },
+                        "type": "array"
+                    },
+                    "unmet": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanUnmetReason"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanAppliedActionView": {
+                "properties": {
+                    "appliedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "costCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "refCode": {
+                        "type": "string"
+                    },
+                    "seq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "siteCode": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanBomEdge": {
+                "properties": {
+                    "componentSku": {
+                        "type": "string"
+                    },
+                    "parentSku": {
+                        "type": "string"
+                    },
+                    "qtyPerUnit": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanDecisionView": {
+                "properties": {
+                    "action": {
+                        "type": "string"
+                    },
+                    "actor": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "stateFingerprint": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanDemand": {
+                "properties": {
+                    "allowLate": {
+                        "type": "boolean"
+                    },
+                    "dueDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "frozen": {
+                        "type": "boolean"
+                    },
+                    "latenessPenaltyCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "mode": {
+                        "type": "string"
+                    },
+                    "orderId": {
+                        "type": "string"
+                    },
+                    "priority": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "unmetPenaltyCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanExtraDemand": {
+                "properties": {
+                    "allowLate": {
+                        "type": "boolean"
+                    },
+                    "dueDay": {
+                        "format": "int32",
+                        "maximum": 365,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "frozen": {
+                        "type": "boolean"
+                    },
+                    "mode": {
+                        "pattern": "DOMESTIC|EXPORT",
+                        "type": "string"
+                    },
+                    "orderId": {
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9._-]{1,40}$",
+                        "type": "string"
+                    },
+                    "priority": {
+                        "format": "int32",
+                        "maximum": 5,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "site": {
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9._-]{1,40}$",
+                        "type": "string"
+                    },
+                    "sku": {
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9._-]{1,40}$",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "orderId",
+                    "site",
+                    "sku"
+                ],
+                "type": "object"
+            },
+            "PlanLane": {
+                "properties": {
+                    "blocked": {
+                        "type": "boolean"
+                    },
+                    "capacityUnitsPerDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "destination": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "mode": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "transitDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "unitCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanMachine": {
+                "properties": {
+                    "capacityMinutesPerDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "minutesPerUnit": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "productionCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "unavailableDays": {
+                        "items": {
+                            "format": "int32",
+                            "type": "integer"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanProduction": {
+                "properties": {
+                    "costCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "day": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "minutesUsed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanPurchase": {
+                "properties": {
+                    "arrivalDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "costCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "orderDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "supplier": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanResult": {
+                "properties": {
+                    "algorithmId": {
+                        "type": "string"
+                    },
+                    "baseline": {
+                        "$ref": "#/components/schemas/PlanAlternative"
+                    },
+                    "decompositionNotice": {
+                        "type": "string"
+                    },
+                    "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "proposal": {
+                        "$ref": "#/components/schemas/PlanAlternative"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "selected": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "violations": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanRunCommand": {
+                "properties": {
+                    "blockedLaneIds": {
+                        "items": {
+                            "maxLength": 40,
+                            "minLength": 0,
+                            "type": "string"
+                        },
+                        "maxItems": 50,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "excludeExistingSupply": {
+                        "type": "boolean"
+                    },
+                    "extraDemands": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanExtraDemand"
+                        },
+                        "maxItems": 50,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "freezeDays": {
+                        "format": "int32",
+                        "maximum": 30,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "frozenOrderIds": {
+                        "items": {
+                            "maxLength": 40,
+                            "minLength": 0,
+                            "type": "string"
+                        },
+                        "maxItems": 200,
+                        "minItems": 0,
+                        "type": "array"
+                    },
+                    "horizonDays": {
+                        "format": "int32",
+                        "maximum": 90,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "maxPasses": {
+                        "format": "int32",
+                        "maximum": 5,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "parentRunId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "maximum": 30000,
+                        "minimum": 100,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "PlanRunDetail": {
+                "properties": {
+                    "appliedActions": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanAppliedActionView"
+                        },
+                        "type": "array"
+                    },
+                    "currentStateFingerprint": {
+                        "type": "string"
+                    },
+                    "decisions": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanDecisionView"
+                        },
+                        "type": "array"
+                    },
+                    "result": {
+                        "$ref": "#/components/schemas/PlanResult"
+                    },
+                    "run": {
+                        "$ref": "#/components/schemas/PlanRunSummary"
+                    },
+                    "snapshot": {
+                        "$ref": "#/components/schemas/PlanSnapshot"
+                    },
+                    "stateStale": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanRunSummary": {
+                "properties": {
+                    "actor": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "appliedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "appliedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "approvedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "approvedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "freezeDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "horizonDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "inputHash": {
+                        "type": "string"
+                    },
+                    "maxPasses": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "parentRunId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "stateFingerprint": {
+                        "type": "string"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanScore": {
+                "properties": {
+                    "fillRatePct": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "lateDaysTotal": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "latenessPenaltyCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "planChanges": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "productionCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "purchaseCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "totalOperationalCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "transportCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "unmetPenaltyCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "unmetPriorityUnits": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "unmetUnits": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanSnapshot": {
+                "properties": {
+                    "bom": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanBomEdge"
+                        },
+                        "type": "array"
+                    },
+                    "demands": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanDemand"
+                        },
+                        "type": "array"
+                    },
+                    "freezeDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "horizonDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "lanes": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanLane"
+                        },
+                        "type": "array"
+                    },
+                    "machines": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanMachine"
+                        },
+                        "type": "array"
+                    },
+                    "maxPasses": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "offers": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanSupplierOffer"
+                        },
+                        "type": "array"
+                    },
+                    "priorPlanOrderIds": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "seed": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "supplies": {
+                        "items": {
+                            "$ref": "#/components/schemas/PlanSupply"
+                        },
+                        "type": "array"
+                    },
+                    "timeLimitMs": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanSupplierOffer": {
+                "properties": {
+                    "capacity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "leadDays": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "moq": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "multiple": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "supplier": {
+                        "type": "string"
+                    },
+                    "unitCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanSupply": {
+                "properties": {
+                    "available": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "site": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "unitCostCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PlanTransfer": {
+                "properties": {
+                    "arrivalDay": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "costCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "day": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "destination": {
+                        "type": "string"
+                    },
+                    "laneId": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "PlanTrip": {
                 "properties": {
                     "alternative": {
@@ -5938,6 +6765,27 @@
                     "runId",
                     "siteId"
                 ],
+                "type": "object"
+            },
+            "PlanUnmetReason": {
+                "properties": {
+                    "explanation": {
+                        "type": "string"
+                    },
+                    "orderId": {
+                        "type": "string"
+                    },
+                    "reasonCode": {
+                        "type": "string"
+                    },
+                    "shortage": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "Point": {
@@ -15683,6 +16531,374 @@
                 },
                 "tags": [
                     "permissions"
+                ]
+            }
+        },
+        "/api/v1/planning/runs": {
+            "get": {
+                "operationId": "listRuns",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "format": "int32",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/PlanRunSummary"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "planning-studio"
+                ]
+            },
+            "post": {
+                "operationId": "submitRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanRunCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanRunSummary"
+                                }
+                            }
+                        },
+                        "description": "Accepted"
+                    }
+                },
+                "tags": [
+                    "planning-studio"
+                ]
+            }
+        },
+        "/api/v1/planning/runs/{id}": {
+            "get": {
+                "operationId": "getRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanRunDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "planning-studio"
+                ]
+            }
+        },
+        "/api/v1/planning/runs/{id}/apply": {
+            "post": {
+                "operationId": "applyRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanRunDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "planning-studio"
+                ]
+            }
+        },
+        "/api/v1/planning/runs/{id}/approve": {
+            "post": {
+                "operationId": "approveRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanRunDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "planning-studio"
+                ]
+            }
+        },
+        "/api/v1/planning/runs/{id}/cancel": {
+            "post": {
+                "operationId": "cancelRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanRunDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "planning-studio"
+                ]
+            }
+        },
+        "/api/v1/planning/runs/{id}/reject": {
+            "post": {
+                "operationId": "rejectRun",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanRunDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "planning-studio"
                 ]
             }
         },
