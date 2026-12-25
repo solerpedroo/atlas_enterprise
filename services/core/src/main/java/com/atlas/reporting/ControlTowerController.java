@@ -218,18 +218,21 @@ class ControlTowerController {
     var stockRisks =
         db.sql(
                 """
-   select s.code site_code,p.sku,
-   coalesce(sum(greatest(0,st.physical-st.reserved-st.blocked)),0)::bigint available,p.safety
-   from product p cross join site s
-   left join inventory_lot l on l.tenant_id=p.tenant_id and l.product_id=p.id
-   left join stock st on st.tenant_id=p.tenant_id and st.site_id=s.id and st.lot_id=l.id
-   where p.tenant_id=? and s.tenant_id=p.tenant_id and p.active and s.active and p.safety>0
-   and (?::uuid is null or s.id=?)
-   group by s.code,p.sku,p.safety
-   having coalesce(sum(greatest(0,st.physical-st.reserved-st.blocked)),0) < p.safety
+   with avail as (
+    select st.site_id,l.product_id,
+    sum(greatest(0,st.physical-st.reserved-st.blocked))::bigint qty
+    from stock st join inventory_lot l on l.tenant_id=st.tenant_id and l.id=st.lot_id
+    where st.tenant_id=? and (?::uuid is null or st.site_id=?)
+    group by st.site_id,l.product_id
+   )
+   select s.code site_code,p.sku,coalesce(a.qty,0)::bigint available,p.safety
+   from product p join site s on s.tenant_id=p.tenant_id and s.active
+   left join avail a on a.site_id=s.id and a.product_id=p.id
+   where p.tenant_id=? and p.active and p.safety>0 and (?::uuid is null or s.id=?)
+   and coalesce(a.qty,0) < p.safety
    order by available asc,p.sku limit 25
    """)
-            .params(tenant, siteId, siteId)
+            .params(tenant, siteId, siteId, tenant, siteId, siteId)
             .query(RepStockRisk.class)
             .list();
 
@@ -386,17 +389,19 @@ class ControlTowerController {
           var lowStock =
               db.sql(
                       """
-     select s.id site_id,s.code site_code,p.sku,
-     coalesce(sum(greatest(0,st.physical-st.reserved-st.blocked)),0)::bigint avail,p.safety
-     from product p cross join site s
-     left join inventory_lot l on l.tenant_id=p.tenant_id and l.product_id=p.id
-     left join stock st on st.tenant_id=p.tenant_id and st.site_id=s.id and st.lot_id=l.id
-     where p.tenant_id=? and s.tenant_id=p.tenant_id and p.active and s.active and p.safety>0
-     group by s.id,s.code,p.sku,p.safety
-     having coalesce(sum(greatest(0,st.physical-st.reserved-st.blocked)),0) < p.safety
+     with avail as (
+      select st.site_id,l.product_id,
+      sum(greatest(0,st.physical-st.reserved-st.blocked))::bigint qty
+      from stock st join inventory_lot l on l.tenant_id=st.tenant_id and l.id=st.lot_id
+      where st.tenant_id=? group by st.site_id,l.product_id
+     )
+     select s.id site_id,s.code site_code,p.sku,coalesce(a.qty,0)::bigint avail,p.safety
+     from product p join site s on s.tenant_id=p.tenant_id and s.active
+     left join avail a on a.site_id=s.id and a.product_id=p.id
+     where p.tenant_id=? and p.active and p.safety>0 and coalesce(a.qty,0) < p.safety
      limit 20
      """)
-                  .param(tenant)
+                  .params(tenant, tenant)
                   .query(
                       (rs, i) ->
                           Map.of(
