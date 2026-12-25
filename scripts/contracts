@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p .local
-scripts/compose exec -T core wget -qO- http://127.0.0.1:8080/v3/api-docs | python3 -m json.tool --sort-keys > .local/core.json
+scripts/compose exec -T core wget -qO- http://127.0.0.1:8080/v3/api-docs < /dev/null | python3 -m json.tool --sort-keys > .local/core.json
 (cd services/engine && uv run --frozen openapi-spec-validator ../../.local/core.json && uv run --frozen python - <<'PY'
 import json
 from pathlib import Path
