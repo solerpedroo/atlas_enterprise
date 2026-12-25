@@ -1124,6 +1124,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/port/gates/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["observeGate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/port/quay": {
         parameters: {
             query?: never;
@@ -3442,9 +3458,24 @@ export interface components {
             offerId: string;
             reason: string;
         };
+        GateObservation: {
+            /** Format: uuid */
+            appointmentId: string;
+            container: string;
+            reason: string;
+            /** Format: uuid */
+            siteId: string;
+            /** @enum {string} */
+            step: "ARRIVE" | "CHECK_IN";
+            vehicle: string;
+        };
         GateReservation: {
+            /** Format: date-time */
+            arrivedAt?: string;
             /** Format: int32 */
             channel?: number;
+            /** Format: date-time */
+            checkedAt?: string;
             container?: string;
             /** Format: date-time */
             endsAt?: string;
@@ -3454,6 +3485,8 @@ export interface components {
             /** Format: uuid */
             id?: string;
             position?: string;
+            /** Format: int64 */
+            queueNumber?: number;
             /** Format: date-time */
             startsAt?: string;
             /** @enum {string} */
@@ -3471,6 +3504,8 @@ export interface components {
             gateS?: number;
             /** Format: int32 */
             loadingS?: number;
+            /** @enum {string} */
+            network?: "MICRO" | "CAMPUS";
             reason: string;
             returnToDepot: boolean;
             /** Format: uuid */
@@ -8594,6 +8629,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["GateReservation"][];
+                };
+            };
+        };
+    };
+    observeGate: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GateObservation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Receipt"];
                 };
             };
         };
