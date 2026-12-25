@@ -433,7 +433,7 @@ class PortYard {
               db.sql(
                       """
  select block_id,bay,row_no,tier from yard_slot
- where tenant_id=? and site_id=? and container_id=? for update
+ where tenant_id=? and site_id=? and container_id=?
  """)
                   .params(tenant, cmd.siteId, cmd.containerId)
                   .query(SlotRow.class)
