@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Unified Gate G10 Release Rehearsal in a clean clone:
+# lint + unit + contract + integration + security-scan + SBOM + solver benchmark + Wave 6-10 E2E + backup/restore + PERF-01/07.
+set -euo pipefail
+if [[ -e .env || -e .local || -n $(git status --porcelain) || -n ${COMPOSE_PROJECT_NAME:-} ]]; then
+  echo "Use um clone limpo sem projeto Compose definido" >&2
+  exit 2
+fi
+rev=$(git rev-parse --short HEAD)
+export COMPOSE_PROJECT_NAME=atlas_test_g10_${rev}_$(python3 -c 'import secrets; print(secrets.token_hex(5))')
+echo "G10 RELEASE REHEARSAL $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
+scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=38200/' .env
+make doctor bootstrap
+trap 'scripts/stop-stack' EXIT
+make up
+scripts/check-fixture demo
+make smoke lint test-unit test-contract test-integration
+python3 -B scripts/sbom
+scripts/security-scan
+make test-solvers
+scripts/browser port-multimodal.spec.ts
+scripts/browser planning-studio.spec.ts -g 'PLN-01'
+scripts/browser simulation-lab.spec.ts -g 'SIM-01'
+scripts/browser finance-control-tower.spec.ts
+scripts/browser perf3d-hardening.spec.ts
+scripts/backup
+scripts/restore-test
+PERF01_SECONDS=20 python3 -B scripts/perf-bench
+scripts/integration
+echo "G10 RELEASE REHEARSAL PASS $(git rev-parse HEAD)"
