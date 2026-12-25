@@ -7,23 +7,25 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class YardValidationTest {
-  final Block block = new Block("A20", 2, 2, 3, 20, 30000000, 2896);
+  final YardBlock block = new YardBlock("A20", 2, 2, 3, 20, 30000000, 2896);
 
   @Test
   void acceptsValidStoreRehandleAndRetrieve() {
-    var base = new Position("A20", 1, 1, 1);
-    var top = new Position("A20", 1, 1, 2);
-    var side = new Position("A20", 1, 2, 1);
+    var base = new YardPosition("A20", 1, 1, 1);
+    var top = new YardPosition("A20", 1, 1, 2);
+    var side = new YardPosition("A20", 1, 2, 1);
     var input =
         new YardInput(
             List.of(block),
             List.of(
-                new Unit("CX-1", 20, 2591, 10000000, base),
-                new Unit("CX-2", 20, 2591, 10000000, top)),
-            List.of(new Task("RETRIEVE", "CX-1")),
+                new YardUnit("CX-1", 20, 2591, 10000000, base),
+                new YardUnit("CX-2", 20, 2591, 10000000, top)),
+            List.of(new YardTask("RETRIEVE", "CX-1")),
             1000);
     var moves =
-        List.of(new Move("REHANDLE", "CX-2", top, side), new Move("RETRIEVE", "CX-1", base, null));
+        List.of(
+            new YardMove("REHANDLE", "CX-2", top, side),
+            new YardMove("RETRIEVE", "CX-1", base, null));
     var score = new YardScore(2, 1, 1);
     var plan =
         new YardPlan(
@@ -45,27 +47,27 @@ class YardValidationTest {
 
   @Test
   void rejectsFloatingOrBlockedRemoval() {
-    var base = new Position("A20", 1, 1, 1);
-    var top = new Position("A20", 1, 1, 2);
-    var floating = new Position("A20", 2, 2, 2);
+    var base = new YardPosition("A20", 1, 1, 1);
+    var top = new YardPosition("A20", 1, 1, 2);
+    var floating = new YardPosition("A20", 2, 2, 2);
     var input =
         new YardInput(
             List.of(block),
             List.of(
-                new Unit("CX-1", 20, 2591, 10000000, base),
-                new Unit("CX-2", 20, 2591, 10000000, top)),
-            List.of(new Task("RETRIEVE", "CX-1")),
+                new YardUnit("CX-1", 20, 2591, 10000000, base),
+                new YardUnit("CX-2", 20, 2591, 10000000, top)),
+            List.of(new YardTask("RETRIEVE", "CX-1")),
             1000);
     assertThrows(
         IllegalArgumentException.class,
-        () -> YardValidation.replay(input, List.of(new Move("RETRIEVE", "CX-1", base, null))));
+        () -> YardValidation.replay(input, List.of(new YardMove("RETRIEVE", "CX-1", base, null))));
     assertThrows(
         IllegalArgumentException.class,
         () ->
             YardValidation.replay(
                 input,
                 List.of(
-                    new Move("REHANDLE", "CX-2", top, floating),
-                    new Move("RETRIEVE", "CX-1", base, null))));
+                    new YardMove("REHANDLE", "CX-2", top, floating),
+                    new YardMove("RETRIEVE", "CX-1", base, null))));
   }
 }
