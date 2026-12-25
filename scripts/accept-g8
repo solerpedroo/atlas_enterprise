@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Full Gate G8 acceptance in a clean clone: SimPy S00-S09, PERF-05, TWIN-06, zero operational writes, cancel + restart.
+set -euo pipefail
+if [[ -e .env || -e .local || -n $(git status --porcelain) || -n ${COMPOSE_PROJECT_NAME:-} ]]; then
+  echo "Use um clone limpo sem projeto Compose definido" >&2
+  exit 2
+fi
+rev=$(git rev-parse --short HEAD)
+export COMPOSE_PROJECT_NAME=atlas_test_g8_${rev}_$(python3 -c 'import secrets; print(secrets.token_hex(5))')
+echo "G8 $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
+scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=38198/' .env
+make doctor bootstrap
+trap 'scripts/stop-stack' EXIT
+make up
+scripts/check-fixture demo
+make smoke lint test-unit test-contract test-integration
+(cd services/engine && uv run --frozen python -m atlas_engine.simulation_benchmark)
+scripts/browser simulation-lab.spec.ts -g 'SIM-01'
+scripts/compose stop engine < /dev/null
+scripts/browser simulation-lab.spec.ts -g 'SIM-03 cancel'
+scripts/compose start engine < /dev/null
+scripts/wait < /dev/null
+scripts/integration
+echo "G8 ACCEPTANCE PASS $(git rev-parse HEAD)"
