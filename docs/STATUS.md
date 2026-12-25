@@ -1,6 +1,6 @@
-# Atlas Enterprise · PARTIAL · Onda 10
+# Atlas Enterprise · PARTIAL · Release 1.0 Lab (G0–G9 PASS · G10 Rehearsal PASS)
 
-Em 25/12/2026, **G9 aprovado em 99155ca**. A [matriz](TRACEABILITY.md) registra 8 de 8 requisitos aprovados na Onda 9 (FIN-01 a FIN-03, REP-01 a REP-03, UX-01 e UX-02), além de E2E-11 e E2E-A/B/C aprovados. G0–G9 (10 de 11 gates) aprovados; Onda 10 / Gate G10 em execução. [Relatório](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
+Em 25/12/2026, o **ensaio unificado de release G10 em clone limpo (`scripts/accept-g10`) passou em `51ea0fa` (exit 0, 4m45s)**. A [matriz](TRACEABILITY.md) registra **10/11 gates PASS (G0–G9)** + **G10 PARTIAL** (rehearsal PASS, com `PERF-06` em GPU dedicada classificado `BLOCKED` pela ausência de GPU no host headless e itens históricos `IN_PROGRESS` de Ondas 1–3 documentados honestamente em [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)). Todas as Ondas 4, 5, 6, 7, 8, 9 e 10 (68/68 requisitos funcionais/transversais das Ondas 4–10), todos os 10 cenários `S00`–`S09` e 7/8 metas `PERF` estão **PASS**. Ver [Relatório Técnico Final](RELEASE_REPORT.md).
 
 ## Histórico de implementação
 
@@ -160,6 +160,12 @@ A migração V65 (`V65__simulation_lab.sql`), o módulo Core `com.atlas.simulati
 
 A migração V66 (`V66__finance_control_tower.sql`), os módulos Core `com.atlas.finance` (`CostAllocator`, `FinanceController`) e `com.atlas.reporting` (`CsvSanitizer`, `ControlTowerController`), e as interfaces `Finance.tsx` e `ControlTower.tsx` completaram a Onda 9 ([ADR 081](adr/081-finance-control-tower-ux.md)). O [aceite isolado G9](evidence/wave-09/g9-99155ca.txt) rodou em clone limpo de `99155ca` via `scripts/accept-g9` (exit 0, 3m03s), validando lint, 79 testes Core (incluindo `CostAllocatorTest` com 500 casos aleatórios e `KIT-A` R$ 500 / R$ 25 por kit, `CsvSanitizerTest` e `ArchitectureTest`), 128 testes Engine, 36 testes Web, contratos OpenAPI/JSON Schema, fechamento imutável, reabertura com separação de funções (`403`), exportação CSV sanitizada contra fórmulas e JSON com isolamento de tenant (`404`), alertas deduplicados, responsividade `1440/1920/390` e `scripts/integration`.
 
-### Próxima implementação
+### Fechamento da Onda 10 (Release Rehearsal `51ea0fa` PASS · Status Geral `PARTIAL`)
 
-Executar a **Onda 10 — Hardening, Security, Reliability, Performance & Final Release (G10)**: threat model STRIDE (`SEC-01..06`), SBOM CycloneDX/SPDX, varredura de segredos e dependências, backup/restore integral (`REL-01..04`, `E2E-14`, `make backup`, `make restore-test`), benchmarks `PERF-01` (API load), `PERF-06` (3D 2000 instâncias + fallback), `PERF-07` (RAM ≤ 9 GiB e startup ≤ 120 s), encerramento dos itens `IN_PROGRESS` com evidência objetiva, manuais (`USER_GUIDE.md`, `architecture/`, `runbooks/`, `DEMO_SCRIPT.md`), release rehearsal completo e `RELEASE_REPORT.md` final no formato da seção 11.3.
+A Onda 10 entregou `THREAT_MODEL.md`, `ARCHITECTURE.md`, `USER_GUIDE.md`, `runbooks/operations.md`, `DEMO_SCRIPT.md`, `scripts/sbom` (CycloneDX 1.5, 441 componentes), `scripts/security-scan`, `scripts/backup`, `scripts/restore-test`, `scripts/perf-bench`, `perf3d-hardening.spec.ts`, `scripts/accept-g10` e [ADR 082](adr/082-hardening-security-perf-release.md). A otimização CTE + pool Hikari 20 em `ControlTowerController` reduziu `readP95` sob 20 VUs de `307,1 ms` para `106,27 ms` na pilha `lite` e `47,69 ms` no clone limpo (`writeP95 = 47,43 ms`, 0% erros). O [ensaio de release em clone limpo](evidence/wave-10/g10-51ea0fa.txt) (`51ea0fa`, `scripts/accept-g10`, exit 0, 4m45s) validou integralmente lint, 79 testes Core, 128 Engine, 36 Web, contratos, segurança, SBOM, todos os solvers (`S00`–`S09` + `PERF-05`), E2E Ondas 6–10, restauração isolada (`RTO = 5 s`), `PERF-01` e `PERF-07` (`1,463 GiB RAM`, startup `24,51 s`).
+
+### Próxima implementação (fechamento para COMPLETE)
+
+Para promover o status final de `PARTIAL` para `COMPLETE` em hardware adequado:
+1. Executar `PERF-06` em estação com GPU dedicada compatível (atualmente bloqueado por software renderer SwiftShader no host headless).
+2. Executar auditoria de fechamento dos itens históricos `IN_PROGRESS` das Ondas 1–3 (`IAM-01..04`, `NET-01..03`, `INV-01/03..06`, `ORD-01..03`, `PUR-02..03`, `MFG-01..03/06`, `ALG-01/02`, `TWIN-02`) e rodar revisão independente (Seção 10.3).
