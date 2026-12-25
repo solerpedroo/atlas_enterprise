@@ -1,6 +1,6 @@
-# Atlas Enterprise · PARTIAL · Onda 7
+# Atlas Enterprise · PARTIAL · Onda 8
 
-Em 25/12/2026, **G6 aprovado em cfff5de**. A [matriz](TRACEABILITY.md) registra 8 de 8 requisitos aprovados na Onda 6 (PRT-01 a PRT-06, ALG-07 e TWIN-05) e E2E-06 aprovado. G0–G6 aprovados; G7–G10 pendentes. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
+Em 25/12/2026, **G7 aprovado em 2be332e**. A [matriz](TRACEABILITY.md) registra 8 de 8 requisitos aprovados na Onda 7 (PLN-01 a PLN-06, ALG-03 e ALG-09) além de E2E-07, E2E-10 e E2E-16 aprovados. G0–G7 aprovados; G8–G10 pendentes. [Relatório parcial](RELEASE_REPORT.md) e [próxima implementação](#próxima-implementação).
 
 ## Histórico de implementação
 
@@ -148,6 +148,10 @@ A expedição isolada de 5445c34 terminou com código 0 ([evidência](evidence/w
 
 O [aceite isolado G6](evidence/wave-06/g6-cfff5de.txt) rodou em clone limpo de `cfff5de` via `timeout 1800 scripts/accept-g6` (exit 0), validando lint, testes unitários (67 Core + 107 Engine + 36 Web), contratos OpenAPI/JSON Schema, `KIT-A`, `G4`, cadeia completa dos 8 kits em tempo real (`campus-3`), `port-multimodal`, `PRT-01/PRT-04`, reinício dos contêineres e `scripts/integration`.
 
+### Fechamento da Onda 7 (G7 PASS)
+
+A migração V64 (`V64__integrated_planning.sql`), o módulo Core `com.atlas.planning` (`PlanningValidation`, `PlanningDelivery`, `PlanningStudio`), os motores Python `ALG-03` (`network_solver.py`) e `ALG-09` (`planning_solver.py`) e a interface `PlanningStudio.tsx` completaram o Estúdio de Planejamento Integrado ([ADR 079](adr/079-integrated-planning-studio.md)). O [aceite isolado G7](evidence/wave-07/g7-2be332e.txt) rodou em clone limpo de `2be332e` via `scripts/accept-g7` (exit 0, 3m13s), validando lint, 70 testes Core (incluindo `PlanningValidationTest` e `ArchitectureTest`), 114 testes Engine (incluindo Hypothesis property tests), 36 testes Web, contratos OpenAPI/JSON Schema, fluxo completo `PLN-01..06`, separação de funções (`403`), plano inviável bloqueado (`409`), aplicação idempotente e conflito `409 STALE` sob mutação concorrente, replanejamento com horizonte congelado, cancelamento real com worker parado + fencing pós-restart e integridade SQL (`scripts/integration`).
+
 ### Próxima implementação
 
-Avançar para a **Onda 7 — Integrated Planning & Optimization Studio (G7)**: ALG-03 (alocação de rede min-cost/CP-SAT com baseline e validador independente), ALG-09 (planejamento integrado multi-passe com decomposição, feedback de inviabilidade, objetivo lexicográfico e validador cruzado), PLN-01 a PLN-06 no Core (V64, snapshot versionado, jobs canceláveis com timeout/retry, aprovação independente, aplicação com detecção de 409 STALE e replanejamento por incidente com freeze horizon) e tela `PlanningStudio.tsx`. Em seguida prosseguir autonomamente para Onda 8 (Simulação/TWIN-06), Onda 9 (Financeiro/Torre de Controle/UX) e Onda 10 (Hardening/G10).
+Avançar para a **Onda 8 — Simulation Lab & Integrated Digital Twin (G8)**: engine de simulação discreta com SimPy (`ALG-08`, `SIM-01..06`), cenários `S00..S09`, `PERF-05` (7 dias / ≥10k eventos ≤60 s), migração V65 com tabelas de simulação isoladas sem escrita em tabelas operacionais, e `SimulationTheater` (`TWIN-06`, rótulo permanente `SIMULAÇÃO`, relógio lógico, play/pause/step/seek/speed, checkpoints e comparação de réplicas pareadas). Em seguida prosseguir autonomamente para Onda 9 (Financeiro/Torre de Controle/UX) e Onda 10 (Hardening/G10).
