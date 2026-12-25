@@ -1,0 +1,10 @@
+# 078 · Execução de embarque no cais, custos portuários, travessia marítima e entrega no destino
+
+25/12/2026 · Onda 6 · PRT-04, PRT-05, PRT-06 e TWIN-05 · V63
+
+## Decisão
+
+1. **Embarque sequencial no cais (`quay_lift_execution`):** cada içamento aprovado em `quay_lift` transita em duas etapas auditadas: `TO_BERTH` (`IN_YARD → AT_BERTH`) e `LOAD_VESSEL` (`AT_BERTH → ON_VESSEL`). `TO_BERTH` exige que a sequência anterior (`seq - 1`) já esteja `ON_VESSEL`, que o guindaste não esteja ocupado por outro contêiner `AT_BERTH` e remove o contêiner de `yard_slot` disparando `guard_yard_slot_remove` (impedindo retirada com contêiner acima). Um contêiner nunca ocupa simultaneamente `yard_slot` e `ON_VESSEL`.
+2. **Custeio gerencial e manifesto interno (`port_tariff`, `port_charge`):** tarifas versionadas em centavos inteiros (`BRL`) geram lançamentos append-only de `HANDLING`, `STORAGE` e `WAITING` nas movimentações reais. `GET /api/v1/port/metrics` calcula ocupação, fila, dwell time (separando concluídos e pendentes no pátio), movimentos/hora e custos acumulados. `GET /api/v1/port/manifest/{callId}` produz o manifesto interno rotulado explicitamente como fictício, sem transmissão aduaneira.
+3. **Trânsito marítimo abstrato e entrega final (`voyage_event`, `destination_release`):** `SAIL` exige todos os contêineres da escala em `ON_VESSEL` e valida a capacidade da lane marítima (`mode='SEA'`), calculando `planned_eta`. `ARRIVE_DEST` no terminal de destino registra eventual `delay_s` sem alterar a agenda histórica aprovada. `RELEASE_DEST` vincula `delivery_unit.release_id` aos volumes expedidos do pedido de exportação e conclui `sales_order` em `DELIVERED` com comprovante fictício único `POD-...` e evento `OrderDelivered`, mantendo a mesma exclusividade por volume de V36/V48.
+4. **Snapshot operacional para 3D (`PortTwinEndpoint`):** `GET /api/v1/port/twin` fornece o estado normalizado de blocos, ativos, contêineres em `container_custody`, fila de portão e navios atracados para a cena TWIN-05.
