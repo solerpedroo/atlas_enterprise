@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Full Gate G6 acceptance in a clean clone: 8-kit export chain + yard/quay/costs/voyages/TWIN-05 + restart.
+set -euo pipefail
+if [[ -e .env || -e .local || -n $(git status --porcelain) || -n ${COMPOSE_PROJECT_NAME:-} ]]; then
+  echo "Use um clone limpo sem projeto Compose definido" >&2
+  exit 2
+fi
+rev=$(git rev-parse --short HEAD)
+export COMPOSE_PROJECT_NAME=atlas_test_g6_${rev}_$(python3 -c 'import secrets; print(secrets.token_hex(5))')
+export ATLAS_PRODUCTION_GATE=1 ATLAS_WAREHOUSE_GATE=1 ATLAS_G6_GATE=1
+echo "G6 $(git rev-parse HEAD) $COMPOSE_PROJECT_NAME"
+timeout 90 scripts/bootstrap
+sed -i 's/^ATLAS_ENV=dev/ATLAS_ENV=test/;s/^ATLAS_PORT=8180/ATLAS_PORT=38196/' .env
+timeout 540 make doctor bootstrap
+trap 'timeout 150 scripts/stop-stack' EXIT
+timeout 260 make up
+timeout 120 scripts/check-fixture demo
+timeout 300 make smoke lint test-unit test-contract test-integration
+timeout 240 scripts/browser -g 'KIT-A integrado'
+timeout 120 scripts/browser -g 'G4 integrado'
+timeout 120 scripts/browser -g 'Dupla KIT preparada'
+timeout 420 scripts/browser g6-export-chain.spec.ts -g 'G6 cadeia completa'
+timeout 240 scripts/browser port-multimodal.spec.ts
+timeout 240 scripts/browser -g 'PRT-01|PRT-04'
+timeout 180 scripts/integration
+timeout 150 scripts/stop-stack
+timeout 260 make up
+timeout 180 scripts/browser g6-export-chain.spec.ts -g 'G6 cadeia persistida'
+timeout 180 scripts/browser -g 'restart.*(terminal|agenda de cais)'
+timeout 180 scripts/integration
+echo "G6 ACCEPTANCE PASS $(git rev-parse HEAD)"
