@@ -20,6 +20,7 @@ import {
   Boxes,
   FolderTree,
   Compass,
+  FlaskConical,
 } from "lucide-react";
 import { auth, api, signIn } from "./session";
 import { Inventory } from "./Inventory";
@@ -29,6 +30,7 @@ import "./theme.css";
 
 const Port = lazy(() => import("./Port"));
 const PlanningStudio = lazy(() => import("./PlanningStudio"));
+const SimulationTheater = lazy(() => import("./SimulationTheater"));
 const Fleet = lazy(() => import("./Fleet"));
 const Materials = lazy(() => import("./Materials"));
 const Permissions = lazy(() => import("./Permissions"));
@@ -206,6 +208,15 @@ function Shell() {
               Planejamento
             </button>
           )}
+          {canPlan && (
+            <button
+              aria-pressed={section === "simulation"}
+              onClick={() => navigate("simulation")}
+            >
+              <FlaskConical />
+              Simulação
+            </button>
+          )}
           <button
             aria-pressed={section === "profile"}
             onClick={() => navigate("profile")}
@@ -285,6 +296,10 @@ function Shell() {
           ) : section === "planning" && canPlan ? (
             <Suspense fallback={<p>Carregando planejamento…</p>}>
               <PlanningStudio key={scope} member={member} />
+            </Suspense>
+          ) : section === "simulation" && canPlan ? (
+            <Suspense fallback={<p>Carregando laboratório de simulação…</p>}>
+              <SimulationTheater key={scope} member={member} />
             </Suspense>
           ) : section === "catalog" ? (
             <Suspense fallback={<p>Carregando cadastros…</p>}>
