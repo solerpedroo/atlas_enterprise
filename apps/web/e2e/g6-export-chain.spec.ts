@@ -19,7 +19,7 @@ async function read<T>(api: Api, path: string) {
 if (
   process.env.ATLAS_G6_GATE === "1" &&
   process.env.ATLAS_WAREHOUSE_GATE === "1" &&
-  process.env.COMPOSE_PROJECT_NAME?.startsWith("atlas_test_g6_")
+  process.env.COMPOSE_PROJECT_NAME?.startsWith("atlas_test_factory_wh_")
 ) {
   test("G6 cadeia completa | 8 kits de exportação do portão ao destino e entrega final", async ({
     page,
