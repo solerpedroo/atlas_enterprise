@@ -82,3 +82,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [076](adr/076-gate-arrival-queue.md) | Chegada física, fila por faixa, check-in no portão e rede campus-3 |
 | [077](adr/077-port-yard-custody.md) | Gate-out, custódia de pátio 3D e integração ALG-07-YARD |
 | [078](adr/078-port-multimodal-charges.md) | Execução de embarque no cais, custos portuários, travessia marítima e entrega no destino |
+| [079](adr/079-integrated-planning-studio.md) | Estúdio de planejamento integrado (ALG-03 / ALG-09), separação de funções e revalidação STALE 409 |
