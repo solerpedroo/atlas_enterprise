@@ -43,12 +43,10 @@ class GateSchedule {
       Instant startsAt,
       Instant endsAt,
       WindowStatus status,
-      @com.fasterxml.jackson.annotation.JsonInclude(
-              com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-          String position,
- @JsonInclude(JsonInclude.Include.NON_NULL) Instant arrivedAt,
- @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkedAt,
- @JsonInclude(JsonInclude.Include.NON_NULL) Long queueNumber) {}
+      @JsonInclude(JsonInclude.Include.NON_NULL) String position,
+      @JsonInclude(JsonInclude.Include.NON_NULL) Instant arrivedAt,
+      @JsonInclude(JsonInclude.Include.NON_NULL) Instant checkedAt,
+      @JsonInclude(JsonInclude.Include.NON_NULL) Long queueNumber) {}
 
   @GetMapping
   @Transactional(readOnly = true, timeout = 5)
