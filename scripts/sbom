@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Generate CycloneDX 1.5 JSON SBOM from pinned Maven, Python uv.lock, and npm package-lock.json (SEC-05)."""
+
+from __future__ import annotations
+
+import json
+import re
+import xml.etree.ElementTree as ET
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import uuid4
+
+
+def parse_maven_pom(path: Path) -> list[dict[str, str]]:
+    ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+    root = ET.fromstring(path.read_text(encoding="utf-8"))
+    props: dict[str, str] = {}
+    for prop in root.findall("./m:properties/*", ns):
+        tag = prop.tag.split("}", 1)[-1]
+        if prop.text:
+            props[tag] = prop.text.strip()
+    parent_ver = root.findtext("./m:parent/m:version", default="managed", namespaces=ns)
+    comps: list[dict[str, str]] = []
+    for dep in root.findall(".//m:dependencies/m:dependency", ns):
+        gid = dep.findtext("m:groupId", default="", namespaces=ns).strip()
+        aid = dep.findtext("m:artifactId", default="", namespaces=ns).strip()
+        ver = dep.findtext("m:version", default=parent_ver, namespaces=ns).strip()
+        if ver.startswith("${") and ver.endswith("}"):
+            ver = props.get(ver[2:-1], parent_ver)
+        if gid and aid:
+            comps.append(
+                {
+                    "type": "library",
+                    "group": gid,
+                    "name": aid,
+                    "version": ver,
+                    "purl": f"pkg:maven/{gid}/{aid}@{ver}",
+                }
+            )
+    return comps
+
+
+def parse_uv_lock(path: Path) -> list[dict[str, str]]:
+    text = path.read_text(encoding="utf-8")
+    comps: list[dict[str, str]] = []
+    for block in text.split("[[package]]")[1:]:
+        name_m = re.search(r'^name\s*=\s*"([^"]+)"', block, re.M)
+        ver_m = re.search(r'^version\s*=\s*"([^"]+)"', block, re.M)
+        if name_m and ver_m:
+            name, ver = name_m.group(1), ver_m.group(1)
+            comps.append(
+                {
+                    "type": "library",
+                    "name": name,
+                    "version": ver,
+                    "purl": f"pkg:pypi/{name}@{ver}",
+                }
+            )
+    return comps
+
+
+def parse_npm_lock(path: Path) -> list[dict[str, str]]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    comps: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for pkg_path, meta in data.get("packages", {}).items():
+        if not pkg_path or not isinstance(meta, dict):
+            continue
+        ver = meta.get("version")
+        if not ver:
+            continue
+        name = pkg_path.split("node_modules/")[-1]
+        if (name, ver) in seen:
+            continue
+        seen.add((name, ver))
+        comps.append(
+            {
+                "type": "library",
+                "name": name,
+                "version": str(ver),
+                "purl": f"pkg:npm/{name}@{ver}",
+            }
+        )
+    return comps
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parent.parent
+    components = (
+        parse_maven_pom(root / "services/core/pom.xml")
+        + parse_uv_lock(root / "services/engine/uv.lock")
+        + parse_npm_lock(root / "apps/web/package-lock.json")
+    )
+    sbom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": f"urn:uuid:{uuid4()}",
+        "version": 1,
+        "metadata": {
+            "timestamp": datetime.now(UTC).isoformat(),
+            "component": {
+                "type": "application",
+                "name": "atlas-enterprise",
+                "version": "1.0.0-lab",
+            },
+        },
+        "components": components,
+    }
+    out = root / "docs/evidence/wave-10/sbom-cyclonedx.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
+    print(f"SBOM CycloneDX 1.5 generated: {out} ({len(components)} components)")
+
+
+if __name__ == "__main__":
+    main()
