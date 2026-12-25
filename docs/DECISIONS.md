@@ -85,3 +85,4 @@ Os registros de 15/12/2026 são decisões de desenho. O estado de execução e o
 | [079](adr/079-integrated-planning-studio.md) | Estúdio de planejamento integrado (ALG-03 / ALG-09), separação de funções e revalidação STALE 409 |
 | [080](adr/080-simulation-lab-digital-twin.md) | Laboratório de simulação discreta SimPy (ALG-08 / S00–S09) e Teatro Digital Integrado (TWIN-06) |
 | [081](adr/081-finance-control-tower-ux.md) | Reconciliação financeira (FIN-01..03), Torre de Controle, alertas deduplicados e CSV sanitizado (REP-01..03) |
+| [082](adr/082-hardening-security-perf-release.md) | Hardening, segurança, SBOM CycloneDX, backup/restore isolado, otimização PERF-01 e ensaio de release G10 |
