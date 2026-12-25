@@ -21,6 +21,8 @@ import {
   FolderTree,
   Compass,
   FlaskConical,
+  BarChart3,
+  Wallet,
 } from "lucide-react";
 import { auth, api, signIn } from "./session";
 import { Inventory } from "./Inventory";
@@ -31,6 +33,8 @@ import "./theme.css";
 const Port = lazy(() => import("./Port"));
 const PlanningStudio = lazy(() => import("./PlanningStudio"));
 const SimulationTheater = lazy(() => import("./SimulationTheater"));
+const ControlTower = lazy(() => import("./ControlTower"));
+const Finance = lazy(() => import("./Finance"));
 const Fleet = lazy(() => import("./Fleet"));
 const Materials = lazy(() => import("./Materials"));
 const Permissions = lazy(() => import("./Permissions"));
@@ -110,6 +114,9 @@ function Shell() {
     !!member && ["ADMIN", "BUYER", "AUDITOR"].includes(member.role);
   const canPlan =
     !!member && ["ADMIN", "PLANNER", "AUDITOR"].includes(member.role);
+  const canFinance =
+    !!member && ["ADMIN", "PLANNER", "BUYER", "AUDITOR"].includes(member.role);
+  const canTower = !!member && !driver && !portal;
   const scope = member?.tenantId + "-" + member?.version;
   return (
     <>
@@ -217,6 +224,24 @@ function Shell() {
               Simulação
             </button>
           )}
+          {canFinance && (
+            <button
+              aria-pressed={section === "finance"}
+              onClick={() => navigate("finance")}
+            >
+              <Wallet />
+              Financeiro
+            </button>
+          )}
+          {canTower && (
+            <button
+              aria-pressed={section === "tower"}
+              onClick={() => navigate("tower")}
+            >
+              <BarChart3 />
+              Torre
+            </button>
+          )}
           <button
             aria-pressed={section === "profile"}
             onClick={() => navigate("profile")}
@@ -300,6 +325,14 @@ function Shell() {
           ) : section === "simulation" && canPlan ? (
             <Suspense fallback={<p>Carregando laboratório de simulação…</p>}>
               <SimulationTheater key={scope} member={member} />
+            </Suspense>
+          ) : section === "finance" && canFinance ? (
+            <Suspense fallback={<p>Carregando financeiro…</p>}>
+              <Finance key={scope} member={member} />
+            </Suspense>
+          ) : section === "tower" && canTower ? (
+            <Suspense fallback={<p>Carregando torre de controle…</p>}>
+              <ControlTower key={scope} member={member} />
             </Suspense>
           ) : section === "catalog" ? (
             <Suspense fallback={<p>Carregando cadastros…</p>}>
