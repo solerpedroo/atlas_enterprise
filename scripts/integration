@@ -1084,3 +1084,16 @@ BEGIN
  THEN RAISE EXCEPTION 'planning run invariant violation'; END IF;
 END $$;
 SQL
+
+scripts/compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d atlas <<'SQL'
+SET search_path=operations,public;
+SELECT state,count(*) sim_runs FROM sim_run GROUP BY state ORDER BY state;
+DO $$
+BEGIN
+ IF EXISTS(SELECT FROM sim_run r JOIN domain_outbox o ON o.tenant_id=r.tenant_id AND o.event_id=r.request_event
+   WHERE o.event_type<>'SimulationRequested' OR o.aggregate_id<>r.id OR o.payload->>'inputHash'<>r.input_hash)
+ OR EXISTS(SELECT FROM sim_run r WHERE r.state='COMPLETED' AND (r.normalized_event_hash IS NULL OR r.result IS NULL))
+ OR EXISTS(SELECT FROM sim_run r WHERE r.state='COMPLETED' AND NOT EXISTS(SELECT FROM sim_checkpoint c WHERE c.tenant_id=r.tenant_id AND c.run_id=r.id))
+ THEN RAISE EXCEPTION 'simulation run invariant violation'; END IF;
+END $$;
+SQL
