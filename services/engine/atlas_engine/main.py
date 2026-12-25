@@ -21,6 +21,7 @@ from .planning_events import PlanningRequest, plan_integrated
 from .quay_events import QuayRequest, arrange_quay
 from .route_events import RouteRequest, itinerary
 from .schedule_events import ScheduleRequest, program
+from .simulation_events import SimulationRequest, simulate_scenario
 from .yard_events import YardRequest, arrange_yard
 
 ready = threading.Event()
@@ -37,6 +38,7 @@ def persist(
     | QuayRequest
     | YardRequest
     | PlanningRequest
+    | SimulationRequest
     | RouteRequest,
 ) -> bytes:
     with db.transaction():
@@ -53,6 +55,8 @@ def persist(
             if isinstance(request, YardRequest)
             else plan_integrated(request)
             if isinstance(request, PlanningRequest)
+            else simulate_scenario(request)
+            if isinstance(request, SimulationRequest)
             else itinerary(request)
             if isinstance(request, RouteRequest)
             else arrange(request)
@@ -128,6 +132,7 @@ def consume(stop: threading.Event) -> None:
                             | QuayRequest
                             | YardRequest
                             | PlanningRequest
+                            | SimulationRequest
                             | RouteRequest
                         )
                         raw = json.loads(body)
@@ -169,6 +174,11 @@ def consume(stop: threading.Event) -> None:
                             and raw.get("type") == "PlanningRequested"
                         ):
                             request = PlanningRequest.model_validate_json(body)
+                        elif (
+                            isinstance(raw, dict)
+                            and raw.get("type") == "SimulationRequested"
+                        ):
+                            request = SimulationRequest.model_validate_json(body)
                         elif len(body) <= 16384:
                             request = Request.model_validate_json(body)
                         else:
@@ -196,6 +206,8 @@ def consume(stop: threading.Event) -> None:
                         if isinstance(request, YardRequest)
                         else "atlas.planning.result"
                         if isinstance(request, PlanningRequest)
+                        else "atlas.simulation.result"
+                        if isinstance(request, SimulationRequest)
                         else "atlas.result",
                         body=response,
                         mandatory=True,
