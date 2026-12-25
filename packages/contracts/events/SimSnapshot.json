@@ -1,0 +1,234 @@
+{
+  "$defs": {
+    "SimIntervention": {
+      "additionalProperties": false,
+      "properties": {
+        "berthDelayHours": {
+          "default": 0,
+          "maximum": 168,
+          "minimum": 0,
+          "title": "Berthdelayhours",
+          "type": "integer"
+        },
+        "blockedRoadLane": {
+          "default": false,
+          "title": "Blockedroadlane",
+          "type": "boolean"
+        },
+        "cdStagingCapacityPct": {
+          "default": 100,
+          "maximum": 200,
+          "minimum": 10,
+          "title": "Cdstagingcapacitypct",
+          "type": "integer"
+        },
+        "demandMultiplierPct": {
+          "default": 100,
+          "maximum": 500,
+          "minimum": 10,
+          "title": "Demandmultiplierpct",
+          "type": "integer"
+        },
+        "infeasibleZeroSupply": {
+          "default": false,
+          "title": "Infeasiblezerosupply",
+          "type": "boolean"
+        },
+        "machineOutageDurationHours": {
+          "default": 0,
+          "maximum": 168,
+          "minimum": 0,
+          "title": "Machineoutagedurationhours",
+          "type": "integer"
+        },
+        "machineOutageStartHour": {
+          "anyOf": [
+            {
+              "maximum": 720,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Machineoutagestarthour"
+        },
+        "supplierDelayHours": {
+          "default": 0,
+          "maximum": 336,
+          "minimum": 0,
+          "title": "Supplierdelayhours",
+          "type": "integer"
+        },
+        "vehicleUnavailableAtHour": {
+          "default": 0,
+          "maximum": 720,
+          "minimum": 0,
+          "title": "Vehicleunavailableathour",
+          "type": "integer"
+        },
+        "vehicleUnavailableCount": {
+          "default": 0,
+          "maximum": 50,
+          "minimum": 0,
+          "title": "Vehicleunavailablecount",
+          "type": "integer"
+        }
+      },
+      "title": "SimIntervention",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "baseStockUnits": {
+      "default": 80,
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Basestockunits",
+      "type": "integer"
+    },
+    "cdStagingSlots": {
+      "default": 4,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Cdstagingslots",
+      "type": "integer"
+    },
+    "checkpointIntervalHours": {
+      "default": 24,
+      "maximum": 168,
+      "minimum": 1,
+      "title": "Checkpointintervalhours",
+      "type": "integer"
+    },
+    "horizonHours": {
+      "default": 168,
+      "maximum": 720,
+      "minimum": 4,
+      "title": "Horizonhours",
+      "type": "integer"
+    },
+    "initialOrderBatchQty": {
+      "default": 4,
+      "maximum": 1000000000,
+      "minimum": 1,
+      "title": "Initialorderbatchqty",
+      "type": "integer"
+    },
+    "intervention": {
+      "$ref": "#/$defs/SimIntervention"
+    },
+    "machineCount": {
+      "default": 2,
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Machinecount",
+      "type": "integer"
+    },
+    "maxStoredEvents": {
+      "default": 400,
+      "maximum": 5000,
+      "minimum": 50,
+      "title": "Maxstoredevents",
+      "type": "integer"
+    },
+    "ordersPerHour": {
+      "default": 1,
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Ordersperhour",
+      "type": "integer"
+    },
+    "portBerthCount": {
+      "default": 2,
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Portberthcount",
+      "type": "integer"
+    },
+    "portHandlingCents": {
+      "default": 1500,
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Porthandlingcents",
+      "type": "integer"
+    },
+    "replicas": {
+      "default": 1,
+      "maximum": 30,
+      "minimum": 1,
+      "title": "Replicas",
+      "type": "integer"
+    },
+    "roadTransitHours": {
+      "default": 4.0,
+      "maximum": 72.0,
+      "minimum": 0.5,
+      "title": "Roadtransithours",
+      "type": "number"
+    },
+    "scenarioCode": {
+      "default": "S00",
+      "enum": [
+        "S00",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "CUSTOM"
+      ],
+      "title": "Scenariocode",
+      "type": "string"
+    },
+    "seaTransitHours": {
+      "default": 18.0,
+      "maximum": 240.0,
+      "minimum": 1.0,
+      "title": "Seatransithours",
+      "type": "number"
+    },
+    "seed": {
+      "default": 42,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "unitConversionCostCents": {
+      "default": 500,
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Unitconversioncostcents",
+      "type": "integer"
+    },
+    "unitMaterialCostCents": {
+      "default": 2000,
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Unitmaterialcostcents",
+      "type": "integer"
+    },
+    "unitTransportCostCents": {
+      "default": 300,
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Unittransportcostcents",
+      "type": "integer"
+    },
+    "vehicleCount": {
+      "default": 3,
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Vehiclecount",
+      "type": "integer"
+    }
+  },
+  "title": "SimSnapshot",
+  "type": "object"
+}
