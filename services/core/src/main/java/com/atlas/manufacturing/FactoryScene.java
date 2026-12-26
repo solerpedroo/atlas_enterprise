@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Function;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -150,6 +151,11 @@ class FactoryScene {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @RequestParam UUID siteId,
       @RequestHeader(value = "Last-Event-ID", required = false) Long cursor) {
+    return subscribe(jwt, tenant, siteId, cursor, change -> change);
+  }
+
+  SseEmitter subscribe(
+      Jwt jwt, UUID tenant, UUID siteId, Long cursor, Function<SceneChange, Object> projection) {
     allow(jwt, tenant, siteId);
     if (cursor != null && cursor < 0) throw new ResponseStatusException(BAD_REQUEST);
     if (!slots.tryAcquire()) throw new ResponseStatusException(TOO_MANY_REQUESTS);
@@ -158,7 +164,7 @@ class FactoryScene {
         pool.submit(
             () -> {
               try {
-                deliver(stream, jwt, tenant, siteId, cursor);
+                deliver(stream, jwt, tenant, siteId, cursor, projection);
               } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
               } catch (ResponseStatusException e) {
@@ -179,7 +185,13 @@ class FactoryScene {
     return stream;
   }
 
-  private void deliver(SseEmitter stream, Jwt jwt, UUID tenant, UUID site, Long cursor)
+  private void deliver(
+      SseEmitter stream,
+      Jwt jwt,
+      UUID tenant,
+      UUID site,
+      Long cursor,
+      Function<SceneChange, Object> projection)
       throws IOException, InterruptedException {
     long last = cursor == null ? -1 : cursor;
     long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(55);
@@ -207,7 +219,7 @@ class FactoryScene {
             SseEmitter.event()
                 .name(last >= 0 && last + 1 == head.revision ? "change" : "snapshot")
                 .id(Long.toString(head.revision))
-                .data(head));
+                .data(projection.apply(head)));
         last = head.revision;
       }
       if (tick++ % 15 == 0) stream.send(SseEmitter.event().comment("keep-alive"));
