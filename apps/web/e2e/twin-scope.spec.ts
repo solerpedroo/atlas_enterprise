@@ -70,6 +70,9 @@ test("G3D-01 | concessões da unidade também limitam cenas e layouts", async ({
   const warehouse = twinSnapshotV2Schema.parse(await wh.json());
   expect(warehouse.sceneType).toBe("WAREHOUSE");
   expect(warehouse.entities.length).toBeGreaterThan(0);
+  expect(
+    (await operator.get("simulation/operational-fingerprint")).status(),
+  ).toBe(403);
   await other.close();
 });
 
@@ -131,11 +134,18 @@ test("G3D-01 | mudanças de setores distintos, lacuna e reconexão sem perder se
   // Only inject a transport failure. Every successful response comes from the Core.
   let fail = true;
   let failures = 0;
-  await page.route("**/api/v1/" + snapshot, (route) => {
+  let releaseSnapshot!: () => void;
+  const paused = new Promise<void>((resolve) => {
+    releaseSnapshot = resolve;
+  });
+  let waiting = false;
+  await page.route("**/api/v1/" + snapshot, async (route) => {
     if (fail) {
       failures++;
       return route.abort("failed");
     }
+    waiting = true;
+    await paused;
     return route.continue();
   });
   await add("PRO-03");
@@ -152,7 +162,15 @@ test("G3D-01 | mudanças de setores distintos, lacuna e reconexão sem perder se
     { timeout: 15000 },
   );
   fail = false;
-  await resumed;
+  try {
+    await resumed;
+    await expect.poll(() => waiting).toBe(true);
+    await expect(freshness).toHaveText("STALE");
+    await expect(rows).toHaveCount(2);
+    await expect(id).toHaveText(selected);
+  } finally {
+    releaseSnapshot();
+  }
   await expect(freshness).toHaveText("LIVE");
   await expect(rows).toHaveCount(5);
   await expect(id).toHaveText(selected);
