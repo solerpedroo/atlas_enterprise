@@ -147,3 +147,34 @@
 .quay select[multiple] {
   height: 7rem;
 }
+.port-summary > div:has(> small) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.port-summary > div:has(> small) b {
+  font-size: 1.18rem;
+  line-height: 1.24;
+}
+.port-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: end;
+  padding: var(--pad);
+  gap: var(--space);
+}
+.port-form > :is(p, h3, h2, .flex) {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+}
+.port-form :is(input, select) {
+  width: 100%;
+}
+.port-form[role="region"] {
+  background: var(--tint);
+  border-inline-start: 3px solid var(--accent);
+  gap: 0.35rem;
+}
