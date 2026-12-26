@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Box,
   Eye,
@@ -138,8 +138,13 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
     setSceneTypeOverride("");
   }, [member.tenantId]);
 
+  const client = useQueryClient();
+  const sitesKey = useMemo(
+    () => ["twin", member.tenantId, member.version, "sites"],
+    [member.tenantId, member.version],
+  );
   const sitesQuery = useQuery({
-    queryKey: ["twin", member.tenantId, "sites"],
+    queryKey: sitesKey,
     queryFn: () => api<TwinSiteView[]>("twin/sites", member.tenantId),
   });
 
@@ -173,7 +178,16 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
       onEvent: applyEvent,
       onSnapshot: applySnapshot,
       onStatus: setFreshness,
-      onRevoked: resetScope,
+      onRevoked: () => {
+        resetScope();
+        setActiveTab("scene");
+        setSelectedSiteId("");
+        setSceneTypeOverride("");
+        setDrillContext({});
+        void client.cancelQueries({ queryKey: sitesKey });
+        client.setQueryData<TwinSiteView[]>(sitesKey, []);
+        void client.invalidateQueries({ queryKey: ["memberships"] });
+      },
     });
   }, [
     siteId,
@@ -183,6 +197,8 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
     applySnapshot,
     setFreshness,
     resetScope,
+    client,
+    sitesKey,
     reload,
   ]);
 
@@ -556,8 +572,14 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
             <div className="flex flex-wrap gap-2 items-center">
               <button
                 type="button"
-                onClick={() => refresh((n) => n + 1)}
-                disabled={!siteId || store.freshness === "RECONNECTING"}
+                onClick={() => {
+                  if (!siteId || sitesQuery.isError) void sitesQuery.refetch();
+                  else refresh((n) => n + 1);
+                }}
+                disabled={
+                  sitesQuery.isFetching ||
+                  (!!siteId && store.freshness === "RECONNECTING")
+                }
               >
                 <RefreshCw size={15} />
                 Sincronizar
@@ -576,6 +598,12 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
             </div>
           </div>
 
+          {!siteId && sitesQuery.isSuccess && !sitesQuery.isFetching && (
+            <p role="status">
+              Nenhuma unidade disponível. Sincronize para consultar suas
+              permissões.
+            </p>
+          )}
           {(sitesQuery.isError ||
             store.freshness === "OFFLINE" ||
             store.freshness === "STALE") && (
