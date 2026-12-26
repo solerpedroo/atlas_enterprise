@@ -1,3 +1,4 @@
+import { QueryState } from "./QueryState";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./session";
@@ -169,14 +170,13 @@ export default function Finance({ member }: { member: Membership }) {
   });
 
   return (
-    <section>
+    <section className="report">
       <header>
-        <h1>
-          Reconciliação Financeira &amp; Custeio Gerencial (FIN-01 / FIN-02 /
-          FIN-03)
-        </h1>
+        <p className="eyebrow">Gestão financeira</p>
+        <h1>Reconciliação Financeira &amp; Custeio Gerencial</h1>
         <p>{summary.data?.landedCostPolicy}</p>
       </header>
+      <QueryState queries={[summary, entries, tariffs, closes]} />
 
       {notice && (
         <p role="status" className="badge">
