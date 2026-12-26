@@ -2,14 +2,21 @@ import { useEffect, useState, useMemo } from "react";
 import { useStore } from "zustand";
 import { EventSourceParserStream } from "eventsource-parser/stream";
 import { auth, api } from "./session";
-import {factoryContract,reconciliation} from "./features/twin/engine/scene/contract";
+import {
+  factoryContract,
+  reconciliation,
+} from "./features/twin/engine/scene/contract";
 import { decodeFactory, sceneStore, type Frame } from "./factoryScene";
 
 export function useFactoryScene(tenant: string, site: string) {
-  const {store,decode,invalidation}=useMemo(()=>{
-    const decode=decodeFactory({site,tenant});
-    return {decode,store:sceneStore(site,decode),invalidation:factoryContract({site,tenant}).invalidation};
-  },[site,tenant]);
+  const { store, decode, invalidation } = useMemo(() => {
+    const decode = decodeFactory({ site, tenant });
+    return {
+      decode,
+      store: sceneStore(site, decode),
+      invalidation: factoryContract({ site, tenant }).invalidation,
+    };
+  }, [site, tenant]);
   const { live, selected, choose } = useStore(store);
   const [status, setStatus] = useState("Conectando…");
   const [revision, seek] = useState<number>();
@@ -73,9 +80,14 @@ export function useFactoryScene(tenant: string, site: string) {
             if (stop.signal.aborted) return;
             if (value.event === "revoked") return revoked();
             const event = invalidation.parse(JSON.parse(value.data));
-            const action = reconciliation(value.event,value.id,event.sequence,store.getState().live?.cursor);
-            if(action==="ignore") continue;
-            if(action==="refresh") setStatus("Sincronizando…");
+            const action = reconciliation(
+              value.event,
+              value.id,
+              event.sequence,
+              store.getState().live?.cursor,
+            );
+            if (action === "ignore") continue;
+            if (action === "refresh") setStatus("Sincronizando…");
             const raw = await api<unknown>(url, tenant);
             if (stop.signal.aborted) return;
             store.getState().replace(raw);
@@ -100,7 +112,7 @@ export function useFactoryScene(tenant: string, site: string) {
       stop.abort();
       window.clearTimeout(timer);
     };
-  }, [store, site, tenant, url,invalidation]);
+  }, [store, site, tenant, url, invalidation]);
   return {
     frame: !revision ? live : past?.revision === revision ? past : undefined,
     head: live?.revision ?? 0,
