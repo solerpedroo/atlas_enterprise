@@ -11,9 +11,9 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | G3D-00 | 3D-00 | Auditoria inicial, baseline, smoke, hardware/GPU e backlog | `a11db33` | `docs/3d/EXECUTION_STATE.md`, `docs/3d/VISUAL_AUDIT.md`, `docs/evidence/3d-00/` | PASS |
 | G3D-01 | 3D-01 | Arquitetura do motor, API cenas/drafts, TwinSnapshotV2, fallback 2D | `22cc023` | `docs/evidence/3d-01/g3d-01-summary.json`, `workbench-3d.png`, `workbench-2d-fallback.png` | PASS |
 | G3D-02 | 3D-02 | Pipeline de modelagem GLB e ≥38 famílias + Asset Library | `build_assets.mjs` | `docs/evidence/3d-02/g3d-02-summary.json`, `asset-*.png`, `factory-glb-scene.png` | PASS |
-| G3D-03 | 3D-03 | Motor físico Rapier 3D WASM, colisões, joints e Physics Lab | — | — | IN_PROGRESS |
-| G3D-04 | 3D-04 | Rigging, animações paramétricas, IK 6-DOF e Mechanism Viewer | — | — | NOT_STARTED |
-| G3D-05 | 3D-05 | Scene Studio: editor, gizmos, undo/redo ≥50, validação server, aprovação | — | — | NOT_STARTED |
+| G3D-03 | 3D-03 | Motor físico Rapier 3D WASM, colisões, joints e Physics Lab | `rapierEngine.ts` | `docs/evidence/3d-03/g3d-03-summary.json`, `physics-*.png`, Vitest 5/5 | PASS |
+| G3D-04 | 3D-04 | Rigging, animações paramétricas, IK 6-DOF e Mechanism Viewer | `ikSolver.ts`, `motionEvaluator.ts` | `docs/evidence/3d-04/g3d-04-summary.json`, `mechanism-*.png`, Vitest 3/3 | PASS |
+| G3D-05 | 3D-05 | Scene Studio: editor, gizmos, undo/redo ≥50, validação server, aprovação | — | — | IN_PROGRESS |
 | G3D-06 | 3D-06 | Network World: chunks/LOD, origin rebasing, drill-in macro/micro | — | — | NOT_STARTED |
 | G3D-07 | 3D-07 | Smart Factory: braço articulado IK, CNC/prensa/AGV, KIT-A 20 un. | — | — | NOT_STARTED |
 | G3D-08 | 3D-08 | Robotized Warehouse: racks, AMR/AGV, empilhadeira, AS/RS, ≥1k bins | — | — | NOT_STARTED |
@@ -49,18 +49,18 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | ASSET-01 | 3D-02 | ≥38 famílias industriais reconhecíveis e reutilizáveis | `scripts/3d/build_assets.mjs`, `catalog.json` (40 famílias) | `make assets-validate`, `registry.test.ts`, `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/g3d-02-summary.json` | PASS |
 | ASSET-02 | 3D-02 | `AssetManifest` completo com versão, licença, checksum, dims, LODs, sockets | `assets/3d/manifest/catalog.json`, `docs/3d/ASSET_REGISTRY.md` | `make assets-validate`, `registry.test.ts` | `docs/evidence/3d-02/g3d-02-summary.json` | PASS |
 | ASSET-03 | 3D-02 | LOD0/LOD1/LOD2 + preservação de hierarquia e sockets em articulados | `scripts/3d/build_assets.mjs`, `registry.ts` | `make assets-validate`, `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/asset-robot-6axis.png` | PASS |
-| ASSET-04 | 3D-02/04 | Subpartes nomeadas, pivôs, limites cinemáticos e pontos de contato | `scripts/3d/build_assets.mjs`, `GlbEntityMesh.tsx` | `make assets-validate` | `docs/evidence/3d-02/asset-forklift-counterbalance.png` | IN_PROGRESS |
+| ASSET-04 | 3D-02/04 | Subpartes nomeadas, pivôs, limites cinemáticos e pontos de contato | `build_assets.mjs`, `GlbEntityMesh.tsx`, `motionEvaluator.ts` | `make assets-validate`, `kinematics.test.ts`, `twin-kinematics-3d04.spec.ts` | `docs/evidence/3d-04/mechanism-robot-ik-valid.png` | PASS |
 | ASSET-05 | 3D-02 | Validador automático de GLB/manifest/licença/bounds/triângulos/sockets | `scripts/3d/validate_assets.mjs`, `GlbEntityMesh.tsx` | `make assets-validate` (0 errors, 120 GLBs) | `docs/3d/ASSET_REGISTRY.md` | PASS |
 | ASSET-06 | 3D-02 | Pipeline headless reproduzível sem exigência de Blender no usuário final | `scripts/3d/build_assets.mjs`, `Makefile`, `ADR 084` | `make assets-build` (SHA-256 idêntico) | `docs/adr/084-procedural-glb-asset-pipeline.md` | PASS |
 | ASSET-07 | 3D-02/17 | Instancing, materiais compartilhados, cache com refcount/TTL e dispose | `cache.ts`, `TwinViewport.tsx`, `build_assets.mjs` | `registry.test.ts` | `docs/evidence/3d-02/factory-glb-scene.png` | PASS |
 | ASSET-08 | 3D-02 | Asset Library com busca, filtros, preview 3D orbitável, clips e inserir | `AssetLibrary.tsx` | `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/asset-sts-quay-crane.png` | PASS |
-| PHY-01 | 3D-03 | SI, fixed timestep 1/60s, acumulador limitado, interpolação L3, L0/L1 em lote | — | — | — | NOT_STARTED |
-| PHY-02 | 3D-03 | Bodies STATIC/KINEMATIC/DYNAMIC, colisores simples, layers, sensores, CCD | — | — | — | NOT_STARTED |
-| PHY-03 | 3D-03/04 | Joints prismatic/revolute com limites e attach/detach de ownership único | — | — | — | NOT_STARTED |
-| PHY-04 | 3D-04 | IK 6-DOF para braço robótico com limites e rejeição de alvo inviável | — | — | — | NOT_STARTED |
-| PHY-05 | 3D-03/09 | Simulação local de contato/apoio/frenagem rotulada SIMULATED | — | — | — | NOT_STARTED |
-| PHY-06 | 3D-03 | Testes estáticos/analíticos, tolerâncias medidas, determinismo lógico | — | — | — | NOT_STARTED |
-| PHY-07 | 3D-03 | Debug overlay collider/joint/nav desligado por padrão + worker isolado | — | — | — | NOT_STARTED |
+| PHY-01 | 3D-03 | SI, fixed timestep 1/60s, acumulador limitado, interpolação L3, L0/L1 em lote | `rapierEngine.ts` | `rapierEngine.test.ts`, `twin-physics-3d03.spec.ts` | `docs/evidence/3d-03/g3d-03-summary.json` | PASS |
+| PHY-02 | 3D-03 | Bodies STATIC/KINEMATIC/DYNAMIC, colisores simples, layers, sensores, CCD | `rapierEngine.ts` | `rapierEngine.test.ts` | `docs/evidence/3d-03/physics-drop-debug.png` | PASS |
+| PHY-03 | 3D-03/04 | Joints prismatic/revolute com limites e attach/detach de ownership único | `rapierEngine.ts`, `motionEvaluator.ts` | `rapierEngine.test.ts`, `twin-physics-3d03.spec.ts` | `docs/evidence/3d-03/physics-grip-ownership.png` | PASS |
+| PHY-04 | 3D-04 | IK 6-DOF para braço robótico com limites e rejeição de alvo inviável | `ikSolver.ts`, `MechanismViewer.tsx` | `kinematics.test.ts`, `twin-kinematics-3d04.spec.ts` | `docs/evidence/3d-04/mechanism-robot-ik-valid.png` | PASS |
+| PHY-05 | 3D-03/09 | Simulação local de contato/apoio/frenagem rotulada SIMULATED | `rapierEngine.ts`, `PhysicsLab.tsx` | `rapierEngine.test.ts`, `twin-physics-3d03.spec.ts` | `docs/evidence/3d-03/physics-cargo-braking.png` | PASS |
+| PHY-06 | 3D-03 | Testes estáticos/analíticos, tolerâncias medidas, determinismo lógico | `rapierEngine.test.ts` | Vitest 5/5 PASS | `docs/evidence/3d-03/g3d-03-summary.json` | PASS |
+| PHY-07 | 3D-03 | Debug overlay collider/joint/nav desligado por padrão + worker isolado | `PhysicsLab.tsx`, `nginx.conf` | `twin-physics-3d03.spec.ts`, `scripts/security-scan` | `docs/evidence/3d-03/physics-drop-debug.png` | PASS |
 | NAV-01 | 3D-13 | Grafo dirigido por zona com largura, sentido, capacidade e elegibilidade | — | — | — | NOT_STARTED |
 | NAV-02 | 3D-13 | A*/Dijkstra + validador independente de rota sem atravessar obstáculos | — | — | — | NOT_STARTED |
 | NAV-03 | 3D-13 | Reservas espaço-temporais, detecção wait-for e resolução determinística de deadlock | — | — | — | NOT_STARTED |
