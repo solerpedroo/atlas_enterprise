@@ -1,4 +1,14 @@
-# Atlas Enterprise · PARTIAL · Release 1.0 Lab (G0–G9 PASS · G10 Rehearsal PASS)
+# Atlas Enterprise · Release 1.0 Lab (G0–G10) + Atlas Digital Twin Engine 3D (19/19 Gates PASS)
+
+Em 26/12/2026, a expansão **Atlas Digital Twin Engine Advanced 3D (`Ondas 3D-00` a `3D-18`)** alcançou **19/19 gates PASS (`G3D-00`–`G3D-18`)**, preservando integralmente o produto base Atlas Enterprise (`G0`–`G10`):
+- **Migrações progressivas aplicadas:** `V67__twin_engine_scenes.sql` (Workbench/Scene Studio), `V68__rail_yard.sql` (Pátio Ferroviário) e `V69__datacenter_twin.sql` (Data Center 42U read-only).
+- **Entregas 3D verificadas:** 40 famílias GLB procedurais (120 binários LOD0–2, 2,1 MiB, SHA-256 determinístico), Rapier 3D WASM, IK 6-DOF, Scene Studio (120 undo/redo, 409 conflict, SoD), 7 ambientes industriais integrados (Network World, Smart Factory, Robotized Warehouse 1.080 bins, Cargo Engineering 200 caixas, Port Terminal 2.040 contêineres, Rail Yard, Data Center 42U), Multi-Agent 1k batch (5–17 ms) e Simulation Theater 3D (10k eventos, `DT-S00..S13`).
+- **Validação integral executada:** `make test-unit` (86 Java + 128 Python + 70 Vitest), `make test-contract`, `make test-solvers`, `make test-integration`, `make test-3d-e2e` (15/15 PASS), `accessibility.spec.ts` (WCAG 2.0/2.1 A+AA em 14 módulos), `make bench-3d` (59,9 FPS mediana em Intel Mesa EGL, heap -1,3% após 20 trocas + GC, stack 1,18 GiB), `scripts/security-scan` (0 vulns), `make sbom` (443 componentes) e `make backup && make restore-test` (`RTO = 8 s`).
+- Consulte [docs/3d/TRACEABILITY.md](3d/TRACEABILITY.md), [docs/3d/BENCHMARKS.md](3d/BENCHMARKS.md), [docs/3d/DEMO_SCRIPT.md](3d/DEMO_SCRIPT.md), [docs/3d/GUIDES.md](3d/GUIDES.md) e [docs/3d/RELEASE_REPORT.md](3d/RELEASE_REPORT.md).
+
+---
+
+## Histórico Base — Release 1.0 Lab (G0–G9 PASS · G10 Rehearsal PASS)
 
 Em 25/12/2026, o **ensaio unificado de release G10 em clone limpo (`scripts/accept-g10`) passou em `51ea0fa` (exit 0, 4m45s)**. A [matriz](TRACEABILITY.md) registra **10/11 gates PASS (G0–G9)** + **G10 PARTIAL** (rehearsal PASS, com `PERF-06` em GPU dedicada classificado `BLOCKED` pela ausência de GPU no host headless e itens históricos `IN_PROGRESS` de Ondas 1–3 documentados honestamente em [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)). Todas as Ondas 4, 5, 6, 7, 8, 9 e 10 (68/68 requisitos funcionais/transversais das Ondas 4–10), todos os 10 cenários `S00`–`S09` e 7/8 metas `PERF` estão **PASS**. Ver [Relatório Técnico Final](RELEASE_REPORT.md).
 
