@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./validation";
 const n = z.int().nonnegative(),
   positive = z.int().positive();
 const size = z.object({
