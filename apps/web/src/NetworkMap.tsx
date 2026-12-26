@@ -1,3 +1,4 @@
+import { regionalMap } from "./regionalMap";
 import { useEffect, useRef, useState } from "react";
 import {
   Map as AtlasMap,
@@ -89,17 +90,7 @@ export default function NetworkMap({
       };
       map = new AtlasMap({
         container: host,
-        style: {
-          version: 8,
-          sources: {},
-          layers: [
-            {
-              id: "background",
-              type: "background",
-              paint: { "background-color": "#0b1927" },
-            },
-          ],
-        },
+        style: regionalMap(),
         bounds: paths.length ? itinerary : bounds,
         fitBoundsOptions: view,
         attributionControl: false,
@@ -142,6 +133,7 @@ export default function NetworkMap({
         ] as const) {
           map.addLayer({
             id: mode,
+            layout: { "line-cap": "round", "line-join": "round" },
             source: "links",
             type: "line",
             filter: ["==", ["get", "mode"], mode],
@@ -357,6 +349,7 @@ export default function NetworkMap({
     );
   return (
     <div className="network-layer">
+      <small className="map-credit">Base regional · Natural Earth 1:50M</small>
       <div
         className="network-stage"
         data-testid="network-map"
