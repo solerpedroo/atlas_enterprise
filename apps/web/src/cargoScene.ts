@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./validation";
 const n = z.int().nonnegative(),
   pos = z.int().positive(),
   id = z.guid();
