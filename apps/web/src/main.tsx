@@ -34,6 +34,7 @@ import {
   FlaskConical,
   BarChart3,
   Wallet,
+  Cuboid,
 } from "lucide-react";
 import { auth, api, signIn } from "./session";
 import { Inventory } from "./Inventory";
@@ -45,6 +46,7 @@ const Port = lazy(() => import("./Port"));
 const PlanningStudio = lazy(() => import("./PlanningStudio"));
 const SimulationTheater = lazy(() => import("./SimulationTheater"));
 const ControlTower = lazy(() => import("./ControlTower"));
+const TwinWorkbench = lazy(() => import("./features/twin/ui/TwinWorkbench"));
 const Finance = lazy(() => import("./Finance"));
 const Fleet = lazy(() => import("./Fleet"));
 const Materials = lazy(() => import("./Materials"));
@@ -234,6 +236,17 @@ function Shell() {
             >
               <BarChart3 />
               <span>Torre</span>
+            </button>
+          )}
+          {canTower && (
+            <button
+              title="Gêmeo 3D"
+              aria-label="Gêmeo 3D"
+              aria-pressed={section === "twin"}
+              onClick={() => navigate("twin")}
+            >
+              <Cuboid />
+              <span>Gêmeo 3D</span>
             </button>
           )}
           {!portal && !driver && !operator && (
@@ -465,6 +478,10 @@ function Shell() {
               fallback={<Loading>Carregando torre de controle…</Loading>}
             >
               <ControlTower key={scope} member={member} />
+            </Suspense>
+          ) : section === "twin" && canTower ? (
+            <Suspense fallback={<Loading>Carregando motor 3D…</Loading>}>
+              <TwinWorkbench key={scope} member={member} />
             </Suspense>
           ) : section === "catalog" ? (
             <Suspense fallback={<Loading>Carregando cadastros…</Loading>}>
