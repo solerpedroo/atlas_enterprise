@@ -1902,6 +1902,18 @@
                 },
                 "type": "object"
             },
+            "DomainRef": {
+                "properties": {
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Draft": {
                 "properties": {
                     "customerId": {
@@ -2543,6 +2555,50 @@
                     },
                     "promisedOn": {
                         "format": "date",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "FactoryEntity": {
+                "properties": {
+                    "assetRef": {
+                        "type": "string"
+                    },
+                    "assetVersion": {
+                        "type": "string"
+                    },
+                    "bboxM": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    },
+                    "classification": {
+                        "type": "string"
+                    },
+                    "details": {
+                        "$ref": "#/components/schemas/MachineInfo"
+                    },
+                    "domainRef": {
+                        "$ref": "#/components/schemas/DomainRef"
+                    },
+                    "entityRevision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "pose": {
+                        "$ref": "#/components/schemas/TwinPose"
+                    },
+                    "provenance": {
+                        "type": "string"
+                    },
+                    "state": {
                         "type": "string"
                     }
                 },
@@ -4466,6 +4522,49 @@
                             "$ref": "#/components/schemas/Span"
                         },
                         "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "MachineInfo": {
+                "properties": {
+                    "capacity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "center": {
+                        "type": "string"
+                    },
+                    "metadataRef": {
+                        "type": "string"
+                    },
+                    "onShift": {
+                        "type": "boolean"
+                    },
+                    "pending": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "queue": {
+                        "items": {
+                            "$ref": "#/components/schemas/QueueEntry"
+                        },
+                        "type": "array"
+                    },
+                    "queuedUnits": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "stopEnd": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "stopReason": {
+                        "type": "string"
+                    },
+                    "stopStart": {
+                        "format": "date-time",
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -13165,6 +13264,80 @@
                 },
                 "type": "object"
             },
+            "TwinFactorySnapshot": {
+                "properties": {
+                    "assetManifestVersion": {
+                        "type": "string"
+                    },
+                    "cause": {
+                        "type": "string"
+                    },
+                    "context": {
+                        "type": "string"
+                    },
+                    "coordinateFrameId": {
+                        "type": "string"
+                    },
+                    "cursor": {
+                        "type": "string"
+                    },
+                    "entities": {
+                        "items": {
+                            "$ref": "#/components/schemas/FactoryEntity"
+                        },
+                        "type": "array"
+                    },
+                    "layoutVersion": {
+                        "type": "string"
+                    },
+                    "logicalTimeMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sceneId": {
+                        "type": "string"
+                    },
+                    "sceneRevision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "schemaVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tenantId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/Totals"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinPose": {
+                "properties": {
+                    "positionM": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    },
+                    "rotationQuat": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
             "Unassigned": {
                 "properties": {
                     "reason": {
@@ -19937,7 +20110,7 @@
         },
         "/api/v1/port/twin": {
             "get": {
-                "operationId": "snapshot",
+                "operationId": "snapshot_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -25344,6 +25517,104 @@
                 },
                 "tags": [
                     "telemetry"
+                ]
+            }
+        },
+        "/api/v1/twin/factory/snapshot": {
+            "get": {
+                "operationId": "snapshot",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "revision",
+                        "required": false,
+                        "schema": {
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinFactorySnapshot"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-factory"
+                ]
+            }
+        },
+        "/api/v1/twin/factory/stream": {
+            "get": {
+                "operationId": "stream",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Last-Event-ID",
+                        "required": false,
+                        "schema": {
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "text/event-stream": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SseEmitter"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-factory"
                 ]
             }
         },
