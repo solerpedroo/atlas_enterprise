@@ -1,0 +1,5 @@
+{
+  "gate": "G3D-08",
+  "stressBins": 1080,
+  "deadlockResolved": "AMR-02->SIDING-N"
+}
