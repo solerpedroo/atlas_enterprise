@@ -2180,6 +2180,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/simulation/operational-fingerprint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readOperationalFingerprint"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/simulation/runs": {
         parameters: {
             query?: never;
@@ -5746,6 +5762,14 @@ export interface components {
             alternatives?: components["schemas"]["Choice"][];
             /** Format: uuid */
             id?: string;
+        };
+        OperationalReading: {
+            fingerprint?: string;
+            /** Format: date-time */
+            observedAt?: string;
+            scope?: string;
+            /** Format: uuid */
+            tenantId?: string;
         };
         Overdue: {
             /** Format: date-time */
@@ -13748,6 +13772,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SimComparisonView"];
+                };
+            };
+        };
+    };
+    readOperationalFingerprint: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OperationalReading"];
                 };
             };
         };
