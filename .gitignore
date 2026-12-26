@@ -19,3 +19,5 @@ playwright-report/
 *.log
 
 .jqwik-database
+assets/3d/generated/
+apps/web/public/assets/3d/
