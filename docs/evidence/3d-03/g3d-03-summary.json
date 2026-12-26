@@ -1,0 +1,8 @@
+{
+  "gate": "G3D-03",
+  "engine": "@dimforge/rapier3d-compat",
+  "fixedDtS": 0.016666666666666666,
+  "uniqueOwnershipConflictBlocked": true,
+  "operationalEntitiesBefore": 64,
+  "operationalEntitiesAfter": 64
+}
