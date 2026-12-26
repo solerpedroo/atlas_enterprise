@@ -1,3 +1,11 @@
+import {
+  Clock3,
+  PackageCheck,
+  TriangleAlert,
+  Wallet,
+  RefreshCw,
+} from "lucide-react";
+import { QueryState } from "./QueryState";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, download } from "./session";
@@ -164,15 +172,23 @@ export default function ControlTower({ member }: { member: Membership }) {
   const ct = tower.data;
 
   return (
-    <section>
+    <section className="report">
       <header>
-        <h1>Torre de Controle Operacional (REP-01 / REP-02 / REP-03)</h1>
+        <p className="eyebrow">Monitoramento</p>
+        <h1>Torre de Controle Operacional</h1>
         <p>
-          Indicadores reconciliados diretamente do banco operacional (UTC{" "}
-          {ct ? new Date(ct.generatedAt).toISOString() : "—"}), separando
-          valores planejados, realizados e simulados.
+          {ct && (
+            <>
+              Atualizado em{" "}
+              {new Date(ct.generatedAt).toLocaleString("pt-BR", {
+                timeZone: "UTC",
+              })}{" "}
+              UTC
+            </>
+          )}
         </p>
       </header>
+      <QueryState queries={[tower, exportsList]} />
 
       {notice && (
         <p role="status" className="badge">
@@ -192,7 +208,13 @@ export default function ControlTower({ member }: { member: Membership }) {
             <option value={90}>90 dias</option>
           </select>
         </label>
-        <button onClick={() => void tower.refetch()}>Atualizar agora</button>
+        <button
+          disabled={tower.isFetching}
+          onClick={() => void tower.refetch()}
+        >
+          <RefreshCw />
+          Atualizar agora
+        </button>
         {canWrite && (
           <button
             className="primary"
@@ -208,24 +230,48 @@ export default function ControlTower({ member }: { member: Membership }) {
         <>
           <div className="grid">
             <div className="card">
-              <strong>OTIF / Pedidos</strong>
-              <p>{ct.otifPct.toFixed(1)}%</p>
+              <strong>
+                <PackageCheck /> OTIF / Pedidos
+              </strong>
+              {ct.totalOrders ? (
+                <>
+                  <p>
+                    {ct.otifPct.toLocaleString("pt-BR", {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })}
+                    %
+                  </p>
+                  <progress aria-label="OTIF" max="100" value={ct.otifPct} />
+                </>
+              ) : (
+                <p>Sem pedidos no período</p>
+              )}
               <small>
                 {ct.deliveredOrders} entregues / {ct.totalOrders} total ·{" "}
                 {ct.openOrders} abertos
               </small>
             </div>
             <div className="card">
-              <strong>Lead Time (Médio / P95)</strong>
+              <strong>
+                <Clock3 /> Lead time · médio / P95
+              </strong>
               <p>
-                {ct.avgLeadTimeHours}h / {ct.p95LeadTimeHours}h
+                {ct.avgLeadTimeHours
+                  ? [ct.avgLeadTimeHours, ct.p95LeadTimeHours]
+                      .map((value) => value.toLocaleString("pt-BR") + " h")
+                      .join(" / ")
+                  : "Sem entregas no período"}
               </p>
               <small>Censurados (em aberto): {ct.censoredOpenCount}</small>
             </div>
             <div className="card">
-              <strong>Riscos &amp; Operação</strong>
+              <strong>
+                <TriangleAlert /> Riscos operacionais
+              </strong>
               <p>
-                {ct.ordersAtRiskCount} pedidos · {ct.stockoutRiskCount} SKUs
+                {ct.ordersAtRiskCount} pedidos · {ct.stockoutRiskCount} riscos
+                de ruptura
               </p>
               <small>
                 Paradas máquina: {ct.activeMachineStops} · Contêineres no pátio:{" "}
@@ -233,8 +279,10 @@ export default function ControlTower({ member }: { member: Membership }) {
               </small>
             </div>
             <div className="card">
-              <strong>Custos (Planejado / Realizado / Simulado)</strong>
-              <p>Realizado: {brl(ct.actualCostCents)}</p>
+              <strong>
+                <Wallet /> Custo realizado
+              </strong>
+              <p>{brl(ct.actualCostCents)}</p>
               <small>
                 Planejado: {brl(ct.plannedCostCents)} · Última simulação:{" "}
                 {brl(ct.simulatedCostCents)}
@@ -267,7 +315,9 @@ export default function ControlTower({ member }: { member: Membership }) {
                     <tr key={a.id}>
                       <td>{a.ruleCode}</td>
                       <td>
-                        <span className="badge">{a.severity}</span>
+                        <span className={"badge " + a.severity}>
+                          {a.severity}
+                        </span>
                       </td>
                       <td>{a.entityRef}</td>
                       <td>{a.message}</td>
@@ -301,9 +351,44 @@ export default function ControlTower({ member }: { member: Membership }) {
           </div>
 
           <div className="card">
-            <h2>
-              Drill-down · Pedidos em aberto / risco ({ct.ordersAtRisk.length})
-            </h2>
+            <h2>Risco de ruptura ({ct.stockRisks.length})</h2>
+            {ct.stockRisks.length === 25 && (
+              <small>
+                A consulta exibe até 25 combinações de unidade e SKU, começando
+                pelas de menor disponibilidade.
+              </small>
+            )}
+            {ct.stockRisks.length ? (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Unidade</th>
+                    <th>SKU</th>
+                    <th>Disponível</th>
+                    <th>Estoque de segurança</th>
+                    <th>Déficit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ct.stockRisks.map((r) => (
+                    <tr key={r.siteCode + "/" + r.sku}>
+                      <td>{r.siteCode}</td>
+                      <td>{r.sku}</td>
+                      <td>{r.available}</td>
+                      <td>{r.safety}</td>
+                      <td className="FAILED">
+                        {Math.max(0, r.safety - r.available)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p>Sem itens em risco no período.</p>
+            )}
+          </div>
+          <div className="card">
+            <h2>Pedidos em risco ({ct.ordersAtRisk.length})</h2>
             {!ct.ordersAtRisk.length ? (
               <p>Sem pedidos em risco no período.</p>
             ) : (
