@@ -1,3 +1,4 @@
+import { OperationalState } from "./OperationalState";
 import { QueryState } from "./QueryState";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -46,6 +47,146 @@ type SimCheckpoint = {
   cumulativeCostCents: number;
   activeAlerts: string[];
 };
+
+const checkpointMetrics = {
+  inventoryUnits: "Estoque (un.)",
+  factoryQueue: "Fila da fábrica",
+  cdQueue: "Fila do armazém",
+  portQueue: "Fila do porto",
+  vehiclesBusy: "Veículos ocupados",
+  ordersDelivered: "Pedidos entregues",
+  ordersUnmet: "Pedidos não atendidos",
+  cumulativeCostCents: "Custo acumulado",
+};
+type Metric = keyof typeof checkpointMetrics;
+function HistoryPlot({
+  rows,
+  hour,
+  horizon,
+  seek,
+}: {
+  rows: SimCheckpoint[];
+  hour: number;
+  horizon: number;
+  seek: (h: number) => void;
+}) {
+  const [key, select] = useState<Metric>("inventoryUnits");
+  if (rows.length < 2 || horizon <= 0) return null;
+  const low = Math.min(0, ...rows.map((r) => r[key])),
+    high = Math.max(0, ...rows.map((r) => r[key]));
+  const x = (value: number) =>
+    Math.min(100, Math.max(0, (100 * value) / horizon));
+  const y = (value: number) => 94 - (88 * (value - low)) / (high - low || 1);
+  const format = (value: number) =>
+    key === "cumulativeCostCents" ? brl(value) : value.toLocaleString("pt-BR");
+  const previous = rows.filter((r) => r.simTimeHours <= hour).at(-1);
+  const points = rows.map((r) => x(r.simTimeHours) + "," + y(r[key])).join(" ");
+  return (
+    <div className="history-plot">
+      <div className="report-tools">
+        <label>
+          Histórico por checkpoint
+          <select
+            value={key}
+            onChange={(e) => select(e.target.value as Metric)}
+          >
+            {Object.entries(checkpointMetrics).map(([k, label]) => (
+              <option key={k} value={k}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {previous && (
+          <span>
+            Checkpoint de {previous.simTimeHours} h{" "}
+            <strong>{format(previous[key])}</strong>
+          </span>
+        )}
+      </div>
+      <div className="plot-axis">
+        <div>
+          <span>{format(high)}</span>
+          <span>{format(low)}</span>
+        </div>
+        <div className="plot-series">
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polyline
+              points={points}
+              fill="none"
+              vectorEffect="non-scaling-stroke"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            <line
+              x1={x(hour)}
+              y1="0"
+              x2={x(hour)}
+              y2="100"
+              vectorEffect="non-scaling-stroke"
+              stroke="var(--text)"
+              strokeDasharray="4 3"
+            />
+          </svg>
+          {rows.map((r, i) => (
+            <span
+              key={i}
+              style={{
+                left:
+                  "clamp(3px, " + x(r.simTimeHours) + "%, calc(100% - 3px))",
+                top: y(r[key]) + "%",
+              }}
+            />
+          ))}
+          <input
+            aria-label="Navegar no histórico da simulação"
+            type="range"
+            min={0}
+            max={horizon}
+            step={1}
+            value={hour}
+            aria-valuetext={formatSimClock(hour)}
+            onChange={(e) => seek(Number(e.target.value))}
+          />
+        </div>
+        <div className="plot-hours">
+          <span>0 h</span>
+          <span>{horizon / 2} h</span>
+          <span>{horizon} h</span>
+        </div>
+      </div>
+      <details>
+        <summary>Consultar os {rows.length} checkpoints</summary>
+        <table>
+          <thead>
+            <tr>
+              <th>Hora simulada</th>
+              <th>{checkpointMetrics[key]}</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i}>
+                <td>{r.simTimeHours} h</td>
+                <td>{format(r[key])}</td>
+                <td>
+                  <button onClick={() => seek(r.simTimeHours)}>
+                    Ir para {r.simTimeHours} h
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  );
+}
 
 type SimKpiSummary = {
   otifPct: number;
@@ -333,7 +474,7 @@ export default function SimulationTheater({ member }: { member: Membership }) {
 
       {canWrite && (
         <form
-          className="card"
+          className="card scenario-form"
           onSubmit={(e) => {
             e.preventDefault();
             createAndRun.mutate();
@@ -412,13 +553,42 @@ export default function SimulationTheater({ member }: { member: Membership }) {
             type="submit"
             disabled={createAndRun.isPending}
           >
-            Executar simulação isolada
+            {createAndRun.isPending
+              ? "Iniciando simulação…"
+              : "Executar simulação isolada"}
           </button>
         </form>
       )}
 
       <div className="card">
         <h2>Execuções simuladas</h2>
+        {(compareBaselineId || compareCandidateId) && (
+          <div className="report-tools compare-status">
+            <p role="status">
+              Referência{" "}
+              <code>{compareBaselineId.slice(0, 8) || "a selecionar"}</code> ·
+              Alternativa{" "}
+              <code>{compareCandidateId.slice(0, 8) || "a selecionar"}</code>
+            </p>
+            {comparison.data && (
+              <button
+                onClick={() =>
+                  document.getElementById("sim-comparison")?.focus()
+                }
+              >
+                Ver comparação
+              </button>
+            )}
+            <button
+              onClick={() => {
+                setCompareBaselineId("");
+                setCompareCandidateId("");
+              }}
+            >
+              Limpar seleção
+            </button>
+          </div>
+        )}
         {!runs.data?.length ? (
           <p>Nenhuma simulação executada ainda.</p>
         ) : (
@@ -435,32 +605,55 @@ export default function SimulationTheater({ member }: { member: Membership }) {
             </thead>
             <tbody>
               {runs.data.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.id.slice(0, 8)}</td>
+                <tr
+                  key={r.id}
+                  className={r.id === activeRunId ? "selected" : undefined}
+                >
+                  <td>
+                    <code>{r.id.slice(0, 8)}</code>
+                  </td>
                   <td>
                     {r.scenarioCode} · {r.scenarioName}
                   </td>
                   <td>
-                    <span className="badge">{r.state}</span>
+                    <OperationalState code={r.state} />
                   </td>
                   <td>{r.eventCount}</td>
                   <td>{r.normalizedEventHash?.slice(0, 12) ?? "—"}</td>
-                  <td className="flex gap-2">
-                    <button
-                      onClick={() => {
-                        setSelectedRunId(r.id);
-                        setSimHour(0);
-                        setPlaying(false);
-                      }}
-                    >
-                      Abrir teatro
-                    </button>
-                    <button onClick={() => setCompareBaselineId(r.id)}>
-                      Baseline
-                    </button>
-                    <button onClick={() => setCompareCandidateId(r.id)}>
-                      Alternativa
-                    </button>
+                  <td>
+                    <div className="row-actions">
+                      <button
+                        aria-pressed={r.id === activeRunId}
+                        onClick={() => {
+                          setSelectedRunId(r.id);
+                          document.getElementById("sim-result")?.focus();
+                          setSimHour(0);
+                          setPlaying(false);
+                        }}
+                      >
+                        Abrir teatro
+                      </button>
+                      <button
+                        aria-pressed={compareBaselineId === r.id}
+                        onClick={() =>
+                          setCompareBaselineId((current) =>
+                            current === r.id ? "" : r.id,
+                          )
+                        }
+                      >
+                        Referência
+                      </button>
+                      <button
+                        aria-pressed={compareCandidateId === r.id}
+                        onClick={() =>
+                          setCompareCandidateId((current) =>
+                            current === r.id ? "" : r.id,
+                          )
+                        }
+                      >
+                        Alternativa
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -470,19 +663,23 @@ export default function SimulationTheater({ member }: { member: Membership }) {
       </div>
 
       {d && (
-        <div className="card">
+        <div className="card" tabIndex={-1} id="sim-result">
           <header>
             <h2>
-              Teatro Integrado · {d.run.scenarioCode} ({d.run.state})
+              Teatro Integrado · {d.run.scenarioCode}{" "}
+              <OperationalState code={d.run.state} />
             </h2>
             <p>
-              Estado operacional inalterado:{" "}
-              <strong>
+              <strong
+                className={
+                  d.operationalStateUnchanged ? "snapshot-ok" : "snapshot-diff"
+                }
+              >
                 {d.operationalStateUnchanged
-                  ? "SIM (hash idêntico)"
-                  : "DIVERGENTE"}
+                  ? "Estado operacional preservado"
+                  : "O estado operacional atual difere do cenário"}
               </strong>{" "}
-              · Hash normalizado:{" "}
+              · Hash normalizado{" "}
               <code>{d.run.normalizedEventHash?.slice(0, 16) ?? "—"}</code>
             </p>
           </header>
@@ -495,7 +692,7 @@ export default function SimulationTheater({ member }: { member: Membership }) {
 
           {d.result && (
             <>
-              <h3>Controles de reprodução (TWIN-06)</h3>
+              <h3 className="playhead-title">Controles de reprodução</h3>
               <div
                 className="flex gap-2 flex-wrap"
                 style={{ alignItems: "center" }}
@@ -534,8 +731,8 @@ export default function SimulationTheater({ member }: { member: Membership }) {
                     <option value={20}>20x</option>
                   </select>
                 </label>
-                <label style={{ flex: 1, minWidth: 220 }}>
-                  Seek ({formatSimClock(simHour)} / {maxHour}h)
+                <label style={{ flex: 1, minWidth: "min(100%,220px)" }}>
+                  Posição ({formatSimClock(simHour)} / {maxHour}h)
                   <input
                     type="range"
                     min={0}
@@ -550,6 +747,15 @@ export default function SimulationTheater({ member }: { member: Membership }) {
                 </label>
               </div>
 
+              <HistoryPlot
+                rows={d.result.checkpoints}
+                hour={simHour}
+                horizon={maxHour}
+                seek={(h) => {
+                  setPlaying(false);
+                  setSimHour(h);
+                }}
+              />
               {st && (
                 <div className="grid" style={{ marginTop: "1rem" }}>
                   <div className="card">
@@ -663,7 +869,7 @@ export default function SimulationTheater({ member }: { member: Membership }) {
       )}
 
       {comparison.data && (
-        <div className="card">
+        <div className="card" id="sim-comparison" tabIndex={-1}>
           <h2>
             Comparação de Cenários: {comparison.data.baselineCode} vs{" "}
             {comparison.data.candidateCode}
