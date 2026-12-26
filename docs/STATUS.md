@@ -173,3 +173,10 @@ Para promover o status final de `PARTIAL` para `COMPLETE` em hardware adequado:
 ## Incremento de design sobre 96b36dc
 
 Implementação local na main, incluindo o incremento b21d3c5. [Auditoria](../VISUAL_AUDIT.md) · [Comparações](evidence/product-design/README.md) · [Testes, falhas e repetições](../QUALITY_REPORT.md) · [Retomada](../EXECUTION_STATE.md). Build, lint, 38 testes web, 79 Java, repetição isolada dos 128 Python, recortes Playwright e smoke final com saída 0. Testes de integração em pilha local adaptada. O resultado do benchmark com geometria em SwiftShader foi de 2,6 FPS medianos. Estado parcial mantido. A nova interface ainda precisa de validação de hardware, aceite integral em isolamento e revisão independente das ramificações não visitadas.
+
+## Expansão Atlas Digital Twin Engine (Ondas 3D-00 a 3D-18)
+
+- **Baseline:** `a11db33` (`79` Core + `38` Web + `128` Engine + `make smoke` exit `0`).
+- **Onda atual:** `3D-01` (Arquitetura do motor compartilhado e contratos `TwinSnapshotV2`).
+- **Último gate 3D:** `G3D-00` (`PASS`, auditoria visual em `docs/evidence/3d-00/`, GPU Intel Mesa EGL validada no Playwright headless, [ADR 083](adr/083-3d-engine-architecture.md)).
+- **Acompanhamento persistente:** [EXECUTION_STATE](3d/EXECUTION_STATE.md) · [TRACEABILITY](3d/TRACEABILITY.md) · [VISUAL_AUDIT](3d/VISUAL_AUDIT.md) · [SCENE_CONTRACT](3d/SCENE_CONTRACT.md) · [ASSET_REGISTRY](3d/ASSET_REGISTRY.md) · [PHYSICS_MODEL](3d/PHYSICS_MODEL.md) · [KNOWN_LIMITATIONS](3d/KNOWN_LIMITATIONS.md).
