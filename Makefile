@@ -1,7 +1,12 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := doctor
 .NOTPARALLEL:
-.PHONY: doctor bootstrap build up migrate seed smoke lint format test-unit test-integration test-contract test-security test-load test-solvers test-e2e test-resilience backup restore-test sbom verify down contracts
+.PHONY: doctor bootstrap build up migrate seed smoke lint format test-unit test-integration test-contract test-security test-load test-solvers test-e2e test-resilience backup restore-test sbom verify down contracts assets-build assets-validate
+assets-build:
+	node scripts/3d/build_assets.mjs
+	node scripts/3d/render_registry_doc.mjs
+assets-validate:
+	node scripts/3d/validate_assets.mjs
 doctor:
 	scripts/doctor
 bootstrap:
@@ -10,6 +15,8 @@ bootstrap:
 	cd apps/web && npm ci && ./node_modules/.bin/playwright install chromium
 	$(MAKE) build
 build:
+	$(MAKE) assets-build
+	$(MAKE) assets-validate
 	scripts/maven package
 	npm --prefix apps/web run build
 	scripts/compose build
