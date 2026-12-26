@@ -1,3 +1,4 @@
+import { useGraphics } from "./useGraphics";
 import {
   Component,
   lazy,
@@ -39,16 +40,6 @@ class RenderGuard extends Component<{ children: ReactNode }> {
   }
   render() {
     return this.state.failed ? fallback : this.props.children;
-  }
-}
-function gpu() {
-  try {
-    const context = document.createElement("canvas").getContext("webgl2");
-    if (!context) return false;
-    context.getExtension("WEBGL_lose_context")?.loseContext();
-    return true;
-  } catch {
-    return false;
   }
 }
 function Badge({ m }: { m: Station }) {
@@ -198,10 +189,26 @@ export default function FactoryTwin({
   const { frame, head, selected, choose, status, revision, seek, error } =
     useFactoryScene(member.tenantId, site);
   const items = useMemo(() => Array.from(frame?.byId.values() ?? []), [frame]);
-  const m = frame?.byId.get(selected ?? "") ?? items[0];
+  const [filter, filterBy] = useState("");
+  const [machine, search] = useState("");
+  const visible = useMemo(
+    () =>
+      items.filter(
+        (item) =>
+          (!filter || item.state === filter) &&
+          item.metadataRef.toLowerCase().includes(machine.trim().toLowerCase()),
+      ),
+    [items, machine, filter],
+  );
+  const m = visible.find((item) => item.entityId === selected) ?? visible[0];
   const [view, setView] = useState<View>({ mode: "iso" });
-  const [tier, quality] = useState<"low" | "medium" | "high">("medium");
-  const [supported, enable] = useState(gpu);
+  const {
+    profile: tier,
+    setProfile: quality,
+    unavailable,
+    fail,
+  } = useGraphics();
+  const supported = !unavailable;
   const [show, toggle] = useState(true);
   const cursor = revision ?? head;
   const live = !revision && status === "Ao vivo";
@@ -246,6 +253,32 @@ export default function FactoryTwin({
             </button>
           </div>
         </header>
+        {frame && items.length > 0 && (
+          <div className="twin-tools px-4 py-3">
+            <label>
+              Buscar máquina
+              <input
+                type="search"
+                value={machine}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+            <label>
+              Estado da máquina
+              <select value={filter} onChange={(e) => filterBy(e.target.value)}>
+                <option value="">Todos</option>
+                {Object.entries(states).map(([key, title]) => (
+                  <option key={key} value={key}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <small>
+              {visible.length} de {items.length} máquinas
+            </small>
+          </div>
+        )}
         {!frame ? (
           <p role="status">
             {error ||
@@ -254,7 +287,7 @@ export default function FactoryTwin({
                 : "Consultando a fábrica…")}
           </p>
         ) : !m ? (
-          <p>Nenhuma máquina nesta revisão.</p>
+          <p>Nenhuma máquina encontrada nesta revisão.</p>
         ) : (
           <>
             <div className="twin-room">
@@ -319,9 +352,10 @@ export default function FactoryTwin({
                       >
                         <ShopFloor
                           key={tier}
-                          {...{ items, choose, tier, view }}
+                          items={visible}
+                          {...{ choose, tier, view }}
                           selected={m.entityId}
-                          lost={() => enable(false)}
+                          lost={() => fail(true)}
                         />
                       </Suspense>
                     </RenderGuard>
@@ -372,6 +406,13 @@ export default function FactoryTwin({
                   </div>
                 )}
                 <dl>
+                  <dt>Dimensões na cena</dt>
+                  <dd>
+                    {m.dimensions
+                      .map((n) => n.toLocaleString("pt-BR"))
+                      .join(" × ")}{" "}
+                    m
+                  </dd>
                   <dt>Capacidade por ordem</dt>
                   <dd>{m.capacity}</dd>
                   <dt>Operações em espera</dt>
@@ -431,7 +472,7 @@ export default function FactoryTwin({
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((st) => (
+                  {visible.map((st) => (
                     <tr
                       key={st.entityId}
                       className={st === m ? "selected" : ""}
