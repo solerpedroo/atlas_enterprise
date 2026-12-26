@@ -6,6 +6,10 @@ import { AlertTriangle, Cpu, Eye, Play, RotateCcw } from "lucide-react";
 import { api } from "../../../session";
 import type { Membership } from "../../../Jobs";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 import { solveRobot6AxisIK } from "../engine/kinematics/ikSolver";
 import {
   evaluateMechanismPose,
@@ -96,6 +100,7 @@ export default function SmartFactory3D({
   const [topDown, setTopDown] = useState(false);
   const [view2D, setView2D] = useState(false);
   const [selectedId, setSelectedId] = useState("ROBOT-01");
+  const floorTex = useIndustrialFloorTexture("concrete", 12);
 
   const snapshotQuery = useQuery({
     queryKey: ["twin", member.tenantId, "factory-snap", siteId ?? ""],
@@ -448,22 +453,27 @@ export default function SmartFactory3D({
                   fov: 42,
                 }}
               >
-                <color attach="background" args={["#0e1b29"]} />
-                <ambientLight intensity={0.65} />
-                <directionalLight
-                  position={[18, 26, 14]}
-                  intensity={1.15}
-                  castShadow
+                <color attach="background" args={["#0b1622"]} />
+                <StudioEnvironment
+                  center={[2, 0, 0]}
+                  radius={22}
+                  envIntensity={0.95}
+                  keyIntensity={1.75}
                 />
 
-                {/* Factory floor */}
+                {/* Textured industrial epoxy concrete factory floor */}
                 <mesh
                   rotation={[-Math.PI / 2, 0, 0]}
                   position={[2, -0.02, 2]}
                   receiveShadow
                 >
                   <planeGeometry args={[42, 26]} />
-                  <meshStandardMaterial color="#1b2a38" roughness={0.85} />
+                  <meshStandardMaterial
+                    map={floorTex ?? undefined}
+                    color="#25394a"
+                    roughness={0.68}
+                    metalness={0.16}
+                  />
                 </mesh>
                 <gridHelper args={[40, 20, "#2b4257", "#182836"]} />
 
