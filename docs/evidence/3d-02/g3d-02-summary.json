@@ -1,0 +1,14 @@
+{
+  "gate": "G3D-02",
+  "manifestVersion": "atlas-3d-v1",
+  "familyCount": 40,
+  "totalBytes": 2203924,
+  "verifiedSamples": [
+    "robot-6axis",
+    "sts-quay-crane",
+    "rail-locomotive",
+    "forklift-counterbalance",
+    "dc-rack-42u"
+  ],
+  "license": "MIT (Atlas Enterprise Original Procedural Asset)"
+}
