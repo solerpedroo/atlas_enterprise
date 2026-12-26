@@ -12,6 +12,18 @@ import {
 } from "./editorModel";
 
 describe("Scene Studio Command History & Spatial Operations (EDT-01..05)", () => {
+  it("preserva o ponto salvo durante uma nova edição contínua", () => {
+    const history = new CommandHistory({ x: 0 });
+    history.push("mover", { x: 1 }, "x");
+    history.markSaved();
+    history.push("mover", { x: 2 }, "x");
+    history.push("mover", { x: 3 }, "x");
+    expect(history.isDirty()).toBe(true);
+    expect(history.undo()).toEqual({ x: 1 });
+    expect(history.isDirty()).toBe(false);
+    expect(history.redo()).toEqual({ x: 3 });
+  });
+
   it("supports >= 60 reversible undo/redo commands and drag gesture coalescing", () => {
     const initial = createTemplateDoc("empty", "Undo Test");
     const hist = new CommandHistory(initial, 100);
