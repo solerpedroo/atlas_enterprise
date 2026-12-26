@@ -13,8 +13,8 @@ test("G3D-01 | Twin Workbench v2, snapshot real, seleção, fallback 2D, API lay
   test.setTimeout(90000);
   mkdirSync(EVIDENCE_DIR, { recursive: true });
 
-  const sessionA = await login(page, "admin.demo");
-  const apiA = client(request, sessionA);
+  const headersA = await login(page, "admin.demo");
+  const apiA = client(request, headersA);
 
   // 1. Navigate to unified Gêmeo 3D workbench
   await page.getByRole("button", { name: "Gêmeo 3D", exact: true }).click();
@@ -72,10 +72,6 @@ test("G3D-01 | Twin Workbench v2, snapshot real, seleção, fallback 2D, API lay
     .toBe(countBefore);
 
   // 4. Exercise Core Twin Engine API: layouts CRUD, collision rejection, optimistic lock, SoD approval, export, asset validation
-  const headersA = {
-    Authorization: `Bearer ${sessionA.token}`,
-    "X-Tenant-ID": sessionA.tenant,
-  };
   const sitesRes = await request.get("/api/v1/twin/sites", {
     headers: headersA,
   });
@@ -244,11 +240,7 @@ test("G3D-01 | Twin Workbench v2, snapshot real, seleção, fallback 2D, API lay
   // Second user (planejamento.demo) approves & publishes
   const plannerCtx = await browser.newContext();
   const plannerPage = await plannerCtx.newPage();
-  const plannerSession = await login(plannerPage, "planejamento.demo");
-  const plannerHeaders = {
-    Authorization: `Bearer ${plannerSession.token}`,
-    "X-Tenant-ID": plannerSession.tenant,
-  };
+  const plannerHeaders = await login(plannerPage, "planejamento.demo");
   expect(
     (
       await request.post(`/api/v1/twin/layouts/${draft.id}/approve`, {
@@ -302,11 +294,7 @@ test("G3D-01 | Twin Workbench v2, snapshot real, seleção, fallback 2D, API lay
   // 5. Cross-tenant isolation (Tenant B cannot read Tenant A's site snapshot or layout)
   const tenantBCtx = await browser.newContext();
   const tenantBPage = await tenantBCtx.newPage();
-  const sessionB = await login(tenantBPage, "admin.lab");
-  const headersB = {
-    Authorization: `Bearer ${sessionB.token}`,
-    "X-Tenant-ID": sessionB.tenant,
-  };
+  const headersB = await login(tenantBPage, "admin.lab");
   expect(
     (
       await request.get(`/api/v1/twin/scenes/${fabSite.id}/snapshot`, {
