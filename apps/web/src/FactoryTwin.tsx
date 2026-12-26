@@ -23,17 +23,18 @@ import { useFactoryScene } from "./useFactoryScene";
 import { colors, states, type Station } from "./factoryScene";
 import { api } from "./session";
 import type { Membership } from "./Jobs";
-import type { View } from "./ShopFloor";
+import type { View } from "./features/twin/engine/camera/orthographic";
+import {FloorPlan} from "./features/twin/factory/FloorPlan";
 import "./factoryTwin.css";
 const ShopFloor = lazy(() => import("./ShopFloor"));
 const local = (t: string) => new Date(t).toLocaleString("pt-BR");
 const fallback = (
   <p role="status" className="p-5">
-    WebGL indisponível. Use a tabela de máquinas para consultar a fila e
-    registrar paradas.
+    WebGL indisponível. A planta e a tabela usam a mesma revisão da fábrica.
   </p>
 );
-class RenderGuard extends Component<{ children: ReactNode }> {
+class RenderGuard extends Component<{ children: ReactNode; onFailure:()=>void }> {
+  componentDidCatch(){ this.props.onFailure(); }
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -196,7 +197,7 @@ export default function FactoryTwin({
       items.filter(
         (item) =>
           (!filter || item.state === filter) &&
-          item.metadataRef.toLowerCase().includes(machine.trim().toLowerCase()),
+          [item.metadataRef,item.entityId].some(value=>value.toLowerCase().includes(machine.trim().toLowerCase())),
       ),
     [items, machine, filter],
   );
@@ -210,6 +211,10 @@ export default function FactoryTwin({
   } = useGraphics();
   const supported = !unavailable;
   const [show, toggle] = useState(true);
+  const [plan,setPlan]=useState(false);
+  const [labels,setLabels]=useState(true);
+  const spatial=show && supported && !plan;
+  const aim=useMemo<View>(()=>view.mode==="focus" && m ? {mode:"focus",point:m.pose}:view,[view,m]);
   const cursor = revision ?? head;
   const live = !revision && status === "Ao vivo";
   return (
@@ -220,6 +225,7 @@ export default function FactoryTwin({
             <span className="eyebrow" role="status">
               {revision ? "Histórico" : status}
             </span>
+            <span className="machine-state">Operacional · Core</span>
             <b data-testid="frame-number">Revisão {cursor}</b>
             <small>{frame && local(frame.time)}</small>
           </div>
@@ -256,7 +262,7 @@ export default function FactoryTwin({
         {frame && items.length > 0 && (
           <div className="twin-tools px-4 py-3">
             <label>
-              Buscar máquina
+              Buscar máquina ou ID
               <input
                 type="search"
                 value={machine}
@@ -294,9 +300,11 @@ export default function FactoryTwin({
               <div className="min-w-0">
                 <div className="twin-tools px-4 py-3">
                   <button onClick={() => toggle(!show)}>
-                    {show ? "Só tabela" : "Mostrar 3D"}
+                    {show ? "Só tabela" : "Mostrar cena"}
                   </button>
-                  {supported && show && (
+                  {show && supported && <button aria-pressed={plan} onClick={()=>setPlan(!plan)}>{plan?"Voltar ao 3D":"Planta 2D"}</button>}
+                  {show && !supported && <button onClick={()=>{setPlan(false);fail(false)}}>Tentar 3D novamente</button>}
+                  {spatial && (
                     <>
                       <button
                         title="Vista isométrica inicial"
@@ -310,6 +318,9 @@ export default function FactoryTwin({
                       >
                         <Scan />
                       </button>
+                      <button onClick={()=>setView({mode:"front"})}>Frente</button>
+                      <button onClick={()=>setView({mode:"side"})}>Lateral</button>
+                      <button aria-pressed={labels} onClick={()=>setLabels(!labels)} disabled={view.mode==="front" || view.mode==="side"}>Rótulos</button>
                       <button
                         title="Focar máquina"
                         onClick={() =>
@@ -342,9 +353,10 @@ export default function FactoryTwin({
                     </>
                   )}
                 </div>
+                {show && !supported && fallback}
                 {show &&
-                  (supported ? (
-                    <RenderGuard>
+                  (spatial ? (
+                    <RenderGuard onFailure={()=>fail(true)}>
                       <Suspense
                         fallback={
                           <p className="p-5">Carregando piso industrial…</p>
@@ -353,14 +365,14 @@ export default function FactoryTwin({
                         <ShopFloor
                           key={tier}
                           items={visible}
-                          {...{ choose, tier, view }}
+                          {...{ choose, tier, labels }} view={aim}
                           selected={m.entityId}
                           lost={() => fail(true)}
                         />
                       </Suspense>
                     </RenderGuard>
                   ) : (
-                    fallback
+                    <FloorPlan items={visible} selected={m.entityId} choose={choose}/>
                   ))}
                 <div className="twin-key">
                   {Object.entries(states).map(([k, label]) => (
@@ -397,6 +409,13 @@ export default function FactoryTwin({
                 <p>
                   {m.center} · {m.onShift ? "Em turno" : "Fora do turno"}
                 </p>
+                <details className="twin-binding">
+                  <summary>Vínculo operacional</summary>
+                  <p>Produção · Máquina · Revisão {cursor}</p>
+                  <code>{m.entityId}</code>
+                  <p>Posição X / Y / Z · {m.pose.join(" / ")} m</p>
+                  <p>Estado observado no Core · Layout calculado</p>
+                </details>
                 {m.stopReason && m.stopStart && m.stopEnd && (
                   <div className="stop-note">
                     <b>{m.stopReason}</b>
