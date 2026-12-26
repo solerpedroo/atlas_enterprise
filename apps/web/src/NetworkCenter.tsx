@@ -555,7 +555,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
       {selected && !error && (
         <Suspense fallback={<p>Carregando unidade…</p>}>
           {panel === "FACTORY" && selected.kind === "FACTORY" && (
-            <Factory key={selected.id} member={member} site={selected.id} />
+            <Factory key={tenant+selected.id} member={member} site={selected.id} />
           )}
           {panel === "WAREHOUSE" &&
             ["FACTORY", "DC"].includes(selected.kind) && (
