@@ -1,8 +1,8 @@
 {
   "gate": "G3D-02",
-  "manifestVersion": "atlas-3d-v1",
+  "manifestVersion": "atlas-3d-v2",
   "familyCount": 40,
-  "totalBytes": 2203924,
+  "totalBytes": 5265988,
   "verifiedSamples": [
     "robot-6axis",
     "sts-quay-crane",
