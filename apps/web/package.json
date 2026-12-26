@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "prebuild": "node ../../scripts/3d/build_assets.mjs",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint . && prettier --check src && tsc --noEmit",
     "test": "vitest run"
