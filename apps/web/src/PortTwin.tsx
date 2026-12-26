@@ -38,6 +38,92 @@ type BoxPart = {
   entity?: PortEntity;
 };
 
+const portNames: Record<string, string> = {
+  BERTH: "Berço",
+  CRANE: "Guindaste",
+  GATE: "Portão",
+  BLOCK: "Bloco",
+  TRUCK: "Caminhão",
+  VESSEL: "Navio",
+  CONTAINER: "Contêiner",
+  IN_YARD: "No pátio",
+  ON_VESSEL: "Embarcado",
+  AT_BERTH: "No berço",
+  CHECKED_IN: "Entrada registrada",
+  ACTIVE: "Ativo",
+  READY: "Disponível",
+  YARD: "Pátio",
+  OPEN: "Aberto",
+  IN_TRANSIT: "Em trânsito",
+  RELEASED: "Liberado",
+  LOADING: "Embarque",
+  WAITING: "Aguardando",
+  QUEUED: "Na fila",
+};
+const portName = (code: string) =>
+  Object.hasOwn(portNames, code) ? (portNames[code] ?? code) : code;
+
+function PortInspection({
+  entity,
+  snapshot,
+}: {
+  entity: PortEntity;
+  snapshot: PortTwinSnapshot;
+}) {
+  const block = snapshot.blocks.find((b) => b.id === entity.entityId);
+  const vessel = snapshot.berthVessels.find(
+    (v) => v.callId === entity.entityId,
+  );
+  const stock = block
+    ? snapshot.containers.filter(
+        (c) => c.stage === "IN_YARD" && c.blockId === block.id,
+      ).length
+    : 0;
+  const capacity = block ? block.bays * block.rows * block.tiers : 0;
+  const container = entity.container;
+  return (
+    <div
+      className="dock-inspection"
+      role="region"
+      aria-label="Inspetor 3D do porto"
+    >
+      <div>
+        <small>
+          {portName(entity.domainType)} · {portName(entity.state)}
+        </small>
+        <h3>{entity.code}</h3>
+      </div>
+      <div>
+        <p>{entity.detail}</p>
+        {container && (
+          <small>
+            Altura {container.heightMm.toLocaleString("pt-BR")} mm · Massa bruta{" "}
+            {(container.grossG / 1000).toLocaleString("pt-BR")} kg
+            {container.blocked ? " · Bloqueado" : ""}
+          </small>
+        )}
+        {vessel && (
+          <small>
+            Comprimento {(vessel.lengthMm / 1000).toLocaleString("pt-BR")} m
+          </small>
+        )}
+      </div>
+      {capacity > 0 && (
+        <div>
+          <small>
+            {stock} de {capacity} posições ocupadas
+          </small>
+          <progress
+            aria-label="Ocupação do bloco"
+            value={stock}
+            max={capacity}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 const stageColor: Record<string, string> = {
   IN_YARD: "#42c19e",
   AT_BERTH: "#ffbb54",
@@ -100,8 +186,16 @@ function drawPort(
       for (let i = 11; i < apron; i += 3)
         add([x, 0.025, i], [0.1, 0.02, 1.5], "#bed0da");
   }
+  // Apron lane boundaries and mooring bollards remain legible in low quality.
+  for (let x = 1; x < w; x += 6) {
+    add([x, 0.025, apron], [2.8, 0.03, 0.16], "#b3ccdc");
+    add([x, 0.23, 0.5], [0.56, 0.45, 0.54], "#182d3d");
+    add([x, 0.5, 0.5], [0.7, 0.14, 0.68], "#f4b34b");
+  }
+  for (let x = 0; x < w; x += 9)
+    add([x, 0.008, (apron + d) / 2], [0.065, 0.01, d - apron], "#2b4257");
   if (detail) {
-    for (let x = 1; x < w; x += 3)
+    for (let x = 4; x < w; x += 6)
       add([x, 0.026, apron], [1.5, 0.03, 0.12], "#bed0da");
     for (let x = 1; x < w; x += 15) {
       add([x, 0.32, 1], [0.5, 0.62, 0.56], "#122433");
@@ -178,7 +272,7 @@ function drawPort(
       if (e.domainType === "BERTH") {
         for (let i = 1; i < w; i += 3)
           part(i - w / 2, 0.25, -3.85, 0.65, 0.54, 0.6, steel);
-      } else if (detail) {
+      } else if (detail || model.entities.length < 100) {
         const block = snapshot.blocks.find((b) => b.id === e.entityId);
         if (block) {
           for (let i = 1; i < block.rows; i++)
@@ -425,7 +519,11 @@ function PortCamera({
       );
     } else {
       const top = view.mode === "top";
-      const [x, y, z] = view.target ?? [model.width / 2, 2, model.depth / 3];
+      const [x, y, z] = view.target ?? [
+        model.width / 2,
+        2,
+        (model.depth - 28) / 2,
+      ];
       orbit.target.set(x, y, z);
       camera.position.set(
         x + (top ? 0 : 90),
@@ -433,16 +531,20 @@ function PortCamera({
         z + (top ? 0.01 : 140),
       );
       camera.zoom =
-        0.9 *
+        0.94 *
         Math.min(
           size.width /
-            (view.target ? 28 : model.width + (top ? 10 : model.depth * 0.52)),
+            (view.target
+              ? 28
+              : top
+                ? model.width + 24
+                : (model.width + 24) * 0.842 + (model.depth + 28) * 0.541),
           size.height /
             (view.target
               ? 22
               : top
                 ? model.depth + 30
-                : (model.width * 0.5 + model.depth + 20) *
+                : ((model.width + 24) * 0.541 + (model.depth + 28) * 0.842) *
                   (view.mode === "orbit" ? 0.55 : 0.73)),
         );
     }
@@ -463,7 +565,9 @@ function PortCamera({
     <OrbitControls
       ref={controls}
       enableDamping={false}
-      enableZoom={false}
+      enableZoom
+      minZoom={0.5}
+      maxZoom={400}
       maxPolarAngle={1.48}
       makeDefault
     />
@@ -526,6 +630,10 @@ export default function PortTwin({
         (!layer || e.domainType === layer) && (!stage || stage === e.state),
     ) ?? [];
   const chosen = visible.find((e) => e.entityId === selected);
+  const located = useMemo(
+    () => new Map(model?.entities.map((e) => [e.entityId, e])),
+    [model],
+  );
 
   return (
     <section aria-label="Gêmeo digital portuário 3D (TWIN-05)">
@@ -549,14 +657,25 @@ export default function PortTwin({
       {model && (
         <>
           <div className="flex flex-wrap gap-2 p-3 items-center">
-            <button onClick={() => setView({ mode: "iso" })}>
+            <button
+              aria-pressed={view.mode === "iso"}
+              onClick={() => setView({ mode: "iso" })}
+            >
               <Scan />
               Aérea
             </button>
-            <button onClick={() => setView({ mode: "orbit" })}>
+            <button
+              aria-pressed={view.mode === "orbit"}
+              onClick={() => setView({ mode: "orbit" })}
+            >
               Isométrica
             </button>
-            <button onClick={() => setView({ mode: "top" })}>Topo</button>
+            <button
+              aria-pressed={view.mode === "top"}
+              onClick={() => setView({ mode: "top" })}
+            >
+              Topo
+            </button>
             <button aria-pressed={labels} onClick={() => setLabels(!labels)}>
               Rótulos
             </button>
@@ -634,7 +753,9 @@ export default function PortTwin({
                       .map((e) => e.state),
                   ),
                 ].map((state) => (
-                  <option key={state}>{state}</option>
+                  <option key={state} value={state}>
+                    {portName(state)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -765,19 +886,9 @@ export default function PortTwin({
             <span>Embarcado</span>
             <span>Bloqueado</span>
           </div>
-          {chosen && (
-            <div
-              className="port-form"
-              role="region"
-              aria-label="Inspetor 3D do porto"
-            >
-              <h3>
-                Selecionado: {chosen.code} ({chosen.domainType})
-              </h3>
-              <p>{chosen.detail}</p>
-            </div>
+          {chosen && snap.data && (
+            <PortInspection entity={chosen} snapshot={snap.data} />
           )}
-
           <div
             className="port-scroll"
             tabIndex={0}
@@ -806,21 +917,22 @@ export default function PortTwin({
                       <td>
                         {c.code} · {c.feet} pés
                       </td>
-                      <td>{c.stage}</td>
+                      <td>{portName(c.stage)}</td>
                       <td>
                         {c.block
                           ? `${c.block} B${c.bay}-F${c.row}-N${c.tier}`
-                          : c.stage}
+                          : (snap.data?.berthVessels.find(
+                              (v) => v.callId === c.callId,
+                            )?.vessel ?? "—")}
                       </td>
                       <td>
                         <button
+                          disabled={!located.has(c.containerId)}
                           onClick={() => {
                             setLayer("");
                             setStage("");
                             setSelected(c.containerId);
-                            const found = model.entities.find(
-                              (e) => e.entityId === c.containerId,
-                            );
+                            const found = located.get(c.containerId);
                             if (found)
                               setView({ mode: "focus", target: found.pose });
                           }}
