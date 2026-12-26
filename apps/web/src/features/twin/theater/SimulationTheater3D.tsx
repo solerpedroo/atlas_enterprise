@@ -166,8 +166,7 @@ export default function SimulationTheater3D({
       <div className="twin-wb-bar">
         <div>
           <p className="eyebrow">
-            Onda 3D-15 · Simulation Theater 3D · Snapshot Isolado (Zero Writes
-            Operacionais)
+            Simulação de laboratório · Eventos locais e indicadores de cenário
           </p>
           <h2>
             Teatro de Simulação 3D — Relógio Lógico, Replay 10k & DT-S00..S13
