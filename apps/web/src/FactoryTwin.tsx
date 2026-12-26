@@ -24,7 +24,7 @@ import { colors, states, type Station } from "./factoryScene";
 import { api } from "./session";
 import type { Membership } from "./Jobs";
 import type { View } from "./features/twin/engine/camera/orthographic";
-import {FloorPlan} from "./features/twin/factory/FloorPlan";
+import { FloorPlan } from "./features/twin/factory/FloorPlan";
 import "./factoryTwin.css";
 const ShopFloor = lazy(() => import("./ShopFloor"));
 const local = (t: string) => new Date(t).toLocaleString("pt-BR");
@@ -33,8 +33,13 @@ const fallback = (
     WebGL indisponível. A planta e a tabela usam a mesma revisão da fábrica.
   </p>
 );
-class RenderGuard extends Component<{ children: ReactNode; onFailure:()=>void }> {
-  componentDidCatch(){ this.props.onFailure(); }
+class RenderGuard extends Component<{
+  children: ReactNode;
+  onFailure: () => void;
+}> {
+  componentDidCatch() {
+    this.props.onFailure();
+  }
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -197,7 +202,9 @@ export default function FactoryTwin({
       items.filter(
         (item) =>
           (!filter || item.state === filter) &&
-          [item.metadataRef,item.entityId].some(value=>value.toLowerCase().includes(machine.trim().toLowerCase())),
+          [item.metadataRef, item.entityId].some((value) =>
+            value.toLowerCase().includes(machine.trim().toLowerCase()),
+          ),
       ),
     [items, machine, filter],
   );
@@ -211,10 +218,14 @@ export default function FactoryTwin({
   } = useGraphics();
   const supported = !unavailable;
   const [show, toggle] = useState(true);
-  const [plan,setPlan]=useState(false);
-  const [labels,setLabels]=useState(true);
-  const spatial=show && supported && !plan;
-  const aim=useMemo<View>(()=>view.mode==="focus" && m ? {mode:"focus",point:m.pose}:view,[view,m]);
+  const [plan, setPlan] = useState(false);
+  const [labels, setLabels] = useState(true);
+  const spatial = show && supported && !plan;
+  const aim = useMemo<View>(
+    () =>
+      view.mode === "focus" && m ? { mode: "focus", point: m.pose } : view,
+    [view, m],
+  );
   const cursor = revision ?? head;
   const live = !revision && status === "Ao vivo";
   return (
@@ -302,8 +313,21 @@ export default function FactoryTwin({
                   <button onClick={() => toggle(!show)}>
                     {show ? "Só tabela" : "Mostrar cena"}
                   </button>
-                  {show && supported && <button aria-pressed={plan} onClick={()=>setPlan(!plan)}>{plan?"Voltar ao 3D":"Planta 2D"}</button>}
-                  {show && !supported && <button onClick={()=>{setPlan(false);fail(false)}}>Tentar 3D novamente</button>}
+                  {show && supported && (
+                    <button aria-pressed={plan} onClick={() => setPlan(!plan)}>
+                      {plan ? "Voltar ao 3D" : "Planta 2D"}
+                    </button>
+                  )}
+                  {show && !supported && (
+                    <button
+                      onClick={() => {
+                        setPlan(false);
+                        fail(false);
+                      }}
+                    >
+                      Tentar 3D novamente
+                    </button>
+                  )}
                   {spatial && (
                     <>
                       <button
@@ -318,9 +342,19 @@ export default function FactoryTwin({
                       >
                         <Scan />
                       </button>
-                      <button onClick={()=>setView({mode:"front"})}>Frente</button>
-                      <button onClick={()=>setView({mode:"side"})}>Lateral</button>
-                      <button aria-pressed={labels} onClick={()=>setLabels(!labels)} disabled={view.mode==="front" || view.mode==="side"}>Rótulos</button>
+                      <button onClick={() => setView({ mode: "front" })}>
+                        Frente
+                      </button>
+                      <button onClick={() => setView({ mode: "side" })}>
+                        Lateral
+                      </button>
+                      <button
+                        aria-pressed={labels}
+                        onClick={() => setLabels(!labels)}
+                        disabled={view.mode === "front" || view.mode === "side"}
+                      >
+                        Rótulos
+                      </button>
                       <button
                         title="Focar máquina"
                         onClick={() =>
@@ -356,7 +390,7 @@ export default function FactoryTwin({
                 {show && !supported && fallback}
                 {show &&
                   (spatial ? (
-                    <RenderGuard onFailure={()=>fail(true)}>
+                    <RenderGuard onFailure={() => fail(true)}>
                       <Suspense
                         fallback={
                           <p className="p-5">Carregando piso industrial…</p>
@@ -365,14 +399,19 @@ export default function FactoryTwin({
                         <ShopFloor
                           key={tier}
                           items={visible}
-                          {...{ choose, tier, labels }} view={aim}
+                          {...{ choose, tier, labels }}
+                          view={aim}
                           selected={m.entityId}
                           lost={() => fail(true)}
                         />
                       </Suspense>
                     </RenderGuard>
                   ) : (
-                    <FloorPlan items={visible} selected={m.entityId} choose={choose}/>
+                    <FloorPlan
+                      items={visible}
+                      selected={m.entityId}
+                      choose={choose}
+                    />
                   ))}
                 <div className="twin-key">
                   {Object.entries(states).map(([k, label]) => (
