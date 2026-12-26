@@ -5,6 +5,10 @@ import { Color, InstancedMesh, Object3D } from "three";
 import { Download, FlaskConical, RotateCw, ShieldCheck } from "lucide-react";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
 import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
+import {
   CARGO_VEHICLES,
   computeCargoBalance,
   generate200BoxFixture,
@@ -169,6 +173,7 @@ export default function CargoEngineering3D() {
     status: string;
   } | null>(null);
   const [runningBrake, setRunningBrake] = useState(false);
+  const floorTex = useIndustrialFloorTexture("asphalt", 10);
 
   const vehicle = CARGO_VEHICLES[vehicleKind];
   const stressBoxes = useMemo(
@@ -531,12 +536,12 @@ export default function CargoEngineering3D() {
                 fov: 42,
               }}
             >
-              <color attach="background" args={["#0e1b29"]} />
-              <ambientLight intensity={0.68} />
-              <directionalLight
-                position={[12, 18, 12]}
-                intensity={1.15}
-                castShadow
+              <color attach="background" args={["#0b1622"]} />
+              <StudioEnvironment
+                center={[4, 0, 0]}
+                radius={18}
+                envIntensity={0.95}
+                keyIntensity={1.75}
               />
               <mesh
                 rotation={[-Math.PI / 2, 0, 0]}
@@ -544,7 +549,12 @@ export default function CargoEngineering3D() {
                 receiveShadow
               >
                 <planeGeometry args={[32, 18]} />
-                <meshStandardMaterial color="#1a2835" roughness={0.85} />
+                <meshStandardMaterial
+                  map={floorTex ?? undefined}
+                  color="#243340"
+                  roughness={0.78}
+                  metalness={0.12}
+                />
               </mesh>
               <gridHelper args={[30, 15, "#2b4257", "#182836"]} />
 
