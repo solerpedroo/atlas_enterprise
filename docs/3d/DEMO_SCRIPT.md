@@ -1,6 +1,6 @@
 # Roteiro de Demonstração Guiada (8–12 min) — Atlas Digital Twin Engine 3D
 
-Este roteiro segue a Seção 11.1 do `Atlas_Digital_Twin_Engine_Advanced_3D_Implementation_Plan.md`, utilizando exclusivamente dados reais de laboratório persistidos na pilha local (`http://localhost:8180`).
+Este roteiro segue a Seção 11.1 do `Atlas_Digital_Twin_Engine_Advanced_3D_Implementation_Plan.md`, com dados de laboratório persistidos e cenários sintéticos locais identificados na interface (`http://localhost:8180`).
 
 ## Pré-requisitos locais
 
@@ -48,7 +48,7 @@ Acesse `http://localhost:8180`, clique em **Entrar** e autentique com `admin.dem
 
 8. **Navegação 1k Agentes & Simulation Theater 3D (`Ondas 3D-13` e `3D-15`):**
    - Em **Navegação & 1k Agentes**, execute o lote determinístico de 1.000 agentes/24h (5–17 ms, hash `a74f3287`, 0 starvation).
-   - Em **Simulation Theater 3D**, escolha **DT-S12 (Falha Combinada)**, compare KPIs contra o baseline **DT-S00**, mova o slider de seek em 10.000 eventos (< 1 ms via checkpoints), exporte JSON/CSV e verifique **Core Hash Invariante: PROVADO**.
+   - Em **Simulation Theater 3D**, escolha **DT-S12 (Falha Combinada)**, compare KPIs contra o baseline **DT-S00**, avance pela linha do tempo de 10.000 eventos, clique em **Comparar com o Core** e exporte JSON/CSV. O JSON distingue leituras iguais, diferentes e indisponíveis. Os indicadores do cenário são sintéticos. Leituras iguais em dois instantes não garantem ausência de toda escrita.
 
 9. **Encerramento Técnico:**
    - Alterne o tema claro/escuro no rodapé do menu, mostre a **Biblioteca 3D (40 Famílias)** e consulte [BENCHMARKS.md](BENCHMARKS.md) e [RELEASE_REPORT.md](RELEASE_REPORT.md) para os dados reais medidos.
