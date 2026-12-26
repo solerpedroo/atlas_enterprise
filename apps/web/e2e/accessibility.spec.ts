@@ -47,7 +47,7 @@ test("WCAG A e AA na entrada, nos módulos administrativos e na organização", 
   await login(page);
   const nav = page.getByRole("navigation", { name: "Principal" });
   const modules = nav.locator(".modules button, .account button[aria-pressed]");
-  await expect(modules).toHaveCount(13);
+  await expect(modules).toHaveCount(14);
   for (const button of await modules.all()) {
     const label = await button.getAttribute("aria-label");
     await button.click();
