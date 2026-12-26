@@ -1382,6 +1382,240 @@
                 },
                 "type": "object"
             },
+            "DcEquipmentView": {
+                "properties": {
+                    "assetRef": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "depthMm": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "provenance": {
+                        "type": "string"
+                    },
+                    "rackId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "ratedPowerW": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "serviceKey": {
+                        "type": "string"
+                    },
+                    "uHeight": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "uStart": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "DcInstallEquipmentCommand": {
+                "properties": {
+                    "assetRef": {
+                        "maxLength": 64,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "code": {
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9._-]{1,40}$",
+                        "type": "string"
+                    },
+                    "depthMm": {
+                        "format": "int32",
+                        "maximum": 1100,
+                        "minimum": 200,
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "minLength": 1,
+                        "pattern": "SERVER|SWITCH|UPS|CRAC",
+                        "type": "string"
+                    },
+                    "name": {
+                        "maxLength": 120,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "ratedPowerW": {
+                        "format": "int32",
+                        "maximum": 15000,
+                        "minimum": 20,
+                        "type": "integer"
+                    },
+                    "serviceKey": {
+                        "minLength": 1,
+                        "pattern": "^[a-z0-9._-]{1,64}$",
+                        "type": "string"
+                    },
+                    "uHeight": {
+                        "format": "int32",
+                        "maximum": 12,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "uStart": {
+                        "format": "int32",
+                        "maximum": 48,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "assetRef",
+                    "code",
+                    "kind",
+                    "name",
+                    "serviceKey"
+                ],
+                "type": "object"
+            },
+            "DcLinkView": {
+                "properties": {
+                    "bandwidthGbps": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "fromEquipmentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "linkKind": {
+                        "type": "string"
+                    },
+                    "toEquipmentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "DcMetricReading": {
+                "properties": {
+                    "definition": {
+                        "type": "string"
+                    },
+                    "freshness": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "metricKey": {
+                        "type": "string"
+                    },
+                    "observedAtIso": {
+                        "type": "string"
+                    },
+                    "provenance": {
+                        "type": "string"
+                    },
+                    "serviceKey": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "DcOverviewView": {
+                "properties": {
+                    "disclaimer": {
+                        "type": "string"
+                    },
+                    "equipment": {
+                        "items": {
+                            "$ref": "#/components/schemas/DcEquipmentView"
+                        },
+                        "type": "array"
+                    },
+                    "links": {
+                        "items": {
+                            "$ref": "#/components/schemas/DcLinkView"
+                        },
+                        "type": "array"
+                    },
+                    "metrics": {
+                        "items": {
+                            "$ref": "#/components/schemas/DcMetricReading"
+                        },
+                        "type": "array"
+                    },
+                    "racks": {
+                        "items": {
+                            "$ref": "#/components/schemas/DcRackView"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "DcRackView": {
+                "properties": {
+                    "aisleKind": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "maxPowerW": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "posXM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "posZM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "syntheticInventory": {
+                        "type": "boolean"
+                    },
+                    "totalU": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "DebitNote": {
                 "properties": {
                     "document": {
@@ -8663,6 +8897,422 @@
                 ],
                 "type": "object"
             },
+            "RailBlockStatusCommand": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "status": {
+                        "minLength": 1,
+                        "pattern": "OPEN|CLOSED",
+                        "type": "string"
+                    },
+                    "switchState": {
+                        "pattern": "MAIN|DIVERGE|LOCKED",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "status"
+                ],
+                "type": "object"
+            },
+            "RailBlockView": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "direction": {
+                        "type": "string"
+                    },
+                    "fromNodeId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "geometryPoints": {
+                        "items": {
+                            "items": {
+                                "format": "double",
+                                "type": "number"
+                            },
+                            "type": "array"
+                        },
+                        "type": "array"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lengthM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "maxSpeedMs": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "switchState": {
+                        "type": "string"
+                    },
+                    "toNodeId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RailCoupleCommand": {
+                "properties": {
+                    "position": {
+                        "format": "int32",
+                        "maximum": 40,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "wagonId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "wagonId"
+                ],
+                "type": "object"
+            },
+            "RailNodeView": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "xM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "yM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "zM": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "RailOverviewView": {
+                "properties": {
+                    "blocks": {
+                        "items": {
+                            "$ref": "#/components/schemas/RailBlockView"
+                        },
+                        "type": "array"
+                    },
+                    "disclaimer": {
+                        "type": "string"
+                    },
+                    "nodes": {
+                        "items": {
+                            "$ref": "#/components/schemas/RailNodeView"
+                        },
+                        "type": "array"
+                    },
+                    "reservations": {
+                        "items": {
+                            "$ref": "#/components/schemas/RailReservationView"
+                        },
+                        "type": "array"
+                    },
+                    "terminal": {
+                        "$ref": "#/components/schemas/RailTerminalView"
+                    },
+                    "trains": {
+                        "items": {
+                            "$ref": "#/components/schemas/RailTrainView"
+                        },
+                        "type": "array"
+                    },
+                    "transfers": {
+                        "items": {
+                            "$ref": "#/components/schemas/RailTransferView"
+                        },
+                        "type": "array"
+                    },
+                    "wagons": {
+                        "items": {
+                            "$ref": "#/components/schemas/RailWagonView"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "RailReservationCommand": {
+                "properties": {
+                    "blockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "endsAtS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "startsAtS": {
+                        "format": "int32",
+                        "maximum": 86400,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "trainId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "blockId",
+                    "reason",
+                    "trainId"
+                ],
+                "type": "object"
+            },
+            "RailReservationView": {
+                "properties": {
+                    "blockCode": {
+                        "type": "string"
+                    },
+                    "blockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "consistLengthM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "endsAtS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "startsAtS": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "trainCode": {
+                        "type": "string"
+                    },
+                    "trainId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RailTerminalView": {
+                "properties": {
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "maxConsistLengthM": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RailTrainView": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "currentBlockId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "locomotiveLengthM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "positionM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "totalConsistLengthM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "wagonCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "RailTransferCommand": {
+                "properties": {
+                    "containerCode": {
+                        "maxLength": 64,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "fromMode": {
+                        "minLength": 1,
+                        "pattern": "ROAD|YARD|RAIL|PORT",
+                        "type": "string"
+                    },
+                    "note": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "tariffCents": {
+                        "format": "int64",
+                        "maximum": 10000000,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "toMode": {
+                        "minLength": 1,
+                        "pattern": "ROAD|YARD|RAIL|PORT",
+                        "type": "string"
+                    },
+                    "wagonId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "containerCode",
+                    "fromMode",
+                    "note",
+                    "toMode"
+                ],
+                "type": "object"
+            },
+            "RailTransferView": {
+                "properties": {
+                    "containerCode": {
+                        "type": "string"
+                    },
+                    "fromMode": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "tariffCents": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "toMode": {
+                        "type": "string"
+                    },
+                    "wagonId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RailWagonView": {
+                "properties": {
+                    "activeTrainId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "consistPosition": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "containerCode": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "lengthM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "maxPayloadKg": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "tareKg": {
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "Reading": {
                 "properties": {
                     "day": {
@@ -15156,6 +15806,121 @@
                 },
                 "tags": [
                     "journal"
+                ]
+            }
+        },
+        "/api/v1/datacenter/metrics": {
+            "get": {
+                "operationId": "readMetrics",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/DcMetricReading"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "data-center-controller"
+                ]
+            }
+        },
+        "/api/v1/datacenter/overview": {
+            "get": {
+                "operationId": "overview_1",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DcOverviewView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "data-center-controller"
+                ]
+            }
+        },
+        "/api/v1/datacenter/racks/{rackId}/equipment": {
+            "post": {
+                "operationId": "installEquipment",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "rackId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DcInstallEquipmentCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DcEquipmentView"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "data-center-controller"
                 ]
             }
         },
@@ -22461,6 +23226,228 @@
                 },
                 "tags": [
                     "purchases"
+                ]
+            }
+        },
+        "/api/v1/rail/blocks/{blockId}/status": {
+            "post": {
+                "operationId": "updateBlockStatus",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "blockId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RailBlockStatusCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RailBlockView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "rail-yard-controller"
+                ]
+            }
+        },
+        "/api/v1/rail/overview": {
+            "get": {
+                "operationId": "overview",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RailOverviewView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "rail-yard-controller"
+                ]
+            }
+        },
+        "/api/v1/rail/reservations": {
+            "post": {
+                "operationId": "reserveBlock",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RailReservationCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RailReservationView"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "rail-yard-controller"
+                ]
+            }
+        },
+        "/api/v1/rail/trains/{trainId}/couple": {
+            "post": {
+                "operationId": "coupleWagon",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "trainId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RailCoupleCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RailWagonView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "rail-yard-controller"
+                ]
+            }
+        },
+        "/api/v1/rail/transfers": {
+            "post": {
+                "operationId": "recordTransfer",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RailTransferCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RailTransferView"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "rail-yard-controller"
                 ]
             }
         },
