@@ -14,9 +14,13 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.*;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -123,6 +127,24 @@ class SimulationLab {
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException(e);
     }
+  }
+
+  record OperationalReading(UUID tenantId, Instant observedAt, String scope, String fingerprint) {}
+
+  @GetMapping("/operational-fingerprint")
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 8)
+  ResponseEntity<OperationalReading> readOperationalFingerprint(
+      @AuthenticationPrincipal Jwt jwt, @RequestHeader("X-Tenant-ID") UUID tenant) {
+    authorize(jwt, tenant, false);
+    Instant observedAt =
+        db.sql("select transaction_timestamp()")
+            .query((rs, n) -> rs.getTimestamp(1).toInstant())
+            .single();
+    return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .body(
+            new OperationalReading(
+                tenant, observedAt, "simulation-inputs-v1", operationalFingerprint(tenant)));
   }
 
   private String operationalFingerprint(UUID tenant) {
