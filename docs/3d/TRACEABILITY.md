@@ -13,8 +13,8 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | G3D-02 | 3D-02 | Pipeline de modelagem GLB e ≥38 famílias + Asset Library | `build_assets.mjs` | `docs/evidence/3d-02/g3d-02-summary.json`, `asset-*.png`, `factory-glb-scene.png` | PASS |
 | G3D-03 | 3D-03 | Motor físico Rapier 3D WASM, colisões, joints e Physics Lab | `rapierEngine.ts` | `docs/evidence/3d-03/g3d-03-summary.json`, `physics-*.png`, Vitest 5/5 | PASS |
 | G3D-04 | 3D-04 | Rigging, animações paramétricas, IK 6-DOF e Mechanism Viewer | `ikSolver.ts`, `motionEvaluator.ts` | `docs/evidence/3d-04/g3d-04-summary.json`, `mechanism-*.png`, Vitest 3/3 | PASS |
-| G3D-05 | 3D-05 | Scene Studio: editor, gizmos, undo/redo ≥50, validação server, aprovação | — | — | IN_PROGRESS |
-| G3D-06 | 3D-06 | Network World: chunks/LOD, origin rebasing, drill-in macro/micro | — | — | NOT_STARTED |
+| G3D-05 | 3D-05 | Scene Studio: editor, gizmos, undo/redo ≥50, validação server, aprovação | `SceneStudio.tsx` | `docs/evidence/3d-05/g3d-05-summary.json`, `scene-studio-*.png`, Vitest 60/60 | PASS |
+| G3D-06 | 3D-06 | Network World: chunks/LOD, origin rebasing, drill-in macro/micro | — | — | IN_PROGRESS |
 | G3D-07 | 3D-07 | Smart Factory: braço articulado IK, CNC/prensa/AGV, KIT-A 20 un. | — | — | NOT_STARTED |
 | G3D-08 | 3D-08 | Robotized Warehouse: racks, AMR/AGV, empilhadeira, AS/RS, ≥1k bins | — | — | NOT_STARTED |
 | G3D-09 | 3D-09 | Cargo Engineering: veículos 3D, editor manual, COM/apoios, lab frenagem | — | — | NOT_STARTED |
@@ -35,7 +35,7 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | PROD-01 | 3D-01/06 | Navegação macro/micro contínua preservando seleção, filtros e tempo | — | — | — | NOT_STARTED |
 | PROD-02 | 3D-06..15 | Sete ambientes 3D + Scene Studio + Simulation Theater | — | — | — | NOT_STARTED |
 | PROD-03 | 3D-01 | Vínculo operacional autorizado e fonte de estado vs decorativo explícito | `TwinSceneController.java`, `TwinWorkbench.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | PASS |
-| PROD-04 | 3D-05 | Editor salva, valida, versiona, publica com aprovação e gera cenário | — | — | — | NOT_STARTED |
+| PROD-04 | 3D-05 | Editor salva, valida, versiona, publica com aprovação e gera cenário | `SceneStudio.tsx`, `TwinSceneController.java` | `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/g3d-05-summary.json` | PASS |
 | PROD-05 | 3D-15 | Replay, incidentes, comparação e exportações sem mutação operacional | — | — | — | NOT_STARTED |
 | PROD-06 | 3D-01/14 | Módulos originais preservados + fallback 2D igual a tabela/API | `TwinFallback2D.tsx`, `TwinWorkbench.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-2d-fallback.png` | PASS |
 | INT-01 | 3D-01 | API `/api/v1/twin/...` com OpenAPI validado e tipagem estrita | `TwinSceneController.java`, `core.json` | `make test-contract`, `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | PASS |
@@ -75,14 +75,14 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | UX3D-04 | 3D-01/16 | Transições suaves, reduced motion, atalhos, teclado/lista/2D, mobile/desktop | `controller.ts`, `TwinFallback2D.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-2d-fallback.png` | PASS |
 | UX3D-05 | 3D-02/16 | Cards/thumbnails reais de assets e padrão visual consistente com o Atlas | `AssetLibrary.tsx`, `GlbEntityMesh.tsx` | `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/asset-dc-rack-42u.png` | PASS |
 | UX3D-06 | 3D-01 | Fallback/recuperação para perda WebGL, GPU ausente, asset falho e stream | `adapter.ts`, `TwinViewport.tsx`, `TwinFallback2D.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-2d-fallback.png` | PASS |
-| EDT-01 | 3D-05 | Editor com biblioteca, árvore hierárquica, grid, multi-select, duplicação, grupos | — | — | — | NOT_STARTED |
-| EDT-02 | 3D-05 | Gizmos translate/rotate/scale, local/global, snap, align, distribute, reparent sem ciclo | — | — | — | NOT_STARTED |
-| EDT-03 | 3D-05 | Edição de zonas, colliders, nav graph, sockets, bindings + import/export JSON/GLB | — | — | — | NOT_STARTED |
-| EDT-04 | 3D-05 | Command history undo/redo ≥50, agrupamento drag, autosave e conflito otimista | — | — | — | NOT_STARTED |
-| EDT-05 | 3D-05 | Validador layout independente client + server (AABB/OBB, acessos, grafo, vínculos) | — | — | — | NOT_STARTED |
-| EDT-06 | 3D-05 | Workflow DRAFT/VALIDATED/PENDING_APPROVAL/PUBLISHED/ARCHIVED e aprovação | — | — | — | NOT_STARTED |
-| EDT-07 | 3D-05 | Criar site de laboratório do zero/template, validar, publicar e rodar cenário | — | — | — | NOT_STARTED |
-| EDT-08 | 3D-05 | Separação Preview/Simulation/Edit e listagem de erros espaciais acessível | — | — | — | NOT_STARTED |
+| EDT-01 | 3D-05 | Editor com biblioteca, árvore hierárquica, grid, multi-select, duplicação, grupos | `SceneStudio.tsx`, `editorModel.ts` | `editor.test.ts`, `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/scene-studio-template.png` | PASS |
+| EDT-02 | 3D-05 | Gizmos translate/rotate/scale, local/global, snap, align, distribute, reparent sem ciclo | `SceneStudio.tsx`, `editorModel.ts` | `editor.test.ts`, `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/scene-studio-collision.png` | PASS |
+| EDT-03 | 3D-05 | Edição de zonas, colliders, nav graph, sockets, bindings + import/export JSON/GLB | `SceneStudio.tsx`, `editorModel.ts`, `TwinSceneController.java` | `editor.test.ts`, `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/g3d-05-summary.json` | PASS |
+| EDT-04 | 3D-05 | Command history undo/redo ≥50, agrupamento drag, autosave e conflito otimista | `history.ts`, `SceneStudio.tsx` | `editor.test.ts` (60 undo/redo), `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/scene-studio-conflict.png` | PASS |
+| EDT-05 | 3D-05 | Validador layout independente client + server (AABB/OBB, acessos, grafo, vínculos) | `TwinLayoutValidator.java`, `twinWorker.ts` | `TwinLayoutValidatorTest.java`, `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/scene-studio-collision.png` | PASS |
+| EDT-06 | 3D-05 | Workflow DRAFT/VALIDATED/PENDING_APPROVAL/PUBLISHED/ARCHIVED e aprovação | `TwinSceneController.java`, `SceneStudio.tsx` | `twin-engine-3d01.spec.ts`, `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/g3d-05-summary.json` | PASS |
+| EDT-07 | 3D-05 | Criar site de laboratório do zero/template, validar, publicar e rodar cenário | `SceneStudio.tsx`, `TwinSceneController.java` | `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/g3d-05-summary.json` | PASS |
+| EDT-08 | 3D-05 | Separação Preview/Simulation/Edit e listagem de erros espaciais acessível | `SceneStudio.tsx`, `TwinFallback2D.tsx` | `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/scene-studio-2d.png` | PASS |
 | WORLD-01 | 3D-06 | Região sintética Campinas–Terminal offline com vias, rail, mar, edificações | — | — | — | NOT_STARTED |
 | WORLD-02 | 3D-06 | Tiles/chunks/LOD, streaming, origin rebasing e drill-in preservando contexto | — | — | — | NOT_STARTED |
 | WORLD-03 | 3D-06 | Veículos em grafo validado, lane closure, ETA e clique veículo/site | — | — | — | NOT_STARTED |
@@ -161,7 +161,7 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | DT-S07 | Dois trens disputam bloco / desvio indisponível | 3D-11/15 | — | — | NOT_STARTED |
 | DT-S08 | Bloqueio de lane rodoviária / congestionamento + ETA | 3D-06/13/15 | — | — | NOT_STARTED |
 | DT-S09 | Incidente de serviço observado e temperatura sintética | 3D-12/15 | — | — | NOT_STARTED |
-| DT-S10 | Layout inválido, edição concorrente e versão obsoleta | 3D-05/15 | — | — | NOT_STARTED |
+| DT-S10 | Layout inválido, edição concorrente e versão obsoleta | 3D-05/15 | `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/scene-studio-conflict.png` | PASS |
 | DT-S11 | Reset/reconnect durante playback e seek em evento interrompido | 3D-15 | — | — | NOT_STARTED |
 | DT-S12 | Falha combinada fornecedor, máquina, AMR e terminal | 3D-15 | — | — | NOT_STARTED |
 | DT-S13 | Sem WebGL, contexto perdido e asset inválido com fallback 2D | 3D-01/15 | — | — | NOT_STARTED |
@@ -172,8 +172,8 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 |---|---|---|---|---|---|
 | E3D-01 | Mundo → selecionar site → zoom → voltar preservando contexto | 3D-06 | — | — | NOT_STARTED |
 | E3D-02 | Asset Library: preview orbitável, variante, licença, bounds e rig | 3D-02 | `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/g3d-02-summary.json` | PASS |
-| E3D-03 | Scene Studio: criar layout, transformar, undo/redo, salvar/reabrir | 3D-05 | — | — | NOT_STARTED |
-| E3D-04 | Scene Studio: conflito de versão, colisão, vínculo inválido e publicar | 3D-05 | — | — | NOT_STARTED |
+| E3D-03 | Scene Studio: criar layout, transformar, undo/redo, salvar/reabrir | 3D-05 | `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/scene-studio-template.png` | PASS |
+| E3D-04 | Scene Studio: conflito de versão, colisão, vínculo inválido e publicar | 3D-05 | `twin-editor-3d05.spec.ts` | `docs/evidence/3d-05/scene-studio-conflict.png` | PASS |
 | E3D-05 | Fábrica KIT-A: braço IK, esteira, inspeção e conservação | 3D-07 | — | — | NOT_STARTED |
 | E3D-06 | Falha de máquina durante ação, pause e replanejamento | 3D-07 | — | — | NOT_STARTED |
 | E3D-07 | Armazém: AMR + empilhadeira + AS/RS, picking e staging | 3D-08 | — | — | NOT_STARTED |
