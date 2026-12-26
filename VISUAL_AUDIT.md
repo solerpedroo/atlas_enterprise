@@ -78,3 +78,29 @@ Contagens JSX, sem equivalência com aceite visual. Inclui os módulos carregado
 |WarehouseTwin.tsx|0|0|7|0|WarehouseTwin|
 |WorkDetail.tsx|1|3|6|0| ,  , Genealogia dos insumos|
 |main.tsx|0|0|19|0|Central de operações, Organização|
+
+## Comparação em execução
+
+As pranchas em [docs/evidence/product-design](docs/evidence/product-design) registram o primeiro viewport de cada seção administrativa, à esquerda antes da revisão e à direita após as alterações. As colunas referem-se ao mesmo módulo e largura. A base local evoluiu com as transações de regressão. Não comparar números de negócio entre as imagens. Na versão original o tema não persistia como na atual.
+
+|Superfície|Achado e alteração verificada|
+|---|---|
+|Entrada e sessão|O recorte inicial da arte excedia 390 px. Corrigidos limites do fundo, texto alternativo e acesso com falha de sessão. Testes a 1440 e 390 px.|
+|Organização|Identificação da empresa e troca de perfil preservadas no rodapé do menu. Entrada de permissões incluída na varredura administrativa.|
+|Execuções|Contagem limitada à página, uma ação primária e inspeção paralela ao histórico. Conferida persistência do cálculo de 2.300 g.|
+|Cadastros|Cabeçalho, campos, foco e tabelas seguem as superfícies comuns. Inspecionada página inicial.|
+|Estoque|Planta e racks com travessas, doca, filtros por camada e ocupação, corte e marcador. Conferidos evento de entrada, seleção, saldo e retorno a 2D.|
+|Pedidos|O portal móvel ocultava colunas fora da dobra horizontal. Cada pedido agora mostra cliente, promessa, rota e situação no mesmo bloco. Itens e reservas mantêm cabeçalhos acessíveis.|
+|Produção|Piso e equipamentos instanciados, guarda, controle, esteira e posições de inspeção. Verificada falha de MON-02, histórico, recarga e perda do contexto.|
+|Transporte|Base cartográfica local, terminais e legenda. Inspecionados compartimento, lacre, seleção da caixa, mudança de qualidade, cortes visuais, distribuição e sequência de descarga.|
+|Porto|Corrigido transbordamento do resumo. Inspecionados perfis baixo a alto, berço, guindaste, navio, blocos, sombra, ocupação e fallback. A posição é do snapshot. A cena não recria topografia real.|
+|Compras|Verificada página de entrada com tokens, navegação e tabelas comuns. Fluxos de exceção por fornecedor não cobertos integralmente.|
+|Planejamento|Ações de geração e replanejamento juntas. Campos longos ampliados e execução ativa destacada. Testados conflitos, plano inviável e isolamento.|
+|Simulação|O gráfico de checkpoints complementa a posição do relógio. Em S08 a seleção 4 h coincidiu com a resposta do Core e a tabela selecionou 24 h. Corrigida extrapolação dos marcadores em 3 px.|
+|Financeiro|Antes o operador precisava ler lançamentos para comparar categorias. Gráfico com valores exatos, contagens e desvio, mais prévia do formulário e política de rateio expansível.|
+|Torre|OTIF sem amostra, lead time, limites da consulta, filtro de alertas e ações em linha. Dados variaram conforme as transações, incluindo alertas resolvidos.|
+|Motorista, cliente e porto|Sessões independentes. Verificação automatizada nas larguras 390 e 1440, com inspeção de amostras móveis.|
+
+A matriz acima registra a cobertura observada. Não inclui cada detalhe condicional da lista estática, cada diálogo de erro, cada permissão, cada objeto com todas as combinações de dados ou a validação manual integral de acessibilidade.
+
+Na revisão posterior ao teste TWIN-01, a extrusão uniforme encobria as posições internas. A cena de rede passou a exibir a planta em corte com nível, cor de ocupação e limites, sem alterar a orientação esquemática. A revisão de compras em duas sessões confirmou solicitação, aprovação, recebimento e devolução.
