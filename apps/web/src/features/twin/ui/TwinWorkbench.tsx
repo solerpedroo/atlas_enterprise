@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Box,
@@ -30,6 +30,9 @@ import { AssetLibrary } from "../assets/AssetLibrary";
 import { entityColor, TwinFallback2D } from "./TwinFallback2D";
 import { TwinViewport } from "./TwinViewport";
 import "./twinWorkbench.css";
+
+const PhysicsLab = lazy(() => import("./PhysicsLab"));
+const MechanismViewer = lazy(() => import("./MechanismViewer"));
 
 interface TwinSiteView {
   id: string;
@@ -70,7 +73,9 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
   const [treeCollapsed, setTreeCollapsed] = useState(false);
   const [selectedSiteId, setSelectedSiteId] = useState("");
   const [sceneTypeOverride, setSceneTypeOverride] = useState("");
-  const [activeTab, setActiveTab] = useState<"scene" | "assets">("scene");
+  const [activeTab, setActiveTab] = useState<
+    "scene" | "assets" | "physics" | "mechanisms"
+  >("scene");
 
   const store = useTwinStore();
   const {
@@ -249,6 +254,22 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
           >
             Biblioteca 3D (40 Famílias)
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "physics"}
+            onClick={() => setActiveTab("physics")}
+          >
+            Laboratório Físico
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "mechanisms"}
+            onClick={() => setActiveTab("mechanisms")}
+          >
+            Mecanismos & IK
+          </button>
         </div>
         <div className="twin-wb-badges">
           <span
@@ -272,6 +293,16 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
 
       {activeTab === "assets" ? (
         <AssetLibrary />
+      ) : activeTab === "physics" ? (
+        <Suspense fallback={<p role="status">Carregando Rapier 3D WASM…</p>}>
+          <PhysicsLab />
+        </Suspense>
+      ) : activeTab === "mechanisms" ? (
+        <Suspense
+          fallback={<p role="status">Carregando Viewer de Mecanismos…</p>}
+        >
+          <MechanismViewer />
+        </Suspense>
       ) : (
         <>
           <div className="twin-wb-bar">
