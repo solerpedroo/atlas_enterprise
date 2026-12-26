@@ -1,3 +1,5 @@
+import { resolution } from "./useGraphics";
+import { StudioLight } from "./StudioLight";
 import {
   useEffect,
   useLayoutEffect,
@@ -145,6 +147,46 @@ function industrialParts(items: Station[], selected: string, tier: Tier) {
     box(x + 1.54, 1.6, z - 0.81, 0.11, 2.3, 0.11, dark);
     box(x + 1.54, 2.82, z - 0.81, 0.28, 0.34, 0.28, c);
     box(x, 0.63, z + 1.18, 2.78, 0.17, 0.045, c);
+    if (tier !== "low") {
+      // Safety enclosure, control panel and recessed switches
+      for (const side of [-1, 1]) {
+        box(x + side * 1.51, 0.91, z + 1.27, 0.12, 1.18, 0.12, safety);
+        box(x + side * 1.51, 1.12, z + 1.27, 0.13, 0.18, 0.13, dark);
+        for (let j = 0; j < 5; j++)
+          box(
+            x + side * 1.88,
+            0.16,
+            z - 1.22 + j * 0.61,
+            0.13,
+            0.04,
+            0.31,
+            safety,
+            0.18,
+          );
+      }
+      box(x - 1.38, 1.16, z + 1.27, 0.55, 0.59, 0.16, iron);
+      box(
+        x - 1.38,
+        1.25,
+        z + 1.36,
+        0.43,
+        0.25,
+        0.04,
+        chosen ? "#7bfff0" : "#5693a6",
+      );
+      for (const i of [-1, 0, 1])
+        box(
+          x - 1.38 + i * 0.135,
+          1.02,
+          z + 1.36,
+          0.085,
+          0.08,
+          0.035,
+          i === 1 ? "#ff6244" : rim,
+        );
+      for (let i = 0; i < 7; i++)
+        box(x - 0.45 + i * 0.15, 0.39, z + 1.31, 0.092, 0.1, 0.04, rim);
+    }
     if (m.pending) pallet(x - 1.23, z + 1.86, true);
     if (m.queue[0]?.started) box(x + 0.32, 1.2, z, 0.73, 0.28, 0.64, "#efbf76");
   }
@@ -177,7 +219,7 @@ function Parts({ parts }: { parts: Part[] }) {
       receiveShadow
     >
       <boxGeometry />
-      <meshStandardMaterial roughness={0.83} />
+      <meshStandardMaterial roughness={0.58} metalness={0.19} />
     </instancedMesh>
   );
 }
@@ -262,7 +304,8 @@ function Camera({ items, view, lost }: Pick<Props, "items" | "view" | "lost">) {
 export default function ShopFloor(props: Props) {
   const { items, selected, choose, tier } = props;
   const [tip, hover] = useState("");
-  const { left, right, back } = extent(items);
+  const floor = extent(items);
+  const { left, right, back } = floor;
   const parts = useMemo(
     () => industrialParts(items, selected, tier),
     [items, selected, tier],
@@ -274,24 +317,15 @@ export default function ShopFloor(props: Props) {
         camera={{ near: 0.1, far: 350, position: [16, 37, 31] }}
         shadows={tier === "high"}
         frameloop="demand"
-        dpr={{ low: 1, medium: 1.35, high: 1.75 }[tier]}
+        dpr={resolution[tier]}
         gl={{ antialias: tier !== "low", alpha: true }}
       >
         <Camera {...props} />
-        <hemisphereLight
-          intensity={1.85}
-          color="#e2f2ff"
-          groundColor="#7890ac"
-        />
-        <directionalLight
-          position={[7, 26, 11]}
-          intensity={2.15}
-          castShadow
-          shadow-mapSize={[1024, 1024]}
-          shadow-camera-top={35}
-          shadow-camera-bottom={-35}
-          shadow-camera-left={-35}
-          shadow-camera-right={35}
+        <StudioLight
+          x={floor.cx}
+          z={floor.cz}
+          radius={Math.hypot(floor.width, floor.depth) * 0.65}
+          high={tier === "high"}
         />
         <Parts parts={parts} />
         {(
