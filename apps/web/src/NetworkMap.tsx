@@ -1,7 +1,9 @@
+import type { WarehouseMap } from "./warehouseMap";
 import { regionalMap } from "./regionalMap";
 import { useEffect, useRef, useState } from "react";
 import {
   Map as AtlasMap,
+  Popup,
   Marker,
   ScaleControl,
   LngLatBounds,
@@ -26,6 +28,7 @@ export type JourneyLayer = {
 type Props = {
   scene: NetworkScene;
   building?: WarehouseShape;
+  interior?: WarehouseMap;
   selected?: Site;
   select: (id: string) => void;
   journey?: JourneyLayer;
@@ -35,6 +38,7 @@ type Props = {
 export default function NetworkMap({
   scene,
   building,
+  interior,
   selected,
   select,
   journey,
@@ -45,6 +49,9 @@ export default function NetworkMap({
   const fit = useRef<() => void>(() => {});
   const follow = useRef<() => void>(() => {});
   const [failed, fail] = useState(false);
+  const [cutaway, setCutaway] = useState(true);
+  const open = useRef(true);
+  const changeCutaway = useRef<((show: boolean) => void) | null>(null);
   useEffect(() => {
     if (failed || !node.current) return;
     const host = node.current;
@@ -235,26 +242,98 @@ export default function NetworkMap({
           const box = new LngLatBounds();
           for (const corner of building.geometry.coordinates[0]!)
             box.extend(corner);
-          map.addSource("warehouse", { type: "geojson", data: building });
+          map.addSource("warehouse", {
+            type: "geojson",
+            data: building,
+            tolerance: 0,
+            maxzoom: 20,
+          });
           map.addLayer({
             id: "warehouse",
             source: "warehouse",
             type: "fill-extrusion",
             paint: {
-              "fill-extrusion-height": ["get", "height"],
-              "fill-extrusion-color": "#56dcc7",
-              "fill-extrusion-opacity": 0.92,
+              "fill-extrusion-height": interior ? 0.008 : ["get", "height"],
+              "fill-extrusion-color": interior ? "#587087" : "#56dcc7",
+              "fill-extrusion-opacity": 1,
             },
           });
+          if (interior) {
+            map.addSource("addresses", {
+              type: "geojson",
+              data: interior.data,
+              maxzoom: 20,
+              tolerance: 0,
+            });
+            map.addLayer({
+              id: "addresses",
+              source: "addresses",
+              type: "fill-extrusion",
+              minzoom: 15,
+              paint: {
+                "fill-extrusion-color": ["get", "color"],
+                "fill-extrusion-base": ["get", "base"],
+                "fill-extrusion-height": ["get", "top"],
+              },
+            });
+            const popup = new Popup({
+              closeButton: false,
+              className: "location-popup",
+            });
+            const showInterior = (visible: boolean) => {
+              popup.remove();
+              map.setLayoutProperty(
+                "addresses",
+                "visibility",
+                visible ? "visible" : "none",
+              );
+              map.setPaintProperty(
+                "warehouse",
+                "fill-extrusion-height",
+                visible ? 0.008 : building.properties.height,
+              );
+              map.setPaintProperty(
+                "warehouse",
+                "fill-extrusion-color",
+                visible ? "#587087" : "#56dcc7",
+              );
+            };
+            changeCutaway.current = showInterior;
+            if (!open.current) showInterior(false);
+            map.on("click", "addresses", (e) => {
+              const text = e.features?.[0]?.properties.description;
+              if (typeof text === "string" && text)
+                popup.setLngLat(e.lngLat).setText(text).addTo(map);
+            });
+            map.on("mouseenter", "addresses", () => {
+              map.getCanvas().style.cursor = "pointer";
+            });
+            map.on("mouseleave", "addresses", () => {
+              map.getCanvas().style.cursor = "";
+            });
+          }
           const camera = map.cameraForBounds(box, {
             bearing: -27,
-            maxZoom: 20,
+            maxZoom: 21,
             padding: Math.max(
               8,
-              Math.min(120, host.clientWidth * 0.23, host.clientHeight * 0.28),
+              Math.min(100, host.clientWidth * 0.19, host.clientHeight * 0.2),
             ),
           });
-          if (camera) map.jumpTo({ ...camera, pitch: 52 });
+          if (camera) {
+            const size = building.properties;
+            const zoom = Math.min(
+              21,
+              (camera.zoom ?? 20) +
+                (size.height < Math.min(size.width, size.depth) * 0.55 &&
+                host.clientWidth > 500
+                  ? 0.38
+                  : 0),
+            );
+            const center = () => map.jumpTo({ ...camera, zoom, pitch: 52 });
+            fit.current = center;
+            center();
+          }
         }
         map.once("idle", () => {
           if (!live) return;
@@ -287,6 +366,7 @@ export default function NetworkMap({
       live = false;
       observe.disconnect();
       labels.forEach((marker) => marker.remove());
+      changeCutaway.current = null;
       map.remove();
       instance.current = null;
       for (const key of [
@@ -300,7 +380,7 @@ export default function NetworkMap({
       ])
         delete host.dataset[key];
     };
-  }, [scene, failed, select, journey, building]);
+  }, [scene, failed, select, journey, building, interior]);
   useEffect(() => {
     const map = instance.current;
     if (!map || !selected || failed || building) return;
@@ -375,6 +455,19 @@ export default function NetworkMap({
         <button onClick={() => fit.current()}>Recentrar</button>
         {journey?.paths.some((p) => p.length > 1) && (
           <button onClick={() => follow.current()}>Focar trajeto</button>
+        )}
+        {interior && (
+          <button
+            aria-pressed={cutaway}
+            onClick={() => {
+              const next = !cutaway;
+              open.current = next;
+              changeCutaway.current?.(next);
+              setCutaway(next);
+            }}
+          >
+            Interior
+          </button>
         )}
         {selected && (
           <button
