@@ -22,6 +22,7 @@ import {
 } from "../engine/renderer/adapter";
 import type { SceneEntityV2, TwinBoundsM } from "../engine/scene/contract";
 import type { Vec3 } from "../engine/math/coordinates";
+import { GlbEntityMesh } from "../assets/GlbEntityMesh";
 import { entityColor } from "./TwinFallback2D";
 
 interface ViewportProps {
@@ -324,18 +325,49 @@ export function TwinViewport(props: ViewportProps) {
             ]}
             position={[volume.center[0], 0.01, volume.center[2]]}
           />
-          <EntityBodies
-            entities={props.entities}
-            selectedIds={props.selectedIds}
-            hoveredId={props.hoveredId}
-            clipY={props.clipY}
-            onSelect={props.onSelect}
-            onHover={props.onHover}
-          />
-          <SelectionOutline
-            entities={props.entities}
-            selectedIds={props.selectedIds}
-          />
+          {props.entities.length <= 80 ? (
+            <>
+              {(props.clipY === null
+                ? props.entities
+                : props.entities.filter(
+                    (e) => e.pose.positionM[1] <= props.clipY!,
+                  )
+              ).map((ent) => (
+                <GlbEntityMesh
+                  key={ent.id}
+                  id={ent.id}
+                  assetRef={ent.assetRef}
+                  lod={props.profile === "low" ? 1 : 0}
+                  positionM={ent.pose.positionM}
+                  rotationQuat={ent.pose.rotationQuat}
+                  bboxM={ent.bboxM}
+                  state={ent.state}
+                  selected={props.selectedIds.includes(ent.id)}
+                  hovered={props.hoveredId === ent.id}
+                  playAnimation={
+                    ent.state === "RUNNING" || ent.state === "ACTIVE"
+                  }
+                  onSelect={props.onSelect}
+                  onHover={props.onHover}
+                />
+              ))}
+            </>
+          ) : (
+            <>
+              <EntityBodies
+                entities={props.entities}
+                selectedIds={props.selectedIds}
+                hoveredId={props.hoveredId}
+                clipY={props.clipY}
+                onSelect={props.onSelect}
+                onHover={props.onHover}
+              />
+              <SelectionOutline
+                entities={props.entities}
+                selectedIds={props.selectedIds}
+              />
+            </>
+          )}
         </Canvas>
       </CanvasErrorBoundary>
     </div>
