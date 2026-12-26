@@ -13264,6 +13264,336 @@
                 },
                 "type": "object"
             },
+            "TwinAssetEntry": {
+                "properties": {
+                    "assetRef": {
+                        "type": "string"
+                    },
+                    "bboxM": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    },
+                    "checksum": {
+                        "type": "string"
+                    },
+                    "colliderProxy": {
+                        "additionalProperties": {},
+                        "type": "object"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "familyGroup": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "license": {
+                        "type": "string"
+                    },
+                    "metadata": {
+                        "additionalProperties": {},
+                        "type": "object"
+                    },
+                    "sizeBytes": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "sockets": {
+                        "items": {
+                            "additionalProperties": {},
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "triangleCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinAssetRegisterCommand": {
+                "properties": {
+                    "assetRef": {
+                        "minLength": 1,
+                        "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$",
+                        "type": "string"
+                    },
+                    "base64Payload": {
+                        "minLength": 1,
+                        "type": "string"
+                    },
+                    "bboxM": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 3,
+                        "type": "array"
+                    },
+                    "colliderProxy": {
+                        "additionalProperties": {},
+                        "type": "object"
+                    },
+                    "displayName": {
+                        "maxLength": 120,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "familyGroup": {
+                        "minLength": 1,
+                        "pattern": "INDUSTRIAL|WAREHOUSE|ROAD|PORT|RAIL|DATACENTER|ENVIRONMENT|CUSTOM",
+                        "type": "string"
+                    },
+                    "filename": {
+                        "maxLength": 120,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "format": {
+                        "minLength": 1,
+                        "pattern": "GLB|JSON",
+                        "type": "string"
+                    },
+                    "license": {
+                        "maxLength": 80,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "metadata": {
+                        "additionalProperties": {},
+                        "type": "object"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "sockets": {
+                        "items": {
+                            "additionalProperties": {},
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "triangleCount": {
+                        "format": "int32",
+                        "maximum": 250000,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "version": {
+                        "minLength": 1,
+                        "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "assetRef",
+                    "base64Payload",
+                    "bboxM",
+                    "displayName",
+                    "familyGroup",
+                    "filename",
+                    "format",
+                    "license",
+                    "reason",
+                    "version"
+                ],
+                "type": "object"
+            },
+            "TwinAssetValidateCommand": {
+                "properties": {
+                    "base64Payload": {
+                        "minLength": 1,
+                        "type": "string"
+                    },
+                    "filename": {
+                        "maxLength": 120,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "format": {
+                        "minLength": 1,
+                        "pattern": "GLB|JSON",
+                        "type": "string"
+                    },
+                    "triangleCount": {
+                        "format": "int32",
+                        "maximum": 250000,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "base64Payload",
+                    "filename",
+                    "format"
+                ],
+                "type": "object"
+            },
+            "TwinAssetValidationResult": {
+                "properties": {
+                    "detectedFormat": {
+                        "type": "string"
+                    },
+                    "errors": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "sha256": {
+                        "type": "string"
+                    },
+                    "valid": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinBoundsDef": {
+                "properties": {
+                    "depthM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "heightM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "widthM": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinDomainRef": {
+                "properties": {
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinEntityDef": {
+                "properties": {
+                    "assetRef": {
+                        "type": "string"
+                    },
+                    "assetVersion": {
+                        "type": "string"
+                    },
+                    "bboxM": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    },
+                    "classification": {
+                        "type": "string"
+                    },
+                    "domainRef": {
+                        "$ref": "#/components/schemas/TwinDomainRef"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "parentId": {
+                        "type": "string"
+                    },
+                    "pose": {
+                        "$ref": "#/components/schemas/TwinPoseV2"
+                    },
+                    "properties": {
+                        "additionalProperties": {},
+                        "type": "object"
+                    },
+                    "provenance": {
+                        "type": "string"
+                    },
+                    "solid": {
+                        "type": "boolean"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinEntityV2": {
+                "properties": {
+                    "assetRef": {
+                        "type": "string"
+                    },
+                    "assetVersion": {
+                        "type": "string"
+                    },
+                    "bboxM": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    },
+                    "classification": {
+                        "type": "string"
+                    },
+                    "domainRef": {
+                        "$ref": "#/components/schemas/TwinDomainRef"
+                    },
+                    "entityRevision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "metadata": {
+                        "additionalProperties": {},
+                        "type": "object"
+                    },
+                    "motion": {
+                        "$ref": "#/components/schemas/TwinMotionSpan"
+                    },
+                    "parentId": {
+                        "type": "string"
+                    },
+                    "pose": {
+                        "$ref": "#/components/schemas/TwinPoseV2"
+                    },
+                    "provenance": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "TwinFactorySnapshot": {
                 "properties": {
                     "assetManifestVersion": {
@@ -13319,6 +13649,434 @@
                 },
                 "type": "object"
             },
+            "TwinLayoutActionCommand": {
+                "properties": {
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "TwinLayoutCreateCommand": {
+                "properties": {
+                    "boundsM": {
+                        "$ref": "#/components/schemas/TwinBoundsDef"
+                    },
+                    "entities": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinEntityDef"
+                        },
+                        "type": "array"
+                    },
+                    "layoutVersion": {
+                        "maxLength": 64,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "name": {
+                        "maxLength": 120,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "navGraph": {
+                        "$ref": "#/components/schemas/TwinNavGraph"
+                    },
+                    "parentLayoutId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "sceneType": {
+                        "minLength": 1,
+                        "pattern": "WORLD|FACTORY|WAREHOUSE|CARGO|PORT|RAIL|DATACENTER|CUSTOM",
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "zones": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinZoneDef"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "boundsM",
+                    "layoutVersion",
+                    "name",
+                    "reason",
+                    "sceneType"
+                ],
+                "type": "object"
+            },
+            "TwinLayoutDetail": {
+                "properties": {
+                    "approvedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "approvedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "assetManifestVersion": {
+                        "type": "string"
+                    },
+                    "boundsM": {
+                        "$ref": "#/components/schemas/TwinBoundsDef"
+                    },
+                    "checksum": {
+                        "type": "string"
+                    },
+                    "coordinateFrameId": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "createdBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "entities": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinEntityDef"
+                        },
+                        "type": "array"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "layoutVersion": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "navGraph": {
+                        "$ref": "#/components/schemas/TwinNavGraph"
+                    },
+                    "parentLayoutId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "publishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "publishedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sceneType": {
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "updatedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "validationReport": {
+                        "$ref": "#/components/schemas/TwinValidationReport"
+                    },
+                    "zones": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinZoneDef"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinLayoutExport": {
+                "properties": {
+                    "assetDependencies": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "assetManifestVersion": {
+                        "type": "string"
+                    },
+                    "boundsM": {
+                        "$ref": "#/components/schemas/TwinBoundsDef"
+                    },
+                    "checksum": {
+                        "type": "string"
+                    },
+                    "coordinateFrameId": {
+                        "type": "string"
+                    },
+                    "entities": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinEntityDef"
+                        },
+                        "type": "array"
+                    },
+                    "exportedAt": {
+                        "type": "string"
+                    },
+                    "layoutVersion": {
+                        "type": "string"
+                    },
+                    "navGraph": {
+                        "$ref": "#/components/schemas/TwinNavGraph"
+                    },
+                    "revision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sceneType": {
+                        "type": "string"
+                    },
+                    "schemaVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "zones": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinZoneDef"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinLayoutSummary": {
+                "properties": {
+                    "approvedBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "assetManifestVersion": {
+                        "type": "string"
+                    },
+                    "checksum": {
+                        "type": "string"
+                    },
+                    "coordinateFrameId": {
+                        "type": "string"
+                    },
+                    "createdBy": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "entityCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "layoutVersion": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "publishedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sceneType": {
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "valid": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinLayoutUpdateCommand": {
+                "properties": {
+                    "boundsM": {
+                        "$ref": "#/components/schemas/TwinBoundsDef"
+                    },
+                    "entities": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinEntityDef"
+                        },
+                        "type": "array"
+                    },
+                    "expectedRevision": {
+                        "format": "int64",
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "name": {
+                        "maxLength": 120,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "navGraph": {
+                        "$ref": "#/components/schemas/TwinNavGraph"
+                    },
+                    "reason": {
+                        "maxLength": 200,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "zones": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinZoneDef"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "boundsM",
+                    "name",
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "TwinMotionSpan": {
+                "properties": {
+                    "action": {
+                        "type": "string"
+                    },
+                    "endMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "interpolation": {
+                        "type": "string"
+                    },
+                    "pathRef": {
+                        "type": "string"
+                    },
+                    "resourceIds": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "startMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinNavEdge": {
+                "properties": {
+                    "bidirectional": {
+                        "type": "boolean"
+                    },
+                    "capacity": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "fromNodeId": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "maxSpeedMs": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "toNodeId": {
+                        "type": "string"
+                    },
+                    "widthM": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinNavGraph": {
+                "properties": {
+                    "edges": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinNavEdge"
+                        },
+                        "type": "array"
+                    },
+                    "nodes": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinNavNode"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinNavNode": {
+                "properties": {
+                    "allowedAgents": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "x": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "y": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "z": {
+                        "format": "double",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
             "TwinPose": {
                 "properties": {
                     "positionM": {
@@ -13334,6 +14092,220 @@
                             "type": "number"
                         },
                         "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinPoseV2": {
+                "properties": {
+                    "positionM": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    },
+                    "rotationQuat": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinScenarioFromLayoutResponse": {
+                "properties": {
+                    "layoutChecksum": {
+                        "type": "string"
+                    },
+                    "layoutId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "scenarioId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinSiteView": {
+                "properties": {
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "publishedLayoutVersion": {
+                        "type": "string"
+                    },
+                    "publishedRevision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "zone": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinSnapshotV2": {
+                "properties": {
+                    "assetManifestVersion": {
+                        "type": "string"
+                    },
+                    "boundsM": {
+                        "$ref": "#/components/schemas/TwinBoundsDef"
+                    },
+                    "context": {
+                        "type": "string"
+                    },
+                    "coordinateFrameId": {
+                        "type": "string"
+                    },
+                    "cursor": {
+                        "type": "string"
+                    },
+                    "entities": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinEntityV2"
+                        },
+                        "type": "array"
+                    },
+                    "freshness": {
+                        "type": "string"
+                    },
+                    "layoutVersion": {
+                        "type": "string"
+                    },
+                    "logicalTimeMs": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "runId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "sceneId": {
+                        "type": "string"
+                    },
+                    "sceneRevision": {
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "sceneType": {
+                        "type": "string"
+                    },
+                    "schemaVersion": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "siteId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "tenantId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinValidationIssue": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "entityId": {
+                        "type": "string"
+                    },
+                    "locationM": {
+                        "items": {
+                            "format": "double",
+                            "type": "number"
+                        },
+                        "type": "array"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "severity": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinValidationReport": {
+                "properties": {
+                    "hardViolations": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinValidationIssue"
+                        },
+                        "type": "array"
+                    },
+                    "valid": {
+                        "type": "boolean"
+                    },
+                    "warnings": {
+                        "items": {
+                            "$ref": "#/components/schemas/TwinValidationIssue"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "TwinZoneDef": {
+                "properties": {
+                    "heightM": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "maxX": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "maxZ": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "minX": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "minZ": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "name": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -20110,7 +21082,7 @@
         },
         "/api/v1/port/twin": {
             "get": {
-                "operationId": "snapshot_1",
+                "operationId": "snapshot_2",
                 "parameters": [
                     {
                         "in": "header",
@@ -25520,9 +26492,123 @@
                 ]
             }
         },
+        "/api/v1/twin/assets": {
+            "get": {
+                "operationId": "listAssets",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/TwinAssetEntry"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            },
+            "post": {
+                "operationId": "registerAsset",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinAssetRegisterCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinAssetEntry"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/assets/validate": {
+            "post": {
+                "operationId": "validateAsset",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinAssetValidateCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinAssetValidationResult"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
         "/api/v1/twin/factory/snapshot": {
             "get": {
-                "operationId": "snapshot",
+                "operationId": "snapshot_1",
                 "parameters": [
                     {
                         "in": "header",
@@ -25615,6 +26701,662 @@
                 },
                 "tags": [
                     "twin-factory"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts": {
+            "get": {
+                "operationId": "listLayouts",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "siteId",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sceneType",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "state",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/TwinLayoutSummary"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            },
+            "post": {
+                "operationId": "createLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinLayoutCreateCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutDetail"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts/{layoutId}": {
+            "get": {
+                "operationId": "getLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            },
+            "put": {
+                "operationId": "updateLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinLayoutUpdateCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts/{layoutId}/approve": {
+            "post": {
+                "operationId": "approveLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinLayoutActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts/{layoutId}/archive": {
+            "post": {
+                "operationId": "archiveLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinLayoutActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts/{layoutId}/export": {
+            "get": {
+                "operationId": "exportLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutExport"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts/{layoutId}/publish": {
+            "post": {
+                "operationId": "publishLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinLayoutActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts/{layoutId}/submit": {
+            "post": {
+                "operationId": "submitLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinLayoutActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts/{layoutId}/to-scenario": {
+            "post": {
+                "operationId": "createScenarioFromLayout",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwinLayoutActionCommand"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinScenarioFromLayoutResponse"
+                                }
+                            }
+                        },
+                        "description": "Created"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/layouts/{layoutId}/validate": {
+            "post": {
+                "operationId": "validateLayoutEndpoint",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "layoutId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinLayoutDetail"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/scenes/{siteId}/snapshot": {
+            "get": {
+                "operationId": "snapshot",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sceneType",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TwinSnapshotV2"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/scenes/{siteId}/stream": {
+            "get": {
+                "operationId": "streamScene",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "siteId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "header",
+                        "name": "Last-Event-ID",
+                        "required": false,
+                        "schema": {
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "text/event-stream": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SseEmitter"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
+                ]
+            }
+        },
+        "/api/v1/twin/sites": {
+            "get": {
+                "operationId": "listSites",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/TwinSiteView"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "twin-scene-controller"
                 ]
             }
         },
