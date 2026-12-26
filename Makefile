@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := doctor
 .NOTPARALLEL:
-.PHONY: doctor bootstrap build up migrate seed smoke lint format test-unit test-integration test-contract test-security test-load test-solvers test-e2e test-resilience backup restore-test sbom verify down contracts assets-build assets-validate
+.PHONY: doctor bootstrap build up migrate seed smoke lint format test-unit test-integration test-contract test-security test-load test-solvers test-e2e test-resilience backup restore-test sbom verify down contracts assets-build assets-validate test-3d-unit test-3d-contract test-3d-integration test-3d-e2e test-3d-physics test-3d-navigation test-3d-replay test-3d-security bench-3d demo-3d verify-3d
 assets-build:
 	node scripts/3d/build_assets.mjs
 	node scripts/3d/render_registry_doc.mjs
@@ -85,3 +85,41 @@ reset-demo:
 .PHONY: demo
 demo:
 	scripts/demo
+
+test-3d-unit:
+	scripts/maven test -Dtest=TwinLayoutValidatorTest,RailDispatchValidatorTest,DcRackValidationTest,ArchitectureTest
+	npm --prefix apps/web test -- src/features/twin
+
+test-3d-contract:
+	$(MAKE) assets-validate
+	$(MAKE) test-contract
+
+test-3d-physics:
+	npm --prefix apps/web test -- src/features/twin/engine/physics src/features/twin/engine/kinematics src/features/twin/cargo
+
+test-3d-navigation:
+	npm --prefix apps/web test -- src/features/twin/engine/navigation src/features/twin/rail
+	node scripts/3d/bench_agents.mjs
+
+test-3d-replay:
+	npm --prefix apps/web test -- src/features/twin/theater
+
+test-3d-integration:
+	scripts/browser -g 'G3D-01|G3D-11|G3D-12'
+
+test-3d-e2e:
+	scripts/browser -g 'G3D-01|G3D-02|G3D-03|G3D-04|G3D-05|G3D-06|G3D-07|G3D-08|G3D-09|G3D-10|G3D-11|G3D-12|G3D-13|G3D-15|G3D-16'
+
+test-3d-security:
+	scripts/security-scan
+	scripts/browser -g 'G3D-01|G3D-11|G3D-12|G3D-16'
+
+bench-3d:
+	node scripts/3d/bench_agents.mjs
+	node scripts/3d/bench_3d.mjs
+
+demo-3d:
+	@echo "Atlas Digital Twin Engine 3D Demo — consulte docs/3d/DEMO_SCRIPT.md e acesse http://localhost:8180 -> aba 'Gêmeo 3D'"
+	scripts/wait
+
+verify-3d: assets-validate lint test-3d-unit test-3d-contract test-3d-physics test-3d-navigation test-3d-replay test-3d-e2e test-3d-security bench-3d
