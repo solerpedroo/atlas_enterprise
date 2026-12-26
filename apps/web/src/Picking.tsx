@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { z } from "zod";
+import { z } from "./validation";
 import type { components } from "./schema";
 import type { Place } from "./warehouseScene";
 import { api } from "./session";
