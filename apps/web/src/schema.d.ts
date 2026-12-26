@@ -15709,6 +15709,7 @@ export interface operations {
             query?: never;
             header: {
                 "X-Tenant-ID": string;
+                "Idempotency-Key"?: string;
             };
             path: {
                 layoutId: string;
