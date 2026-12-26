@@ -20,6 +20,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/datacenter/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datacenter/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datacenter/racks/{rackId}/equipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["installEquipment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/demand": {
         parameters: {
             query?: never;
@@ -1886,6 +1934,86 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rail/blocks/{blockId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["updateBlockStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rail/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rail/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reserveBlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rail/trains/{trainId}/couple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["coupleWagon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rail/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordTransfer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4018,6 +4146,87 @@ export interface components {
             tier?: number;
             /** Format: uuid */
             vesselId?: string;
+        };
+        DcEquipmentView: {
+            assetRef?: string;
+            code?: string;
+            /** Format: int32 */
+            depthMm?: number;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            name?: string;
+            provenance?: string;
+            /** Format: uuid */
+            rackId?: string;
+            /** Format: int32 */
+            ratedPowerW?: number;
+            serviceKey?: string;
+            /** Format: int32 */
+            uHeight?: number;
+            /** Format: int32 */
+            uStart?: number;
+        };
+        DcInstallEquipmentCommand: {
+            assetRef: string;
+            code: string;
+            /** Format: int32 */
+            depthMm?: number;
+            kind: string;
+            name: string;
+            /** Format: int32 */
+            ratedPowerW?: number;
+            serviceKey: string;
+            /** Format: int32 */
+            uHeight?: number;
+            /** Format: int32 */
+            uStart?: number;
+        };
+        DcLinkView: {
+            /** Format: int32 */
+            bandwidthGbps?: number;
+            /** Format: uuid */
+            fromEquipmentId?: string;
+            /** Format: uuid */
+            id?: string;
+            linkKind?: string;
+            /** Format: uuid */
+            toEquipmentId?: string;
+        };
+        DcMetricReading: {
+            definition?: string;
+            freshness?: string;
+            label?: string;
+            metricKey?: string;
+            observedAtIso?: string;
+            provenance?: string;
+            serviceKey?: string;
+            unit?: string;
+            /** Format: double */
+            value?: number;
+        };
+        DcOverviewView: {
+            disclaimer?: string;
+            equipment?: components["schemas"]["DcEquipmentView"][];
+            links?: components["schemas"]["DcLinkView"][];
+            metrics?: components["schemas"]["DcMetricReading"][];
+            racks?: components["schemas"]["DcRackView"][];
+        };
+        DcRackView: {
+            aisleKind?: string;
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            maxPowerW?: number;
+            name?: string;
+            /** Format: double */
+            posXM?: number;
+            /** Format: double */
+            posZM?: number;
+            syntheticInventory?: boolean;
+            /** Format: int32 */
+            totalU?: number;
         };
         DebitNote: {
             document: string;
@@ -6756,6 +6965,153 @@ export interface components {
             /** Format: int64 */
             unitCents?: number;
         };
+        RailBlockStatusCommand: {
+            reason: string;
+            status: string;
+            switchState?: string;
+        };
+        RailBlockView: {
+            code?: string;
+            direction?: string;
+            /** Format: uuid */
+            fromNodeId?: string;
+            geometryPoints?: number[][];
+            /** Format: uuid */
+            id?: string;
+            /** Format: double */
+            lengthM?: number;
+            /** Format: double */
+            maxSpeedMs?: number;
+            status?: string;
+            switchState?: string;
+            /** Format: uuid */
+            toNodeId?: string;
+        };
+        RailCoupleCommand: {
+            /** Format: int32 */
+            position?: number;
+            reason: string;
+            /** Format: uuid */
+            wagonId: string;
+        };
+        RailNodeView: {
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: double */
+            xM?: number;
+            /** Format: double */
+            yM?: number;
+            /** Format: double */
+            zM?: number;
+        };
+        RailOverviewView: {
+            blocks?: components["schemas"]["RailBlockView"][];
+            disclaimer?: string;
+            nodes?: components["schemas"]["RailNodeView"][];
+            reservations?: components["schemas"]["RailReservationView"][];
+            terminal?: components["schemas"]["RailTerminalView"];
+            trains?: components["schemas"]["RailTrainView"][];
+            transfers?: components["schemas"]["RailTransferView"][];
+            wagons?: components["schemas"]["RailWagonView"][];
+        };
+        RailReservationCommand: {
+            /** Format: uuid */
+            blockId: string;
+            /** Format: int32 */
+            endsAtS?: number;
+            reason: string;
+            /** Format: int32 */
+            startsAtS?: number;
+            /** Format: uuid */
+            trainId: string;
+        };
+        RailReservationView: {
+            blockCode?: string;
+            /** Format: uuid */
+            blockId?: string;
+            /** Format: double */
+            consistLengthM?: number;
+            /** Format: int32 */
+            endsAtS?: number;
+            /** Format: uuid */
+            id?: string;
+            reason?: string;
+            /** Format: int32 */
+            startsAtS?: number;
+            state?: string;
+            trainCode?: string;
+            /** Format: uuid */
+            trainId?: string;
+        };
+        RailTerminalView: {
+            active?: boolean;
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            maxConsistLengthM?: number;
+            name?: string;
+        };
+        RailTrainView: {
+            code?: string;
+            /** Format: uuid */
+            currentBlockId?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: double */
+            locomotiveLengthM?: number;
+            /** Format: double */
+            positionM?: number;
+            state?: string;
+            /** Format: double */
+            totalConsistLengthM?: number;
+            /** Format: int32 */
+            wagonCount?: number;
+        };
+        RailTransferCommand: {
+            containerCode: string;
+            fromMode: string;
+            note: string;
+            /** Format: int64 */
+            tariffCents?: number;
+            toMode: string;
+            /** Format: uuid */
+            wagonId?: string;
+        };
+        RailTransferView: {
+            containerCode?: string;
+            fromMode?: string;
+            /** Format: uuid */
+            id?: string;
+            note?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            status?: string;
+            /** Format: int64 */
+            tariffCents?: number;
+            toMode?: string;
+            /** Format: uuid */
+            wagonId?: string;
+        };
+        RailWagonView: {
+            /** Format: uuid */
+            activeTrainId?: string;
+            code?: string;
+            /** Format: int32 */
+            consistPosition?: number;
+            containerCode?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: double */
+            lengthM?: number;
+            /** Format: int32 */
+            maxPayloadKg?: number;
+            /** Format: int32 */
+            tareKg?: number;
+        };
         Reading: {
             /** Format: date */
             day: string;
@@ -9148,6 +9504,78 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Entry"][];
+                };
+            };
+        };
+    };
+    readMetrics: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DcMetricReading"][];
+                };
+            };
+        };
+    };
+    overview_1: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DcOverviewView"];
+                };
+            };
+        };
+    };
+    installEquipment: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                rackId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DcInstallEquipmentCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DcEquipmentView"];
                 };
             };
         };
@@ -12880,6 +13308,137 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    updateBlockStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                blockId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RailBlockStatusCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RailBlockView"];
+                };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RailOverviewView"];
+                };
+            };
+        };
+    };
+    reserveBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RailReservationCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RailReservationView"];
+                };
+            };
+        };
+    };
+    coupleWagon: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                trainId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RailCoupleCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RailWagonView"];
+                };
+            };
+        };
+    };
+    recordTransfer: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RailTransferCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RailTransferView"];
                 };
             };
         };
