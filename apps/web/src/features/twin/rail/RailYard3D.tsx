@@ -12,6 +12,10 @@ import {
 import { api, apiRequest } from "../../../session";
 import type { Membership } from "../../../Jobs";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 import { quatFromYaw } from "../engine/math/coordinates";
 import { sampleConsistPoses } from "./arcLength";
 
@@ -118,6 +122,7 @@ export default function RailYard3D({
   } | null>(null);
   const [view2D, setView2D] = useState(false);
   const [advanceOffsetM, setAdvanceOffsetM] = useState(0);
+  const floorTex = useIndustrialFloorTexture("asphalt", 18);
 
   const overviewQuery = useQuery({
     queryKey: ["rail", member.tenantId, "overview"],
@@ -509,12 +514,12 @@ export default function RailYard3D({
                 dpr={[1, 1.5]}
                 camera={{ position: [0, 42, 72], fov: 48 }}
               >
-                <color attach="background" args={["#0e1b29"]} />
-                <ambientLight intensity={0.68} />
-                <directionalLight
-                  position={[20, 34, 18]}
-                  intensity={1.15}
-                  castShadow
+                <color attach="background" args={["#0b1622"]} />
+                <StudioEnvironment
+                  center={[0, 0, 0]}
+                  radius={55}
+                  envIntensity={0.95}
+                  keyIntensity={1.75}
                 />
                 <mesh
                   rotation={[-Math.PI / 2, 0, 0]}
@@ -522,7 +527,12 @@ export default function RailYard3D({
                   receiveShadow
                 >
                   <planeGeometry args={[160, 48]} />
-                  <meshStandardMaterial color="#1d2b36" roughness={0.9} />
+                  <meshStandardMaterial
+                    map={floorTex ?? undefined}
+                    color="#253440"
+                    roughness={0.82}
+                    metalness={0.1}
+                  />
                 </mesh>
                 <gridHelper args={[150, 30, "#2b4257", "#172533"]} />
 
