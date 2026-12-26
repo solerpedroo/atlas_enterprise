@@ -1,9 +1,19 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { AnimationMixer, Box3, Group, Vector3 } from "three";
+import {
+  AnimationMixer,
+  Box3,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  Vector3,
+} from "three";
 import { Box, Layers, Play, Pause, Plus, RotateCw } from "lucide-react";
-import { StudioLight } from "../../../StudioLight";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 import { sharedGlbCache } from "./cache";
 import {
   loadAssetCatalog,
@@ -57,9 +67,19 @@ function PreviewStage({
         }
         releaseFn = release;
         scene.traverse((obj) => {
-          const m = obj as Group & { material?: { wireframe?: boolean } };
-          if (m.material && "wireframe" in m.material) {
-            m.material.wireframe = wireframe;
+          if ((obj as Mesh).isMesh) {
+            const mesh = obj as Mesh;
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            const mats = Array.isArray(mesh.material)
+              ? mesh.material
+              : [mesh.material];
+            for (const mat of mats) {
+              if (mat && "wireframe" in mat) {
+                (mat as MeshStandardMaterial).wireframe = wireframe;
+                (mat as MeshStandardMaterial).envMapIntensity = 1.05;
+              }
+            }
           }
         });
         const box = new Box3().setFromObject(scene);
@@ -114,17 +134,44 @@ function PreviewStage({
     }
   });
 
+  const floorTex = useIndustrialFloorTexture("concrete", 8);
+
   if (error) return null;
+
+  const stageR = Math.max(2.6, (loaded?.radius ?? 3) * 1.45);
 
   return (
     <>
-      <StudioLight
-        x={0}
-        z={0}
-        radius={loaded ? loaded.radius * 2.5 : 10}
-        high={false}
+      <color attach="background" args={["#0b1622"]} />
+      <StudioEnvironment
+        center={[0, 0, 0]}
+        radius={loaded ? Math.max(5, loaded.radius * 2.4) : 10}
+        envIntensity={1.0}
+        keyIntensity={1.8}
+        shadows
       />
-      <gridHelper args={[24, 24, "#4b6a82", "#263c50"]} position={[0, 0, 0]} />
+      {/* Precision studio turntable floor & calibration ring */}
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.01, 0]}
+        receiveShadow
+      >
+        <circleGeometry args={[stageR * 1.6, 48]} />
+        <meshStandardMaterial
+          map={floorTex ?? undefined}
+          color="#24384a"
+          roughness={0.62}
+          metalness={0.22}
+        />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+        <ringGeometry args={[stageR * 0.96, stageR, 64]} />
+        <meshBasicMaterial color="#5ef3d3" transparent opacity={0.42} />
+      </mesh>
+      <gridHelper
+        args={[Math.ceil(stageR * 3), 24, "#3b5b73", "#1c3144"]}
+        position={[0, 0.006, 0]}
+      />
       {loaded && (
         <group ref={groupRef}>
           <primitive object={loaded.scene} />
@@ -319,8 +366,9 @@ export function AssetLibrary({
             {activeLod && (
               <Canvas
                 key={`${activeLod.publicUrl}-${wireframe ? "w" : "s"}`}
-                camera={{ fov: 42, near: 0.05, far: 400, position: [5, 4, 6] }}
-                dpr={1.25}
+                shadows
+                camera={{ fov: 40, near: 0.05, far: 400, position: [5, 4, 6] }}
+                dpr={1.5}
               >
                 <PreviewStage
                   url={activeLod.publicUrl}
