@@ -74,6 +74,19 @@
   }
 }
 
+@media (max-width: 640px) {
+  .twin-wb-bar {
+    padding: 0.65rem 0.75rem;
+  }
+  .twin-viewport-canvas {
+    height: 300px;
+  }
+  .twin-tabs button {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.55rem;
+  }
+}
+
 .twin-panel {
   background: var(--surface);
   border: 1px solid var(--edge);
