@@ -2,9 +2,9 @@
 
 - **Branch:** `main`
 - **Baseline SHA:** `a11db33`
-- **Onda atual:** `3D-02` (Pipeline de modelagem GLB e biblioteca de ≥38 famílias industriais)
-- **Último gate aprovado:** `G3D-01` (`PASS` em `22cc023`)
-- **Status global da expansão:** `IN_PROGRESS` (2/19 gates aprovados)
+- **Onda atual:** `3D-03` (Motor físico Rapier 3D WASM e detecção de colisões)
+- **Último gate aprovado:** `G3D-02` (`PASS`)
+- **Status global da expansão:** `IN_PROGRESS` (3/19 gates aprovados)
 
 ## Ambiente e hardware medidos (`3D-00`)
 
@@ -29,9 +29,12 @@
 | `npm --prefix apps/web test` (3D-01) | `0` | 47/47 testes Vitest (14 arquivos) PASS |
 | `make contracts && make test-contract` | `0` | OpenAPI `core.json` + `schema.d.ts` sincronizados e validados |
 | `scripts/browser -g 'G3D-01'` | `0` | Twin Workbench v2, fallback 2D, CRUD layouts, 422/409/403/404 A/B PASS (6,2 s) |
+| `make assets-build && make assets-validate` | `0` | 40 famílias (120 GLBs, 2.152,3 KiB, 0 erros), rebuild SHA-256 determinístico |
+| `npm --prefix apps/web test` (3D-02) | `0` | 49/49 testes Vitest (15 arquivos) PASS |
+| `scripts/browser -g 'G3D-02'` | `0` | `E3D-02` Biblioteca 3D, LOD0-2, rigs articulados e cena GLB FAB-01 PASS (6,4 s) |
 
 ## Próximo passo exato
 
-Executar **Onda 3D-02** (`G3D-02`):
-1. Finalizar targets `make assets-build` / `make assets-validate`, integrar `GlbEntityMesh` + `AssetLibrary` no `TwinWorkbench` e corrigir alinhamento do inspector e seleção padrão `FAB-01` observados na auditoria visual de `3D-01`.
-2. Validar 40 famílias industriais GLB (120 binários LOD0/1/2) no navegador real via Playwright (`E3D-02` / `G3D-02`) com capturas visuais em `docs/evidence/3d-02/`.
+Executar **Onda 3D-03** (`G3D-03`):
+1. Instalar `@dimforge/rapier3d-compat` (Apache-2.0), construir motor físico com passo fixo `1/60 s`, acumulador limitado, colisores/layers/CCD, juntas `prismatic`/`revolute` com limites, attach/detach de ownership único e testes analíticos (`PHY-01`–`07`).
+2. Integrar `PhysicsLab` isolado no `TwinWorkbench` e validar `G3D-03` via Vitest + Playwright.
