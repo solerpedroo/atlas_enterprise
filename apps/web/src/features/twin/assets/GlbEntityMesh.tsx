@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { AnimationMixer, Group, Object3D, Quaternion } from "three";
+import {
+  AnimationMixer,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  Object3D,
+  Quaternion,
+} from "three";
 import { sharedGlbCache } from "./cache";
 import { entityColor } from "../ui/TwinFallback2D";
 
@@ -27,8 +34,8 @@ interface GlbEntityMeshProps {
 }
 
 /**
- * Reusable articulated GLB renderer with reference-counted cache, joint overrides,
- * status base pad, selection wireframe, and explicit fallback when asset is missing (ASSET-03..07).
+ * Reusable articulated GLB renderer with reference-counted cache, calibrated IBL reflections,
+ * real shadow casting, sleek floor-flush status framing, soft contact grounding, and explicit fallback.
  */
 export function GlbEntityMesh({
   id,
@@ -79,6 +86,19 @@ export function GlbEntityMesh({
               obj.position.z,
             ]);
           }
+          if ((obj as Mesh).isMesh) {
+            const mesh = obj as Mesh;
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            const mats = Array.isArray(mesh.material)
+              ? mesh.material
+              : [mesh.material];
+            for (const mat of mats) {
+              if (mat && (mat as MeshStandardMaterial).isMeshStandardMaterial) {
+                (mat as MeshStandardMaterial).envMapIntensity = 1.0;
+              }
+            }
+          }
         });
         let mixer: AnimationMixer | null = null;
         if (animations.length > 0) {
@@ -99,7 +119,7 @@ export function GlbEntityMesh({
     };
   }, [url]);
 
-  // Apply explicit articulated joint overrides (IK / clock-driven rigs in 3D-04+)
+  // Apply explicit articulated joint overrides (IK / clock-driven rigs)
   useEffect(() => {
     if (!loaded || !jointOverrides?.length) return;
     for (const ov of jointOverrides) {
@@ -143,6 +163,10 @@ export function GlbEntityMesh({
       ? "#ffd966"
       : entityColor(state);
 
+  const footW = Math.max(0.65, bboxM[0] * 1.03);
+  const footD = Math.max(0.65, bboxM[2] * 1.03);
+  const barT = Math.min(0.11, Math.max(0.04, Math.min(footW, footD) * 0.04));
+
   return (
     <group
       ref={groupRef}
@@ -159,26 +183,51 @@ export function GlbEntityMesh({
       }}
       onPointerOut={() => onHover?.(null)}
     >
-      {/* Semantic status indicator plinth */}
-      <mesh position={[0, 0.03, 0]} receiveShadow>
-        <boxGeometry
-          args={[
-            Math.max(0.6, bboxM[0] * 1.04),
-            0.06,
-            Math.max(0.6, bboxM[2] * 1.04),
-          ]}
-        />
-        <meshStandardMaterial
-          color={statusColor}
-          roughness={0.5}
-          metalness={0.2}
-        />
+      {/* Subtle grounded contact shadow pad flush with floor */}
+      <mesh position={[0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[footW * 1.06, footD * 1.06]} />
+        <meshBasicMaterial color="#050b12" transparent opacity={0.38} />
       </mesh>
+
+      {/* Precision floor-flush semantic status perimeter frame (replaces thick colored slab) */}
+      <group position={[0, 0.012, 0]}>
+        <mesh position={[0, 0, footD / 2]}>
+          <boxGeometry args={[footW, 0.012, barT]} />
+          <meshBasicMaterial
+            color={statusColor}
+            transparent
+            opacity={selected || hovered || state === "FAULT" ? 0.95 : 0.62}
+          />
+        </mesh>
+        <mesh position={[0, 0, -footD / 2]}>
+          <boxGeometry args={[footW, 0.012, barT]} />
+          <meshBasicMaterial
+            color={statusColor}
+            transparent
+            opacity={selected || hovered || state === "FAULT" ? 0.95 : 0.62}
+          />
+        </mesh>
+        <mesh position={[footW / 2, 0, 0]}>
+          <boxGeometry args={[barT, 0.012, footD]} />
+          <meshBasicMaterial
+            color={statusColor}
+            transparent
+            opacity={selected || hovered || state === "FAULT" ? 0.95 : 0.62}
+          />
+        </mesh>
+        <mesh position={[-footW / 2, 0, 0]}>
+          <boxGeometry args={[barT, 0.012, footD]} />
+          <meshBasicMaterial
+            color={statusColor}
+            transparent
+            opacity={selected || hovered || state === "FAULT" ? 0.95 : 0.62}
+          />
+        </mesh>
+      </group>
 
       {loaded ? (
         <primitive object={loaded.scene} />
       ) : (
-        /* Explicit visible fallback while loading or when asset GLB is unavailable (ASSET-05) */
         <mesh position={[0, bboxM[1] / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={bboxM} />
           <meshStandardMaterial
@@ -192,7 +241,7 @@ export function GlbEntityMesh({
       {selected && (
         <mesh position={[0, bboxM[1] / 2, 0]}>
           <boxGeometry
-            args={[bboxM[0] + 0.18, bboxM[1] + 0.18, bboxM[2] + 0.18]}
+            args={[bboxM[0] + 0.16, bboxM[1] + 0.16, bboxM[2] + 0.16]}
           />
           <meshBasicMaterial color="#5ef3d3" wireframe />
         </mesh>
