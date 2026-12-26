@@ -7,6 +7,10 @@ import { Anchor, Clock, Eye, Play, ShieldAlert } from "lucide-react";
 import { api } from "../../../session";
 import type { Membership } from "../../../Jobs";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 import { evaluateMechanismPose } from "../engine/kinematics/motionEvaluator";
 import type { TwinSnapshotV2 } from "../engine/scene/contract";
 
@@ -115,6 +119,7 @@ export default function PortTerminal3D({
   const [selectedCode, setSelectedCode] = useState("MSCU100001");
   const [interlockMsg, setInterlockMsg] = useState<string | null>(null);
   const [view2D, setView2D] = useState(false);
+  const floorTex = useIndustrialFloorTexture("concrete", 20);
 
   const snapshotQuery = useQuery({
     queryKey: ["twin", member.tenantId, "port-snap", siteId ?? ""],
@@ -370,21 +375,21 @@ export default function PortTerminal3D({
                 dpr={[1, 1.5]}
                 camera={{ position: [44, 28, 44], fov: 44 }}
               >
-                <color attach="background" args={["#0c1a28"]} />
-                <ambientLight intensity={0.68} />
-                <directionalLight
-                  position={[24, 32, 18]}
-                  intensity={1.15}
-                  castShadow
+                <color attach="background" args={["#0a1826"]} />
+                <StudioEnvironment
+                  center={[0, 4, 4]}
+                  radius={42}
+                  envIntensity={0.95}
+                  keyIntensity={1.75}
                 />
 
-                {/* Harbor water & concrete quay apron */}
+                {/* Reflective harbor water & textured concrete quay apron */}
                 <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.4, -18]}>
                   <planeGeometry args={[120, 32]} />
                   <meshStandardMaterial
-                    color="#0d4f72"
-                    roughness={0.32}
-                    metalness={0.28}
+                    color="#0c557b"
+                    roughness={0.18}
+                    metalness={0.55}
                   />
                 </mesh>
                 <mesh
@@ -393,14 +398,19 @@ export default function PortTerminal3D({
                   receiveShadow
                 >
                   <planeGeometry args={[120, 36]} />
-                  <meshStandardMaterial color="#1f2d3a" roughness={0.88} />
+                  <meshStandardMaterial
+                    map={floorTex ?? undefined}
+                    color="#2a3c4c"
+                    roughness={0.78}
+                    metalness={0.1}
+                  />
                 </mesh>
 
                 {/* Docked vessel, 2 articulated STS quay cranes, RTG crane & terminal tractor */}
                 <GlbEntityMesh
                   id="VESSEL-01"
                   assetRef="container-vessel"
-                  positionM={[-4, -0.35, -10]}
+                  positionM={[-4, -0.35, -13.5]}
                   rotationQuat={[0, 0, 0, 1]}
                   bboxM={[24, 7, 7]}
                   state={berthDelayed ? "WARNING" : "RUNNING"}
