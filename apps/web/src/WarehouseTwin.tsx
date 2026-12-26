@@ -1,3 +1,7 @@
+import { useGraphics, resolution, type Profile } from "./useGraphics";
+import { SceneLabel } from "./SceneLabel";
+import "./viewport.css";
+import { StudioLight } from "./StudioLight";
 import { Forklift, TravelBar, player } from "./Forklift";
 import type { PickRoute } from "./Picking";
 import {
@@ -11,7 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { OrbitControls, Html } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { Color, InstancedMesh, Object3D } from "three";
 import { Focus, Minus, Plus, Scan } from "lucide-react";
 import {
@@ -32,7 +36,6 @@ type Props = {
   level: number;
 };
 type Part = { at: Vector; size: Vector; color: string; place?: Place };
-type Profile = "low" | "medium" | "high";
 type View = { mode: "top" | "iso" | "focus" | "in" | "out"; target?: Vector };
 const iron = "#496982",
   beam = "#ffac45",
@@ -149,6 +152,17 @@ function draw(
         box(0, 0.066, dz, 1, 0.087, 0.065, chosen ? mint : beam);
       box(0, 0.082, 0, 0.94, 0.055, 0.9, tone);
       box(0, 0.131, 0.47, 0.35, 0.074, 0.05, tone);
+      if (detail) {
+        for (const side of [-1, 1]) {
+          box(side * 0.47, 0.94, 0, 0.047, 0.048, 0.93, iron);
+          box(side * 0.47, 0.08, 0, 0.047, 0.048, 0.93, iron);
+          box(side * 0.47, 0.17, 0.454, 0.056, 0.18, 0.083, "#ffb449");
+          for (let j = 0; j < 4; j++)
+            box(side * 0.47, 0.32 + j * 0.15, 0.485, 0.017, 0.025, 0.008, dark);
+        }
+        for (let j = 0; j < 4; j++)
+          box(-0.09 + j * 0.04, 0.132, 0.499, 0.018, 0.037, 0.007, dark);
+      }
       if (chosen) box(0, 0.965, 0, 0.99, 0.03, 0.99, mint);
     } else {
       box(0, 0.012, 0, 1, 0.024, 1, tone);
@@ -223,7 +237,7 @@ function Parts({
       onPointerOut={() => hover("")}
     >
       <boxGeometry />
-      <meshStandardMaterial roughness={0.82} />
+      <meshStandardMaterial roughness={0.66} metalness={0.14} />
     </instancedMesh>
   );
 }
@@ -316,34 +330,29 @@ export default function WarehouseTwin({
   query,
   level,
 }: Props) {
-  const [profile, setProfile] = useState<Profile>("medium");
+  const { profile, setProfile, unavailable, fail } = useGraphics();
   const [view, look] = useState<View>({ mode: "iso" });
+  const [layer, setLayer] = useState("");
+  const [occupied, onlyOccupied] = useState(false);
   const [cut, slice] = useState(false),
     [byDate, color] = useState(false);
-  const [unavailable, fail] = useState(() => {
-      try {
-        const gl = document.createElement("canvas").getContext("webgl2");
-        if (!gl) return true;
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
-        return false;
-      } catch {
-        return true;
-      }
-    }),
-    [tip, hover] = useState("");
+  const [tip, hover] = useState("");
   const parts = useMemo(
     () =>
       draw(
         scene,
         [...scene.entities.values()].filter(
-          (e) => !cut || !e.data.tier || e.data.tier <= level,
+          (e) =>
+            (!layer || layer === e.data.kind) &&
+            (!occupied || e.data.lots > 0) &&
+            (!cut || !e.data.tier || e.data.tier <= level),
         ),
         selected,
         byDate,
         query,
         profile,
       ),
-    [scene, cut, level, selected, byDate, query, profile],
+    [scene, cut, level, selected, byDate, query, profile, layer, occupied],
   );
   const geometry = useMemo(() => {
     if (!route) return parts;
@@ -364,7 +373,9 @@ export default function WarehouseTwin({
     return result;
   }, [parts, route]);
   const motion = useMemo(() => (route ? player(route) : undefined), [route]);
-  const target = scene.entities.get(selected);
+  const target = parts.some((p) => p.place?.id === selected)
+    ? scene.entities.get(selected)
+    : undefined;
   if (unavailable) return fallback;
   return (
     <div className="wh-twin">
@@ -394,6 +405,19 @@ export default function WarehouseTwin({
           Validade
         </button>
         <label>
+          Camada
+          <select value={layer} onChange={(e) => setLayer(e.target.value)}>
+            <option value="">Todas</option>
+            <option value="BIN">Racks</option>
+            <option value="STAGING">Preparação</option>
+            <option value="DOCK">Docas</option>
+            <option value="AISLE">Corredores</option>
+          </select>
+        </label>
+        <button aria-pressed={occupied} onClick={() => onlyOccupied(!occupied)}>
+          Com estoque
+        </button>
+        <label>
           Perfil
           <select
             value={profile}
@@ -420,41 +444,32 @@ export default function WarehouseTwin({
             camera={{ position: [110, 250, 307], near: 0.1, far: 850 }}
             fallback={fallback}
             frameloop="demand"
-            dpr={{ low: 1, medium: 1.3, high: 1.7 }[profile]}
+            dpr={resolution[profile]}
             shadows={profile === "high"}
             gl={{ antialias: profile !== "low", alpha: true }}
           >
             <Camera view={view} scene={scene} lost={() => fail(true)} />
-            <hemisphereLight
-              intensity={1.85}
-              color="#edf6ff"
-              groundColor="#6c7e92"
-            />
-            <directionalLight
-              position={[14, 36, 18]}
-              intensity={2.15}
-              castShadow
-              shadow-mapSize={[1024, 1024]}
-              shadow-camera-top={40}
-              shadow-camera-bottom={-40}
-              shadow-camera-left={-40}
-              shadow-camera-right={40}
+            <StudioLight
+              x={scene.floor!.widthMm / 2000}
+              z={scene.floor!.depthMm / 2000}
+              radius={
+                Math.hypot(scene.floor!.widthMm, scene.floor!.depthMm) / 1400 +
+                5
+              }
+              high={profile === "high"}
             />
             <Parts parts={geometry} choose={choose} hover={hover} />
             {motion && <Forklift store={motion} />}
             {target && (
-              <Html
+              <SceneLabel
+                className="wh-marker"
                 position={[
                   target.pose[0],
                   target.pose[1] + target.dimensions[1] / 2,
                   target.pose[2],
                 ]}
-                center
-                zIndexRange={[2, 1]}
-                style={{ pointerEvents: "none" }}
-              >
-                <span className="wh-marker">{target.data.code}</span>
-              </Html>
+                text={target.data.code}
+              />
             )}
           </Canvas>
         </Boundary>
