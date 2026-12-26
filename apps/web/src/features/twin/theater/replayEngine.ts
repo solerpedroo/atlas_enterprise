@@ -264,8 +264,6 @@ export interface ReplayTimeline {
   events: ReplayEvent[];
   checkpoints: ReplayCheckpoint[];
   eventHash: string;
-  operationalStateHashBefore: string;
-  operationalStateHashAfter: string;
 }
 
 export interface SeekResult {
@@ -282,7 +280,6 @@ export interface SeekResult {
 
 /**
  * Deterministic 10k-event simulation log with stride-250 checkpoints (SIM3D-01, PERF3D-07, REL3D-04).
- * Purely SIMULATED: operationalStateHashBefore === operationalStateHashAfter.
  */
 export function buildReplayTimeline(
   scenarioCode: ScenarioCode,
@@ -389,7 +386,6 @@ export function buildReplayTimeline(
     }
   }
 
-  const opHash = "sha256:op-immutable-core-snapshot-v2";
   return {
     scenarioCode,
     seed,
@@ -399,8 +395,6 @@ export function buildReplayTimeline(
     events,
     checkpoints,
     eventHash: hash.toString(16).padStart(8, "0"),
-    operationalStateHashBefore: opHash,
-    operationalStateHashAfter: opHash,
   };
 }
 
