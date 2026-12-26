@@ -311,83 +311,88 @@ export default function SceneStudio({
     );
   };
 
-  const handleSaveNewDraft = async (overrideName?: string) => {
-    if (!canEdit) return;
+  const saveRequest = useRef<{ body: string; key: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const saveDraft = async (copy = false) => {
+    if (!canEdit || saving) return;
+    const create = !activeLayoutId || copy;
+    const path = create ? "twin/layouts" : `twin/layouts/${activeLayoutId}`;
     const payload = {
-      siteId: siteId,
-      sceneType: doc.sceneType,
-      name: overrideName ?? doc.name,
-      layoutVersion: doc.layoutVersion,
+      name: copy ? `${doc.name} (Cópia)` : doc.name,
       boundsM: doc.boundsM,
       entities: doc.entities,
       zones: doc.zones,
       navGraph: doc.navGraph,
-      parentLayoutId: activeLayoutId,
-      reason: "Criação de rascunho no Scene Studio",
+      ...(create
+        ? {
+            siteId,
+            sceneType: doc.sceneType,
+            layoutVersion: doc.layoutVersion,
+            parentLayoutId: activeLayoutId,
+            reason: "Criação de rascunho no Scene Studio",
+          }
+        : {
+            expectedRevision: activeRevision,
+            reason: "Atualização de rascunho no Scene Studio",
+          }),
     };
-    const res = await apiRequest<ServerLayoutDetail>(
-      "POST",
-      "twin/layouts",
-      member.tenantId,
-      payload,
-      crypto.randomUUID(),
-    );
-    if (!res.data) {
-      setFeedback(`Erro ao criar rascunho: ${res.errorText ?? res.status}`);
-      return;
+    const body = JSON.stringify([member.tenantId, path, payload]);
+    if (saveRequest.current?.body !== body) {
+      saveRequest.current = { body, key: crypto.randomUUID() };
     }
-    historyRef.current.markSaved();
-    setActiveLayoutId(res.data.id);
-    setActiveRevision(res.data.revision);
-    setActiveState(res.data.state);
-    setServerErrors(res.data.validationReport.hardViolations);
-    setConflictBanner(null);
-    setHistoryTick((t) => t + 1);
-    setFeedback(
-      `Rascunho salvo no Core (ID ${res.data.id.slice(0, 8)}, rev. ${res.data.revision}, ${res.data.validationReport.valid ? "VÁLIDO" : `${res.data.validationReport.hardViolations.length} violações`}).`,
-    );
-    await refreshLayouts();
-  };
-
-  const handleSaveUpdate = async () => {
-    if (!canEdit) return;
-    if (!activeLayoutId) {
-      await handleSaveNewDraft();
-      return;
-    }
-    const res = await apiRequest<ServerLayoutDetail>(
-      "PUT",
-      `twin/layouts/${activeLayoutId}`,
-      member.tenantId,
-      {
-        expectedRevision: activeRevision,
-        name: doc.name,
-        boundsM: doc.boundsM,
-        entities: doc.entities,
-        zones: doc.zones,
-        navGraph: doc.navGraph,
-        reason: "Atualização de rascunho no Scene Studio",
-      },
-    );
-    if (res.status === 409) {
-      setConflictBanner(
-        `Conflito de revisão otimista (HTTP 409): outro editor atualizou este layout. Escolha recarregar a revisão atual ou duplicar seu rascunho.`,
+    setSaving(true);
+    setFeedback("Aguardando confirmação do Core…");
+    try {
+      const res = await apiRequest<ServerLayoutDetail>(
+        create ? "POST" : "PUT",
+        path,
+        member.tenantId,
+        payload,
+        saveRequest.current.key,
       );
-      setFeedback(res.errorText ?? "Conflito de revisão (409).");
-      return;
+      if (!res.data) {
+        if (res.status === 409 && !create) {
+          setConflictBanner(
+            "Conflito de revisão (HTTP 409). Recarregue a revisão atual ou duplique seu rascunho.",
+          );
+        }
+        setFeedback(`Erro ao salvar: ${res.errorText ?? res.status}`);
+        return;
+      }
+      const saved = res.data;
+      saveRequest.current = null;
+      if (create && (saved.revision !== 1 || saved.state !== "DRAFT")) {
+        setFeedback("O layout já foi alterado. Abra a versão atual no Core.");
+        return;
+      }
+      if (copy) {
+        historyRef.current.reset({ ...doc, name: saved.name });
+        setDoc(historyRef.current.current());
+      } else {
+        historyRef.current.markSaved();
+      }
+      setActiveLayoutId(saved.id);
+      setActiveRevision(saved.revision);
+      setActiveState(saved.state);
+      setServerErrors(saved.validationReport.hardViolations);
+      setConflictBanner(null);
+      setHistoryTick((t) => t + 1);
+      setFeedback(
+        create
+          ? `Rascunho salvo no Core (ID ${saved.id.slice(0, 8)}, rev. ${saved.revision}).`
+          : `Rascunho atualizado no Core (rev. ${saved.revision}).`,
+      );
+      void refreshLayouts().catch(() =>
+        setFeedback("Rascunho salvo. Lista de layouts indisponível."),
+      );
+    } catch {
+      setFeedback(
+        "Salvamento sem confirmação. Tente salvar novamente sem alterar o rascunho para repetir a mesma solicitação.",
+      );
+    } finally {
+      setSaving(false);
     }
-    if (!res.data) {
-      setFeedback(`Erro ao salvar: ${res.errorText ?? res.status}`);
-      return;
-    }
-    historyRef.current.markSaved();
-    setActiveRevision(res.data.revision);
-    setActiveState(res.data.state);
-    setServerErrors(res.data.validationReport.hardViolations);
-    setConflictBanner(null);
-    setHistoryTick((t) => t + 1);
-    setFeedback(`Rascunho atualizado no Core (rev. ${res.data.revision}).`);
-    await refreshLayouts();
   };
 
   const runLifecycleAction = async (
@@ -525,7 +530,12 @@ export default function SceneStudio({
   void historyTick;
 
   return (
-    <div className="twin-wb" data-testid="scene-studio">
+    <div
+      className="twin-wb"
+      data-testid="scene-studio"
+      aria-busy={saving}
+      inert={saving}
+    >
       <div className="twin-wb-bar">
         <div>
           <h2>Scene Studio · Editor Industrial de Layouts 3D</h2>
@@ -628,7 +638,7 @@ export default function SceneStudio({
               <button
                 type="button"
                 className="primary"
-                onClick={() => void handleSaveUpdate()}
+                onClick={() => void saveDraft()}
               >
                 <Save size={14} /> Salvar Rascunho
               </button>
@@ -716,10 +726,7 @@ export default function SceneStudio({
                 Recarregar revisão atual
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => void handleSaveNewDraft(`${doc.name} (Cópia)`)}
-            >
+            <button type="button" onClick={() => void saveDraft(true)}>
               Duplicar como novo rascunho
             </button>
           </div>
