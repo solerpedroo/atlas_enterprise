@@ -71,6 +71,45 @@ export async function api<T>(
 ): Promise<T> {
   return (await send(path, tenant, body, key)).json();
 }
+
+export async function apiRequest<T>(
+  method: "GET" | "POST" | "PUT" | "DELETE",
+  path: string,
+  tenant: string,
+  body?: unknown,
+  key?: string,
+): Promise<{ status: number; data: T | null; errorText?: string }> {
+  const user = await auth.getUser();
+  if (!user || user.expired) {
+    throw new Error("Sessão expirada. Entre novamente.");
+  }
+  const response = await fetch("/api/v1/" + path, {
+    method,
+    headers: {
+      Authorization: "Bearer " + user.access_token,
+      "X-Tenant-ID": tenant,
+      ...(key ? { "Idempotency-Key": key } : {}),
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) {
+    let detail = `HTTP ${response.status}`;
+    try {
+      const payload = (await response.json()) as {
+        detail?: string;
+        message?: string;
+      };
+      detail = payload.detail ?? payload.message ?? detail;
+    } catch {
+      // keep status text
+    }
+    return { status: response.status, data: null, errorText: detail };
+  }
+  const data = (await response.json()) as T;
+  return { status: response.status, data };
+}
 export async function download(path: string, tenant: string, filename: string) {
   const blob = await (await send(path, tenant)).blob();
   const link = document.createElement("a");
