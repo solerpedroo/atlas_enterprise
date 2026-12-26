@@ -1,0 +1,6 @@
+{
+  "gate": "G3D-09",
+  "stressBoxes": 200,
+  "overlapRejected": true,
+  "brakingLab": "PASS"
+}
