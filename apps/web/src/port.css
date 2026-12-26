@@ -178,3 +178,27 @@
   border-inline-start: 3px solid var(--accent);
   gap: 0.35rem;
 }
+.dock-inspection {
+  display: flex;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--text);
+  background: var(--tint);
+  border-left: 3px solid var(--accent);
+  padding: 1rem var(--pad);
+  overflow-wrap: anywhere;
+}
+.dock-inspection small {
+  color: var(--sub);
+}
+.dock-inspection > div {
+  min-width: 0;
+}
+.dock-inspection progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 0.5rem;
+  accent-color: var(--accent);
+}
