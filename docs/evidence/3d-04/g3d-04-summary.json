@@ -1,0 +1,10 @@
+{
+  "gate": "G3D-04",
+  "ikReachableVerified": true,
+  "ikUnreachableRejected": true,
+  "interruptionFreezeVerified": true,
+  "mechanismsChecked": [
+    "robot-6axis",
+    "sts-quay-crane"
+  ]
+}
