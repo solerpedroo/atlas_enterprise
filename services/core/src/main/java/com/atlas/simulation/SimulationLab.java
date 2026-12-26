@@ -30,9 +30,11 @@ class SimulationLab {
   private final JdbcClient db;
   private final Access access;
   private final Journal journal;
+  private final SimulationInputs inputs;
   private final ObjectMapper json;
 
-  SimulationLab(JdbcClient db, Access access, Journal journal, ObjectMapper json) {
+  SimulationLab(JdbcClient db, Access access, Journal journal, ObjectMapper json, SimulationInputs inputs) {
+    this.inputs=inputs;
     this.db = db;
     this.access = access;
     this.journal = journal;
@@ -119,7 +121,7 @@ class SimulationLab {
     return UUID.fromString(jwt.getSubject());
   }
 
-  private static String sha256(String text) {
+  static String sha256(String text) {
     try {
       return HexFormat.of()
           .formatHex(
@@ -144,134 +146,19 @@ class SimulationLab {
         .cacheControl(CacheControl.noStore())
         .body(
             new OperationalReading(
-                tenant, observedAt, "simulation-inputs-v1", operationalFingerprint(tenant)));
-  }
-
-  private String operationalFingerprint(UUID tenant) {
-    String stockSig =
-        db.sql(
-                """
-   select coalesce(string_agg(id::text||':'||physical||':'||reserved||':'||blocked||':'||version,',' order by id),'')
-   from stock where tenant_id=?
-   """)
-            .param(tenant)
-            .query(String.class)
-            .single();
-    String orderSig =
-        db.sql(
-                """
-   select coalesce(string_agg(id::text||':'||stage||':'||version,',' order by id),'')
-   from sales_order where tenant_id=? and stage not in ('DELIVERED','CANCELLED')
-   """)
-            .param(tenant)
-            .query(String.class)
-            .single();
-    String laneSig =
-        db.sql(
-                """
-   select coalesce(string_agg(id::text||':'||active||':'||cost_cents||':'||version,',' order by id),'')
-   from lane where tenant_id=?
-   """)
-            .param(tenant)
-            .query(String.class)
-            .single();
-    String machSig =
-        db.sql(
-                """
-   select coalesce(string_agg(id::text||':'||capacity||':'||capacity_version,',' order by id),'')
-   from machine where tenant_id=?
-   """)
-            .param(tenant)
-            .query(String.class)
-            .single();
-    String offerSig =
-        db.sql(
-                """
-   select coalesce(string_agg(id::text||':'||revision||':'||daily_limit||':'||unit_cents,',' order by id),'')
-   from current_offer where tenant_id=?
-   """)
-            .param(tenant)
-            .query(String.class)
-            .single();
-    return sha256(stockSig + "|" + orderSig + "|" + laneSig + "|" + machSig + "|" + offerSig);
-  }
-
-  private static SimIntervention preset(String code, SimIntervention custom) {
-    if ("CUSTOM".equals(code) && custom != null) return custom;
-    return switch (code) {
-      case "S01" -> new SimIntervention(48, null, 0, 0, 0, 100, 100, 0, false, false);
-      case "S02" -> new SimIntervention(0, 24, 8, 0, 0, 100, 100, 0, false, false);
-      case "S03" -> new SimIntervention(0, null, 0, 1, 4, 100, 100, 0, false, false);
-      case "S04" -> new SimIntervention(0, null, 0, 0, 0, 140, 100, 0, false, false);
-      case "S05" -> new SimIntervention(0, null, 0, 0, 0, 100, 70, 0, false, false);
-      case "S06" -> new SimIntervention(0, null, 0, 0, 0, 100, 100, 12, false, false);
-      case "S07" -> new SimIntervention(0, null, 0, 0, 0, 100, 100, 0, true, false);
-      case "S08" -> new SimIntervention(48, 24, 8, 1, 4, 100, 100, 0, false, false);
-      case "S09" -> new SimIntervention(0, null, 0, 0, 0, 100, 100, 0, false, true);
-      default -> new SimIntervention(0, null, 0, 0, 0, 100, 100, 0, false, false);
-    };
-  }
-
-  private SimSnapshot freezeOperationalSnapshot(UUID tenant, SimScenarioCommand cmd) {
-    int liveStock =
-        db.sql(
-                "select coalesce(sum(greatest(0,physical-reserved-blocked)),0)::int from stock where tenant_id=?")
-            .param(tenant)
-            .query(Integer.class)
-            .single();
-    int liveMachines =
-        db.sql("select count(*)::int from machine where tenant_id=?")
-            .param(tenant)
-            .query(Integer.class)
-            .single();
-    int liveVehicles =
-        db.sql("select count(*)::int from fleet_resource where tenant_id=? and kind='VEHICLE'")
-            .param(tenant)
-            .query(Integer.class)
-            .single();
-    int liveBerths =
-        db.sql("select count(*)::int from port_asset where tenant_id=? and kind='BERTH'")
-            .param(tenant)
-            .query(Integer.class)
-            .single();
-    int baseStock = Math.max(80, Math.min(2000, liveStock));
-    int machCount = Math.max(2, Math.min(20, liveMachines));
-    int vehCount = Math.max(3, Math.min(20, liveVehicles));
-    int berthCount = Math.max(2, Math.min(10, liveBerths));
-    int oph = cmd.ordersPerHour == null ? 1 : cmd.ordersPerHour;
-    return new SimSnapshot(
-        cmd.scenarioCode,
-        cmd.horizonHours,
-        cmd.seed,
-        cmd.replicas,
-        Math.max(1, Math.min(24, cmd.horizonHours / 7)),
-        400,
-        oph,
-        baseStock,
-        4,
-        machCount,
-        4,
-        vehCount,
-        berthCount,
-        4.0,
-        18.0,
-        2000,
-        500,
-        300,
-        1500,
-        preset(cmd.scenarioCode, cmd.customIntervention));
+                tenant, observedAt, "simulation-inputs-v1", inputs.operationalFingerprint(tenant)));
   }
 
   @GetMapping("/scenarios")
   List<SimScenarioView> listScenarios(
       @AuthenticationPrincipal Jwt jwt, @RequestHeader("X-Tenant-ID") UUID tenant) {
-    authorize(jwt, tenant, false);
+    UUID actor = authorize(jwt, tenant, false);
     return db.sql(
             """
    select id,name,scenario_code,actor,horizon_hours,seed,replicas,operational_fingerprint,reason,created_at
-   from sim_scenario where tenant_id=? order by created_at desc,id desc limit 50
+   from sim_scenario where tenant_id=? and simulation_visible(tenant_id,id,?) order by created_at desc,id desc limit 50
    """)
-        .param(tenant)
+        .params(tenant,actor)
         .query(SimScenarioView.class)
         .list();
   }
@@ -293,33 +180,7 @@ class SimulationLab {
             cmd.reason,
             cmd,
             () -> {
-              var snap = freezeOperationalSnapshot(tenant, cmd);
-              String fp = operationalFingerprint(tenant);
-              String raw;
-              try {
-                raw = json.writeValueAsString(snap);
-              } catch (JsonProcessingException e) {
-                throw new IllegalStateException(e);
-              }
-              UUID id = UUID.randomUUID();
-              db.sql(
-                      """
-     insert into sim_scenario(tenant_id,id,name,scenario_code,actor,horizon_hours,seed,replicas,operational_fingerprint,snapshot,reason)
-     values(?,?,?,?,?,?,?,?,?,?::jsonb,?)
-     """)
-                  .params(
-                      tenant,
-                      id,
-                      cmd.name,
-                      cmd.scenarioCode,
-                      actor,
-                      cmd.horizonHours,
-                      cmd.seed,
-                      cmd.replicas,
-                      fp,
-                      raw,
-                      cmd.reason)
-                  .update();
+              UUID id = inputs.persist(tenant,actor,cmd,null);
               return new Journal.Change(id, null, scenarioView(tenant, id));
             });
     return scenarioView(tenant, receipt.id());
@@ -346,6 +207,8 @@ class SimulationLab {
       @PathVariable UUID scenarioId,
       @Valid @RequestBody SimActionCommand cmd) {
     UUID actor = authorize(jwt, tenant, true);
+    if (!db.sql("select simulation_visible(?,?,?)").params(tenant,scenarioId,actor).query(Boolean.class).single())
+      throw new ResponseStatusException(NOT_FOUND);
     var receipt =
         journal.run(
             tenant,
@@ -390,20 +253,20 @@ class SimulationLab {
      """)
                   .params(tenant, id, scenarioId, actor, event, digest, sc.get("fp"))
                   .update();
-              return new Journal.Change(id, null, runSummary(tenant, id));
+              return new Journal.Change(id, null, runSummary(tenant, id,actor));
             });
-    return runSummary(tenant, receipt.id());
+    return runSummary(tenant, receipt.id(),actor);
   }
 
-  private SimRunSummary runSummary(UUID tenant, UUID id) {
+  private SimRunSummary runSummary(UUID tenant, UUID id, UUID actor) {
     return db.sql(
             """
    select r.id,r.scenario_id,s.name scenario_name,s.scenario_code,r.actor,r.state,r.input_hash,
    r.operational_fingerprint,r.normalized_event_hash,r.event_count,r.duration_ms,r.created_at,r.finished_at
    from sim_run r join sim_scenario s on s.tenant_id=r.tenant_id and s.id=r.scenario_id
-   where r.tenant_id=? and r.id=?
+   where r.tenant_id=? and r.id=? and simulation_visible(r.tenant_id,r.scenario_id,?)
    """)
-        .params(tenant, id)
+        .params(tenant, id,actor)
         .query(SimRunSummary.class)
         .optional()
         .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
@@ -412,15 +275,15 @@ class SimulationLab {
   @GetMapping("/runs")
   List<SimRunSummary> listRuns(
       @AuthenticationPrincipal Jwt jwt, @RequestHeader("X-Tenant-ID") UUID tenant) {
-    authorize(jwt, tenant, false);
+    UUID actor = authorize(jwt, tenant, false);
     return db.sql(
             """
    select r.id,r.scenario_id,s.name scenario_name,s.scenario_code,r.actor,r.state,r.input_hash,
    r.operational_fingerprint,r.normalized_event_hash,r.event_count,r.duration_ms,r.created_at,r.finished_at
    from sim_run r join sim_scenario s on s.tenant_id=r.tenant_id and s.id=r.scenario_id
-   where r.tenant_id=? order by r.created_at desc,r.id desc limit 50
+   where r.tenant_id=? and simulation_visible(r.tenant_id,r.scenario_id,?) order by r.created_at desc,r.id desc limit 50
    """)
-        .param(tenant)
+        .params(tenant,actor)
         .query(SimRunSummary.class)
         .list();
   }
@@ -430,8 +293,8 @@ class SimulationLab {
       @AuthenticationPrincipal Jwt jwt,
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @PathVariable UUID id) {
-    authorize(jwt, tenant, false);
-    var summary = runSummary(tenant, id);
+    UUID actor = authorize(jwt, tenant, false);
+    var summary = runSummary(tenant, id,actor);
     var row =
         db.sql(
                 """
@@ -448,7 +311,7 @@ class SimulationLab {
                         "res",
                         rs.getString("result") == null ? "" : rs.getString("result")))
             .single();
-    String curFp = operationalFingerprint(tenant);
+    String curFp = inputs.operationalFingerprint(tenant);
     try {
       var snap = json.readValue(row.get("snap"), SimSnapshot.class);
       var res = row.get("res").isEmpty() ? null : json.readValue(row.get("res"), SimResult.class);
@@ -466,8 +329,8 @@ class SimulationLab {
       @PathVariable UUID id,
       @RequestParam(defaultValue = "0") int fromSeq,
       @RequestParam(defaultValue = "100") int limit) {
-    authorize(jwt, tenant, false);
-    runSummary(tenant, id);
+    UUID actor = authorize(jwt, tenant, false);
+    runSummary(tenant, id,actor);
     int capped = Math.max(1, Math.min(500, limit));
     return db.sql(
             """
@@ -501,8 +364,8 @@ class SimulationLab {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @PathVariable UUID id,
       @RequestParam double atHour) {
-    authorize(jwt, tenant, false);
-    runSummary(tenant, id);
+    UUID actor = authorize(jwt, tenant, false);
+    runSummary(tenant, id,actor);
     if (atHour < 0 || atHour > 720) throw new ResponseStatusException(BAD_REQUEST);
     var cpRow =
         db.sql(
@@ -609,6 +472,7 @@ class SimulationLab {
       @PathVariable UUID id,
       @Valid @RequestBody SimActionCommand cmd) {
     UUID actor = authorize(jwt, tenant, true);
+    runSummary(tenant, id,actor);
     journal.run(
         tenant,
         actor,
@@ -632,7 +496,7 @@ class SimulationLab {
               .update();
           return new Journal.Change(id, state, "CANCELLED");
         });
-    return runSummary(tenant, id);
+    return runSummary(tenant, id,actor);
   }
 
   @GetMapping("/compare")
@@ -745,7 +609,7 @@ class SimulationLab {
                 throw new IllegalStateException(e);
               }
               String digest = sha256(raw);
-              String fp = operationalFingerprint(tenant);
+              String fp = inputs.operationalFingerprint(tenant);
               UUID planId = UUID.randomUUID();
               UUID event =
                   db.sql(
