@@ -10,7 +10,10 @@ import {
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { Color, InstancedMesh, Object3D, Quaternion, Vector3 } from "three";
-import { StudioLight } from "../../../StudioLight";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 import {
   computeCameraPose,
   type CameraPreset,
@@ -241,6 +244,7 @@ function SelectionOutline({
 
 export function TwinViewport(props: ViewportProps) {
   const cfg = PROFILE_CONFIGS[props.profile];
+  const floorTex = useIndustrialFloorTexture("concrete", 10);
   const volume = useMemo<SceneVolume>(() => {
     if (props.entities.length === 0) {
       return {
@@ -296,11 +300,11 @@ export function TwinViewport(props: ViewportProps) {
             seq={props.cameraRequestSeq}
             onContextLost={props.onContextLost}
           />
-          <StudioLight
-            x={volume.center[0]}
-            z={volume.center[2]}
+          <StudioEnvironment
+            center={[volume.center[0], 0, volume.center[2]]}
             radius={Math.hypot(volume.widthM, volume.depthM) * 0.7}
-            high={props.profile === "high"}
+            envIntensity={props.profile === "high" ? 1.0 : 0.85}
+            shadows={cfg.shadows}
           />
           <mesh
             position={[volume.center[0], -0.12, volume.center[2]]}
@@ -308,9 +312,10 @@ export function TwinViewport(props: ViewportProps) {
           >
             <boxGeometry args={[volume.widthM + 4, 0.24, volume.depthM + 4]} />
             <meshStandardMaterial
-              color="#273e52"
-              roughness={0.86}
-              metalness={0.08}
+              map={floorTex ?? undefined}
+              color="#2c4154"
+              roughness={0.72}
+              metalness={0.14}
             />
           </mesh>
           <gridHelper
