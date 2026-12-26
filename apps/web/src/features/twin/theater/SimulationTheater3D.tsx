@@ -6,6 +6,10 @@ import { Download, Eye, Pause, Play, SkipForward, Square } from "lucide-react";
 import { api } from "../../../session";
 import type { Membership } from "../../../Jobs";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 import { evaluateMechanismPose } from "../engine/kinematics/motionEvaluator";
 import {
   buildReplayTimeline,
@@ -38,6 +42,7 @@ export default function SimulationTheater3D({
   const [currentSeq, setCurrentSeq] = useState(4000);
   const [cancelled, setCancelled] = useState(false);
   const [view2D, setView2D] = useState(false);
+  const floorTex = useIndustrialFloorTexture("concrete", 12);
 
   // Live read-only link to persisted Core SimPy runs
   const coreRunsQuery = useQuery({
@@ -409,12 +414,22 @@ export default function SimulationTheater3D({
                 dpr={[1, 1.5]}
                 camera={{ position: [0, 18, 28], fov: 44 }}
               >
-                <color attach="background" args={["#0b1623"]} />
-                <ambientLight intensity={0.7} />
-                <directionalLight position={[18, 26, 16]} intensity={1.15} />
+                <color attach="background" args={["#0a1522"]} />
+                <StudioEnvironment
+                  center={[0, 2, 0]}
+                  radius={26}
+                  envIntensity={0.95}
+                  keyIntensity={1.7}
+                  shadows={false}
+                />
                 <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
                   <planeGeometry args={[52, 26]} />
-                  <meshStandardMaterial color="#182633" roughness={0.88} />
+                  <meshStandardMaterial
+                    map={floorTex ?? undefined}
+                    color="#223546"
+                    roughness={0.72}
+                    metalness={0.14}
+                  />
                 </mesh>
                 <gridHelper args={[48, 24, "#294154", "#172533"]} />
 
