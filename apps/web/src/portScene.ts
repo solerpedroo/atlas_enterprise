@@ -139,13 +139,20 @@ export function buildPortScene(snap: PortTwinSnapshot): PortSceneModel {
   cranes.forEach((cr, idx) => {
     const berth = berths[idx % Math.max(1, berths.length)];
     const bp: Vec3 = berth ? berthPos.get(berth.id)! : [16 + idx * 14, 0.25, 4];
-    const pose: Vec3 = [bp[0], 7, 5.5];
+    const count = Math.ceil(
+      (cranes.length - (idx % Math.max(1, berths.length))) /
+        Math.max(1, berths.length),
+    );
+    const offset = berth
+      ? (Math.floor(idx / berths.length) - (count - 1) / 2) * 6
+      : 0;
+    const pose: Vec3 = [bp[0] + offset, 9, 5.5];
     entities.push({
       entityId: cr.id,
       domainType: "CRANE",
       code: cr.code,
       pose,
-      dimensions: [4.5, 14, 12],
+      dimensions: [4.5, 18, 22],
       state: "READY",
       detail: `Guindaste ${cr.code} · ${((cr.liftG ?? 0) / 1000).toLocaleString("pt-BR")} kg`,
     });
@@ -219,11 +226,14 @@ export function buildPortScene(snap: PortTwinSnapshot): PortSceneModel {
   }
 
   // Trucks waiting / checked in at gate
+  let depth = maxZ + 22;
   for (const t of snap.gateTrucks) {
     const gp = gatePos.get(t.gateId) ?? [14, 2.2, maxZ];
     const q = t.checkedAt ? 0 : (t.queueNumber ?? 1);
-    const tx = gp[0] + (t.channel - 1) * 3.8;
+    const lanes = gates.find((g) => g.id === t.gateId)?.lanes ?? 1;
+    const tx = gp[0] + (t.channel - (lanes + 1) / 2) * 3.8;
     const tz = maxZ + 3.5 + q * 8.5;
+    depth = Math.max(depth, tz + 6);
     entities.push({
       entityId: t.appointmentId,
       domainType: "TRUCK",
@@ -237,7 +247,21 @@ export function buildPortScene(snap: PortTwinSnapshot): PortSceneModel {
 
   // Containers — guaranteed single entity per containerId (never duplicated between yard & vessel)
   const seenContainers = new Set<string>();
-  const vesselCounter = new Map<string, number>();
+  // Deck positions are schematic. Reserve the stern for the bridge and
+  // stack by actual height, even when 20 ft and 40 ft units share a call.
+  const decks = new Map<string, number[]>();
+  const hulls = new Map(
+    entities
+      .filter((e) => e.domainType === "VESSEL")
+      .map((e) => [e.entityId, e.dimensions[0]]),
+  );
+  const slots = new Map<string, number>();
+  for (const c of snap.containers)
+    if (c.callId && c.stage === "ON_VESSEL")
+      slots.set(
+        c.callId,
+        Math.max(slots.get(c.callId) ?? 0, c.feet === 40 ? 12.192 : 6.058),
+      );
   for (const c of snap.containers) {
     if (seenContainers.has(c.containerId)) continue;
     const len = c.feet === 40 ? 12.192 : 6.058;
@@ -283,15 +307,26 @@ export function buildPortScene(snap: PortTwinSnapshot): PortSceneModel {
       const vp = vesselPos.get(c.callId);
       if (!vp) continue;
       seenContainers.add(c.containerId);
-      const idx = vesselCounter.get(c.callId) ?? 0;
-      vesselCounter.set(c.callId, idx + 1);
-      const offsetX = ((idx % 3) - 1) * (len + 0.5);
-      const tierOnDeck = Math.floor(idx / 3);
+      const slot = slots.get(c.callId)! + 0.16;
+      const columns = Math.max(
+        1,
+        Math.floor((hulls.get(c.callId)! * 0.68) / slot),
+      );
+      const heights = decks.get(c.callId) ?? Array<number>(columns * 3).fill(0);
+      decks.set(c.callId, heights);
+      const idx = heights.indexOf(Math.min(...heights));
+      const offsetX = ((idx % columns) - (columns - 1) / 2) * slot;
+      const deckY = vp[1] + 1.6 + heights[idx]! + h / 2;
+      heights[idx] = heights[idx]! + h;
       entities.push({
         entityId: c.containerId,
         domainType: "CONTAINER",
         code: c.code,
-        pose: [vp[0] + offsetX, vp[1] + 1.6 + (tierOnDeck + 0.5) * h, vp[2]],
+        pose: [
+          vp[0] + offsetX,
+          deckY,
+          vp[2] + (Math.floor(idx / columns) - 1) * 2.62,
+        ],
         dimensions: [len, h, CONT_W],
         state: c.stage,
         detail: `${c.code} · Embarcado no navio`,
@@ -305,7 +340,7 @@ export function buildPortScene(snap: PortTwinSnapshot): PortSceneModel {
     context: snap.context,
     revision: snap.revision,
     width: Math.max(60, bx, yx, gx + 10),
-    depth: maxZ + 22,
+    depth,
     entities,
     focusTargets,
   };
