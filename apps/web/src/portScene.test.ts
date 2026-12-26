@@ -115,3 +115,30 @@ describe("portScene (TWIN-05)", () => {
     expect(model.focusTargets.length).toBeGreaterThanOrEqual(2);
   });
 });
+it("mantém fila longa no piso e separa volumes de comprimentos mistos no convés", () => {
+  const unit = sample.containers.find((c) => c.stage === "ON_VESSEL")!;
+  const model = buildPortScene({
+    ...sample,
+    gateTrucks: [{ ...sample.gateTrucks[0]!, queueNumber: 8 }],
+    containers: Array.from({ length: 12 }, (_, i) => ({
+      ...unit,
+      containerId: "deck-" + i,
+      feet: i % 2 ? 40 : 20,
+      heightMm: i % 2 ? 2896 : 2591,
+    })),
+  });
+  const truck = model.entities.find((e) => e.domainType === "TRUCK")!;
+  expect(truck.pose[2] + truck.dimensions[2] / 2).toBeLessThan(model.depth);
+  const deck = model.entities.filter((e) => e.domainType === "CONTAINER");
+  expect(deck).toHaveLength(12);
+  for (const [i, a] of deck.entries())
+    for (const b of deck.slice(i + 1)) {
+      expect(
+        a.pose.some(
+          (p, k) =>
+            Math.abs(p - b.pose[k]!) + 1e-6 >=
+            (a.dimensions[k]! + b.dimensions[k]!) / 2,
+        ),
+      ).toBe(true);
+    }
+});
