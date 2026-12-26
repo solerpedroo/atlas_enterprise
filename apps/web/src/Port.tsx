@@ -248,7 +248,7 @@ function Registry({
         ) : selected && match.isPending ? (
           <p role="status">Validando dimensões e massa…</p>
         ) : (
-          <div className="port-blocks">
+          <div className="port-blocks" tabIndex={0}>
             {(selected ? (match.data ?? []) : blocks).map((b) => (
               <article key={b.id}>
                 <div className="heading">
