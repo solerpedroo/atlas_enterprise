@@ -5735,6 +5735,25 @@
                 },
                 "type": "object"
             },
+            "OperationalReading": {
+                "properties": {
+                    "fingerprint": {
+                        "type": "string"
+                    },
+                    "observedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "scope": {
+                        "type": "string"
+                    },
+                    "tenantId": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "Overdue": {
                 "properties": {
                     "dueAt": {
@@ -24024,6 +24043,37 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/SimComparisonView"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "tags": [
+                    "simulation-lab"
+                ]
+            }
+        },
+        "/api/v1/simulation/operational-fingerprint": {
+            "get": {
+                "operationId": "readOperationalFingerprint",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "X-Tenant-ID",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationalReading"
                                 }
                             }
                         },
