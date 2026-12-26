@@ -172,20 +172,35 @@
 
 .twin-kv {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.35rem 0.75rem;
-  font-size: 0.86rem;
+  grid-template-columns: minmax(86px, auto) 1fr;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
+  font-size: 0.84rem;
   margin: 0;
 }
 
 .twin-kv dt {
   color: var(--sub);
+  margin: 0;
+  font-weight: 500;
 }
 
 .twin-kv dd {
   margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   word-break: break-word;
+}
+
+.twin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.twin-tabs button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--text);
 }
 
 .twin-dot {
