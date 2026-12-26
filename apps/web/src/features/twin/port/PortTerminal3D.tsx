@@ -204,8 +204,8 @@ export default function PortTerminal3D({
       <div className="twin-wb-bar">
         <div>
           <p className="eyebrow">
-            Onda 3D-10 · Port Digital Twin · Core Rev.{" "}
-            {snapshotQuery.data?.sceneRevision ?? 0}
+            Onda 3D-10 · Port Digital Twin · Referência do Core · revisão{" "}
+            {snapshotQuery.data?.sceneRevision ?? "indisponível"}
           </p>
           <h2>
             Terminal Portuário 3D (Berço, STS/RTG, Bay-Row-Tier & Interlock)
