@@ -63,6 +63,26 @@ Em um clone novo da revisão que deseja testar, sem `.env` ou `.local`, execute 
 
 Na pilha local, abra **Estoque → Planta do armazém** em uma fábrica ou CD. Veja o [roteiro do armazém](docs/runbooks/warehouse.md) para operar endereçamento, coleta, embalagem, doca e indicadores. A preparação mantém as reservas. O despacho depende da verificação de carga e viagem na Onda 5.
 
+### Atlas Digital Twin Engine 3D (Ondas 3D-00 a 3D-18)
+
+O Atlas Enterprise incorpora um motor integrado de gêmeos digitais industriais 3D acessível pela aba **Gêmeo 3D** em `http://localhost:8180`, sem produto separado e preservando o Core Java como autoridade operacional (`V67`–`V69`):
+
+- **40 famílias GLB procedurais** (`120` binários LOD0–2, `2,1 MiB`, rebuild determinístico sem Blender via `make assets-build && make assets-validate`).
+- **7 Ambientes 3D integrados:** Network World (WGS84→ENU + chunks + drill-in), Smart Factory (IK 6-DOF + KIT-A), Robotized Warehouse (1.080 bins + deadlock + scan), Cargo Engineering (200 caixas + COM + lab frenagem Rapier), Port Terminal (2.040 contêineres + STS/RTG + interlock), Rail Yard (reservas de bloco 409 + arc-length + transbordo) e Data Center 42U (telemetria read-only `OBSERVED`/`ESTIMATED`/`NA`/`SIMULATED`).
+- **Ferramentas de engenharia:** Biblioteca 3D, Laboratório Físico Rapier WASM, Viewer de Mecanismos & IK, Scene Studio (gizmos, 120 undo/redo, 409 conflict, aprovação SoD), Controle Multiagente 1k e Simulation Theater 3D (`DT-S00..S13`, 10k eventos).
+
+```bash
+make assets-build        # gera 40 famílias GLB (LOD0-2) + manifesto + registro
+make assets-validate     # valida glTF 2.0, licenças, triângulos, rigs e SHA-256
+make test-3d-unit        # testes unitários Java 3D/Rail/DC + Vitest 3D
+make test-3d-e2e         # suíte Playwright G3D-01..G3D-16 (15 testes)
+make bench-3d            # benchmark real WebGL2 hardware + 1k agentes + RAM
+make demo-3d             # verificação da pilha para o roteiro guiado 3D
+make verify-3d           # verificação consolidada da expansão 3D
+```
+
+Documentação 3D: [Matriz 3D](docs/3d/TRACEABILITY.md) · [Relatório Final](docs/3d/RELEASE_REPORT.md) · [Benchmarks](docs/3d/BENCHMARKS.md) · [Roteiro Demo](docs/3d/DEMO_SCRIPT.md) · [Guias & Runbooks](docs/3d/GUIDES.md).
+
 ### Operações portuárias
 
 O [roteiro do porto](docs/runbooks/port.md) cobre cadastro, compatibilidade física, planejamento de berço e guindaste e aprovação em outra sessão. Use porto.demo para solicitar e admin.demo para revisar. Em clone limpo, `timeout 1680 scripts/accept-port` usa a porta 48181 e preserva os volumes de teste. Para o agendamento de exportação dos oito kits, execute `ATLAS_EXPORT_GATE=1 timeout 1700 scripts/accept-warehouse` em um segundo clone limpo na porta 38195. O roteiro cobre a reserva no transporte e a leitura pelo terminal. As aprovações e reservas ainda não executam movimentações físicas. Veja o [aceite de transporte](docs/evidence/wave-05/g5.md) e a [matriz](docs/TRACEABILITY.md) para o escopo verificado.
