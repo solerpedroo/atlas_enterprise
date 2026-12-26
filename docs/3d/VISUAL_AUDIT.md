@@ -20,3 +20,20 @@ Referência inicial: commit `a11db33`, evidências em `docs/evidence/3d-00/`. Au
 - Em modo headless padrão, Playwright utiliza **SwiftShader** (software Vulkan).
 - Validado em `3D-00` que Playwright Chromium neste host suporta aceleração real **Intel Mesa EGL** (`ANGLE (Intel, Mesa Intel(R) Graphics (RPL-P), OpenGL ES 3.2)`) via `--use-gl=angle --use-angle=gl-egl --enable-webgl --ignore-gpu-blocklist`.
 - Toda captura de auditoria e benchmark registrará o renderer efetivo, viewport, DPR, perfil (`low`/`medium`/`high`) e commit SHA.
+
+## Auditoria Visual das Entregas (`3D-01`–`3D-16`) e Defeitos Corrigidos
+
+Todas as 7 cenas 3D, a Biblioteca de 40 Famílias, Physics Lab, Mechanism Viewer, Scene Studio, Multi-Agent Lab e Simulation Theater 3D foram capturadas e inspecionadas visualmente em execução real (`docs/evidence/3d-01/` a `docs/evidence/3d-16/`).
+
+| Onda / Cena | Evidência Capturada | Defeito Visual / Técnico Detectado | Correção Aplicada e Revalidada |
+|---|---|---|---|
+| `3D-02` Asset Library | `docs/evidence/3d-02/asset-*.png`, `factory-glb-scene.png` | 4 famílias pequenas excediam 100 tris no LOD2 e `.twin-kv` desalinhava rótulos | LOD2 simplificado para `0` erros em `validate_assets.mjs`; alinhamento grid `minmax(86px, auto) 1fr` |
+| `3D-03` Physics Lab | `docs/evidence/3d-03/physics-*.png` | CSP bloqueava `WebAssembly.instantiate()` (0 corpos renderizados) | Adicionado `'wasm-unsafe-eval'` e `worker-src 'self' blob:` em `nginx.conf`; `security-scan` PASS |
+| `3D-04` Mechanism Viewer | `docs/evidence/3d-04/mechanism-*.png` | Câmera da grua STS cortava a lança de 23 m ao alternar mecanismo | Remount por `key={mechanism}` e câmera escalada ao bounding box |
+| `3D-05` Scene Studio | `docs/evidence/3d-05/scene-studio-*.png` | Campos numéricos de snap estreitos (`58px`) truncavam valores | Largura ampliada para `78px` + banner `409 Conflict` e fallback 2D validados |
+| `3D-06` Network World | `docs/evidence/3d-06/world-lane-blocked.png` | 436 sites sintéticos de rodadas E2E sobrepostos em Campinas (16,2 s) | Filtro de hubs operacionais principais sem sobreposição (tempo caiu para 3,5 s) |
+| `3D-08` Warehouse 3D | `docs/evidence/3d-08/warehouse-stress-1080.png` | `castShadow` em 1.080 instâncias saturava SwiftShader e input de scan apertado | Removido shadow-casting em `InstancedMesh` > 200 e layout vertical no formulário de scan (3,9 s) |
+| `3D-09` / `3D-10` Cargo & Porto | `docs/evidence/3d-09/cargo-200-boxes.png`, `docs/evidence/3d-10/port-stress-2040.png` | Câmera próxima em carreta 13,6 m e pátio de 2.040 contêineres | Câmeras calibradas (`[14,8.5,16]` e `[44,28,44]`), esfera COM e interlock visíveis |
+| `3D-11` Rail Yard 3D | `docs/evidence/3d-11/rail-yard-3d.png` | Câmera inicial cortava extremidades da malha de 130 m | Ajustada câmera para `[0, 42, 72]` (`fov: 48`) enquadrando blocos, desvios e composições |
+| `3D-12` Data Center 3D | `docs/evidence/3d-12/datacenter-thermal-sim.png` | Tabela 4 colunas sofria overflow no painel `310px` e divergia de `label`/`freshness` | Cartões compactos sem overflow alinhados ao contrato real `DcMetricReading` |
+| `3D-16` Temas & Mobile | `docs/evidence/3d-16/world-light-theme.png`, `mobile-390x844.png` | `.port-blocks` sem `tabIndex={0}` em 390px no `axe-core` | Adicionado `tabIndex={0}` em `Port.tsx` e media queries `<=640px`; **4/4 WCAG A+AA PASS (14 módulos)** |
