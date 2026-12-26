@@ -1,3 +1,4 @@
+import { regionalMap } from "./regionalMap";
 import type { GeoJSON } from "geojson";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -41,17 +42,7 @@ export default function RouteMap({
     try {
       map = new RoadMap({
         container: host,
-        style: {
-          version: 8,
-          sources: {},
-          layers: [
-            {
-              id: "background",
-              type: "background",
-              paint: { "background-color": "#0b1927" },
-            },
-          ],
-        },
+        style: regionalMap(),
         bounds,
         fitBoundsOptions: { padding: 65, maxZoom: 17 },
         attributionControl: false,
@@ -176,6 +167,9 @@ export default function RouteMap({
         </p>
       ) : (
         <div className="route-stage">
+          <small className="map-credit">
+            Base regional · Natural Earth 1:50M
+          </small>
           <div className="route-controls">
             <button
               type="button"
