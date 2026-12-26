@@ -169,3 +169,7 @@ A Onda 10 entregou `THREAT_MODEL.md`, `ARCHITECTURE.md`, `USER_GUIDE.md`, `runbo
 Para promover o status final de `PARTIAL` para `COMPLETE` em hardware adequado:
 1. Executar `PERF-06` em estação com GPU dedicada compatível (atualmente bloqueado por software renderer SwiftShader no host headless).
 2. Executar auditoria de fechamento dos itens históricos `IN_PROGRESS` das Ondas 1–3 (`IAM-01..04`, `NET-01..03`, `INV-01/03..06`, `ORD-01..03`, `PUR-02..03`, `MFG-01..03/06`, `ALG-01/02`, `TWIN-02`) e rodar revisão independente (Seção 10.3).
+
+## Incremento de design sobre 96b36dc
+
+Implementação local na main, incluindo o incremento b21d3c5. [Auditoria](../VISUAL_AUDIT.md) · [Comparações](evidence/product-design/README.md) · [Testes, falhas e repetições](../QUALITY_REPORT.md) · [Retomada](../EXECUTION_STATE.md). Build, lint, 38 testes web, 79 Java, repetição isolada dos 128 Python, recortes Playwright e smoke final com saída 0. Testes de integração em pilha local adaptada. O resultado do benchmark com geometria em SwiftShader foi de 2,6 FPS medianos. Estado parcial mantido. A nova interface ainda precisa de validação de hardware, aceite integral em isolamento e revisão independente das ramificações não visitadas.
