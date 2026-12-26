@@ -2,9 +2,9 @@
 
 - **Branch:** `main`
 - **Baseline SHA:** `a11db33`
-- **Onda atual:** `3D-03` (Motor físico Rapier 3D WASM e detecção de colisões)
-- **Último gate aprovado:** `G3D-02` (`PASS`)
-- **Status global da expansão:** `IN_PROGRESS` (3/19 gates aprovados)
+- **Onda atual:** `3D-05` (Scene Studio — editor profissional de layouts 3D)
+- **Último gate aprovado:** `G3D-04` (`PASS`)
+- **Status global da expansão:** `IN_PROGRESS` (5/19 gates aprovados)
 
 ## Ambiente e hardware medidos (`3D-00`)
 
@@ -32,9 +32,12 @@
 | `make assets-build && make assets-validate` | `0` | 40 famílias (120 GLBs, 2.152,3 KiB, 0 erros), rebuild SHA-256 determinístico |
 | `npm --prefix apps/web test` (3D-02) | `0` | 49/49 testes Vitest (15 arquivos) PASS |
 | `scripts/browser -g 'G3D-02'` | `0` | `E3D-02` Biblioteca 3D, LOD0-2, rigs articulados e cena GLB FAB-01 PASS (6,4 s) |
+| `scripts/security-scan` | `0` | CSP `wasm-unsafe-eval`, containers não-root, DB least-privilege, 0 vulnerabilidades |
+| `npm --prefix apps/web test` (3D-03/04) | `0` | 57/57 testes Vitest (17 arquivos: 5 Rapier analíticos + 3 IK/MotionSpan) PASS |
+| `scripts/browser -g 'G3D-03\|G3D-04'` | `0` | Physics Lab Rapier 3D + Mechanism Viewer IK 6-DOF / STS Crane PASS |
 
 ## Próximo passo exato
 
-Executar **Onda 3D-03** (`G3D-03`):
-1. Instalar `@dimforge/rapier3d-compat` (Apache-2.0), construir motor físico com passo fixo `1/60 s`, acumulador limitado, colisores/layers/CCD, juntas `prismatic`/`revolute` com limites, attach/detach de ownership único e testes analíticos (`PHY-01`–`07`).
-2. Integrar `PhysicsLab` isolado no `TwinWorkbench` e validar `G3D-03` via Vitest + Playwright.
+Executar **Onda 3D-05** (`G3D-05` / `E3D-03` / `E3D-04` / `DT-S10`):
+1. Implementar Scene Studio (`features/twin/editor/`): Command History reversível (≥50 undo/redo), gizmos de transformação (`translate`/`rotate`/`scale` + snap + align + distribute + reparent sem ciclo), zonas, grafo navegável, autosave otimista com tratamento de conflito `409`, validação client + server, workflow de aprovação/publicação e import/export JSON.
+2. Validar E2E real no Core + PostgreSQL via Playwright (`E3D-03` + `E3D-04`).
