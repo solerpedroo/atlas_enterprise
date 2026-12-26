@@ -1,106 +1,151 @@
-import { createParser } from "eventsource-parser";
+import { EventSourceParserStream } from "eventsource-parser/stream";
 import { auth } from "../../../../session";
 import {
   twinEventV2Schema,
+  twinSnapshotV2Schema,
   type FreshnessState,
   type TwinEventV2,
+  type TwinSnapshotV2,
 } from "../scene/contract";
 
-export interface TwinStreamOptions {
-  path: string;
+interface TwinStreamOptions {
+  siteId: string;
   tenantId: string;
-  initialCursor?: string;
+  sceneType: string;
   onEvent: (
     kind: "snapshot" | "change",
     id: string,
     event: TwinEventV2,
-  ) => void;
+  ) => "advance" | "refresh" | "ignore";
+  onSnapshot: (data: TwinSnapshotV2) => void;
   onStatus: (state: FreshnessState) => void;
-  onRevoked?: () => void;
+  onRevoked: () => void;
 }
 
-/**
- * Authenticated fetch-based SSE client (INT-02, REL3D-01).
- * Sends JWT strictly in Authorization header (never URL query), tracks Last-Event-ID,
- * handles backoff reconnection, and tears down cleanly via AbortController.
- */
+class AccessLost extends Error {}
+
+/** An invalidation is not an acknowledgement. Resume from the last applied snapshot. */
 export function connectTwinStream(opts: TwinStreamOptions): () => void {
   const controller = new AbortController();
-  let cursor = opts.initialCursor;
-  let attempts = 0;
+  const { signal } = controller;
+  let cursor: number | undefined;
+  let failures = 0;
+  let retry: number | undefined;
+  const root = "/api/v1/twin/scenes/" + opts.siteId;
 
-  async function loop() {
-    while (!controller.signal.aborted) {
-      try {
-        const user = await auth.getUser();
-        if (!user || user.expired) {
-          opts.onStatus("OFFLINE");
-          opts.onRevoked?.();
-          return;
-        }
-        opts.onStatus(attempts === 0 ? "LIVE" : "RECONNECTING");
-        const headers: Record<string, string> = {
-          Authorization: `Bearer ${user.access_token}`,
-          "X-Tenant-ID": opts.tenantId,
-          Accept: "text/event-stream",
-        };
-        if (cursor) headers["Last-Event-ID"] = cursor;
-
-        const res = await fetch(`/api/v1/${opts.path}`, {
-          headers,
-          signal: controller.signal,
-        });
-        if (res.status === 401 || res.status === 403) {
-          opts.onStatus("OFFLINE");
-          opts.onRevoked?.();
-          return;
-        }
-        if (!res.ok || !res.body) {
-          throw new Error(`Stream HTTP ${res.status}`);
-        }
-        attempts = 0;
-        opts.onStatus("LIVE");
-
-        const parser = createParser({
-          onEvent(ev) {
-            if (ev.event === "revoked") {
-              opts.onStatus("OFFLINE");
-              opts.onRevoked?.();
-              controller.abort();
-              return;
-            }
-            if (ev.event !== "snapshot" && ev.event !== "change") return;
-            try {
-              const parsed = twinEventV2Schema.parse(JSON.parse(ev.data));
-              if (ev.id) cursor = ev.id;
-              opts.onEvent(ev.event, ev.id ?? parsed.cursor, parsed);
-            } catch {
-              // Ignore malformed frames; keep stream alive and mark stale
-              opts.onStatus("STALE");
-            }
-          },
-        });
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        while (!controller.signal.aborted) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          parser.feed(decoder.decode(value, { stream: true }));
-        }
-      } catch {
-        if (controller.signal.aborted) return;
-        attempts += 1;
-        opts.onStatus(attempts > 2 ? "STALE" : "RECONNECTING");
-        const delayMs = Math.min(
-          8000,
-          600 * Math.pow(1.6, Math.min(attempts, 6)),
-        );
-        await new Promise((r) => setTimeout(r, delayMs));
-      }
-    }
+  async function read(stream: boolean) {
+    const user = await auth.getUser();
+    signal.throwIfAborted();
+    if (!user || user.expired) throw new AccessLost();
+    const headers = new Headers({
+      Authorization: "Bearer " + user.access_token,
+      "X-Tenant-ID": opts.tenantId,
+      Accept: stream ? "text/event-stream" : "application/json",
+    });
+    if (stream && cursor !== undefined)
+      headers.set("Last-Event-ID", String(cursor));
+    const query = opts.sceneType
+      ? "?sceneType=" + encodeURIComponent(opts.sceneType)
+      : "";
+    const res = await fetch(root + (stream ? "/stream" : "/snapshot" + query), {
+      headers,
+      cache: "no-store",
+      signal: AbortSignal.any([
+        signal,
+        AbortSignal.timeout(stream ? 65000 : 10000),
+      ]),
+    });
+    signal.throwIfAborted();
+    if ([401, 403, 404].includes(res.status)) throw new AccessLost();
+    if (!res.ok || !res.body) throw Error("Projeção indisponível");
+    return res;
   }
 
-  void loop();
-  return () => controller.abort();
+  async function refresh(minimum: number) {
+    const snapshot = twinSnapshotV2Schema.parse(
+      await (await read(false)).json(),
+    );
+    signal.throwIfAborted();
+    const next = Number(snapshot.cursor);
+    if (
+      snapshot.siteId !== opts.siteId ||
+      snapshot.tenantId !== opts.tenantId ||
+      snapshot.context !== "OPERATIONAL" ||
+      snapshot.runId != null ||
+      snapshot.sceneId !==
+        snapshot.sceneType.toLowerCase() + "/" + opts.siteId ||
+      (opts.sceneType && snapshot.sceneType !== opts.sceneType) ||
+      !Number.isSafeInteger(next) ||
+      next < minimum
+    )
+      throw Error("Projeção incompatível");
+    opts.onSnapshot(snapshot);
+    cursor = next;
+    failures = 0;
+  }
+
+  async function connect() {
+    try {
+      if (cursor === undefined) await refresh(0);
+      const res = await read(true);
+      const reader = res
+        .body!.pipeThrough(new TextDecoderStream())
+        .pipeThrough(
+          new EventSourceParserStream({
+            onError: "terminate",
+            maxBufferSize: 65536,
+          }),
+        )
+        .getReader();
+      try {
+        opts.onStatus("LIVE");
+        while (!signal.aborted) {
+          const { done, value } = await reader.read();
+          signal.throwIfAborted();
+          if (done) break;
+          if (value.event === "revoked") throw new AccessLost();
+          if (value.event !== "snapshot" && value.event !== "change")
+            throw Error("Evento desconhecido");
+          const event = twinEventV2Schema.parse(JSON.parse(value.data));
+          if (
+            event.tenantId !== opts.tenantId ||
+            event.siteId !== opts.siteId ||
+            event.aggregateId !== "site/" + opts.siteId ||
+            event.context !== "OPERATIONAL" ||
+            event.cursor !== String(event.sequence) ||
+            value.id !== event.cursor ||
+            event.eventId !==
+              opts.tenantId + "/" + event.aggregateId + "/" + event.cursor
+          )
+            throw Error("Evento incompatível");
+          if (opts.onEvent(value.event, value.id, event) === "ignore") continue;
+          opts.onStatus("STALE");
+          await refresh(event.sequence);
+        }
+      } finally {
+        await reader.cancel().catch(() => undefined);
+      }
+    } catch (error) {
+      if (signal.aborted) return;
+      if (error instanceof AccessLost) {
+        opts.onRevoked();
+        opts.onStatus("OFFLINE");
+        return;
+      }
+      failures++;
+    }
+    if (!signal.aborted) {
+      opts.onStatus(failures ? "STALE" : "RECONNECTING");
+      retry = window.setTimeout(
+        connect,
+        Math.min(8000, 500 * 2 ** Math.min(failures, 4)),
+      );
+    }
+  }
+  opts.onStatus("RECONNECTING");
+  void connect();
+  return () => {
+    controller.abort();
+    window.clearTimeout(retry);
+  };
 }
