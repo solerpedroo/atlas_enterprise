@@ -1,4 +1,8 @@
-import { entity, factoryContract, type Scope } from "./features/twin/engine/scene/contract";
+import {
+  entity,
+  factoryContract,
+  type Scope,
+} from "./features/twin/engine/scene/contract";
 import { z } from "./validation";
 import { createStore } from "zustand/vanilla";
 
@@ -64,40 +68,77 @@ export function normalize(raw: unknown, site: string) {
     throw new Error("Revisão incompatível.");
   return { ...data, byId };
 }
-export type Frame = Omit<ReturnType<typeof normalize>,"schemaVersion"> & {schemaVersion:1|2};
-const v2Station=entity.extend({
-  domainRef:z.object({type:z.literal("MACHINE"),id:z.guid()}),
-  assetRef:station.shape.geometryRef,
-  assetVersion:z.literal("1"),
-  state:station.shape.state,
-  provenance:z.literal("OBSERVED"),
-  details:station.omit({entityId:true,domainType:true,geometryRef:true,pose:true,dimensions:true,state:true}),
-}).refine(m => m.id===m.domainRef.id && m.pose.positionM[1]===0 &&
-  m.pose.rotationQuat.every((v,i)=>v===(i===3?1:0)) &&
-  m.bboxM.every((n,i)=>n===[3.6,3,2.6][i]));
+export type Frame = Omit<ReturnType<typeof normalize>, "schemaVersion"> & {
+  schemaVersion: 1 | 2;
+};
+const v2Station = entity
+  .extend({
+    domainRef: z.object({ type: z.literal("MACHINE"), id: z.guid() }),
+    assetRef: station.shape.geometryRef,
+    assetVersion: z.literal("1"),
+    state: station.shape.state,
+    provenance: z.literal("OBSERVED"),
+    details: station.omit({
+      entityId: true,
+      domainType: true,
+      geometryRef: true,
+      pose: true,
+      dimensions: true,
+      state: true,
+    }),
+  })
+  .refine(
+    (m) =>
+      m.id === m.domainRef.id &&
+      m.pose.positionM[1] === 0 &&
+      m.pose.rotationQuat.every((v, i) => v === (i === 3 ? 1 : 0)) &&
+      m.bboxM.every((n, i) => n === [3.6, 3, 2.6][i]),
+  );
 
-export function decodeFactory(scope:Scope) {
-  const contract=factoryContract(scope).snapshot.extend({
-    entities:z.array(v2Station).max(64),
-    totals:frame.shape.totals,
+export function decodeFactory(scope: Scope) {
+  const contract = factoryContract(scope).snapshot.extend({
+    entities: z.array(v2Station).max(64),
+    totals: frame.shape.totals,
   });
-  return (raw:unknown): Frame => {
-    const data=contract.parse(raw);
-    if(data.cursor!==String(data.sceneRevision) || data.entities.some(m=>m.entityRevision!==data.sceneRevision))
+  return (raw: unknown): Frame => {
+    const data = contract.parse(raw);
+    if (
+      data.cursor !== String(data.sceneRevision) ||
+      data.entities.some((m) => m.entityRevision !== data.sceneRevision)
+    )
       throw new Error("Revisão incompatível.");
-    const byId=new Map<string, Station>();
-    for(const m of data.entities) {
-      if(byId.has(m.id)) throw new Error("Máquina duplicada.");
-      byId.set(m.id,{...m.details,entityId:m.id,domainType:m.domainRef.type,geometryRef:m.assetRef,
-        state:m.state,pose:m.pose.positionM, dimensions:m.bboxM});
+    const byId = new Map<string, Station>();
+    for (const m of data.entities) {
+      if (byId.has(m.id)) throw new Error("Máquina duplicada.");
+      byId.set(m.id, {
+        ...m.details,
+        entityId: m.id,
+        domainType: m.domainRef.type,
+        geometryRef: m.assetRef,
+        state: m.state,
+        pose: m.pose.positionM,
+        dimensions: m.bboxM,
+      });
     }
-    return {schemaVersion:2,sceneId:data.sceneId,siteId:data.siteId,context:data.context,
-      revision:data.sceneRevision,cursor:data.sceneRevision,time:new Date(data.logicalTimeMs).toISOString(),
-      cause:data.cause,totals:data.totals,byId};
+    return {
+      schemaVersion: 2,
+      sceneId: data.sceneId,
+      siteId: data.siteId,
+      context: data.context,
+      revision: data.sceneRevision,
+      cursor: data.sceneRevision,
+      time: new Date(data.logicalTimeMs).toISOString(),
+      cause: data.cause,
+      totals: data.totals,
+      byId,
+    };
   };
 }
 
-export function sceneStore(site: string, decode:(raw:unknown)=>Frame = raw=>normalize(raw,site)) {
+export function sceneStore(
+  site: string,
+  decode: (raw: unknown) => Frame = (raw) => normalize(raw, site),
+) {
   return createStore<{
     live?: Frame;
     selected?: string;
