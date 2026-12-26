@@ -1,25 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useStore } from "zustand";
 import { EventSourceParserStream } from "eventsource-parser/stream";
 import { auth, api } from "./session";
-import { change, sceneStore, normalize, type Frame } from "./factoryScene";
+import {factoryContract,reconciliation} from "./features/twin/engine/scene/contract";
+import { decodeFactory, sceneStore, type Frame } from "./factoryScene";
 
 export function useFactoryScene(tenant: string, site: string) {
-  const [store] = useState(() => sceneStore(site));
+  const {store,decode,invalidation}=useMemo(()=>{
+    const decode=decodeFactory({site,tenant});
+    return {decode,store:sceneStore(site,decode),invalidation:factoryContract({site,tenant}).invalidation};
+  },[site,tenant]);
   const { live, selected, choose } = useStore(store);
   const [status, setStatus] = useState("Conectando…");
   const [revision, seek] = useState<number>();
   const [past, restore] = useState<Frame>();
   const [error, report] = useState("");
-  const path = "manufacturing/scene";
-  const url = path + "?siteId=" + site;
+  const path = "twin/factory";
+  const url = path + "/snapshot?siteId=" + site;
   useEffect(() => {
     if (!revision) return;
     let active = true;
     report("");
     void api<unknown>(url + "&revision=" + revision, tenant)
       .then((raw) => {
-        const snapshot = normalize(raw, site);
+        const snapshot = decode(raw);
         if (snapshot.revision !== revision)
           throw new Error("Revisão divergente.");
         if (active) restore(snapshot);
@@ -30,7 +34,7 @@ export function useFactoryScene(tenant: string, site: string) {
     return () => {
       active = false;
     };
-  }, [revision, url, tenant, site]);
+  }, [revision, url, tenant, decode]);
   useEffect(() => {
     const stop = new AbortController();
     let retry = 500,
@@ -66,26 +70,16 @@ export function useFactoryScene(tenant: string, site: string) {
           while (!stop.signal.aborted) {
             const { done, value } = await reader.read();
             if (done) break;
+            if (stop.signal.aborted) return;
             if (value.event === "revoked") return revoked();
-            const event = change.parse(JSON.parse(value.data));
-            if (event.siteId !== site || String(event.revision) !== value.id)
-              throw new Error();
-            const before = store.getState().live?.cursor;
-            if (
-              value.event === "change" &&
-              before !== undefined &&
-              event.revision <= before
-            )
-              continue;
-            if (
-              value.event === "snapshot" ||
-              event.revision !== (before ?? -1) + 1
-            )
-              setStatus("Sincronizando…");
+            const event = invalidation.parse(JSON.parse(value.data));
+            const action = reconciliation(value.event,value.id,event.sequence,store.getState().live?.cursor);
+            if(action==="ignore") continue;
+            if(action==="refresh") setStatus("Sincronizando…");
             const raw = await api<unknown>(url, tenant);
             if (stop.signal.aborted) return;
             store.getState().replace(raw);
-            if ((store.getState().live?.cursor ?? -1) < event.revision)
+            if ((store.getState().live?.cursor ?? -1) < event.sequence)
               throw new Error();
             retry = 500;
             setStatus("Ao vivo");
@@ -106,7 +100,7 @@ export function useFactoryScene(tenant: string, site: string) {
       stop.abort();
       window.clearTimeout(timer);
     };
-  }, [store, site, tenant, url]);
+  }, [store, site, tenant, url,invalidation]);
   return {
     frame: !revision ? live : past?.revision === revision ? past : undefined,
     head: live?.revision ?? 0,
