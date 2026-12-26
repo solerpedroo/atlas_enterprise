@@ -968,16 +968,35 @@ class TwinSceneController {
     return loadLayout(jwt, tenant, layoutId);
   }
 
-  @Transactional
+  @Transactional(timeout = 10)
   @PutMapping("/layouts/{layoutId}")
   TwinLayoutDetail updateLayout(
       @AuthenticationPrincipal Jwt jwt,
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @PathVariable UUID layoutId,
+      @RequestHeader(value = "Idempotency-Key", required = false) UUID idempotencyKey,
       @Valid @RequestBody TwinLayoutUpdateCommand cmd) {
     authorizeEdit(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
     TwinLayoutDetail current = lockLayout(jwt, tenant, layoutId);
+    journal.run(
+        tenant,
+        actor,
+        idempotencyKey != null ? idempotencyKey : UUID.randomUUID(),
+        "TwinLayoutUpdated",
+        cmd.reason(),
+        Map.of("layoutId", layoutId, "command", cmd),
+        () -> applyDraftUpdate(tenant, actor, current, cmd));
+    TwinLayoutDetail result = loadLayout(jwt, tenant, layoutId);
+    // Do not acknowledge someone else's newer edits as the client's saved draft.
+    if (result.revision() != cmd.expectedRevision() + 1 || !"DRAFT".equals(result.state()))
+      throw new ResponseStatusException(CONFLICT, "Recarregue a versão atual do layout.");
+    return result;
+  }
+
+  private Journal.Change applyDraftUpdate(
+      UUID tenant, UUID actor, TwinLayoutDetail current, TwinLayoutUpdateCommand cmd) {
+    UUID layoutId = current.id();
     if (!Set.of("DRAFT", "VALIDATED").contains(current.state())) {
       throw new ResponseStatusException(
           CONFLICT, "Somente layouts DRAFT ou VALIDATED podem ser editados.");
@@ -1058,7 +1077,10 @@ class TwinSceneController {
         "EDITOR_DRAFT",
         current.layoutVersion(),
         Map.of("layoutId", layoutId, "revision", nextRev, "checksum", checksum));
-    return loadLayout(jwt, tenant, layoutId);
+    return new Journal.Change(
+        layoutId,
+        Map.of("revision", current.revision(), "checksum", current.checksum()),
+        Map.of("revision", nextRev, "checksum", checksum));
   }
 
   @Transactional
