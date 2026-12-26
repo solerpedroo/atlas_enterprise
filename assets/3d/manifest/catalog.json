@@ -1,0 +1,3566 @@
+{
+  "schemaVersion": 1,
+  "manifestVersion": "atlas-3d-v1",
+  "generator": "atlas-procedural-glb/1.0.0",
+  "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+  "familyCount": 40,
+  "totalBytes": 2203924,
+  "families": [
+    {
+      "id": "robot-6axis",
+      "version": "1.0.0",
+      "displayName": "Robô Articulado 6 Eixos",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "machine",
+      "domainTypes": [
+        "MACHINE",
+        "ROBOT"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.105,
+        2.185,
+        1.15
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "base_turret",
+          "type": "revolute",
+          "axis": "Y",
+          "min": -3,
+          "max": 3
+        },
+        {
+          "name": "shoulder_link",
+          "type": "revolute",
+          "axis": "Z",
+          "min": -1.4,
+          "max": 1.4
+        },
+        {
+          "name": "elbow_link",
+          "type": "revolute",
+          "axis": "Z",
+          "min": -2.1,
+          "max": 1.5
+        },
+        {
+          "name": "wrist_pitch",
+          "type": "revolute",
+          "axis": "Z",
+          "min": -2,
+          "max": 2
+        }
+      ],
+      "sockets": [
+        {
+          "name": "grip",
+          "parentNode": "gripper_flange",
+          "localPosM": [
+            0.22,
+            0,
+            0
+          ]
+        }
+      ],
+      "clips": [
+        "pick_place_cycle"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.052,
+          1.093,
+          0.575
+        ],
+        "centerOffsetM": [
+          0,
+          1.093,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/robot-6axis/lod0.glb",
+          "publicUrl": "/assets/3d/generated/robot-6axis/lod0.glb",
+          "triangles": 432,
+          "budgetTriangles": 35000,
+          "sizeBytes": 37916,
+          "sha256": "12c11dc4ca18f0fb6480d33bdd065f74354bf56bdbd5b1d77655bd20466a4fb6"
+        },
+        {
+          "level": 1,
+          "path": "generated/robot-6axis/lod1.glb",
+          "publicUrl": "/assets/3d/generated/robot-6axis/lod1.glb",
+          "triangles": 276,
+          "budgetTriangles": 9000,
+          "sizeBytes": 27696,
+          "sha256": "8f1e130e4284d32f8f3e93050120504e384dc5474f13496ede1ccee00c20ceb1"
+        },
+        {
+          "level": 2,
+          "path": "generated/robot-6axis/lod2.glb",
+          "publicUrl": "/assets/3d/generated/robot-6axis/lod2.glb",
+          "triangles": 204,
+          "budgetTriangles": 1500,
+          "sizeBytes": 21632,
+          "sha256": "cab5dddea07009babbc5e0630fa81c2a61ec2e5a7da3efda9fa679c91a9a706a"
+        }
+      ]
+    },
+    {
+      "id": "cnc-mill",
+      "version": "1.0.0",
+      "displayName": "Centro de Usinagem CNC Enclausurado",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "machine",
+      "domainTypes": [
+        "MACHINE",
+        "CNC"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        3.61,
+        3.07,
+        2.335
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "door_left",
+          "type": "prismatic",
+          "axis": "X",
+          "min": -0.65,
+          "max": 0
+        },
+        {
+          "name": "door_right",
+          "type": "prismatic",
+          "axis": "X",
+          "min": 0,
+          "max": 0.65
+        },
+        {
+          "name": "spindle_head",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": -0.35,
+          "max": 0.25
+        }
+      ],
+      "sockets": [
+        {
+          "name": "load",
+          "parentNode": "worktable",
+          "localPosM": [
+            0,
+            0.18,
+            0
+          ]
+        }
+      ],
+      "clips": [
+        "machining_cycle"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.805,
+          1.535,
+          1.167
+        ],
+        "centerOffsetM": [
+          0,
+          1.535,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/cnc-mill/lod0.glb",
+          "publicUrl": "/assets/3d/generated/cnc-mill/lod0.glb",
+          "triangles": 300,
+          "budgetTriangles": 35000,
+          "sizeBytes": 28824,
+          "sha256": "e65caad5295fe88181d66c5036894f92d6d9da07222b64c7261d206d5b9a601f"
+        },
+        {
+          "level": 1,
+          "path": "generated/cnc-mill/lod1.glb",
+          "publicUrl": "/assets/3d/generated/cnc-mill/lod1.glb",
+          "triangles": 228,
+          "budgetTriangles": 9000,
+          "sizeBytes": 24064,
+          "sha256": "17d6e96fc8a79c72bcfd377a155f4892e49550c8ae2c6a3215652dd3ac277304"
+        },
+        {
+          "level": 2,
+          "path": "generated/cnc-mill/lod2.glb",
+          "publicUrl": "/assets/3d/generated/cnc-mill/lod2.glb",
+          "triangles": 204,
+          "budgetTriangles": 1500,
+          "sizeBytes": 20864,
+          "sha256": "5c9b0779cfaca98340e90d0a9d31566dc6e97c8d5bb5bc4ecb8e387ae391cb01"
+        }
+      ]
+    },
+    {
+      "id": "hydraulic-press",
+      "version": "1.0.0",
+      "displayName": "Prensa Hidráulica Industrial",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "machine",
+      "domainTypes": [
+        "MACHINE",
+        "PRESS"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        3.12,
+        3.04,
+        2.2
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "ram_slide",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": 1.05,
+          "max": 1.75
+        }
+      ],
+      "sockets": [
+        {
+          "name": "load",
+          "parentNode": "bolster_bed",
+          "localPosM": [
+            0,
+            0.15,
+            0
+          ]
+        }
+      ],
+      "clips": [
+        "press_stroke"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.56,
+          1.52,
+          1.1
+        ],
+        "centerOffsetM": [
+          0,
+          1.52,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/hydraulic-press/lod0.glb",
+          "publicUrl": "/assets/3d/generated/hydraulic-press/lod0.glb",
+          "triangles": 240,
+          "budgetTriangles": 35000,
+          "sizeBytes": 22468,
+          "sha256": "813a4aefcaa859b0910eccb6a909e6ca00f14d86f1db2648f0596d25a550570c"
+        },
+        {
+          "level": 1,
+          "path": "generated/hydraulic-press/lod1.glb",
+          "publicUrl": "/assets/3d/generated/hydraulic-press/lod1.glb",
+          "triangles": 144,
+          "budgetTriangles": 9000,
+          "sizeBytes": 15916,
+          "sha256": "93dd933c297fba01bc6d7f617f8a68db7b68f734f94e206454272b13fb30593c"
+        },
+        {
+          "level": 2,
+          "path": "generated/hydraulic-press/lod2.glb",
+          "publicUrl": "/assets/3d/generated/hydraulic-press/lod2.glb",
+          "triangles": 144,
+          "budgetTriangles": 1500,
+          "sizeBytes": 15424,
+          "sha256": "1bb7796fa5fe57814c08b18f59e70d7c3dddcfbc0a9389b830f615c17cf529b8"
+        }
+      ]
+    },
+    {
+      "id": "conveyor-straight",
+      "version": "1.0.0",
+      "displayName": "Esteira de Roletes Reta",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "CONVEYOR"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        4,
+        0.81,
+        1.19
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "roller_drive",
+          "type": "revolute",
+          "axis": "Z",
+          "min": -6.28,
+          "max": 6.28
+        }
+      ],
+      "sockets": [
+        {
+          "name": "infeed",
+          "parentNode": "conveyor_straight",
+          "localPosM": [
+            -2,
+            0.82,
+            0
+          ]
+        },
+        {
+          "name": "outfeed",
+          "parentNode": "conveyor_straight",
+          "localPosM": [
+            2,
+            0.82,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          2,
+          0.405,
+          0.595
+        ],
+        "centerOffsetM": [
+          0,
+          0.405,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/conveyor-straight/lod0.glb",
+          "publicUrl": "/assets/3d/generated/conveyor-straight/lod0.glb",
+          "triangles": 788,
+          "budgetTriangles": 8000,
+          "sizeBytes": 55908,
+          "sha256": "096c7752324bb2c9fbc5a6ee547990f489aca20a99c562cedf23184f27ecc6fc"
+        },
+        {
+          "level": 1,
+          "path": "generated/conveyor-straight/lod1.glb",
+          "publicUrl": "/assets/3d/generated/conveyor-straight/lod1.glb",
+          "triangles": 288,
+          "budgetTriangles": 2000,
+          "sizeBytes": 22904,
+          "sha256": "7f762b36c05fe0070039bfc207b2ca838adaef90ccb71f8c91f84a3a3b406880"
+        },
+        {
+          "level": 2,
+          "path": "generated/conveyor-straight/lod2.glb",
+          "publicUrl": "/assets/3d/generated/conveyor-straight/lod2.glb",
+          "triangles": 196,
+          "budgetTriangles": 400,
+          "sizeBytes": 16476,
+          "sha256": "b926c23e1302240680471a4a6fbb12d2107f5d6cd330f3f66c06a6ecbede9749"
+        }
+      ]
+    },
+    {
+      "id": "conveyor-curved",
+      "version": "1.0.0",
+      "displayName": "Esteira Curva 90°",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "CONVEYOR"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.21,
+        0.87,
+        2.21
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "infeed",
+          "parentNode": "conveyor_curved",
+          "localPosM": [
+            0,
+            0.82,
+            1.5
+          ]
+        },
+        {
+          "name": "outfeed",
+          "parentNode": "conveyor_curved",
+          "localPosM": [
+            1.5,
+            0.82,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.105,
+          0.435,
+          1.105
+        ],
+        "centerOffsetM": [
+          0,
+          0.435,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/conveyor-curved/lod0.glb",
+          "publicUrl": "/assets/3d/generated/conveyor-curved/lod0.glb",
+          "triangles": 432,
+          "budgetTriangles": 8000,
+          "sizeBytes": 27896,
+          "sha256": "e0ac0602a4e1509825316f1a671ff0410fcc61cfa311b710630997ac2ccd1ade"
+        },
+        {
+          "level": 1,
+          "path": "generated/conveyor-curved/lod1.glb",
+          "publicUrl": "/assets/3d/generated/conveyor-curved/lod1.glb",
+          "triangles": 288,
+          "budgetTriangles": 2000,
+          "sizeBytes": 20120,
+          "sha256": "f34a9c70b361db29f80f303d41324e22a9751ea8a4888dcebefa62a3ff1b8846"
+        },
+        {
+          "level": 2,
+          "path": "generated/conveyor-curved/lod2.glb",
+          "publicUrl": "/assets/3d/generated/conveyor-curved/lod2.glb",
+          "triangles": 216,
+          "budgetTriangles": 400,
+          "sizeBytes": 16228,
+          "sha256": "b8dd27d952cfe54c26dcde17c6d87ab05ea29d47e41a8fc7be9ef57da70a6c6d"
+        }
+      ]
+    },
+    {
+      "id": "inspection-station",
+      "version": "1.0.0",
+      "displayName": "Estação de Inspeção Óptica",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "machine",
+      "domainTypes": [
+        "INSPECTION",
+        "MACHINE"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.24,
+        2.65,
+        1
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "scanner_head",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": 1.5,
+          "max": 1.95
+        }
+      ],
+      "sockets": [
+        {
+          "name": "inspect",
+          "parentNode": "inspection_station",
+          "localPosM": [
+            0,
+            0.82,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.12,
+          1.325,
+          0.5
+        ],
+        "centerOffsetM": [
+          0,
+          1.325,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/inspection-station/lod0.glb",
+          "publicUrl": "/assets/3d/generated/inspection-station/lod0.glb",
+          "triangles": 156,
+          "budgetTriangles": 35000,
+          "sizeBytes": 15980,
+          "sha256": "7563883fcb9a81560063f4a200de0af0c1326325a3fda262691431b418ae45f5"
+        },
+        {
+          "level": 1,
+          "path": "generated/inspection-station/lod1.glb",
+          "publicUrl": "/assets/3d/generated/inspection-station/lod1.glb",
+          "triangles": 116,
+          "budgetTriangles": 9000,
+          "sizeBytes": 12828,
+          "sha256": "6c011834acb1df4ef6a234e6a9c2c3fa4c84029763bc4e4fb61aef96530e5149"
+        },
+        {
+          "level": 2,
+          "path": "generated/inspection-station/lod2.glb",
+          "publicUrl": "/assets/3d/generated/inspection-station/lod2.glb",
+          "triangles": 116,
+          "budgetTriangles": 1500,
+          "sizeBytes": 12828,
+          "sha256": "6c011834acb1df4ef6a234e6a9c2c3fa4c84029763bc4e4fb61aef96530e5149"
+        }
+      ]
+    },
+    {
+      "id": "assembly-workbench",
+      "version": "1.0.0",
+      "displayName": "Bancada de Montagem Industrial",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "WORKBENCH",
+        "STATION"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.1,
+        2.08,
+        0.95
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "load",
+          "parentNode": "assembly_workbench",
+          "localPosM": [
+            0,
+            0.92,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.05,
+          1.04,
+          0.475
+        ],
+        "centerOffsetM": [
+          0,
+          1.04,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/assembly-workbench/lod0.glb",
+          "publicUrl": "/assets/3d/generated/assembly-workbench/lod0.glb",
+          "triangles": 168,
+          "budgetTriangles": 8000,
+          "sizeBytes": 15644,
+          "sha256": "baa6747ec3827ac8f526dabc5aeced1290271c4ae3d47f7d31c02bf603cce6e3"
+        },
+        {
+          "level": 1,
+          "path": "generated/assembly-workbench/lod1.glb",
+          "publicUrl": "/assets/3d/generated/assembly-workbench/lod1.glb",
+          "triangles": 168,
+          "budgetTriangles": 2000,
+          "sizeBytes": 15644,
+          "sha256": "baa6747ec3827ac8f526dabc5aeced1290271c4ae3d47f7d31c02bf603cce6e3"
+        },
+        {
+          "level": 2,
+          "path": "generated/assembly-workbench/lod2.glb",
+          "publicUrl": "/assets/3d/generated/assembly-workbench/lod2.glb",
+          "triangles": 108,
+          "budgetTriangles": 400,
+          "sizeBytes": 11404,
+          "sha256": "018c38dd75684f4023894fdc9198d952461f8f390b2546f6b571fac225fda8ac"
+        }
+      ]
+    },
+    {
+      "id": "control-panel",
+      "version": "1.0.0",
+      "displayName": "Painel CLP e Sensor Industrial",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "SENSOR",
+        "PANEL"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        0.84,
+        2.33,
+        0.54
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.42,
+          1.165,
+          0.27
+        ],
+        "centerOffsetM": [
+          0,
+          1.165,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/control-panel/lod0.glb",
+          "publicUrl": "/assets/3d/generated/control-panel/lod0.glb",
+          "triangles": 116,
+          "budgetTriangles": 1500,
+          "sizeBytes": 12788,
+          "sha256": "fd0e741f978c36198212e2df2bb26a2277437c0a95b9fa99ffa48fde84c85f73"
+        },
+        {
+          "level": 1,
+          "path": "generated/control-panel/lod1.glb",
+          "publicUrl": "/assets/3d/generated/control-panel/lod1.glb",
+          "triangles": 104,
+          "budgetTriangles": 400,
+          "sizeBytes": 12000,
+          "sha256": "2afa9e6bbf81112ecb7415c9e399d1818a9207b6550c3887d558a86fb2b6c5c1"
+        },
+        {
+          "level": 2,
+          "path": "generated/control-panel/lod2.glb",
+          "publicUrl": "/assets/3d/generated/control-panel/lod2.glb",
+          "triangles": 24,
+          "budgetTriangles": 100,
+          "sizeBytes": 5356,
+          "sha256": "8e73ab1decd8f6177b15f5ae68b869c9897501a4588f54f83b6d5f36499148e2"
+        }
+      ]
+    },
+    {
+      "id": "pallet-rack",
+      "version": "1.0.0",
+      "displayName": "Rack Porta-Paletes 3 Níveis",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "BIN",
+        "RACK"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.88,
+        4.6,
+        1.28
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "slot_1",
+          "parentNode": "pallet_rack",
+          "localPosM": [
+            0,
+            0.22,
+            0
+          ]
+        },
+        {
+          "name": "slot_2",
+          "parentNode": "pallet_rack",
+          "localPosM": [
+            0,
+            1.65,
+            0
+          ]
+        },
+        {
+          "name": "slot_3",
+          "parentNode": "pallet_rack",
+          "localPosM": [
+            0,
+            3.08,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.44,
+          2.3,
+          0.64
+        ],
+        "centerOffsetM": [
+          0,
+          2.3,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/pallet-rack/lod0.glb",
+          "publicUrl": "/assets/3d/generated/pallet-rack/lod0.glb",
+          "triangles": 336,
+          "budgetTriangles": 8000,
+          "sizeBytes": 23720,
+          "sha256": "2f2dd87db9a26f09b5cd50dc926b605f1b716f05882067fd7c57f0af8465d7ac"
+        },
+        {
+          "level": 1,
+          "path": "generated/pallet-rack/lod1.glb",
+          "publicUrl": "/assets/3d/generated/pallet-rack/lod1.glb",
+          "triangles": 288,
+          "budgetTriangles": 2000,
+          "sizeBytes": 20628,
+          "sha256": "1620d03751251408765689bcb3c6cacd6d80f8f699515acd13f6c70e6f0c8ffe"
+        },
+        {
+          "level": 2,
+          "path": "generated/pallet-rack/lod2.glb",
+          "publicUrl": "/assets/3d/generated/pallet-rack/lod2.glb",
+          "triangles": 144,
+          "budgetTriangles": 400,
+          "sizeBytes": 11840,
+          "sha256": "27e3e461b10db269ef4690901ad794aac0b48cc4274164c84eeb87057847dc6e"
+        }
+      ]
+    },
+    {
+      "id": "euro-pallet",
+      "version": "1.0.0",
+      "displayName": "Palete Padrão EPAL/PBR",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "PALLET"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        1.2,
+        0.145,
+        1
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "load",
+          "parentNode": "euro_pallet",
+          "localPosM": [
+            0,
+            0.15,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.6,
+          0.072,
+          0.5
+        ],
+        "centerOffsetM": [
+          0,
+          0.072,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/euro-pallet/lod0.glb",
+          "publicUrl": "/assets/3d/generated/euro-pallet/lod0.glb",
+          "triangles": 204,
+          "budgetTriangles": 1500,
+          "sizeBytes": 14584,
+          "sha256": "e978a3a4bf517f8c0a8f90e3d6a19abbec8c371a66d7ba9821bed712dac4cf40"
+        },
+        {
+          "level": 1,
+          "path": "generated/euro-pallet/lod1.glb",
+          "publicUrl": "/assets/3d/generated/euro-pallet/lod1.glb",
+          "triangles": 180,
+          "budgetTriangles": 400,
+          "sizeBytes": 13288,
+          "sha256": "ea0e1d6ff976b6608b0f4e48131ca258d87fa84db91dae4e8ad79e913c5ba7e9"
+        },
+        {
+          "level": 2,
+          "path": "generated/euro-pallet/lod2.glb",
+          "publicUrl": "/assets/3d/generated/euro-pallet/lod2.glb",
+          "triangles": 12,
+          "budgetTriangles": 100,
+          "sizeBytes": 4200,
+          "sha256": "a27059a7ddd28313dc79c055d8509a5ae06cff1aafdd33aa846bc1a1e95747d6"
+        }
+      ]
+    },
+    {
+      "id": "shipping-box",
+      "version": "1.0.0",
+      "displayName": "Caixa de Expedição / Volume HU",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "BOX",
+        "PACKAGE",
+        "HANDLING_UNIT"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        0.605,
+        0.557,
+        0.457
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "top",
+          "parentNode": "shipping_box",
+          "localPosM": [
+            0,
+            0.55,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.302,
+          0.279,
+          0.229
+        ],
+        "centerOffsetM": [
+          0,
+          0.279,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/shipping-box/lod0.glb",
+          "publicUrl": "/assets/3d/generated/shipping-box/lod0.glb",
+          "triangles": 36,
+          "budgetTriangles": 1500,
+          "sizeBytes": 6496,
+          "sha256": "d9cc73dc2781725aedf07d2c312ab2525df3dcbffcc16412924e58c1dc353c94"
+        },
+        {
+          "level": 1,
+          "path": "generated/shipping-box/lod1.glb",
+          "publicUrl": "/assets/3d/generated/shipping-box/lod1.glb",
+          "triangles": 36,
+          "budgetTriangles": 400,
+          "sizeBytes": 6496,
+          "sha256": "d9cc73dc2781725aedf07d2c312ab2525df3dcbffcc16412924e58c1dc353c94"
+        },
+        {
+          "level": 2,
+          "path": "generated/shipping-box/lod2.glb",
+          "publicUrl": "/assets/3d/generated/shipping-box/lod2.glb",
+          "triangles": 12,
+          "budgetTriangles": 100,
+          "sizeBytes": 4208,
+          "sha256": "3c6fd51357f8121529d933922c5061d11a15655d20d595f464ee67ae12a5fcb2"
+        }
+      ]
+    },
+    {
+      "id": "forklift-counterbalance",
+      "version": "1.0.0",
+      "displayName": "Empilhadeira Contrabalançada",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "machine",
+      "domainTypes": [
+        "FORKLIFT",
+        "AGENT"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        1.52,
+        2.955,
+        3.47
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "carriage_lift",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": 0.08,
+          "max": 3.2
+        },
+        {
+          "name": "wheel_fl",
+          "type": "revolute",
+          "axis": "X",
+          "min": -6.28,
+          "max": 6.28
+        }
+      ],
+      "sockets": [
+        {
+          "name": "load",
+          "parentNode": "carriage_lift",
+          "localPosM": [
+            0,
+            0.08,
+            1.55
+          ]
+        }
+      ],
+      "clips": [
+        "lift_pallet"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.76,
+          1.478,
+          1.735
+        ],
+        "centerOffsetM": [
+          0,
+          1.478,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/forklift-counterbalance/lod0.glb",
+          "publicUrl": "/assets/3d/generated/forklift-counterbalance/lod0.glb",
+          "triangles": 588,
+          "budgetTriangles": 35000,
+          "sizeBytes": 48108,
+          "sha256": "e0154ec108a5a8dfda0adba301f3e2d89d204707d959ccf57e5c3b337cce749b"
+        },
+        {
+          "level": 1,
+          "path": "generated/forklift-counterbalance/lod1.glb",
+          "publicUrl": "/assets/3d/generated/forklift-counterbalance/lod1.glb",
+          "triangles": 276,
+          "budgetTriangles": 9000,
+          "sizeBytes": 25484,
+          "sha256": "5a5f8f667a23f9b4c95fa95d7cc5758717cf0a5bd8acc3eee52a19877bfceae2"
+        },
+        {
+          "level": 2,
+          "path": "generated/forklift-counterbalance/lod2.glb",
+          "publicUrl": "/assets/3d/generated/forklift-counterbalance/lod2.glb",
+          "triangles": 276,
+          "budgetTriangles": 1500,
+          "sizeBytes": 25008,
+          "sha256": "6dd4db4d4f526ac5bfee265824bacd3d1c4827a88ea8dfb7af676ae170519fcd"
+        }
+      ]
+    },
+    {
+      "id": "amr-carrier",
+      "version": "1.0.0",
+      "displayName": "Robô Móvel Autônomo (AMR)",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "machine",
+      "domainTypes": [
+        "AMR",
+        "AGENT"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        1.122,
+        0.37,
+        1.41
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "lift_deck",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": 0.34,
+          "max": 0.52
+        }
+      ],
+      "sockets": [
+        {
+          "name": "load",
+          "parentNode": "lift_deck",
+          "localPosM": [
+            0,
+            0.06,
+            0
+          ]
+        }
+      ],
+      "clips": [
+        "deck_lift"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.561,
+          0.185,
+          0.705
+        ],
+        "centerOffsetM": [
+          0,
+          0.185,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/amr-carrier/lod0.glb",
+          "publicUrl": "/assets/3d/generated/amr-carrier/lod0.glb",
+          "triangles": 288,
+          "budgetTriangles": 35000,
+          "sizeBytes": 25592,
+          "sha256": "4765ac45a3e45dff06fb3ab6a73c24910531614b5fe2188230a2cca2f09695ac"
+        },
+        {
+          "level": 1,
+          "path": "generated/amr-carrier/lod1.glb",
+          "publicUrl": "/assets/3d/generated/amr-carrier/lod1.glb",
+          "triangles": 120,
+          "budgetTriangles": 9000,
+          "sizeBytes": 13984,
+          "sha256": "3a72432951a32678d15bb4c90f4971d664525b8a77043c5d4fd2631105f1a5d3"
+        },
+        {
+          "level": 2,
+          "path": "generated/amr-carrier/lod2.glb",
+          "publicUrl": "/assets/3d/generated/amr-carrier/lod2.glb",
+          "triangles": 120,
+          "budgetTriangles": 1500,
+          "sizeBytes": 13512,
+          "sha256": "c42d648f84e6c931d4af31e45fb66794234ceec55a932da1ef831a45e188214d"
+        }
+      ]
+    },
+    {
+      "id": "agv-tugger",
+      "version": "1.0.0",
+      "displayName": "AGV Rebocador Industrial",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "machine",
+      "domainTypes": [
+        "AGV",
+        "AGENT"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        1.136,
+        1.16,
+        1.95
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "tow",
+          "parentNode": "agv_tugger",
+          "localPosM": [
+            0,
+            0.32,
+            -0.95
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.568,
+          0.58,
+          0.975
+        ],
+        "centerOffsetM": [
+          0,
+          0.58,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/agv-tugger/lod0.glb",
+          "publicUrl": "/assets/3d/generated/agv-tugger/lod0.glb",
+          "triangles": 408,
+          "budgetTriangles": 35000,
+          "sizeBytes": 32928,
+          "sha256": "7038f3d8181de72f0c95cd5b60b38af8c57b7869061bb9cc834934e4a4876187"
+        },
+        {
+          "level": 1,
+          "path": "generated/agv-tugger/lod1.glb",
+          "publicUrl": "/assets/3d/generated/agv-tugger/lod1.glb",
+          "triangles": 168,
+          "budgetTriangles": 9000,
+          "sizeBytes": 16564,
+          "sha256": "04bf1b26bb1c663c517c19d3b6302984ca7a5a6e927f069091eabc9393deb786"
+        },
+        {
+          "level": 2,
+          "path": "generated/agv-tugger/lod2.glb",
+          "publicUrl": "/assets/3d/generated/agv-tugger/lod2.glb",
+          "triangles": 168,
+          "budgetTriangles": 1500,
+          "sizeBytes": 16564,
+          "sha256": "04bf1b26bb1c663c517c19d3b6302984ca7a5a6e927f069091eabc9393deb786"
+        }
+      ]
+    },
+    {
+      "id": "asrs-stacker-crane",
+      "version": "1.0.0",
+      "displayName": "Transelevador AS/RS Stacker Crane",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "heavy",
+      "domainTypes": [
+        "ASRS",
+        "CRANE"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        1.18,
+        7.55,
+        2.8
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "elevator_platform",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": 0.4,
+          "max": 6.2
+        },
+        {
+          "name": "telescopic_fork",
+          "type": "prismatic",
+          "axis": "X",
+          "min": -1.1,
+          "max": 1.1
+        }
+      ],
+      "sockets": [
+        {
+          "name": "load",
+          "parentNode": "telescopic_fork",
+          "localPosM": [
+            0,
+            0.14,
+            0
+          ]
+        }
+      ],
+      "clips": [
+        "asrs_retrieve"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.59,
+          3.775,
+          1.4
+        ],
+        "centerOffsetM": [
+          0,
+          3.775,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/asrs-stacker-crane/lod0.glb",
+          "publicUrl": "/assets/3d/generated/asrs-stacker-crane/lod0.glb",
+          "triangles": 84,
+          "budgetTriangles": 100000,
+          "sizeBytes": 11780,
+          "sha256": "6940af220531a07ba4758960ac570aa4897ab814c439233e3f35e3620df67dad"
+        },
+        {
+          "level": 1,
+          "path": "generated/asrs-stacker-crane/lod1.glb",
+          "publicUrl": "/assets/3d/generated/asrs-stacker-crane/lod1.glb",
+          "triangles": 84,
+          "budgetTriangles": 25000,
+          "sizeBytes": 11780,
+          "sha256": "6940af220531a07ba4758960ac570aa4897ab814c439233e3f35e3620df67dad"
+        },
+        {
+          "level": 2,
+          "path": "generated/asrs-stacker-crane/lod2.glb",
+          "publicUrl": "/assets/3d/generated/asrs-stacker-crane/lod2.glb",
+          "triangles": 72,
+          "budgetTriangles": 4000,
+          "sizeBytes": 9700,
+          "sha256": "b6c942c084cd19b1ceb91522d5238a5dded71c2b7b749b49ba47bf44e52a50da"
+        }
+      ]
+    },
+    {
+      "id": "loading-dock",
+      "version": "1.0.0",
+      "displayName": "Doca com Porta Seccional e Niveladora",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "DOCK"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        4.2,
+        4.575,
+        2.76
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "overhead_door",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": 1.6,
+          "max": 4.1
+        },
+        {
+          "name": "dock_leveler",
+          "type": "revolute",
+          "axis": "X",
+          "min": -0.18,
+          "max": 0.18
+        }
+      ],
+      "sockets": [
+        {
+          "name": "dock_bay",
+          "parentNode": "loading_dock",
+          "localPosM": [
+            0,
+            0,
+            1.6
+          ]
+        }
+      ],
+      "clips": [
+        "door_open"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          2.1,
+          2.288,
+          1.38
+        ],
+        "centerOffsetM": [
+          0,
+          2.288,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/loading-dock/lod0.glb",
+          "publicUrl": "/assets/3d/generated/loading-dock/lod0.glb",
+          "triangles": 120,
+          "budgetTriangles": 8000,
+          "sizeBytes": 13720,
+          "sha256": "78facf59d5a857bed85eb23bf4afd7517fda44d7664650c56ef6f476761f627e"
+        },
+        {
+          "level": 1,
+          "path": "generated/loading-dock/lod1.glb",
+          "publicUrl": "/assets/3d/generated/loading-dock/lod1.glb",
+          "triangles": 96,
+          "budgetTriangles": 2000,
+          "sizeBytes": 11924,
+          "sha256": "e92af20c0fa66d9fd91e8be1a1db94f56d50e781df2390ec02bf99c7aecec17f"
+        },
+        {
+          "level": 2,
+          "path": "generated/loading-dock/lod2.glb",
+          "publicUrl": "/assets/3d/generated/loading-dock/lod2.glb",
+          "triangles": 96,
+          "budgetTriangles": 400,
+          "sizeBytes": 11448,
+          "sha256": "8a3bfc2b0c5db410fba7169df6ae93587d6bee6ca95f45be7989317b210d05f1"
+        }
+      ]
+    },
+    {
+      "id": "utility-van",
+      "version": "1.0.0",
+      "displayName": "Furgão Utilitário de Entregas",
+      "familyGroup": "ROAD",
+      "budgetCategory": "vehicle",
+      "domainTypes": [
+        "VEHICLE",
+        "VAN"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.204,
+        2.42,
+        5.43
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "rear_door_left",
+          "type": "revolute",
+          "axis": "Y",
+          "min": -2.4,
+          "max": 0
+        }
+      ],
+      "sockets": [
+        {
+          "name": "cargo_bay",
+          "parentNode": "utility_van",
+          "localPosM": [
+            0,
+            0.55,
+            -0.4
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.102,
+          1.21,
+          2.715
+        ],
+        "centerOffsetM": [
+          0,
+          1.21,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/utility-van/lod0.glb",
+          "publicUrl": "/assets/3d/generated/utility-van/lod0.glb",
+          "triangles": 456,
+          "budgetTriangles": 60000,
+          "sizeBytes": 35424,
+          "sha256": "57c32a32a8ba35f3f4b83d7408d8578cee50d1f0776cd9ca1787b7ab82143a2d"
+        },
+        {
+          "level": 1,
+          "path": "generated/utility-van/lod1.glb",
+          "publicUrl": "/assets/3d/generated/utility-van/lod1.glb",
+          "triangles": 168,
+          "budgetTriangles": 15000,
+          "sizeBytes": 15900,
+          "sha256": "4b707b06d32ab1c325937cdfe4cbc1ab25c96a47148670257c7cf0fe5b3ac37d"
+        },
+        {
+          "level": 2,
+          "path": "generated/utility-van/lod2.glb",
+          "publicUrl": "/assets/3d/generated/utility-van/lod2.glb",
+          "triangles": 168,
+          "budgetTriangles": 2000,
+          "sizeBytes": 15900,
+          "sha256": "4b707b06d32ab1c325937cdfe4cbc1ab25c96a47148670257c7cf0fe5b3ac37d"
+        }
+      ]
+    },
+    {
+      "id": "rigid-truck",
+      "version": "1.0.0",
+      "displayName": "Caminhão Rígido Baú",
+      "familyGroup": "ROAD",
+      "budgetCategory": "vehicle",
+      "domainTypes": [
+        "VEHICLE",
+        "TRUCK"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.578,
+        3.805,
+        7.96
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "rear_rollup",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": 0,
+          "max": 2.1
+        }
+      ],
+      "sockets": [
+        {
+          "name": "cargo_bay",
+          "parentNode": "rigid_truck",
+          "localPosM": [
+            0,
+            1.05,
+            -0.95
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.289,
+          1.903,
+          3.98
+        ],
+        "centerOffsetM": [
+          0,
+          1.903,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/rigid-truck/lod0.glb",
+          "publicUrl": "/assets/3d/generated/rigid-truck/lod0.glb",
+          "triangles": 468,
+          "budgetTriangles": 60000,
+          "sizeBytes": 37072,
+          "sha256": "c7c1cd9d84f47040a59a08935bc709fe655ffec708290a22b0ec5166f12352c8"
+        },
+        {
+          "level": 1,
+          "path": "generated/rigid-truck/lod1.glb",
+          "publicUrl": "/assets/3d/generated/rigid-truck/lod1.glb",
+          "triangles": 180,
+          "budgetTriangles": 15000,
+          "sizeBytes": 17548,
+          "sha256": "0acedaf918a6bf00347764c8d5891472625e5b8aaa2d098aa09cddc024ceab59"
+        },
+        {
+          "level": 2,
+          "path": "generated/rigid-truck/lod2.glb",
+          "publicUrl": "/assets/3d/generated/rigid-truck/lod2.glb",
+          "triangles": 180,
+          "budgetTriangles": 2000,
+          "sizeBytes": 17548,
+          "sha256": "0acedaf918a6bf00347764c8d5891472625e5b8aaa2d098aa09cddc024ceab59"
+        }
+      ]
+    },
+    {
+      "id": "tractor-unit",
+      "version": "1.0.0",
+      "displayName": "Cavalo Mecânico 6×4",
+      "familyGroup": "ROAD",
+      "budgetCategory": "vehicle",
+      "domainTypes": [
+        "VEHICLE",
+        "TRACTOR"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.676,
+        3.79,
+        6.2
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "fifth_wheel",
+          "parentNode": "tractor_unit",
+          "localPosM": [
+            0,
+            1.22,
+            -1.75
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.338,
+          1.895,
+          3.1
+        ],
+        "centerOffsetM": [
+          0,
+          1.895,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/tractor-unit/lod0.glb",
+          "publicUrl": "/assets/3d/generated/tractor-unit/lod0.glb",
+          "triangles": 768,
+          "budgetTriangles": 60000,
+          "sizeBytes": 56684,
+          "sha256": "5d229843aafe1b371a3386504ed57f4a45d884e1ded32ad5641ec9dc9e61fda6"
+        },
+        {
+          "level": 1,
+          "path": "generated/tractor-unit/lod1.glb",
+          "publicUrl": "/assets/3d/generated/tractor-unit/lod1.glb",
+          "triangles": 264,
+          "budgetTriangles": 15000,
+          "sizeBytes": 23416,
+          "sha256": "0e4e3eee1a1de07f9180f579b25b5dce1af8803b2eb82d32a16c395ca5640edd"
+        },
+        {
+          "level": 2,
+          "path": "generated/tractor-unit/lod2.glb",
+          "publicUrl": "/assets/3d/generated/tractor-unit/lod2.glb",
+          "triangles": 216,
+          "budgetTriangles": 2000,
+          "sizeBytes": 19736,
+          "sha256": "af6167c89d194c5e4aab79987c010910daf96709dd568b16de71ed877d8b9aa3"
+        }
+      ]
+    },
+    {
+      "id": "semi-trailer",
+      "version": "1.0.0",
+      "displayName": "Semirreboque Carga Seca 13,6 m",
+      "familyGroup": "ROAD",
+      "budgetCategory": "vehicle",
+      "domainTypes": [
+        "TRAILER",
+        "VEHICLE"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.676,
+        4.055,
+        13.66
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "rear_doors",
+          "type": "revolute",
+          "axis": "Y",
+          "min": -2.5,
+          "max": 0
+        }
+      ],
+      "sockets": [
+        {
+          "name": "kingpin",
+          "parentNode": "semi_trailer",
+          "localPosM": [
+            0,
+            1.18,
+            5.2
+          ]
+        },
+        {
+          "name": "cargo_bay",
+          "parentNode": "semi_trailer",
+          "localPosM": [
+            0,
+            1.3,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.338,
+          2.027,
+          6.83
+        ],
+        "centerOffsetM": [
+          0,
+          2.027,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/semi-trailer/lod0.glb",
+          "publicUrl": "/assets/3d/generated/semi-trailer/lod0.glb",
+          "triangles": 648,
+          "budgetTriangles": 60000,
+          "sizeBytes": 48596,
+          "sha256": "6c60c8b77e6892f2784bf44154c578c57dc26e93df26f9cbf99d3fd2bb635092"
+        },
+        {
+          "level": 1,
+          "path": "generated/semi-trailer/lod1.glb",
+          "publicUrl": "/assets/3d/generated/semi-trailer/lod1.glb",
+          "triangles": 216,
+          "budgetTriangles": 15000,
+          "sizeBytes": 19568,
+          "sha256": "a12e82c83366d74ab9d22ee44bc484b7a33cc51c29b1a92a90fea048d55313ab"
+        },
+        {
+          "level": 2,
+          "path": "generated/semi-trailer/lod2.glb",
+          "publicUrl": "/assets/3d/generated/semi-trailer/lod2.glb",
+          "triangles": 216,
+          "budgetTriangles": 2000,
+          "sizeBytes": 19568,
+          "sha256": "a12e82c83366d74ab9d22ee44bc484b7a33cc51c29b1a92a90fea048d55313ab"
+        }
+      ]
+    },
+    {
+      "id": "road-signal",
+      "version": "1.0.0",
+      "displayName": "Semáforo e Sinalização Viária",
+      "familyGroup": "ROAD",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "SIGNAL",
+        "TRAFFIC_LIGHT"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.1,
+        5,
+        0.65
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.05,
+          2.5,
+          0.325
+        ],
+        "centerOffsetM": [
+          0,
+          2.5,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/road-signal/lod0.glb",
+          "publicUrl": "/assets/3d/generated/road-signal/lod0.glb",
+          "triangles": 164,
+          "budgetTriangles": 1500,
+          "sizeBytes": 16436,
+          "sha256": "1710272bd8ddb9071b3b8d5a3769ddcccff690451095b40df484c50ea7e5ef32"
+        },
+        {
+          "level": 1,
+          "path": "generated/road-signal/lod1.glb",
+          "publicUrl": "/assets/3d/generated/road-signal/lod1.glb",
+          "triangles": 116,
+          "budgetTriangles": 400,
+          "sizeBytes": 13296,
+          "sha256": "88a9cc31d1888ea9c3547df4a08908be546dbccd9736dbaeb853ff9422a45c20"
+        },
+        {
+          "level": 2,
+          "path": "generated/road-signal/lod2.glb",
+          "publicUrl": "/assets/3d/generated/road-signal/lod2.glb",
+          "triangles": 48,
+          "budgetTriangles": 100,
+          "sizeBytes": 7132,
+          "sha256": "b163b6924abe7089d5495afbc1906f06f74490ea7d0fa2b98866a7978fa0c959"
+        }
+      ]
+    },
+    {
+      "id": "iso-container",
+      "version": "1.0.0",
+      "displayName": "Contêiner ISO 20' / 40'",
+      "familyGroup": "PORT",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "CONTAINER"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        6.098,
+        2.591,
+        2.498
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "twistlock_top",
+          "parentNode": "iso_container",
+          "localPosM": [
+            0,
+            2.59,
+            0
+          ]
+        },
+        {
+          "name": "twistlock_bottom",
+          "parentNode": "iso_container",
+          "localPosM": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          3.049,
+          1.296,
+          1.249
+        ],
+        "centerOffsetM": [
+          0,
+          1.296,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/iso-container/lod0.glb",
+          "publicUrl": "/assets/3d/generated/iso-container/lod0.glb",
+          "triangles": 420,
+          "budgetTriangles": 8000,
+          "sizeBytes": 27268,
+          "sha256": "e0ff4281430b2d08434d93d4d925547ba068f39813a79ae9593d6a2c07a893d3"
+        },
+        {
+          "level": 1,
+          "path": "generated/iso-container/lod1.glb",
+          "publicUrl": "/assets/3d/generated/iso-container/lod1.glb",
+          "triangles": 84,
+          "budgetTriangles": 2000,
+          "sizeBytes": 8608,
+          "sha256": "0fec851b4eabd564c2b96aba88f9d36f08eb4d0f44aa8e209c1cd8b9920417d0"
+        },
+        {
+          "level": 2,
+          "path": "generated/iso-container/lod2.glb",
+          "publicUrl": "/assets/3d/generated/iso-container/lod2.glb",
+          "triangles": 84,
+          "budgetTriangles": 400,
+          "sizeBytes": 8608,
+          "sha256": "0fec851b4eabd564c2b96aba88f9d36f08eb4d0f44aa8e209c1cd8b9920417d0"
+        }
+      ]
+    },
+    {
+      "id": "container-vessel",
+      "version": "1.0.0",
+      "displayName": "Navio Porta-Contêineres",
+      "familyGroup": "PORT",
+      "budgetCategory": "heavy",
+      "domainTypes": [
+        "VESSEL"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        42.89,
+        16.3,
+        12.19
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "deck_bay_1",
+          "parentNode": "container_vessel",
+          "localPosM": [
+            -8,
+            5.2,
+            0
+          ]
+        },
+        {
+          "name": "deck_bay_2",
+          "parentNode": "container_vessel",
+          "localPosM": [
+            0,
+            5.2,
+            0
+          ]
+        },
+        {
+          "name": "deck_bay_3",
+          "parentNode": "container_vessel",
+          "localPosM": [
+            8,
+            5.2,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          21.445,
+          8.15,
+          6.095
+        ],
+        "centerOffsetM": [
+          0,
+          8.15,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/container-vessel/lod0.glb",
+          "publicUrl": "/assets/3d/generated/container-vessel/lod0.glb",
+          "triangles": 140,
+          "budgetTriangles": 100000,
+          "sizeBytes": 14016,
+          "sha256": "7ef9331a6e598fe7b8cafeffbb24bdbf7c6a0a689df349b7f66a733e7f89fad8"
+        },
+        {
+          "level": 1,
+          "path": "generated/container-vessel/lod1.glb",
+          "publicUrl": "/assets/3d/generated/container-vessel/lod1.glb",
+          "triangles": 140,
+          "budgetTriangles": 25000,
+          "sizeBytes": 14016,
+          "sha256": "7ef9331a6e598fe7b8cafeffbb24bdbf7c6a0a689df349b7f66a733e7f89fad8"
+        },
+        {
+          "level": 2,
+          "path": "generated/container-vessel/lod2.glb",
+          "publicUrl": "/assets/3d/generated/container-vessel/lod2.glb",
+          "triangles": 96,
+          "budgetTriangles": 4000,
+          "sizeBytes": 11252,
+          "sha256": "2ce505dd7ddc60d1aa4dc1987b048cb09177ffb50f5a48df91d8b14d01806a7f"
+        }
+      ]
+    },
+    {
+      "id": "sts-quay-crane",
+      "version": "1.0.0",
+      "displayName": "Guindaste Portuário STS",
+      "familyGroup": "PORT",
+      "budgetCategory": "heavy",
+      "domainTypes": [
+        "CRANE",
+        "STS"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        10.6,
+        22.725,
+        28
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "trolley_car",
+          "type": "prismatic",
+          "axis": "Z",
+          "min": -16,
+          "max": 6
+        },
+        {
+          "name": "spreader_beam",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": -11,
+          "max": -1.5
+        }
+      ],
+      "sockets": [
+        {
+          "name": "grip",
+          "parentNode": "spreader_beam",
+          "localPosM": [
+            0,
+            -0.35,
+            0
+          ]
+        }
+      ],
+      "clips": [
+        "sts_cycle"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          5.3,
+          11.363,
+          14
+        ],
+        "centerOffsetM": [
+          0,
+          11.363,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/sts-quay-crane/lod0.glb",
+          "publicUrl": "/assets/3d/generated/sts-quay-crane/lod0.glb",
+          "triangles": 276,
+          "budgetTriangles": 100000,
+          "sizeBytes": 23136,
+          "sha256": "8304c78e7445f62b0b41ddd15625e86a754c223fd8ad9837582f2d633b4830a7"
+        },
+        {
+          "level": 1,
+          "path": "generated/sts-quay-crane/lod1.glb",
+          "publicUrl": "/assets/3d/generated/sts-quay-crane/lod1.glb",
+          "triangles": 276,
+          "budgetTriangles": 25000,
+          "sizeBytes": 23136,
+          "sha256": "8304c78e7445f62b0b41ddd15625e86a754c223fd8ad9837582f2d633b4830a7"
+        },
+        {
+          "level": 2,
+          "path": "generated/sts-quay-crane/lod2.glb",
+          "publicUrl": "/assets/3d/generated/sts-quay-crane/lod2.glb",
+          "triangles": 264,
+          "budgetTriangles": 4000,
+          "sizeBytes": 21052,
+          "sha256": "81aff59d9a491773adcb05d0dc6db1b0ae491a8d117d28495b39155144f6ddac"
+        }
+      ]
+    },
+    {
+      "id": "rtg-yard-crane",
+      "version": "1.0.0",
+      "displayName": "Pórtico RTG de Pátio",
+      "familyGroup": "PORT",
+      "budgetCategory": "heavy",
+      "domainTypes": [
+        "CRANE",
+        "RTG"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        15.9,
+        12.575,
+        7.6
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "rtg_trolley",
+          "type": "prismatic",
+          "axis": "X",
+          "min": -5.5,
+          "max": 5.5
+        },
+        {
+          "name": "rtg_spreader",
+          "type": "prismatic",
+          "axis": "Y",
+          "min": -8.5,
+          "max": -1.5
+        }
+      ],
+      "sockets": [
+        {
+          "name": "grip",
+          "parentNode": "rtg_spreader",
+          "localPosM": [
+            0,
+            -0.35,
+            0
+          ]
+        }
+      ],
+      "clips": [
+        "rtg_stack"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          7.95,
+          6.287,
+          3.8
+        ],
+        "centerOffsetM": [
+          0,
+          6.287,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/rtg-yard-crane/lod0.glb",
+          "publicUrl": "/assets/3d/generated/rtg-yard-crane/lod0.glb",
+          "triangles": 292,
+          "budgetTriangles": 100000,
+          "sizeBytes": 24440,
+          "sha256": "b03677f1f332b0486a11c1beb19d2d8f50f20cf91fd023c716d24b00a80f2643"
+        },
+        {
+          "level": 1,
+          "path": "generated/rtg-yard-crane/lod1.glb",
+          "publicUrl": "/assets/3d/generated/rtg-yard-crane/lod1.glb",
+          "triangles": 228,
+          "budgetTriangles": 25000,
+          "sizeBytes": 20216,
+          "sha256": "4f29cbce0bae98fe6a71d5d95a1225c35b4bf8fb7410846ab1d098bf268746d4"
+        },
+        {
+          "level": 2,
+          "path": "generated/rtg-yard-crane/lod2.glb",
+          "publicUrl": "/assets/3d/generated/rtg-yard-crane/lod2.glb",
+          "triangles": 228,
+          "budgetTriangles": 4000,
+          "sizeBytes": 19756,
+          "sha256": "ab6986a99107f7d7adb1b20d34539c1c8a76af515c001020bd24dfc6afe8fb44"
+        }
+      ]
+    },
+    {
+      "id": "terminal-tractor",
+      "version": "1.0.0",
+      "displayName": "Terminal Tractor Portuário",
+      "familyGroup": "PORT",
+      "budgetCategory": "vehicle",
+      "domainTypes": [
+        "VEHICLE",
+        "TRACTOR"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.516,
+        3.005,
+        4.9
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "tow",
+          "parentNode": "terminal_tractor",
+          "localPosM": [
+            0,
+            1.15,
+            -1.6
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.258,
+          1.502,
+          2.45
+        ],
+        "centerOffsetM": [
+          0,
+          1.502,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/terminal-tractor/lod0.glb",
+          "publicUrl": "/assets/3d/generated/terminal-tractor/lod0.glb",
+          "triangles": 408,
+          "budgetTriangles": 60000,
+          "sizeBytes": 32952,
+          "sha256": "4859fe54f4b03748c04e019f75a0105f2d09f3a712eeb376a800c986d3da451b"
+        },
+        {
+          "level": 1,
+          "path": "generated/terminal-tractor/lod1.glb",
+          "publicUrl": "/assets/3d/generated/terminal-tractor/lod1.glb",
+          "triangles": 168,
+          "budgetTriangles": 15000,
+          "sizeBytes": 16584,
+          "sha256": "1c367d75609601ca068979500181d8ae419d96a5dc2f39bdff9c82151e1f9803"
+        },
+        {
+          "level": 2,
+          "path": "generated/terminal-tractor/lod2.glb",
+          "publicUrl": "/assets/3d/generated/terminal-tractor/lod2.glb",
+          "triangles": 168,
+          "budgetTriangles": 2000,
+          "sizeBytes": 16584,
+          "sha256": "1c367d75609601ca068979500181d8ae419d96a5dc2f39bdff9c82151e1f9803"
+        }
+      ]
+    },
+    {
+      "id": "rail-locomotive",
+      "version": "1.0.0",
+      "displayName": "Locomotiva Diesel-Elétrica de Carga",
+      "familyGroup": "RAIL",
+      "budgetCategory": "vehicle",
+      "domainTypes": [
+        "TRAIN",
+        "LOCOMOTIVE"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        3.05,
+        4.165,
+        15.55
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "bogie_front",
+          "type": "revolute",
+          "axis": "Y",
+          "min": -0.35,
+          "max": 0.35
+        },
+        {
+          "name": "bogie_rear",
+          "type": "revolute",
+          "axis": "Y",
+          "min": -0.35,
+          "max": 0.35
+        }
+      ],
+      "sockets": [
+        {
+          "name": "coupler_front",
+          "parentNode": "rail_locomotive",
+          "localPosM": [
+            0,
+            0.88,
+            7.6
+          ]
+        },
+        {
+          "name": "coupler_rear",
+          "parentNode": "rail_locomotive",
+          "localPosM": [
+            0,
+            0.88,
+            -7.6
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.525,
+          2.083,
+          7.775
+        ],
+        "centerOffsetM": [
+          0,
+          2.083,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/rail-locomotive/lod0.glb",
+          "publicUrl": "/assets/3d/generated/rail-locomotive/lod0.glb",
+          "triangles": 1272,
+          "budgetTriangles": 60000,
+          "sizeBytes": 91852,
+          "sha256": "c65ab98ed9782ca223db4bdcb91f5dde28a1f7d8c8e3c258312426f87854d24c"
+        },
+        {
+          "level": 1,
+          "path": "generated/rail-locomotive/lod1.glb",
+          "publicUrl": "/assets/3d/generated/rail-locomotive/lod1.glb",
+          "triangles": 408,
+          "budgetTriangles": 15000,
+          "sizeBytes": 33796,
+          "sha256": "91ca2dc23d990afd893495678d0bb14750f1de2c2cb1d671646b73335167c459"
+        },
+        {
+          "level": 2,
+          "path": "generated/rail-locomotive/lod2.glb",
+          "publicUrl": "/assets/3d/generated/rail-locomotive/lod2.glb",
+          "triangles": 408,
+          "budgetTriangles": 2000,
+          "sizeBytes": 33796,
+          "sha256": "91ca2dc23d990afd893495678d0bb14750f1de2c2cb1d671646b73335167c459"
+        }
+      ]
+    },
+    {
+      "id": "rail-flatcar",
+      "version": "1.0.0",
+      "displayName": "Vagão Plataforma Intermodal",
+      "familyGroup": "RAIL",
+      "budgetCategory": "vehicle",
+      "domainTypes": [
+        "WAGON",
+        "RAIL_WAGON"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        2.68,
+        1.33,
+        14.52
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "bogie_front",
+          "type": "revolute",
+          "axis": "Y",
+          "min": -0.35,
+          "max": 0.35
+        },
+        {
+          "name": "bogie_rear",
+          "type": "revolute",
+          "axis": "Y",
+          "min": -0.35,
+          "max": 0.35
+        }
+      ],
+      "sockets": [
+        {
+          "name": "coupler_front",
+          "parentNode": "rail_flatcar",
+          "localPosM": [
+            0,
+            0.88,
+            7.1
+          ]
+        },
+        {
+          "name": "coupler_rear",
+          "parentNode": "rail_flatcar",
+          "localPosM": [
+            0,
+            0.88,
+            -7.1
+          ]
+        },
+        {
+          "name": "load",
+          "parentNode": "rail_flatcar",
+          "localPosM": [
+            0,
+            1.24,
+            0
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          1.34,
+          0.665,
+          7.26
+        ],
+        "centerOffsetM": [
+          0,
+          0.665,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/rail-flatcar/lod0.glb",
+          "publicUrl": "/assets/3d/generated/rail-flatcar/lod0.glb",
+          "triangles": 748,
+          "budgetTriangles": 60000,
+          "sizeBytes": 56404,
+          "sha256": "c36ab777853589741ef2fffe89cad4acef992e294b2fb1d9b1e18baeee378c42"
+        },
+        {
+          "level": 1,
+          "path": "generated/rail-flatcar/lod1.glb",
+          "publicUrl": "/assets/3d/generated/rail-flatcar/lod1.glb",
+          "triangles": 268,
+          "budgetTriangles": 15000,
+          "sizeBytes": 23688,
+          "sha256": "a4374c8c016189971eeabba8a239b8d65915a36406ade909e5836ca6cc2a4bb6"
+        },
+        {
+          "level": 2,
+          "path": "generated/rail-flatcar/lod2.glb",
+          "publicUrl": "/assets/3d/generated/rail-flatcar/lod2.glb",
+          "triangles": 268,
+          "budgetTriangles": 2000,
+          "sizeBytes": 23688,
+          "sha256": "a4374c8c016189971eeabba8a239b8d65915a36406ade909e5836ca6cc2a4bb6"
+        }
+      ]
+    },
+    {
+      "id": "rail-track-switch",
+      "version": "1.0.0",
+      "displayName": "Trilho Ferroviário com AMV (Desvio)",
+      "familyGroup": "RAIL",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "TRACK",
+        "SWITCH"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        4.4,
+        0.49,
+        12
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "switch_blade",
+          "type": "revolute",
+          "axis": "Y",
+          "min": 0,
+          "max": 0.18
+        }
+      ],
+      "sockets": [
+        {
+          "name": "track_in",
+          "parentNode": "rail_track_switch",
+          "localPosM": [
+            0,
+            0.22,
+            -6
+          ]
+        },
+        {
+          "name": "track_main",
+          "parentNode": "rail_track_switch",
+          "localPosM": [
+            0,
+            0.22,
+            6
+          ]
+        },
+        {
+          "name": "track_diverge",
+          "parentNode": "rail_track_switch",
+          "localPosM": [
+            2.2,
+            0.22,
+            6
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          2.2,
+          0.245,
+          6
+        ],
+        "centerOffsetM": [
+          0,
+          0.245,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/rail-track-switch/lod0.glb",
+          "publicUrl": "/assets/3d/generated/rail-track-switch/lod0.glb",
+          "triangles": 240,
+          "budgetTriangles": 8000,
+          "sizeBytes": 18636,
+          "sha256": "06356b12727cedd4ea05df7678cd27cdd59ef3875dd82b9befdfe9fb7a563617"
+        },
+        {
+          "level": 1,
+          "path": "generated/rail-track-switch/lod1.glb",
+          "publicUrl": "/assets/3d/generated/rail-track-switch/lod1.glb",
+          "triangles": 156,
+          "budgetTriangles": 2000,
+          "sizeBytes": 14088,
+          "sha256": "b5f7ea75fb4b2b29240c3b57e20788710c5c33edc5ccd9c9338cf80aec5a659c"
+        },
+        {
+          "level": 2,
+          "path": "generated/rail-track-switch/lod2.glb",
+          "publicUrl": "/assets/3d/generated/rail-track-switch/lod2.glb",
+          "triangles": 156,
+          "budgetTriangles": 400,
+          "sizeBytes": 14088,
+          "sha256": "b5f7ea75fb4b2b29240c3b57e20788710c5c33edc5ccd9c9338cf80aec5a659c"
+        }
+      ]
+    },
+    {
+      "id": "rail-signal",
+      "version": "1.0.0",
+      "displayName": "Sinal Ferroviário de Bloco",
+      "familyGroup": "RAIL",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "RAIL_SIGNAL"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        0.82,
+        5.275,
+        0.72
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.41,
+          2.638,
+          0.36
+        ],
+        "centerOffsetM": [
+          0,
+          2.638,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/rail-signal/lod0.glb",
+          "publicUrl": "/assets/3d/generated/rail-signal/lod0.glb",
+          "triangles": 152,
+          "budgetTriangles": 1500,
+          "sizeBytes": 15780,
+          "sha256": "183a488c67fe80ade6b726ca5459968514a0b605eee996f90c06cd3fccd2a29d"
+        },
+        {
+          "level": 1,
+          "path": "generated/rail-signal/lod1.glb",
+          "publicUrl": "/assets/3d/generated/rail-signal/lod1.glb",
+          "triangles": 104,
+          "budgetTriangles": 400,
+          "sizeBytes": 12648,
+          "sha256": "6d4f66cc2adc3c7a6f360bff4b4ed290512281c407261e1735d5047e8038056c"
+        },
+        {
+          "level": 2,
+          "path": "generated/rail-signal/lod2.glb",
+          "publicUrl": "/assets/3d/generated/rail-signal/lod2.glb",
+          "triangles": 48,
+          "budgetTriangles": 100,
+          "sizeBytes": 7620,
+          "sha256": "51e3040d560adaf293ba98446b0c3b1dcc63a32f24534099246477109fa2ebb8"
+        }
+      ]
+    },
+    {
+      "id": "dc-rack-42u",
+      "version": "1.0.0",
+      "displayName": "Rack de Data Center 42U",
+      "familyGroup": "DATACENTER",
+      "budgetCategory": "building",
+      "domainTypes": [
+        "DC_RACK"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        0.62,
+        2.1,
+        1.08
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "front_door",
+          "type": "revolute",
+          "axis": "Y",
+          "min": -2.1,
+          "max": 0
+        }
+      ],
+      "sockets": [
+        {
+          "name": "u01",
+          "parentNode": "dc_rack_42u",
+          "localPosM": [
+            0,
+            0.14,
+            0
+          ]
+        }
+      ],
+      "clips": [
+        "rack_door_open"
+      ],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.31,
+          1.05,
+          0.54
+        ],
+        "centerOffsetM": [
+          0,
+          1.05,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/dc-rack-42u/lod0.glb",
+          "publicUrl": "/assets/3d/generated/dc-rack-42u/lod0.glb",
+          "triangles": 132,
+          "budgetTriangles": 30000,
+          "sizeBytes": 13760,
+          "sha256": "9704cd95e761e60f7e079dc233e997a9c747ce537bf4d073fcc6e2009ffacce3"
+        },
+        {
+          "level": 1,
+          "path": "generated/dc-rack-42u/lod1.glb",
+          "publicUrl": "/assets/3d/generated/dc-rack-42u/lod1.glb",
+          "triangles": 132,
+          "budgetTriangles": 7000,
+          "sizeBytes": 13760,
+          "sha256": "9704cd95e761e60f7e079dc233e997a9c747ce537bf4d073fcc6e2009ffacce3"
+        },
+        {
+          "level": 2,
+          "path": "generated/dc-rack-42u/lod2.glb",
+          "publicUrl": "/assets/3d/generated/dc-rack-42u/lod2.glb",
+          "triangles": 108,
+          "budgetTriangles": 1000,
+          "sizeBytes": 11004,
+          "sha256": "2608f8c9942ff5ed73465f3f332f5f2c009192285423375aca02dd3d51ac833b"
+        }
+      ]
+    },
+    {
+      "id": "dc-server-2u",
+      "version": "1.0.0",
+      "displayName": "Servidor Rackmount 2U",
+      "familyGroup": "DATACENTER",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "DC_SERVER"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        0.482,
+        0.088,
+        0.761
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.241,
+          0.044,
+          0.381
+        ],
+        "centerOffsetM": [
+          0,
+          0.044,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/dc-server-2u/lod0.glb",
+          "publicUrl": "/assets/3d/generated/dc-server-2u/lod0.glb",
+          "triangles": 120,
+          "budgetTriangles": 1500,
+          "sizeBytes": 12048,
+          "sha256": "15c0eefaa461cfabe689c59169d4c90b1232c0c088129bd067e6cb0c4eeb7744"
+        },
+        {
+          "level": 1,
+          "path": "generated/dc-server-2u/lod1.glb",
+          "publicUrl": "/assets/3d/generated/dc-server-2u/lod1.glb",
+          "triangles": 120,
+          "budgetTriangles": 400,
+          "sizeBytes": 12048,
+          "sha256": "15c0eefaa461cfabe689c59169d4c90b1232c0c088129bd067e6cb0c4eeb7744"
+        },
+        {
+          "level": 2,
+          "path": "generated/dc-server-2u/lod2.glb",
+          "publicUrl": "/assets/3d/generated/dc-server-2u/lod2.glb",
+          "triangles": 24,
+          "budgetTriangles": 100,
+          "sizeBytes": 5356,
+          "sha256": "389c180e66b9d4d2798684a6a7bb197019ca41f5f9a0c819cb6e36e5d93c8d23"
+        }
+      ]
+    },
+    {
+      "id": "dc-network-switch",
+      "version": "1.0.0",
+      "displayName": "Switch Top-of-Rack 1U",
+      "familyGroup": "DATACENTER",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "DC_SWITCH"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        0.482,
+        0.05,
+        0.476
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.241,
+          0.025,
+          0.238
+        ],
+        "centerOffsetM": [
+          0,
+          0.025,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/dc-network-switch/lod0.glb",
+          "publicUrl": "/assets/3d/generated/dc-network-switch/lod0.glb",
+          "triangles": 48,
+          "budgetTriangles": 1500,
+          "sizeBytes": 7656,
+          "sha256": "eb56dff120978f05d465c1dcc11f0544dceefa3dcb09e440b1db18206d811cdf"
+        },
+        {
+          "level": 1,
+          "path": "generated/dc-network-switch/lod1.glb",
+          "publicUrl": "/assets/3d/generated/dc-network-switch/lod1.glb",
+          "triangles": 48,
+          "budgetTriangles": 400,
+          "sizeBytes": 7656,
+          "sha256": "eb56dff120978f05d465c1dcc11f0544dceefa3dcb09e440b1db18206d811cdf"
+        },
+        {
+          "level": 2,
+          "path": "generated/dc-network-switch/lod2.glb",
+          "publicUrl": "/assets/3d/generated/dc-network-switch/lod2.glb",
+          "triangles": 24,
+          "budgetTriangles": 100,
+          "sizeBytes": 5364,
+          "sha256": "7d0969c36477e24a8cd44b3b143dd86f4ba973bf30088c25571ad646881444d1"
+        }
+      ]
+    },
+    {
+      "id": "dc-ups-unit",
+      "version": "1.0.0",
+      "displayName": "Unidade UPS Modular",
+      "familyGroup": "DATACENTER",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "DC_UPS"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        0.85,
+        1.96,
+        0.97
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.425,
+          0.98,
+          0.485
+        ],
+        "centerOffsetM": [
+          0,
+          0.98,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/dc-ups-unit/lod0.glb",
+          "publicUrl": "/assets/3d/generated/dc-ups-unit/lod0.glb",
+          "triangles": 84,
+          "budgetTriangles": 8000,
+          "sizeBytes": 9584,
+          "sha256": "c600698c68723dc1efe3da2bfa57d5621aa2777c17e86543f0a3dbbd62a58c68"
+        },
+        {
+          "level": 1,
+          "path": "generated/dc-ups-unit/lod1.glb",
+          "publicUrl": "/assets/3d/generated/dc-ups-unit/lod1.glb",
+          "triangles": 84,
+          "budgetTriangles": 2000,
+          "sizeBytes": 9584,
+          "sha256": "c600698c68723dc1efe3da2bfa57d5621aa2777c17e86543f0a3dbbd62a58c68"
+        },
+        {
+          "level": 2,
+          "path": "generated/dc-ups-unit/lod2.glb",
+          "publicUrl": "/assets/3d/generated/dc-ups-unit/lod2.glb",
+          "triangles": 36,
+          "budgetTriangles": 400,
+          "sizeBytes": 6492,
+          "sha256": "d17f359e48b68300541c386ee1ce77085f587d4a35a05923a60932176df31b88"
+        }
+      ]
+    },
+    {
+      "id": "dc-crac-cooling",
+      "version": "1.0.0",
+      "displayName": "Unidade de Refrigeração CRAC",
+      "familyGroup": "DATACENTER",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "DC_COOLING"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        1.65,
+        2.925,
+        0.975
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.825,
+          1.462,
+          0.487
+        ],
+        "centerOffsetM": [
+          0,
+          1.462,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/dc-crac-cooling/lod0.glb",
+          "publicUrl": "/assets/3d/generated/dc-crac-cooling/lod0.glb",
+          "triangles": 116,
+          "budgetTriangles": 8000,
+          "sizeBytes": 12808,
+          "sha256": "1491cb5048cb82a1bd0ef1e11f16c8ef818749e238098d4227bac51a99695dca"
+        },
+        {
+          "level": 1,
+          "path": "generated/dc-crac-cooling/lod1.glb",
+          "publicUrl": "/assets/3d/generated/dc-crac-cooling/lod1.glb",
+          "triangles": 76,
+          "budgetTriangles": 2000,
+          "sizeBytes": 10164,
+          "sha256": "a4b3f03244b89a4d8a74a33071b1b97df2f9cef6f17460680ecdb8036328721c"
+        },
+        {
+          "level": 2,
+          "path": "generated/dc-crac-cooling/lod2.glb",
+          "publicUrl": "/assets/3d/generated/dc-crac-cooling/lod2.glb",
+          "triangles": 76,
+          "budgetTriangles": 400,
+          "sizeBytes": 10164,
+          "sha256": "a4b3f03244b89a4d8a74a33071b1b97df2f9cef6f17460680ecdb8036328721c"
+        }
+      ]
+    },
+    {
+      "id": "industrial-hall",
+      "version": "1.0.0",
+      "displayName": "Galpão Industrial Modular",
+      "familyGroup": "ENVIRONMENT",
+      "budgetCategory": "building",
+      "domainTypes": [
+        "BUILDING",
+        "HALL"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        24.8,
+        10.38,
+        16.6
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          12.4,
+          5.19,
+          8.3
+        ],
+        "centerOffsetM": [
+          0,
+          5.19,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/industrial-hall/lod0.glb",
+          "publicUrl": "/assets/3d/generated/industrial-hall/lod0.glb",
+          "triangles": 168,
+          "budgetTriangles": 30000,
+          "sizeBytes": 14604,
+          "sha256": "9bfc234bcf3c4487cbf966ab4895e4c6873835a27d8f3e948832170e66e9fa51"
+        },
+        {
+          "level": 1,
+          "path": "generated/industrial-hall/lod1.glb",
+          "publicUrl": "/assets/3d/generated/industrial-hall/lod1.glb",
+          "triangles": 168,
+          "budgetTriangles": 7000,
+          "sizeBytes": 14604,
+          "sha256": "9bfc234bcf3c4487cbf966ab4895e4c6873835a27d8f3e948832170e66e9fa51"
+        },
+        {
+          "level": 2,
+          "path": "generated/industrial-hall/lod2.glb",
+          "publicUrl": "/assets/3d/generated/industrial-hall/lod2.glb",
+          "triangles": 156,
+          "budgetTriangles": 1000,
+          "sizeBytes": 13460,
+          "sha256": "98d778568004ba67bb3125007232268a3065f5f3dbeb9ddd646dc461e9fb79c4"
+        }
+      ]
+    },
+    {
+      "id": "office-building",
+      "version": "1.0.0",
+      "displayName": "Edifício Administrativo / Torre",
+      "familyGroup": "ENVIRONMENT",
+      "budgetCategory": "building",
+      "domainTypes": [
+        "BUILDING",
+        "OFFICE"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        14.5,
+        11.45,
+        11.25
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          7.25,
+          5.725,
+          5.625
+        ],
+        "centerOffsetM": [
+          0,
+          5.725,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/office-building/lod0.glb",
+          "publicUrl": "/assets/3d/generated/office-building/lod0.glb",
+          "triangles": 96,
+          "budgetTriangles": 30000,
+          "sizeBytes": 11224,
+          "sha256": "e2d50596d00d0bd3aa6a796492dd0b1645fed1835828e00590901e072fd5cc20"
+        },
+        {
+          "level": 1,
+          "path": "generated/office-building/lod1.glb",
+          "publicUrl": "/assets/3d/generated/office-building/lod1.glb",
+          "triangles": 96,
+          "budgetTriangles": 7000,
+          "sizeBytes": 11224,
+          "sha256": "e2d50596d00d0bd3aa6a796492dd0b1645fed1835828e00590901e072fd5cc20"
+        },
+        {
+          "level": 2,
+          "path": "generated/office-building/lod2.glb",
+          "publicUrl": "/assets/3d/generated/office-building/lod2.glb",
+          "triangles": 72,
+          "budgetTriangles": 1000,
+          "sizeBytes": 8940,
+          "sha256": "e7914049ec5a302b4e982f4dd91c8dad8e5950439f557f65f9aa3e3154f99d9a"
+        }
+      ]
+    },
+    {
+      "id": "modular-road",
+      "version": "1.0.0",
+      "displayName": "Via Rodoviária e Calçada Modular",
+      "familyGroup": "ENVIRONMENT",
+      "budgetCategory": "modular",
+      "domainTypes": [
+        "ROAD",
+        "INFRA"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        12,
+        6.3,
+        20
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "lane_in",
+          "parentNode": "modular_road",
+          "localPosM": [
+            0,
+            0.12,
+            -10
+          ]
+        },
+        {
+          "name": "lane_out",
+          "parentNode": "modular_road",
+          "localPosM": [
+            0,
+            0.12,
+            10
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          6,
+          3.15,
+          10
+        ],
+        "centerOffsetM": [
+          0,
+          3.15,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/modular-road/lod0.glb",
+          "publicUrl": "/assets/3d/generated/modular-road/lod0.glb",
+          "triangles": 156,
+          "budgetTriangles": 8000,
+          "sizeBytes": 14748,
+          "sha256": "8b7146175dd3d2ce6dc3712c4346fbebc8b449a2cfe2766e59e011e7a16c9d0d"
+        },
+        {
+          "level": 1,
+          "path": "generated/modular-road/lod1.glb",
+          "publicUrl": "/assets/3d/generated/modular-road/lod1.glb",
+          "triangles": 156,
+          "budgetTriangles": 2000,
+          "sizeBytes": 14748,
+          "sha256": "8b7146175dd3d2ce6dc3712c4346fbebc8b449a2cfe2766e59e011e7a16c9d0d"
+        },
+        {
+          "level": 2,
+          "path": "generated/modular-road/lod2.glb",
+          "publicUrl": "/assets/3d/generated/modular-road/lod2.glb",
+          "triangles": 108,
+          "budgetTriangles": 400,
+          "sizeBytes": 10372,
+          "sha256": "a1664e18835e2a286bc6823aebe90016237ccfdececfac82fe7d5706fc01935f"
+        }
+      ]
+    },
+    {
+      "id": "amr-charger",
+      "version": "1.0.0",
+      "displayName": "Estação de Recarga AMR",
+      "familyGroup": "WAREHOUSE",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "CHARGER"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        1,
+        0.94,
+        1.12
+      ],
+      "articulated": false,
+      "joints": [],
+      "sockets": [
+        {
+          "name": "dock",
+          "parentNode": "amr_charger",
+          "localPosM": [
+            0,
+            0,
+            0.65
+          ]
+        }
+      ],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.5,
+          0.47,
+          0.56
+        ],
+        "centerOffsetM": [
+          0,
+          0.47,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/amr-charger/lod0.glb",
+          "publicUrl": "/assets/3d/generated/amr-charger/lod0.glb",
+          "triangles": 48,
+          "budgetTriangles": 1500,
+          "sizeBytes": 7632,
+          "sha256": "8a5f16725895b984b2f2fd621cf460f118eb529a2d65335b7a26678ff9900514"
+        },
+        {
+          "level": 1,
+          "path": "generated/amr-charger/lod1.glb",
+          "publicUrl": "/assets/3d/generated/amr-charger/lod1.glb",
+          "triangles": 48,
+          "budgetTriangles": 400,
+          "sizeBytes": 7632,
+          "sha256": "8a5f16725895b984b2f2fd621cf460f118eb529a2d65335b7a26678ff9900514"
+        },
+        {
+          "level": 2,
+          "path": "generated/amr-charger/lod2.glb",
+          "publicUrl": "/assets/3d/generated/amr-charger/lod2.glb",
+          "triangles": 48,
+          "budgetTriangles": 100,
+          "sizeBytes": 7632,
+          "sha256": "8a5f16725895b984b2f2fd621cf460f118eb529a2d65335b7a26678ff9900514"
+        }
+      ]
+    },
+    {
+      "id": "operator-avatar",
+      "version": "1.0.0",
+      "displayName": "Operador Industrial Sintético",
+      "familyGroup": "INDUSTRIAL",
+      "budgetCategory": "small",
+      "domainTypes": [
+        "OPERATOR"
+      ],
+      "author": "Atlas Enterprise Procedural Pipeline",
+      "license": "MIT (Atlas Enterprise Original Procedural Asset)",
+      "source": "scripts/3d/build_assets.mjs",
+      "unit": "m",
+      "upAxis": "Y",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bboxM": [
+        0.66,
+        1.77,
+        0.304
+      ],
+      "articulated": true,
+      "joints": [
+        {
+          "name": "arm_left",
+          "type": "revolute",
+          "axis": "X",
+          "min": -2.2,
+          "max": 1
+        },
+        {
+          "name": "arm_right",
+          "type": "revolute",
+          "axis": "X",
+          "min": -2.2,
+          "max": 1
+        }
+      ],
+      "sockets": [],
+      "clips": [],
+      "colliderProxy": {
+        "shape": "box",
+        "halfExtentsM": [
+          0.33,
+          0.885,
+          0.152
+        ],
+        "centerOffsetM": [
+          0,
+          0.885,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "level": 0,
+          "path": "generated/operator-avatar/lod0.glb",
+          "publicUrl": "/assets/3d/generated/operator-avatar/lod0.glb",
+          "triangles": 252,
+          "budgetTriangles": 1500,
+          "sizeBytes": 22816,
+          "sha256": "7e4d0ef7908847678353502c83ca672df1d48fe9eefc66693c96aaad1f3c7654"
+        },
+        {
+          "level": 1,
+          "path": "generated/operator-avatar/lod1.glb",
+          "publicUrl": "/assets/3d/generated/operator-avatar/lod1.glb",
+          "triangles": 156,
+          "budgetTriangles": 400,
+          "sizeBytes": 16452,
+          "sha256": "ff3ac87fe573929517ff367eb34a1962023944c29682da219af10aa2f1749acf"
+        },
+        {
+          "level": 2,
+          "path": "generated/operator-avatar/lod2.glb",
+          "publicUrl": "/assets/3d/generated/operator-avatar/lod2.glb",
+          "triangles": 36,
+          "budgetTriangles": 100,
+          "sizeBytes": 6492,
+          "sha256": "904ac0433369f8c0fe4593e122c2eea8a9bb3ae6591097de06475342ddca8680"
+        }
+      ]
+    }
+  ]
+}
