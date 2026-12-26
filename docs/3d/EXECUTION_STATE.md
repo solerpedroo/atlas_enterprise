@@ -2,9 +2,9 @@
 
 - **Branch:** `main`
 - **Baseline SHA:** `a11db33`
-- **Onda atual:** `3D-01` (Arquitetura do motor e contratos)
-- **Último gate aprovado:** `G3D-00` (`PASS` em `a11db33`)
-- **Status global da expansão:** `IN_PROGRESS` (1/19 gates aprovados)
+- **Onda atual:** `3D-02` (Pipeline de modelagem GLB e biblioteca de ≥38 famílias industriais)
+- **Último gate aprovado:** `G3D-01` (`PASS` em `22cc023`)
+- **Status global da expansão:** `IN_PROGRESS` (2/19 gates aprovados)
 
 ## Ambiente e hardware medidos (`3D-00`)
 
@@ -25,10 +25,13 @@
 | `npm --prefix apps/web test` | `0` | 38/38 testes Vitest (11 arquivos) PASS (1,3 s) |
 | `cd services/engine && uv run --frozen python -m pytest -q` | `0` | 128/128 testes Engine PASS (8,7 s) |
 | Playwright GPU probe (`egl-hw`) | `0` | `ANGLE (Intel, Mesa Intel(R) Graphics (RPL-P), OpenGL ES 3.2)` WebGL2=true |
+| `scripts/maven test` (3D-01) | `0` | 83/83 testes Core + `ArchitectureTest` + `TwinLayoutValidatorTest` PASS |
+| `npm --prefix apps/web test` (3D-01) | `0` | 47/47 testes Vitest (14 arquivos) PASS |
+| `make contracts && make test-contract` | `0` | OpenAPI `core.json` + `schema.d.ts` sincronizados e validados |
+| `scripts/browser -g 'G3D-01'` | `0` | Twin Workbench v2, fallback 2D, CRUD layouts, 422/409/403/404 A/B PASS (6,2 s) |
 
 ## Próximo passo exato
 
-Executar **Onda 3D-01** (`G3D-01`):
-1. Criar migração `V67__twin_engine_scenes.sql` e módulo Spring Modulith `com.atlas.twin` (API `/api/v1/twin/...`, validação independente de layout no servidor, drafts/versões/publicação/aprovação, registro de assets com validação GLB/JSON e projeção unificada `TwinSnapshotV2` + SSE).
-2. Estruturar o motor compartilhado frontend `apps/web/src/features/twin/engine/` (store Zustand normalizado, conversor de coordenadas WGS84/ENU + origin rebasing + quaternions, adaptador WebGL2/perfis/fallback, controle de câmera completo, worker harness tipado e shell `TwinWorkbench`).
-3. Sincronizar contratos OpenAPI/TS, executar testes unitários, integração, contrato e Playwright (`G3D-01`).
+Executar **Onda 3D-02** (`G3D-02`):
+1. Finalizar targets `make assets-build` / `make assets-validate`, integrar `GlbEntityMesh` + `AssetLibrary` no `TwinWorkbench` e corrigir alinhamento do inspector e seleção padrão `FAB-01` observados na auditoria visual de `3D-01`.
+2. Validar 40 famílias industriais GLB (120 binários LOD0/1/2) no navegador real via Playwright (`E3D-02` / `G3D-02`) com capturas visuais em `docs/evidence/3d-02/`.
