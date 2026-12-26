@@ -34,7 +34,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RestController
 @RequestMapping("/api/v1/twin")
 class TwinSceneController {
-  private static final String DEFAULT_MANIFEST = "atlas-3d-v1";
+  private static final String DEFAULT_MANIFEST = "atlas-3d-v2";
   private final JdbcClient db;
   private final Access access;
   private final Journal journal;
@@ -418,7 +418,7 @@ class TwinSceneController {
                           d.id(),
                           d.domainRef(),
                           d.assetRef(),
-                          d.assetVersion() == null ? "1.0.0" : d.assetVersion(),
+                          d.assetVersion() == null ? "2.0.0" : d.assetVersion(),
                           d.parentId(),
                           d.classification(),
                           d.pose(),
@@ -506,7 +506,7 @@ class TwinSceneController {
                 id,
                 new TwinDomainRef("MACHINE", UUID.fromString(id)),
                 assetRef,
-                "1.0.0",
+                "2.0.0",
                 null,
                 "OPERATIONAL",
                 new TwinPoseV2(pose, List.of(0d, 0d, 0d, 1d)),
@@ -598,7 +598,7 @@ class TwinSceneController {
                       id.toString(),
                       new TwinDomainRef("WAREHOUSE_" + kind, id),
                       assetRef,
-                      "1.0.0",
+                      "2.0.0",
                       null,
                       "OPERATIONAL",
                       new TwinPoseV2(List.of(x, y, z), List.of(0d, 0d, 0d, 1d)),
@@ -667,7 +667,7 @@ class TwinSceneController {
                       id.toString(),
                       new TwinDomainRef("PORT_" + kind, id),
                       assetRef,
-                      "1.0.0",
+                      "2.0.0",
                       null,
                       "OPERATIONAL",
                       new TwinPoseV2(List.of((idx - 2) * 14.0, 0.0, 2.0), List.of(0d, 0d, 0d, 1d)),
@@ -705,7 +705,7 @@ class TwinSceneController {
                       id.toString(),
                       new TwinDomainRef("CONTAINER", id),
                       "iso-container",
-                      "1.0.0",
+                      "2.0.0",
                       null,
                       "OPERATIONAL",
                       new TwinPoseV2(
