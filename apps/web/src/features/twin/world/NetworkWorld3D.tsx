@@ -6,6 +6,7 @@ import { Compass, Eye, Navigation, Sun, Truck } from "lucide-react";
 import { api } from "../../../session";
 import type { Membership } from "../../../Jobs";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
+import { StudioEnvironment } from "../engine/renderer/StudioEnvironment";
 import {
   computeAtmosphere,
   type WeatherKind,
@@ -733,12 +734,14 @@ export default function NetworkWorld3D({
                     atmosphere.fogFar,
                   ]}
                 />
-                <ambientLight intensity={atmosphere.ambientIntensity} />
-                <directionalLight
-                  position={atmosphere.sunPosition}
-                  intensity={atmosphere.sunIntensity}
-                  color={atmosphere.sunColor}
-                  castShadow
+                <StudioEnvironment
+                  center={[0, 0, 0]}
+                  radius={65}
+                  envIntensity={atmosphere.isNight ? 0.45 : 0.9}
+                  keyIntensity={Math.max(0.5, atmosphere.sunIntensity * 1.4)}
+                  keyColor={atmosphere.sunColor}
+                  ambientIntensity={atmosphere.ambientIntensity}
+                  sunPosition={atmosphere.sunPosition}
                 />
 
                 {/* Regional synthetic land + Atlantic harbor plane */}
