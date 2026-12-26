@@ -8,7 +8,7 @@ if git ls-files | grep -E '(^\.env$|\.pem$|\.key$|id_rsa|credentials\.json)'; th
   exit 1
 fi
 # Check tracked files for private key headers or cloud secrets
-if git grep -n -E 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}' -- ':!scripts/security-scan'; then
+if git grep -l -E 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}' -- ':!scripts/security-scan'; then
   echo "FAIL: secret pattern found in tracked files" >&2
   exit 1
 fi
@@ -47,21 +47,22 @@ echo "OK: least-privilege DB grants verified on append-only tables"
 echo "=== 3. HTTP Security Headers & Unauthenticated Denial ==="
 port=$(grep '^ATLAS_PORT=' .env 2>/dev/null | cut -d= -f2 || echo 8180)
 base="http://127.0.0.1:${port}"
-headers=$(curl -sSI "${base}/")
+headers=$(curl --max-time 10 -sSI "${base}/")
 echo "$headers" | grep -iq 'Content-Security-Policy' || { echo "FAIL: missing CSP header" >&2; exit 1; }
 echo "$headers" | grep -iq 'X-Content-Type-Options: nosniff' || { echo "FAIL: missing X-Content-Type-Options" >&2; exit 1; }
 echo "OK: CSP and X-Content-Type-Options headers present"
 
-for ep in /api/v1/planning/runs /api/v1/simulation/runs /api/v1/finance/summary /api/v1/reporting/control-tower; do
-  code=$(curl -s -o /dev/null -w '%{http_code}' "${base}${ep}")
+for ep in /api/v1/planning/runs /api/v1/simulation/runs /api/v1/finance/summary /api/v1/reporting/control-tower \
+  /api/v1/twin/sites /api/v1/twin/layouts /api/v1/simulation/operational-fingerprint; do
+  code=$(curl --max-time 10 -s -o /dev/null -w '%{http_code}' "${base}${ep}")
   if [[ "$code" != "401" ]]; then
     echo "FAIL: unauthenticated ${ep} returned ${code} instead of 401" >&2
     exit 1
   fi
 done
-echo "OK: all protected endpoints return 401 without JWT"
+echo "OK: sampled protected endpoints return 401 without JWT"
 
 echo "=== 4. Frontend Dependency Audit (lockfile) ==="
-(cd apps/web && npm audit --omit=dev --audit-level=critical) || true
+(cd apps/web && timeout 90 npm audit --omit=dev --audit-level=high)
 
 echo "SECURITY SCAN PASS"
