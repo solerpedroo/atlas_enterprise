@@ -34,6 +34,29 @@ import "./twinWorkbench.css";
 const PhysicsLab = lazy(() => import("./PhysicsLab"));
 const MechanismViewer = lazy(() => import("./MechanismViewer"));
 const SceneStudio = lazy(() => import("../editor/SceneStudio"));
+const NetworkWorld3D = lazy(() => import("../world/NetworkWorld3D"));
+const SmartFactory3D = lazy(() => import("../factory/SmartFactory3D"));
+const RobotizedWarehouse3D = lazy(
+  () => import("../warehouse/RobotizedWarehouse3D"),
+);
+const CargoEngineering3D = lazy(() => import("../cargo/CargoEngineering3D"));
+const PortTerminal3D = lazy(() => import("../port/PortTerminal3D"));
+const RailYard3D = lazy(() => import("../rail/RailYard3D"));
+const DataCenter3D = lazy(() => import("../datacenter/DataCenter3D"));
+
+type WorkbenchTab =
+  | "scene"
+  | "world"
+  | "factory"
+  | "warehouse"
+  | "cargo"
+  | "port"
+  | "rail"
+  | "datacenter"
+  | "assets"
+  | "physics"
+  | "mechanisms"
+  | "editor";
 
 interface TwinSiteView {
   id: string;
@@ -74,9 +97,12 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
   const [treeCollapsed, setTreeCollapsed] = useState(false);
   const [selectedSiteId, setSelectedSiteId] = useState("");
   const [sceneTypeOverride, setSceneTypeOverride] = useState("");
-  const [activeTab, setActiveTab] = useState<
-    "scene" | "assets" | "physics" | "mechanisms" | "editor"
-  >("scene");
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>("scene");
+  const [drillContext, setDrillContext] = useState<{
+    siteId?: string;
+    logicalTimeMs?: number;
+    orderRef?: string;
+  }>({ orderRef: "KIT-A" });
 
   const store = useTwinStore();
   const {
@@ -250,6 +276,62 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === "world"}
+            onClick={() => setActiveTab("world")}
+          >
+            Network World
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "factory"}
+            onClick={() => setActiveTab("factory")}
+          >
+            Smart Factory
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "warehouse"}
+            onClick={() => setActiveTab("warehouse")}
+          >
+            Armazém 3D
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "cargo"}
+            onClick={() => setActiveTab("cargo")}
+          >
+            Cargo 3D
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "port"}
+            onClick={() => setActiveTab("port")}
+          >
+            Porto 3D
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "rail"}
+            onClick={() => setActiveTab("rail")}
+          >
+            Ferrovia 3D
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "datacenter"}
+            onClick={() => setActiveTab("datacenter")}
+          >
+            Data Center 3D
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === "assets"}
             onClick={() => setActiveTab("assets")}
           >
@@ -300,7 +382,71 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
         </div>
       </header>
 
-      {activeTab === "assets" ? (
+      {activeTab === "world" ? (
+        <Suspense fallback={<p role="status">Carregando Network World 3D…</p>}>
+          <NetworkWorld3D
+            member={member}
+            initialContext={drillContext}
+            onDrillIn={(ctx) => {
+              setDrillContext({
+                siteId: ctx.siteId,
+                logicalTimeMs: ctx.logicalTimeMs,
+                orderRef: ctx.orderRef,
+              });
+              if (ctx.targetEnv !== "rail") setSelectedSiteId(ctx.siteId);
+              setActiveTab(ctx.targetEnv);
+            }}
+          />
+        </Suspense>
+      ) : activeTab === "factory" ? (
+        <Suspense fallback={<p role="status">Carregando Smart Factory 3D…</p>}>
+          <SmartFactory3D
+            member={member}
+            siteId={activeSite?.id ?? null}
+            orderRef={drillContext.orderRef ?? "KIT-A"}
+            onBackToWorld={() => setActiveTab("world")}
+          />
+        </Suspense>
+      ) : activeTab === "warehouse" ? (
+        <Suspense
+          fallback={<p role="status">Carregando Armazém Robotizado 3D…</p>}
+        >
+          <RobotizedWarehouse3D
+            member={member}
+            siteId={activeSite?.id ?? null}
+            onBackToWorld={() => setActiveTab("world")}
+          />
+        </Suspense>
+      ) : activeTab === "cargo" ? (
+        <Suspense
+          fallback={<p role="status">Carregando Engenharia de Carga 3D…</p>}
+        >
+          <CargoEngineering3D />
+        </Suspense>
+      ) : activeTab === "port" ? (
+        <Suspense
+          fallback={<p role="status">Carregando Terminal Portuário 3D…</p>}
+        >
+          <PortTerminal3D
+            member={member}
+            siteId={activeSite?.id ?? null}
+            onBackToWorld={() => setActiveTab("world")}
+          />
+        </Suspense>
+      ) : activeTab === "rail" ? (
+        <Suspense
+          fallback={<p role="status">Carregando Pátio Ferroviário 3D…</p>}
+        >
+          <RailYard3D
+            member={member}
+            onBackToWorld={() => setActiveTab("world")}
+          />
+        </Suspense>
+      ) : activeTab === "datacenter" ? (
+        <Suspense fallback={<p role="status">Carregando Data Center 3D…</p>}>
+          <DataCenter3D member={member} />
+        </Suspense>
+      ) : activeTab === "assets" ? (
         <AssetLibrary />
       ) : activeTab === "physics" ? (
         <Suspense fallback={<p role="status">Carregando Rapier 3D WASM…</p>}>
