@@ -22,7 +22,7 @@ import { colors, states, extent, type Station } from "./factoryScene";
 type V = [number, number, number];
 type Part = { size: V; at: V; color: string; rotation: number };
 type Tier = "low" | "medium" | "high";
-export type View = { mode: "iso" | "top" | "focus" | "in" | "out"; point?: V };
+import {framing,type View} from "./features/twin/engine/camera/orthographic";
 type Props = {
   items: Station[];
   selected: string;
@@ -30,6 +30,7 @@ type Props = {
   view: View;
   tier: Tier;
   lost: () => void;
+  labels: boolean;
 };
 const iron = "#364e64",
   rim = "#89a2b6",
@@ -274,18 +275,11 @@ function Camera({ items, view, lost }: Pick<Props, "items" | "view" | "lost">) {
         Math.max(2, camera.zoom * (view.mode === "in" ? 1.3 : 1 / 1.3)),
       );
     else {
-      const [x, y, z] = view.point ?? [cx, 0, cz];
-      ctrl.target.set(x, y, z);
-      const top = view.mode === "top";
-      camera.position.set(x + (top ? 0 : 8), y + 27, z + (top ? 0.01 : 34));
-      camera.zoom = view.point
-        ? Math.min(size.width / 10, size.height / 9)
-        : 0.91 *
-          Math.min(
-            size.width / (top ? width : width * 0.974 + depth * 0.23),
-            size.height /
-              (top ? depth : (width * 0.23 + depth * 0.974) * 0.615 + 3.5),
-          );
+      const pose=framing({width,depth,cx,cz},size,view);
+      ctrl.target.set(...pose.target);
+      camera.position.set(...pose.offset).add(ctrl.target);
+      camera.zoom=pose.zoom;
+      camera.far=pose.far;
     }
     camera.updateProjectionMatrix();
     ctrl.update();
@@ -295,8 +289,9 @@ function Camera({ items, view, lost }: Pick<Props, "items" | "view" | "lost">) {
     <OrbitControls
       ref={ref}
       enableDamping={false}
-      enableZoom={false}
-      maxPolarAngle={1.44}
+      minZoom={2}
+      maxZoom={165}
+      maxPolarAngle={Math.PI/2}
       makeDefault
     />
   );
@@ -306,6 +301,7 @@ export default function ShopFloor(props: Props) {
   const [tip, hover] = useState("");
   const floor = extent(items);
   const { left, right, back } = floor;
+  const labels=props.labels && props.view.mode!=="front" && props.view.mode!=="side";
   const parts = useMemo(
     () => industrialParts(items, selected, tier),
     [items, selected, tier],
@@ -328,7 +324,7 @@ export default function ShopFloor(props: Props) {
           high={tier === "high"}
         />
         <Parts parts={parts} />
-        {(
+        {labels && (
           [
             [left + 1.85, "Insumos"],
             [-4, "Processo"],
@@ -347,7 +343,7 @@ export default function ShopFloor(props: Props) {
         {items.map((m) => {
           const [x, , z] = m.pose;
           return (
-            <group key={m.entityId}>
+            <group key={m.entityId} name={m.entityId} userData={{entityId:m.entityId,state:m.state}}>
               <mesh
                 position={[x, 1.5, z]}
                 onClick={(e) => {
@@ -363,7 +359,7 @@ export default function ShopFloor(props: Props) {
                 <boxGeometry args={m.dimensions} />
                 <meshBasicMaterial colorWrite={false} depthWrite={false} />
               </mesh>
-              {(items.length <= 16 || m.entityId === selected) && (
+              {labels && (items.length <= 16 || m.entityId === selected) && (
                 <Label
                   text={m.metadataRef}
                   color={colors[m.state]}
