@@ -266,7 +266,7 @@ export function makeEntity(
     id,
     domainRef: null,
     assetRef,
-    assetVersion: "1.0.0",
+    assetVersion: "2.0.0",
     parentId: null,
     classification,
     pose: { positionM: [...positionM], rotationQuat: [...IDENTITY_QUAT] },
