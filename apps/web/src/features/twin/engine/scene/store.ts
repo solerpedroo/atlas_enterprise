@@ -45,7 +45,6 @@ export interface TwinStoreState {
   cameraTarget: Vec3 | null;
   cameraRequestSeq: number;
   actionState: TwinActionRecord;
-  seenEventIds: Record<string, true>;
 
   applySnapshot: (snapshot: TwinSnapshotV2) => void;
   applyEvent: (
@@ -100,17 +99,17 @@ const initialData = () => ({
   cameraTarget: null as Vec3 | null,
   cameraRequestSeq: 0,
   actionState: { status: "idle" as ActionLifecycle, updatedAtMs: 0 },
-  seenEventIds: {} as Record<string, true>,
 });
 
 export const useTwinStore = create<TwinStoreState>((set, get) => ({
   ...initialData(),
 
   applySnapshot: (snapshot) => {
-    const byId: Record<string, SceneEntityV2> = {};
+    const byId: Record<string, SceneEntityV2> = Object.create(null);
     const order: string[] = [];
-    const children: Record<string, string[]> = {};
+    const children: Record<string, string[]> = Object.create(null);
     for (const ent of snapshot.entities) {
+      if (Object.hasOwn(byId, ent.id)) throw Error("Entidade duplicada");
       byId[ent.id] = ent;
       order.push(ent.id);
       const key = ent.parentId ?? "__root__";
@@ -118,20 +117,29 @@ export const useTwinStore = create<TwinStoreState>((set, get) => ({
     }
     const prev = get();
     const sameScene =
-      prev.tenantId === snapshot.tenantId && prev.sceneId === snapshot.sceneId;
+      prev.tenantId === snapshot.tenantId &&
+      prev.sceneId === snapshot.sceneId &&
+      prev.siteId === snapshot.siteId &&
+      prev.context === snapshot.context &&
+      prev.sceneType === snapshot.sceneType;
+    const cursor = Number(snapshot.cursor);
+    if (!Number.isSafeInteger(cursor) || cursor < 0)
+      throw Error("Cursor inválido");
+    if (sameScene && prev.cursor !== undefined && cursor < prev.cursor) return;
     const validSelected = sameScene
       ? prev.selectedIds.filter((id) => id in byId)
       : order[0]
         ? [order[0]]
         : [];
     set({
+      ...(!sameScene ? initialData() : {}),
       tenantId: snapshot.tenantId,
       siteId: snapshot.siteId,
       sceneId: snapshot.sceneId,
       sceneType: snapshot.sceneType,
       context: snapshot.context,
       sceneRevision: snapshot.sceneRevision,
-      cursor: Number(snapshot.cursor),
+      cursor,
       layoutVersion: snapshot.layoutVersion,
       assetManifestVersion: snapshot.assetManifestVersion,
       logicalTimeMs: snapshot.logicalTimeMs,
@@ -145,38 +153,24 @@ export const useTwinStore = create<TwinStoreState>((set, get) => ({
         sameScene && prev.hoveredId && prev.hoveredId in byId
           ? prev.hoveredId
           : null,
-      seenEventIds: sameScene ? prev.seenEventIds : {},
     });
   },
 
   applyEvent: (eventType, sseId, event) => {
     const state = get();
     if (
-      (state.tenantId && event.tenantId !== state.tenantId) ||
-      event.eventId in state.seenEventIds
-    ) {
+      state.tenantId !== event.tenantId ||
+      state.siteId !== event.siteId ||
+      event.context !== state.context ||
+      event.aggregateId !== "site/" + state.siteId ||
+      event.cursor !== String(event.sequence) ||
+      event.eventId !==
+        event.tenantId + "/" + event.aggregateId + "/" + event.cursor
+    )
       return "ignore";
-    }
-    const action = reconciliation(
-      eventType,
-      sseId,
-      event.sequence,
-      state.cursor,
-    );
-    if (action === "ignore") return "ignore";
-    const nextSeen = { ...state.seenEventIds, [event.eventId]: true as const };
-    if (action === "advance") {
-      set({
-        cursor: event.sequence,
-        sceneRevision: event.sequence,
-        logicalTimeMs: Math.max(state.logicalTimeMs, event.logicalTimeMs),
-        freshness: "LIVE",
-        seenEventIds: nextSeen,
-      });
-    } else {
-      set({ seenEventIds: nextSeen });
-    }
-    return action;
+    if (state.cursor !== undefined && event.sequence <= state.cursor)
+      return "ignore";
+    return reconciliation(eventType, sseId, event.sequence, state.cursor);
   },
 
   select: (id) => set({ selectedIds: id ? [id] : [] }),
