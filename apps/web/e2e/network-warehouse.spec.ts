@@ -40,6 +40,13 @@ test("TWIN-01 | extrusão da planta cadastrada, revisão e seleção da unidade"
   expect(Number(await map.getAttribute("data-pitch"))).toBeCloseTo(52, 6);
   await expect(panel).toContainText("Armazém · revisão " + floor!.revision);
   await panel.screenshot({ path: "../../.local/network-warehouse.png" });
+  const inside = panel.getByRole("button", { name: "Interior", exact: true });
+  await expect(inside).toHaveAttribute("aria-pressed", "true");
+  await expect(panel.getByText(/posições com lotes/)).toBeAttached();
+  await inside.click();
+  await expect(inside).toHaveAttribute("aria-pressed", "false");
+  await inside.click();
+  await expect(inside).toHaveAttribute("aria-pressed", "true");
   await click("Voltar à rede");
   await expect(map).not.toHaveAttribute("data-warehouse", /siteId/);
   await click("Planta do armazém");
