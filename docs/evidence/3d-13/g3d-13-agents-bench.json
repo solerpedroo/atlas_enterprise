@@ -1,0 +1,51 @@
+{
+  "gate": "G3D-13",
+  "requirement": [
+    "NAV-08",
+    "PERF3D-03",
+    "PERF3D-12"
+  ],
+  "timestamp": "2026-12-26T13:38:43.455Z",
+  "deterministic": true,
+  "rssMiB": 59.02,
+  "heapUsedMiB": 4.61,
+  "runs": [
+    {
+      "agentCount": 1000,
+      "horizonHours": 24,
+      "seed": 42,
+      "completedMissions": 84373,
+      "chargingStops": 9158,
+      "deadlocksResolved": 1,
+      "starvationDetected": 0,
+      "eventsGenerated": 93532,
+      "durationMs": 16.07,
+      "eventHash": "a74f3287"
+    },
+    {
+      "agentCount": 1000,
+      "horizonHours": 24,
+      "seed": 42,
+      "completedMissions": 84373,
+      "chargingStops": 9158,
+      "deadlocksResolved": 1,
+      "starvationDetected": 0,
+      "eventsGenerated": 93532,
+      "durationMs": 8.79,
+      "eventHash": "a74f3287"
+    },
+    {
+      "agentCount": 1000,
+      "horizonHours": 24,
+      "seed": 42,
+      "completedMissions": 84373,
+      "chargingStops": 9158,
+      "deadlocksResolved": 1,
+      "starvationDetected": 0,
+      "eventsGenerated": 93532,
+      "durationMs": 6.41,
+      "eventHash": "a74f3287"
+    }
+  ],
+  "status": "PASS"
+}
