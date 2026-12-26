@@ -1,3 +1,4 @@
+import { QueryState } from "./QueryState";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./session";
@@ -245,15 +246,17 @@ export default function PlanningStudio({ member }: { member: Membership }) {
   const res = d?.result;
 
   return (
-    <section>
+    <section className="report">
       <header>
-        <h1>Estúdio de Planejamento Integrado (ALG-03 / ALG-09)</h1>
+        <p className="eyebrow">Planejamento</p>
+        <h1>Estúdio de Planejamento Integrado</h1>
         <p>
           Otimização coordenada por horizonte com comparação contra baseline,
           aprovação com separação de funções e validação de estado antes da
           aplicação.
         </p>
       </header>
+      <QueryState queries={[runs, detail]} />
 
       {notice && (
         <p role="status" className="badge">
