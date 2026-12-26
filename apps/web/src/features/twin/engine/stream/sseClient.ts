@@ -30,6 +30,7 @@ export function connectTwinStream(opts: TwinStreamOptions): () => void {
   const { signal } = controller;
   let cursor: number | undefined;
   let failures = 0;
+  let awaitingProjection = false;
   let retry: number | undefined;
   const root = "/api/v1/twin/scenes/" + opts.siteId;
 
@@ -81,6 +82,7 @@ export function connectTwinStream(opts: TwinStreamOptions): () => void {
       throw Error("Projeção incompatível");
     opts.onSnapshot(snapshot);
     cursor = next;
+    awaitingProjection = false;
     failures = 0;
   }
 
@@ -98,7 +100,8 @@ export function connectTwinStream(opts: TwinStreamOptions): () => void {
         )
         .getReader();
       try {
-        opts.onStatus("LIVE");
+        // Opening a new connection does not settle an earlier invalidation.
+        if (!awaitingProjection) opts.onStatus("LIVE");
         while (!signal.aborted) {
           const { done, value } = await reader.read();
           signal.throwIfAborted();
@@ -119,6 +122,7 @@ export function connectTwinStream(opts: TwinStreamOptions): () => void {
           )
             throw Error("Evento incompatível");
           if (opts.onEvent(value.event, value.id, event) === "ignore") continue;
+          awaitingProjection = true;
           opts.onStatus("STALE");
           await refresh(event.sequence);
         }
