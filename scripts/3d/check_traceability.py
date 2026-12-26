@@ -52,6 +52,8 @@ def validate(plan: str, matrix: str) -> tuple[dict[str, str], list[str]]:
             continue
         if any(not cell for cell in cells) or len(cells) < 6:
             errors.append(f"{key} sem campos obrigatórios")
+        if not re.search(r"(?:^|[ ·])exit 0(?:[ ·]|$)", cells[-2]):
+            errors.append(f"{key} sem registro de saída zero")
         match = re.search(r"`([a-f0-9]{7,40})`", line)
         files = re.findall(r"`(docs/evidence/[\w./-]+\.[\w]+)`", line)
         if not match or not any(committed_evidence(name) for name in files):
