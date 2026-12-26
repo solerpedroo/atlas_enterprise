@@ -2,9 +2,9 @@
 
 - **Branch:** `main`
 - **Baseline SHA:** `a11db33`
-- **Onda atual:** `3D-05` (Scene Studio — editor profissional de layouts 3D)
-- **Último gate aprovado:** `G3D-04` (`PASS`)
-- **Status global da expansão:** `IN_PROGRESS` (5/19 gates aprovados)
+- **Onda atual:** `3D-06`–`3D-12` (7 Ambientes Industriais 3D: Network World, Factory, Warehouse, Cargo, Port, Rail Yard e Data Center)
+- **Último gate aprovado:** `G3D-05` (`PASS`)
+- **Status global da expansão:** `IN_PROGRESS` (6/19 gates aprovados)
 
 ## Ambiente e hardware medidos (`3D-00`)
 
@@ -35,9 +35,11 @@
 | `scripts/security-scan` | `0` | CSP `wasm-unsafe-eval`, containers não-root, DB least-privilege, 0 vulnerabilidades |
 | `npm --prefix apps/web test` (3D-03/04) | `0` | 57/57 testes Vitest (17 arquivos: 5 Rapier analíticos + 3 IK/MotionSpan) PASS |
 | `scripts/browser -g 'G3D-03\|G3D-04'` | `0` | Physics Lab Rapier 3D + Mechanism Viewer IK 6-DOF / STS Crane PASS |
+| `npm --prefix apps/web test` (3D-05) | `0` | 60/60 testes Vitest (18 arquivos: 60 undo/redo, ciclo, alinhamento, JSON seguro) PASS |
+| `scripts/browser -g 'G3D-05'` | `0` | `E3D-03`/`E3D-04`/`DT-S10` Scene Studio, colisão, conflito 409, aprovação SoD e 2D PASS (6,2 s) |
 
 ## Próximo passo exato
 
-Executar **Onda 3D-05** (`G3D-05` / `E3D-03` / `E3D-04` / `DT-S10`):
-1. Implementar Scene Studio (`features/twin/editor/`): Command History reversível (≥50 undo/redo), gizmos de transformação (`translate`/`rotate`/`scale` + snap + align + distribute + reparent sem ciclo), zonas, grafo navegável, autosave otimista com tratamento de conflito `409`, validação client + server, workflow de aprovação/publicação e import/export JSON.
-2. Validar E2E real no Core + PostgreSQL via Playwright (`E3D-03` + `E3D-04`).
+Executar **Ondas 3D-06 a 3D-12** (7 Ambientes 3D):
+1. Implementar módulos Core Java `com.atlas.rail` (`V68__rail_yard.sql`) e `com.atlas.datacenter` (`V69__datacenter_twin.sql`), rodar testes JUnit + `ArchitectureTest` e atualizar Core + OpenAPI.
+2. Implementar os 7 ambientes integrados (`NetworkWorld3D`, `SmartFactory3D`, `RobotizedWarehouse3D`, `CargoEngineering3D`, `PortTerminal3D`, `RailYard3D`, `DataCenter3D`) com testes unitários + Playwright E2E (`G3D-06`–`G3D-12`) e auditoria visual.
