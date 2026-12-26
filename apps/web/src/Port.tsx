@@ -1,6 +1,7 @@
 import GateSchedule from "./GateSchedule";
 import PortMultimodal from "./PortMultimodal";
-import PortTwin from "./PortTwin";
+import { lazy, Suspense } from "react";
+import { Loading } from "./QueryState";
 import PortYard from "./PortYard";
 import Quay from "./Quay";
 import { useState, type ReactNode } from "react";
@@ -12,6 +13,7 @@ import { pages } from "./transportPages";
 import PortRegistration, { labels, type Asset } from "./PortRegistration";
 import "./port.css";
 
+const PortTwin = lazy(() => import("./PortTwin"));
 type M = components["schemas"];
 type Terminal = Required<M["TerminalSite"]>;
 type Block = Required<M["PortBlock"]>;
@@ -188,7 +190,9 @@ function Registry({
             )}
         </div>
       </div>
-      <PortTwin tenant={tenant} site={site} />
+      <Suspense fallback={<Loading>Carregando cena do porto…</Loading>}>
+        <PortTwin key={site} tenant={tenant} site={site} />
+      </Suspense>
       <GateSchedule
         tenant={tenant}
         site={site}
