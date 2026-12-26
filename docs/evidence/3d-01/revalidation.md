@@ -30,3 +30,13 @@ A nova prova de escopo exige 404 fora da unidade em snapshot, stream, detalhe, e
 O teste de recuperação provocou falha de transporte durante a leitura, sem substituir dados do servidor. Na repetição de 25d0163d, ocorreram duas interrupções. Cursor 2 após as máquinas, 3 após o piso e 6 após mais três máquinas. O navegador enviou Last-Event-ID 3, manteve duas linhas em STALE enquanto a resposta estava retida e passou a cinco linhas em LIVE. [Seleção PRO-02 preservada na planta e na tabela](resynced.png).
 
 No [teatro](../3d-15/comparison.png), a comparação foi igual após cancelar a reprodução local, diferente após cadastrar uma máquina em outra unidade de laboratório e indisponível ao interromper a consulta. [Resultado limitado a DT-S12, DT-S13 e DT-S00](../3d-15/g3d-15-summary.json). Nenhuma destas medições demonstra invariância de todo o banco, fidelidade física ou integração dos 14 cenários com o Engine.
+
+## Revogação durante sessão e mudança de organização
+
+Em 45ed0665, `npm --prefix apps/web run lint`, `npm --prefix apps/web run build`, `scripts/compose build web`, reinício da pilha isolada e `make up doctor smoke` saíram com 0. Os arquivos de produto, tipos, contratos e testes alterados em relação a 86c7cf2d coincidiram byte a byte entre a main e a cópia de laboratório.
+
+`timeout 155 scripts/browser twin-grant.spec.ts twin-scope.spec.ts twin-engine-3d01.spec.ts twin-retry.spec.ts` saiu com 0. Seis testes em 25,4 s. No ensaio de revogação o administrador concedeu temporariamente FAB-01 ao auditor de laboratório, cuja lista estava inicialmente vazia. Foram abertas uma projeção no Chromium e uma conexão SSE independente até o evento snapshot. Revogar a concessão gerou o evento revoked e encerrou a conexão. O inspetor foi limpo. Novas consultas de snapshot e stream responderam 404.
+
+Na primeira versão o seletor dependia da atualização periódica da associação. A versão atual descarta o cache ao receber a revogação e refaz a consulta à associação. A prova exige o desaparecimento das opções em até 3,5 s na etapa de verificação do seletor. Na outra organização, o mesmo usuário visualizou a unidade autorizada com outro ID e estado LIVE. O ID da unidade anterior foi rejeitado. Ao voltar à primeira organização, seletor e inspetor estavam vazios. A lista final de permissões coincidiu com a inicial. O teste não reverte o histórico legítimo de auditoria e das versões da associação.
+
+Em 6dccf6f0, `make test-3d-traceability` inclui cinco casos, inclusive recusa de registro PASS sem saída zero explícita. A auditoria original tem comandos e códigos em `git show 66cece36:docs/3d/EXECUTION_STATE.md`.
