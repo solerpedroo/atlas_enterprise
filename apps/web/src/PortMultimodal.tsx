@@ -645,30 +645,32 @@ export default function PortMultimodal({
                     <td>
                       {v.released}/{v.containers} liberados
                     </td>
-                    <td className="flex flex-wrap gap-2">
-                      <button onClick={() => setManifestCall(v.callId)}>
-                        Manifesto
-                      </button>
-                      {write &&
-                        v.stage === "LOADING" &&
-                        v.originSiteId === site && (
-                          <button
-                            className="primary"
-                            onClick={() => setSailTarget(v)}
-                          >
-                            Zarpar navio
-                          </button>
-                        )}
-                      {write &&
-                        v.stage === "IN_TRANSIT" &&
-                        v.destinationSiteId === site && (
-                          <button
-                            className="primary"
-                            onClick={() => setArriveTarget(v)}
-                          >
-                            Confirmar chegada
-                          </button>
-                        )}
+                    <td>
+                      <div className="row-actions">
+                        <button onClick={() => setManifestCall(v.callId)}>
+                          Manifesto
+                        </button>
+                        {write &&
+                          v.stage === "LOADING" &&
+                          v.originSiteId === site && (
+                            <button
+                              className="primary"
+                              onClick={() => setSailTarget(v)}
+                            >
+                              Zarpar navio
+                            </button>
+                          )}
+                        {write &&
+                          v.stage === "IN_TRANSIT" &&
+                          v.destinationSiteId === site && (
+                            <button
+                              className="primary"
+                              onClick={() => setArriveTarget(v)}
+                            >
+                              Confirmar chegada
+                            </button>
+                          )}
+                      </div>
                     </td>
                   </tr>
                 ))}
