@@ -1,5 +1,13 @@
+import { Loading } from "./QueryState";
 import { createRoot } from "react-dom/client";
-import { useState, lazy, Suspense, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  lazy,
+  Suspense,
+  type ReactNode,
+} from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -8,12 +16,15 @@ import {
 import {
   Anchor,
   Truck,
-  Layers,
+  Moon,
+  Sun,
+  Box,
+  ShieldCheck,
+  PanelLeft,
   Factory,
   LogOut,
   ArrowRight,
   Building2,
-  SunMoon,
   Workflow,
   ShoppingCart,
   ClipboardList,
@@ -44,22 +55,56 @@ const Catalog = lazy(() => import("./Catalog"));
 const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 10000 } },
 });
+if (localStorage.getItem("atlas.theme") === "light")
+  document.documentElement.classList.add("light");
+function Theme() {
+  const [light, setLight] = useState(
+    document.documentElement.classList.contains("light"),
+  );
+  return (
+    <button
+      className="theme-toggle"
+      aria-label="Alternar tema"
+      title={light ? "Tema escuro" : "Tema claro"}
+      onClick={() => {
+        const next = document.documentElement.classList.toggle("light");
+        setLight(next);
+        localStorage.setItem("atlas.theme", next ? "light" : "dark");
+      }}
+    >
+      {light ? <Moon /> : <Sun />}
+    </button>
+  );
+}
 const root = createRoot(document.getElementById("root")!);
 function Logo() {
   return (
     <div className="logo">
-      <Layers /> ATLAS <small>Enterprise</small>
+      <svg aria-hidden="true" viewBox="0 0 40 40" fill="currentColor">
+        <path d="M1 35 18 4h6L7 35zM12 35l9-16 4 7-5 9zM23 15l4-7 13 27h-8z" />
+      </svg>
+      Atlas <small>Enterprise</small>
     </div>
   );
 }
 function Landing({ error = false }: { error?: boolean }) {
   return (
     <main className="landing">
-      <Logo />
-      <div>
-        <p className="eyebrow">Supply Chain Operating System</p>
-        <h1>Central de operações</h1>
-        <p>Entre com sua conta corporativa para acessar a organização.</p>
+      <div className="mast">
+        <Logo />
+        <Theme />
+      </div>
+      <div className="intro">
+        <p className="eyebrow">Supply chain operating system</p>
+        <h1>
+          Central de
+          <br />
+          operações<span>.</span>
+        </h1>
+        <p>
+          Acesse sua organização com a conta corporativa para gerenciar a cadeia
+          de suprimentos.
+        </p>
         {error && (
           <p role="alert">
             Não foi possível validar sua sessão. Tente novamente.
@@ -74,7 +119,23 @@ function Landing({ error = false }: { error?: boolean }) {
           Entrar <ArrowRight />
         </button>
       </div>
-      <small>Ambiente local · Dados fictícios</small>
+      <figure>
+        <img
+          src="/terminal.webp"
+          width="1600"
+          height="1450"
+          alt="Ilustração isométrica de um terminal com navio, pórticos e centro de distribuição"
+        />
+      </figure>
+      <div className="signature">
+        <small>
+          <ShieldCheck />
+          Ambiente local · Dados fictícios
+        </small>
+        <small>
+          <Box /> Terminal intermodal
+        </small>
+      </div>
     </main>
   );
 }
@@ -90,7 +151,36 @@ function Workspace({ children }: { children: ReactNode }) {
 const DriverPortal = lazy(() => import("./DriverPortal"));
 function Shell() {
   const [tenant, setTenant] = useState("");
-  const [section, navigate] = useState("jobs");
+  const [section, setSection] = useState("jobs");
+  const modules = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = modules.current;
+    if (!list) return;
+    function reveal() {
+      const active = list?.querySelector<HTMLButtonElement>(
+        'button[aria-pressed="true"]',
+      );
+      if (!list || !active) return;
+      const bounds = list.getBoundingClientRect(),
+        box = active.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right)
+        list.scrollLeft +=
+          box.left - bounds.left - (bounds.width - box.width) / 2;
+      if (box.top < bounds.top || box.bottom > bounds.bottom)
+        list.scrollTop +=
+          box.top - bounds.top - (bounds.height - box.height) / 2;
+    }
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    reveal();
+    return () => observer.disconnect();
+  }, [section, tenant]);
+  const [compact, collapse] = useState(false);
+  function navigate(next: string) {
+    setSection(next);
+    window.scrollTo(0, 0);
+    document.getElementById("workspace")?.focus({ preventScroll: true });
+  }
   const members = useQuery({
     queryKey: ["memberships"],
     queryFn: () => api<Membership[]>("memberships"),
@@ -120,142 +210,180 @@ function Shell() {
   const scope = member?.tenantId + "-" + member?.version;
   return (
     <>
-      <nav>
-        <Logo />
-        <div className="flex gap-2 flex-wrap">
+      <a href="#workspace" className="skip">
+        Ir para o conteúdo
+      </a>
+      <nav className={compact ? "rail compact" : "rail"} aria-label="Principal">
+        <div className="mast">
+          <Logo />
+          <button
+            className="collapse-nav"
+            aria-label={compact ? "Expandir menu" : "Recolher menu"}
+            onClick={() => collapse(!compact)}
+          >
+            <PanelLeft />
+          </button>
+        </div>
+        <div ref={modules} className="modules">
+          {canTower && (
+            <button
+              title="Torre"
+              aria-label="Torre"
+              aria-pressed={section === "tower"}
+              onClick={() => navigate("tower")}
+            >
+              <BarChart3 />
+              <span>Torre</span>
+            </button>
+          )}
           {!portal && !driver && !operator && (
             <>
-              {" "}
               <button
+                title="Execuções"
+                aria-label="Execuções"
                 aria-pressed={section === "jobs"}
                 onClick={() => navigate("jobs")}
               >
                 <Workflow />
-                Execuções
+                <span>Execuções</span>
               </button>
               <button
+                title="Cadastros"
+                aria-label="Cadastros"
                 aria-pressed={section === "catalog"}
                 onClick={() => navigate("catalog")}
               >
                 <FolderTree />
-                Cadastros
+                <span>Cadastros</span>
               </button>
               <button
+                title="Estoque"
+                aria-label="Estoque"
                 aria-pressed={section === "inventory"}
                 onClick={() => navigate("inventory")}
               >
                 <Boxes />
-                Estoque
+                <span>Estoque</span>
               </button>
             </>
           )}
           {operator ? null : driver ? (
             <button
+              title="Viagens"
+              aria-label="Viagens"
               aria-pressed={section !== "profile"}
               onClick={() => navigate("driver")}
             >
               <Truck />
-              Viagens
+              <span>Viagens</span>
             </button>
           ) : (
             <button
+              title="Pedidos"
+              aria-label="Pedidos"
               aria-pressed={
                 section === "orders" || (portal && section !== "profile")
               }
               onClick={() => navigate("orders")}
             >
               <ClipboardList />
-              Pedidos
+              <span>Pedidos</span>
             </button>
           )}
           {canBuild && (
             <button
+              title="Produção"
+              aria-label="Produção"
               aria-pressed={section === "manufacturing"}
               onClick={() => navigate("manufacturing")}
             >
               <Factory />
-              Produção
+              <span>Produção</span>
             </button>
           )}
           {canTransport && (
             <button
+              title="Transporte"
+              aria-label="Transporte"
               aria-pressed={section === "transport"}
               onClick={() => navigate("transport")}
             >
               <Truck />
-              Transporte
+              <span>Transporte</span>
             </button>
           )}
           {canPort && (
             <button
+              title="Porto"
+              aria-label="Porto"
               aria-pressed={
                 section === "port" || (operator && section !== "profile")
               }
               onClick={() => navigate("port")}
             >
               <Anchor />
-              Porto
+              <span>Porto</span>
             </button>
           )}
           {canBuy && (
             <button
+              title="Compras"
+              aria-label="Compras"
               aria-pressed={section === "purchases"}
               onClick={() => navigate("purchases")}
             >
               <ShoppingCart />
-              Compras
+              <span>Compras</span>
             </button>
           )}
           {canPlan && (
             <button
+              title="Planejamento"
+              aria-label="Planejamento"
               aria-pressed={section === "planning"}
               onClick={() => navigate("planning")}
             >
               <Compass />
-              Planejamento
+              <span>Planejamento</span>
             </button>
           )}
           {canPlan && (
             <button
+              title="Simulação"
+              aria-label="Simulação"
               aria-pressed={section === "simulation"}
               onClick={() => navigate("simulation")}
             >
               <FlaskConical />
-              Simulação
+              <span>Simulação</span>
             </button>
           )}
           {canFinance && (
             <button
+              title="Financeiro"
+              aria-label="Financeiro"
               aria-pressed={section === "finance"}
               onClick={() => navigate("finance")}
             >
               <Wallet />
-              Financeiro
+              <span>Financeiro</span>
             </button>
           )}
-          {canTower && (
-            <button
-              aria-pressed={section === "tower"}
-              onClick={() => navigate("tower")}
-            >
-              <BarChart3 />
-              Torre
-            </button>
-          )}
+        </div>
+        <div className="account">
           <button
+            title={member?.name ?? "Organização"}
+            aria-label={member?.name ?? "Organização"}
             aria-pressed={section === "profile"}
             onClick={() => navigate("profile")}
           >
             <Building2 />
-            {member?.name ?? "Organização"}
+            <span>{member?.name ?? "Organização"}</span>
           </button>
+          <Theme />
           <button
-            aria-label="Alternar tema"
-            onClick={() => document.documentElement.classList.toggle("light")}
-          >
-            <SunMoon />
-          </button>
-          <button
+            title="Sair"
+            aria-label="Sair"
             onClick={() => {
               sessionStorage.removeItem("atlas.session");
               client.clear();
@@ -263,14 +391,14 @@ function Shell() {
             }}
           >
             <LogOut />
-            Sair
+            <span>Sair</span>
           </button>
         </div>
       </nav>
-      <main>
+      <main id="workspace" tabIndex={-1}>
         <Workspace key={scope}>
           {members.isPending ? (
-            <p>Verificando acesso…</p>
+            <Loading>Verificando acesso…</Loading>
           ) : members.isError ? (
             <>
               <p role="alert">{members.error.message}</p>
@@ -295,47 +423,51 @@ function Shell() {
             </section>
           ) : canPort &&
             (section === "port" || (operator && section !== "profile")) ? (
-            <Suspense fallback={<p>Carregando terminal…</p>}>
+            <Suspense fallback={<Loading>Carregando terminal…</Loading>}>
               <Port key={scope} member={member} />
             </Suspense>
           ) : driver && section !== "profile" ? (
-            <Suspense fallback={<p>Carregando viagens…</p>}>
+            <Suspense fallback={<Loading>Carregando viagens…</Loading>}>
               <DriverPortal tenant={member.tenantId} />
             </Suspense>
           ) : section === "orders" || (portal && section !== "profile") ? (
-            <Suspense fallback={<p>Carregando pedidos…</p>}>
+            <Suspense fallback={<Loading>Carregando pedidos…</Loading>}>
               <Orders member={member} />
             </Suspense>
           ) : section === "transport" && canTransport ? (
-            <Suspense fallback={<p>Carregando frota…</p>}>
+            <Suspense fallback={<Loading>Carregando frota…</Loading>}>
               <Fleet key={scope} member={member} />
             </Suspense>
           ) : section === "manufacturing" && canBuild ? (
-            <Suspense fallback={<p>Carregando produção…</p>}>
+            <Suspense fallback={<Loading>Carregando produção…</Loading>}>
               <Materials key={scope} member={member} />
             </Suspense>
           ) : section === "purchases" && canBuy ? (
-            <Suspense fallback={<p>Carregando compras…</p>}>
+            <Suspense fallback={<Loading>Carregando compras…</Loading>}>
               <Purchases member={member} />
             </Suspense>
           ) : section === "planning" && canPlan ? (
-            <Suspense fallback={<p>Carregando planejamento…</p>}>
+            <Suspense fallback={<Loading>Carregando planejamento…</Loading>}>
               <PlanningStudio key={scope} member={member} />
             </Suspense>
           ) : section === "simulation" && canPlan ? (
-            <Suspense fallback={<p>Carregando laboratório de simulação…</p>}>
+            <Suspense
+              fallback={<Loading>Carregando laboratório de simulação…</Loading>}
+            >
               <SimulationTheater key={scope} member={member} />
             </Suspense>
           ) : section === "finance" && canFinance ? (
-            <Suspense fallback={<p>Carregando financeiro…</p>}>
+            <Suspense fallback={<Loading>Carregando financeiro…</Loading>}>
               <Finance key={scope} member={member} />
             </Suspense>
           ) : section === "tower" && canTower ? (
-            <Suspense fallback={<p>Carregando torre de controle…</p>}>
+            <Suspense
+              fallback={<Loading>Carregando torre de controle…</Loading>}
+            >
               <ControlTower key={scope} member={member} />
             </Suspense>
           ) : section === "catalog" ? (
-            <Suspense fallback={<p>Carregando cadastros…</p>}>
+            <Suspense fallback={<Loading>Carregando cadastros…</Loading>}>
               <Catalog key={scope} member={member} />
             </Suspense>
           ) : section === "inventory" ? (
@@ -384,7 +516,7 @@ function Shell() {
                 </div>
               </section>
               {member.role === "ADMIN" && (
-                <Suspense fallback={<p>Carregando acessos…</p>}>
+                <Suspense fallback={<Loading>Carregando acessos…</Loading>}>
                   <Permissions key={scope} tenant={member.tenantId} />
                 </Suspense>
               )}
