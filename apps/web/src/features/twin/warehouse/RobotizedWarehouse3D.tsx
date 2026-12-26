@@ -7,6 +7,10 @@ import { BatteryCharging, Eye, ScanBarcode, ShieldAlert } from "lucide-react";
 import { api } from "../../../session";
 import type { Membership } from "../../../Jobs";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 import { evaluateMechanismPose } from "../engine/kinematics/motionEvaluator";
 import {
   detectWaitForDeadlocks,
@@ -239,6 +243,7 @@ export default function RobotizedWarehouse3D({
   const [shortPickTriggered, setShortPickTriggered] = useState(false);
   const [view2D, setView2D] = useState(false);
   const [selectedBinId, setSelectedBinId] = useState("BIN-A1-B01-L1");
+  const floorTex = useIndustrialFloorTexture("concrete", 14);
 
   const snapshotQuery = useQuery({
     queryKey: ["twin", member.tenantId, "wh-snap", siteId ?? ""],
@@ -604,12 +609,12 @@ export default function RobotizedWarehouse3D({
                 dpr={[1, 1.5]}
                 camera={{ position: [22, 18, 22], fov: 42 }}
               >
-                <color attach="background" args={["#0e1b29"]} />
-                <ambientLight intensity={0.65} />
-                <directionalLight
-                  position={[18, 26, 16]}
-                  intensity={1.15}
-                  castShadow
+                <color attach="background" args={["#0b1622"]} />
+                <StudioEnvironment
+                  center={[0, 0, 0]}
+                  radius={26}
+                  envIntensity={0.9}
+                  keyIntensity={1.7}
                 />
                 <mesh
                   rotation={[-Math.PI / 2, 0, 0]}
@@ -617,7 +622,12 @@ export default function RobotizedWarehouse3D({
                   receiveShadow
                 >
                   <planeGeometry args={[52, 34]} />
-                  <meshStandardMaterial color="#1a2936" roughness={0.86} />
+                  <meshStandardMaterial
+                    map={floorTex ?? undefined}
+                    color="#233748"
+                    roughness={0.7}
+                    metalness={0.14}
+                  />
                 </mesh>
                 <gridHelper args={[48, 24, "#294154", "#172533"]} />
 
