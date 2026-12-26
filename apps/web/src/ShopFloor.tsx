@@ -22,7 +22,7 @@ import { colors, states, extent, type Station } from "./factoryScene";
 type V = [number, number, number];
 type Part = { size: V; at: V; color: string; rotation: number };
 type Tier = "low" | "medium" | "high";
-import {framing,type View} from "./features/twin/engine/camera/orthographic";
+import { framing, type View } from "./features/twin/engine/camera/orthographic";
 type Props = {
   items: Station[];
   selected: string;
@@ -275,11 +275,11 @@ function Camera({ items, view, lost }: Pick<Props, "items" | "view" | "lost">) {
         Math.max(2, camera.zoom * (view.mode === "in" ? 1.3 : 1 / 1.3)),
       );
     else {
-      const pose=framing({width,depth,cx,cz},size,view);
+      const pose = framing({ width, depth, cx, cz }, size, view);
       ctrl.target.set(...pose.target);
       camera.position.set(...pose.offset).add(ctrl.target);
-      camera.zoom=pose.zoom;
-      camera.far=pose.far;
+      camera.zoom = pose.zoom;
+      camera.far = pose.far;
     }
     camera.updateProjectionMatrix();
     ctrl.update();
@@ -291,7 +291,7 @@ function Camera({ items, view, lost }: Pick<Props, "items" | "view" | "lost">) {
       enableDamping={false}
       minZoom={2}
       maxZoom={165}
-      maxPolarAngle={Math.PI/2}
+      maxPolarAngle={Math.PI / 2}
       makeDefault
     />
   );
@@ -301,7 +301,8 @@ export default function ShopFloor(props: Props) {
   const [tip, hover] = useState("");
   const floor = extent(items);
   const { left, right, back } = floor;
-  const labels=props.labels && props.view.mode!=="front" && props.view.mode!=="side";
+  const labels =
+    props.labels && props.view.mode !== "front" && props.view.mode !== "side";
   const parts = useMemo(
     () => industrialParts(items, selected, tier),
     [items, selected, tier],
@@ -324,26 +325,31 @@ export default function ShopFloor(props: Props) {
           high={tier === "high"}
         />
         <Parts parts={parts} />
-        {labels && (
-          [
-            [left + 1.85, "Insumos"],
-            [-4, "Processo"],
-            [4, "Montagem"],
-            [right - 6, "Inspeção"],
-            [right - 1.65, "Expedição"],
-          ] as const
-        ).map(([x, label]) => (
-          <Label
-            key={label}
-            text={label}
-            at={[x, 2.65, back + 0.75]}
-            size={3.84}
-          />
-        ))}
+        {labels &&
+          (
+            [
+              [left + 1.85, "Insumos"],
+              [-4, "Processo"],
+              [4, "Montagem"],
+              [right - 6, "Inspeção"],
+              [right - 1.65, "Expedição"],
+            ] as const
+          ).map(([x, label]) => (
+            <Label
+              key={label}
+              text={label}
+              at={[x, 2.65, back + 0.75]}
+              size={3.84}
+            />
+          ))}
         {items.map((m) => {
           const [x, , z] = m.pose;
           return (
-            <group key={m.entityId} name={m.entityId} userData={{entityId:m.entityId,state:m.state}}>
+            <group
+              key={m.entityId}
+              name={m.entityId}
+              userData={{ entityId: m.entityId, state: m.state }}
+            >
               <mesh
                 position={[x, 1.5, z]}
                 onClick={(e) => {
