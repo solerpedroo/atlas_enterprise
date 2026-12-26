@@ -81,7 +81,7 @@ const initialData = () => ({
   sceneRevision: 0,
   cursor: undefined as number | undefined,
   layoutVersion: "",
-  assetManifestVersion: "atlas-3d-v1",
+  assetManifestVersion: "atlas-3d-v2",
   logicalTimeMs: 0,
   playing: false,
   speed: 1,
