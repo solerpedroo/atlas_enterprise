@@ -20,7 +20,10 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../../session";
 import type { Membership } from "../../../Jobs";
-import { StudioLight } from "../../../StudioLight";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
 import { loadAssetCatalog, type AssetFamilyEntry } from "../assets/registry";
 import { TwinWorkerClient } from "../engine/workers/client";
@@ -134,6 +137,7 @@ export default function SceneStudio({
   member: Membership;
   siteId: string | null;
 }) {
+  const floorTex = useIndustrialFloorTexture("concrete", 12);
   const canEdit = [
     "ADMIN",
     "PLANNER",
@@ -994,12 +998,23 @@ export default function SceneStudio({
                 }}
                 dpr={1.2}
               >
-                <StudioLight x={0} z={0} radius={32} high={false} />
+                <color attach="background" args={["#0b1622"]} />
+                <StudioEnvironment
+                  center={[0, 0, 0]}
+                  radius={32}
+                  envIntensity={0.95}
+                  keyIntensity={1.75}
+                />
                 <mesh position={[0, -0.1, 0]} receiveShadow>
                   <boxGeometry
                     args={[doc.boundsM.widthM, 0.2, doc.boundsM.depthM]}
                   />
-                  <meshStandardMaterial color="#23394c" roughness={0.85} />
+                  <meshStandardMaterial
+                    map={floorTex ?? undefined}
+                    color="#253b4e"
+                    roughness={0.72}
+                    metalness={0.14}
+                  />
                 </mesh>
                 <gridHelper
                   args={[
