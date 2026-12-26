@@ -1,3 +1,6 @@
+import { useGraphics, resolution } from "./useGraphics";
+import { SceneLabel } from "./SceneLabel";
+import { StudioLight } from "./StudioLight";
 import {
   Component,
   useLayoutEffect,
@@ -7,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { OrbitControls, Edges, Html, Line } from "@react-three/drei";
+import { OrbitControls, Edges, Line } from "@react-three/drei";
 import {
   CanvasTexture,
   SRGBColorSpace,
@@ -121,6 +124,8 @@ function Instances({
   }, [boxes, active, expanded, gl, invalidate]);
   return (
     <instancedMesh
+      castShadow
+      receiveShadow
       ref={ref}
       args={[undefined, undefined, 200]}
       onPointerMove={(e) => {
@@ -146,19 +151,19 @@ function Instances({
         roughness={0.72}
       />
       {pointed && (
-        <Html
-          center
+        <SceneLabel
+          className="cargo-tip"
           position={
             pointed.pose.map((n) => n * (expanded ? 1.28 : 1)) as Vector
           }
-          zIndexRange={[4, 3]}
-          style={{ pointerEvents: "none" }}
-        >
-          <span className="cargo-tip">
-            {pointed.destination} · {pointed.item.grossG} g ·{" "}
-            {pointed.entityId.slice(0, 8)}
-          </span>
-        </Html>
+          text={
+            pointed.destination +
+            " · " +
+            pointed.item.grossG +
+            " g · " +
+            pointed.entityId.slice(0, 8)
+          }
+        />
       )}
     </instancedMesh>
   );
@@ -204,10 +209,14 @@ export default function CargoTwin({ scene, boxes, active, choose }: Props) {
   const [wire, setWire] = useState(false),
     [walls, setWalls] = useState(true),
     [expanded, expand] = useState(false),
-    [fade, setFade] = useState(false),
-    [lost, lose] = useState(false);
-  const [profile, quality] = useState("medium"),
-    [view, look] = useState({ mode: "iso", key: 0 });
+    [fade, setFade] = useState(false);
+  const {
+    profile,
+    setProfile: quality,
+    unavailable: lost,
+    fail: lose,
+  } = useGraphics();
+  const [view, look] = useState({ mode: "iso", key: 0 });
   const { vehicle: v, door } = scene.input;
   const w = v.widthMm / 1000,
     h = v.heightMm / 1000,
@@ -247,7 +256,7 @@ export default function CargoTwin({ scene, boxes, active, choose }: Props) {
         <select
           aria-label="Qualidade 3D"
           value={profile}
-          onChange={(e) => quality(e.target.value)}
+          onChange={(e) => quality(e.target.value as typeof profile)}
         >
           <option value="low">Baixa</option>
           <option value="medium">Média</option>
@@ -257,9 +266,10 @@ export default function CargoTwin({ scene, boxes, active, choose }: Props) {
       <div className="cargo-canvas" data-testid="cargo-canvas">
         <Boundary>
           <Canvas
+            shadows={profile === "high"}
             key={profile}
             frameloop="demand"
-            dpr={profile === "high" ? 1.7 : profile === "low" ? 1 : 1.3}
+            dpr={resolution[profile]}
             camera={{ near: span / 10000, far: span * 50, fov: 40 }}
             gl={{ antialias: profile !== "low" }}
             fallback={fallback}
@@ -271,8 +281,12 @@ export default function CargoTwin({ scene, boxes, active, choose }: Props) {
               top={view.mode === "top"}
               lost={() => lose(true)}
             />
-            <hemisphereLight intensity={1.9} groundColor="#647896" />
-            <directionalLight position={[-2, 4, -1]} intensity={2} />
+            <StudioLight
+              x={w / 2}
+              z={d / 2}
+              radius={span * 1.65}
+              high={profile === "high"}
+            />
             <mesh position={[w / 2, h / 2, d / 2]}>
               <boxGeometry args={[w, h, d]} />
               <meshBasicMaterial
@@ -283,10 +297,39 @@ export default function CargoTwin({ scene, boxes, active, choose }: Props) {
               />
               <Edges color="#92abc4" />
             </mesh>
-            <mesh position={[w / 2, -span * 0.012, d / 2]}>
+            <mesh receiveShadow position={[w / 2, -span * 0.012, d / 2]}>
               <boxGeometry args={[w, span * 0.022, d]} />
               <meshStandardMaterial color="#46627d" />
             </mesh>
+            {walls && (
+              <group>
+                {[-1, 1].map((side) => (
+                  <group
+                    key={side}
+                    position={[w / 2 + side * (w / 2 + 0.012 * unit), 0, 0]}
+                  >
+                    <mesh position={[0, h, d / 2]}>
+                      <boxGeometry args={[0.036 * unit, 0.045 * unit, d]} />
+                      <meshStandardMaterial color="#95b3c7" metalness={0.4} />
+                    </mesh>
+                    <mesh position={[0, -span * 0.021, d / 2]}>
+                      <boxGeometry args={[0.052 * unit, 0.062 * unit, d]} />
+                      <meshStandardMaterial color="#78929e" />
+                    </mesh>
+                    {[0, d].map((z) => (
+                      <mesh key={z} position={[0, h / 2, z]}>
+                        <boxGeometry args={[0.045 * unit, h, 0.045 * unit]} />
+                        <meshStandardMaterial color="#a1b2bd" />
+                      </mesh>
+                    ))}
+                  </group>
+                ))}
+                <mesh position={[w / 2, -span * 0.023, 0]}>
+                  <boxGeometry args={[w, span * 0.04, unit * 0.075]} />
+                  <meshStandardMaterial color="#233343" />
+                </mesh>
+              </group>
+            )}
             <gridHelper
               args={[
                 Math.ceil((span * 1.6) / unit) * unit,
@@ -311,14 +354,11 @@ export default function CargoTwin({ scene, boxes, active, choose }: Props) {
               color="#ffbd60"
               lineWidth={3}
             />
-            <Html
-              center
+            <SceneLabel
+              className="cargo-door"
               position={[w / 2, dy + span * 0.05, -span * 0.05]}
-              zIndexRange={[2, 1]}
-              style={{ pointerEvents: "none" }}
-            >
-              <span className="cargo-door">PORTA</span>
-            </Html>
+              text={"PORTA"}
+            />
             <Instances
               boxes={boxes}
               choose={choose}
