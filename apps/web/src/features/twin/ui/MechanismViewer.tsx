@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { OctagonAlert, Pause, Play, RotateCcw, Target } from "lucide-react";
-import { StudioLight } from "../../../StudioLight";
+import { StudioEnvironment } from "../engine/renderer/StudioEnvironment";
 import { GlbEntityMesh, type JointPoseOverride } from "../assets/GlbEntityMesh";
 import { solveRobot6AxisIK } from "../engine/kinematics/ikSolver";
 import {
@@ -260,8 +260,10 @@ export default function MechanismViewer() {
           <div className="twin-viewport-canvas" data-testid="mechanism-canvas">
             <Canvas
               key={mechanism}
+              shadows
+              dpr={1.5}
               camera={{
-                fov: 42,
+                fov: 40,
                 position:
                   mechanism === "sts-quay-crane"
                     ? [24, 18, 28]
@@ -272,11 +274,12 @@ export default function MechanismViewer() {
                 far: 300,
               }}
             >
-              <StudioLight
-                x={0}
-                z={0}
-                radius={mechanism === "sts-quay-crane" ? 36 : 18}
-                high={false}
+              <color attach="background" args={["#0b1622"]} />
+              <StudioEnvironment
+                center={[0, 0, 0]}
+                radius={mechanism === "sts-quay-crane" ? 36 : 16}
+                envIntensity={1.0}
+                keyIntensity={1.8}
               />
               <gridHelper
                 args={[
