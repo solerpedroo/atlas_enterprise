@@ -1515,7 +1515,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["snapshot"];
+        get: operations["snapshot_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2820,6 +2820,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/twin/factory/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["snapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/factory/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/docks/orders": {
         parameters: {
             query?: never;
@@ -3948,6 +3980,11 @@ export interface components {
             /** Format: int64 */
             volumeMm3?: number;
         };
+        DomainRef: {
+            /** Format: uuid */
+            id?: string;
+            type?: string;
+        };
         Draft: {
             /** Format: uuid */
             customerId: string;
@@ -4185,6 +4222,21 @@ export interface components {
             orderId?: string;
             /** Format: date */
             promisedOn?: string;
+        };
+        FactoryEntity: {
+            assetRef?: string;
+            assetVersion?: string;
+            bboxM?: number[];
+            classification?: string;
+            details?: components["schemas"]["MachineInfo"];
+            domainRef?: components["schemas"]["DomainRef"];
+            /** Format: int64 */
+            entityRevision?: number;
+            /** Format: uuid */
+            id?: string;
+            pose?: components["schemas"]["TwinPose"];
+            provenance?: string;
+            state?: string;
         };
         FailTrip: {
             blockedFrom?: string;
@@ -4907,6 +4959,23 @@ export interface components {
             id?: string;
             shifts?: components["schemas"]["Span"][];
             unavailable?: components["schemas"]["Span"][];
+        };
+        MachineInfo: {
+            /** Format: int32 */
+            capacity?: number;
+            center?: string;
+            metadataRef?: string;
+            onShift?: boolean;
+            /** Format: int32 */
+            pending?: number;
+            queue?: components["schemas"]["QueueEntry"][];
+            /** Format: int64 */
+            queuedUnits?: number;
+            /** Format: date-time */
+            stopEnd?: string;
+            stopReason?: string;
+            /** Format: date-time */
+            stopStart?: string;
         };
         MachineUse: {
             /** Format: int64 */
@@ -8180,6 +8249,31 @@ export interface components {
             vehicleId?: string;
             /** Format: int32 */
             version?: number;
+        };
+        TwinFactorySnapshot: {
+            assetManifestVersion?: string;
+            cause?: string;
+            context?: string;
+            coordinateFrameId?: string;
+            cursor?: string;
+            entities?: components["schemas"]["FactoryEntity"][];
+            layoutVersion?: string;
+            /** Format: int64 */
+            logicalTimeMs?: number;
+            sceneId?: string;
+            /** Format: int64 */
+            sceneRevision?: number;
+            /** Format: int32 */
+            schemaVersion?: number;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: uuid */
+            tenantId?: string;
+            totals?: components["schemas"]["Totals"];
+        };
+        TwinPose: {
+            positionM?: number[];
+            rotationQuat?: number[];
         };
         Unassigned: {
             reason?: string;
@@ -11516,7 +11610,7 @@ export interface operations {
             };
         };
     };
-    snapshot: {
+    snapshot_1: {
         parameters: {
             query: {
                 siteId: string;
@@ -14243,6 +14337,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Receipt"];
+                };
+            };
+        };
+    };
+    snapshot: {
+        parameters: {
+            query: {
+                siteId: string;
+                revision?: number;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinFactorySnapshot"];
+                };
+            };
+        };
+    };
+    stream: {
+        parameters: {
+            query: {
+                siteId: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+                "Last-Event-ID"?: number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
                 };
             };
         };
