@@ -1,6 +1,11 @@
+import { Loading } from "./QueryState";
 import { useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  CheckCircle2,
+  Clock3,
+  CircleAlert,
+  History,
   RefreshCw,
   Play,
   ChevronRight,
@@ -80,6 +85,35 @@ export function Jobs({ member }: { member: Membership }) {
           Atualizar
         </button>
       </div>
+      {jobs.data && (
+        <div
+          className="job-summary"
+          role="group"
+          aria-label="Resumo da página atual"
+        >
+          {(
+            [
+              ["", "Nesta página", History],
+              ["SUCCEEDED", "Concluídas", CheckCircle2],
+              ["QUEUED", "Na fila", Clock3],
+              ["FAILED", "Com falha", CircleAlert],
+            ] as const
+          ).map(([code, title, Icon]) => (
+            <div key={title}>
+              <Icon className={code} />
+              <div>
+                <span>{title}</span>
+                <b>
+                  {
+                    jobs.data.filter((job) => !code || code === job.state)
+                      .length
+                  }
+                </b>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {member.role === "ADMIN" && (
         <form
           onSubmit={(e) => {
@@ -90,8 +124,8 @@ export function Jobs({ member }: { member: Membership }) {
           <div>
             <h2>Verificar integração</h2>
             <p>
-              O motor soma as massas informadas e devolve o resultado para
-              conferência.
+              Separe as massas por vírgula. O motor calcula o peso total em
+              gramas.
             </p>
           </div>
           <div className="flex items-end flex-wrap gap-3">
@@ -112,18 +146,24 @@ export function Jobs({ member }: { member: Membership }) {
           {submit.error && <p role="alert">{submit.error.message}</p>}
         </form>
       )}
-      <div className="split">
+      <div className="split job-history">
         <section>
           <header>
             <h2>Histórico</h2>
             <small>Horário de Brasília</small>
           </header>
           {jobs.isPending ? (
-            <p role="status">Consultando execuções…</p>
+            <Loading>Consultando execuções…</Loading>
           ) : jobs.isError ? (
             <p role="alert">{jobs.error.message}</p>
           ) : !jobs.data.length ? (
-            <p className="empty">Nenhuma execução nesta página.</p>
+            <div className="empty">
+              <History />
+              <p>Nenhuma execução nesta página.</p>
+              {page === 0 && member.role === "ADMIN" && (
+                <small>Use Executar para verificar a integração.</small>
+              )}
+            </div>
           ) : (
             <table>
               <thead>
@@ -140,7 +180,11 @@ export function Jobs({ member }: { member: Membership }) {
                     className={job.id === selected?.id ? "selected" : ""}
                   >
                     <td>
-                      <button className="link" onClick={() => select(job.id)}>
+                      <button
+                        className="link"
+                        aria-pressed={selected?.id === job.id}
+                        onClick={() => select(job.id)}
+                      >
                         {job.id.slice(0, 8)}
                       </button>
                     </td>
@@ -204,9 +248,10 @@ export function Jobs({ member }: { member: Membership }) {
               </dl>
             </div>
           ) : (
-            <p className="empty">
-              Selecione uma execução para conferir os dados.
-            </p>
+            <div className="empty">
+              <Activity />
+              <p>Selecione uma execução para conferir os dados.</p>
+            </div>
           )}
         </section>
       </div>
