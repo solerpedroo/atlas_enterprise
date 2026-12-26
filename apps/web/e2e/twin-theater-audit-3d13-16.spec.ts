@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { client } from "./client";
 import { login } from "./login";
 
 test("G3D-13 / E3D-08 | Multi-Agent Navigation Lab: deadlock yield, tráfego ETA e lote determinístico 1.000 agentes", async ({
@@ -35,23 +36,39 @@ test("G3D-13 / E3D-08 | Multi-Agent Navigation Lab: deadlock yield, tráfego ETA
   );
 });
 
-test("G3D-15 / E3D-15 / DT-S00..S13 | Simulation Theater 3D: 10k eventos, seek checkpoint+delta, comparação baseline, cancelamento e hash invariante", async ({
+test("G3D-15 / E3D-15 / DT-S00, DT-S12 e DT-S13 | Simulation Theater 3D: 10k eventos, seek checkpoint+delta, comparação baseline, cancelamento e leituras do Core", async ({
   page,
+  request,
 }) => {
   test.setTimeout(60000);
   const dir = "../../docs/evidence/3d-15";
   mkdirSync(dir, { recursive: true });
 
-  await login(page, "admin.demo");
+  const api = client(request, await login(page, "admin.demo"));
   await page.getByRole("button", { name: "Gêmeo 3D", exact: true }).click();
   await page.getByRole("tab", { name: "Simulation Theater 3D" }).click();
   await expect(page.getByTestId("simulation-theater-3d")).toBeVisible();
   await expect(page.getByTestId("theater-hash-badge")).toContainText(
     "10000 eventos",
   );
-  await expect(page.getByTestId("theater-op-invariance")).toContainText(
-    "PROVADO",
+  const badge = page.getByTestId("theater-op-invariance");
+  await expect(page.getByTestId("twin-mode")).toHaveText(
+    "Simulação de laboratório",
   );
+  await expect(page.getByTestId("simulation-theater-3d")).toContainText(
+    "Eventos locais e indicadores de cenário",
+  );
+  await expect(badge).toContainText("Referência coletada");
+  const compare = page.getByRole("button", { name: "Comparar com o Core" });
+  const read = async () => {
+    const res = await api.get("simulation/operational-fingerprint");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["cache-control"]).toContain("no-store");
+    const { fingerprint } = (await res.json()) as { fingerprint: string };
+    expect(fingerprint).toMatch(/^[a-f0-9]{64}$/);
+    return fingerprint;
+  };
+  const before = await read();
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${dir}/theater-dts12-3d.png` });
 
@@ -79,10 +96,51 @@ test("G3D-15 / E3D-15 / DT-S00..S13 | Simulation Theater 3D: 10k eventos, seek c
   await page.getByTestId("theater-cancel").click();
   await expect(page.getByText("RUN CANCELADO PELO OPERADOR")).toBeVisible();
 
+  await compare.click();
+  await expect(badge).toContainText("Sem alteração entre leituras");
+  const after = await read();
+  expect(after).toBe(before);
+  await page
+    .getByTestId("simulation-theater-3d")
+    .screenshot({ path: "../../.local/comparison.png" });
+
+  // Independent, authorized write in a synthetic site. This must change the reading.
+  const siteId = await api.create("sites", {
+    code: "COMP-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
+    kind: "FACTORY",
+    name: "Laboratório de comparação",
+    latitude: -23,
+    longitude: -47,
+    zone: "America/Sao_Paulo",
+  });
+  await api.create("manufacturing/factory/machines", {
+    siteId,
+    code: "PRO-01",
+    center: "PROCESSO",
+    capacity: 100,
+    reason: "Controle positivo de mudança de capacidade",
+    shifts: [{ weekday: 1, startMin: 60, endMin: 180 }],
+  });
+  const changed = await read();
+  expect(changed).not.toBe(before);
+  await compare.click();
+  await expect(badge).toContainText("Alteração detectada entre leituras");
+  await page.route("**/simulation/operational-fingerprint", (route) =>
+    route.abort(),
+  );
+  await compare.click();
+  await expect(badge).toContainText("Leitura indisponível");
   writeFileSync(
     `${dir}/g3d-15-summary.json`,
     JSON.stringify(
-      { gate: "G3D-15", events: 10000, opInvariance: "PROVADO", scenarios: 14 },
+      {
+        gate: "G3D-15",
+        scope: "simulation-inputs-v1",
+        events: 10000,
+        unchanged: before === after,
+        externalChangeDetected: before !== changed,
+        scenariosOpened: ["DT-S12", "DT-S13", "DT-S00"],
+      },
       null,
       2,
     ),
