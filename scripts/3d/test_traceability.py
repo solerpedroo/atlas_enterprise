@@ -31,6 +31,13 @@ class RegisterTest(unittest.TestCase):
         self.assertFalse(committed_evidence("docs/evidence/../STATUS.md"))
         self.assertFalse(committed_evidence("docs/STATUS.md"))
 
+    def test_pass_needs_successful_exit(self):
+        for result in ("exit 1", "exit 01", "sem execução"):
+            with self.subTest(result=result):
+                changed = self.register.replace("exit 0", result)
+                errors = validate(self.plan, changed)[1]
+                self.assertIn("G3D-00 sem registro de saída zero", errors)
+
     def test_unsubstantiated_pass(self):
         changed = self.register.splitlines()
         rows = [
