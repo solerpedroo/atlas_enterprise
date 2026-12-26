@@ -1,0 +1,13 @@
+{
+  "gate": "G3D-16",
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "mobile390x844NoOverflow": true,
+  "rbac403": {
+    "rail": 403,
+    "datacenter": 403,
+    "twinWrite": 403
+  }
+}
