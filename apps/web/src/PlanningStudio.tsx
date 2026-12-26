@@ -1,3 +1,4 @@
+import { OperationalState } from "./OperationalState";
 import { QueryState } from "./QueryState";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -266,7 +267,7 @@ export default function PlanningStudio({ member }: { member: Membership }) {
 
       {canWrite && (
         <form
-          className="card"
+          className="card planning-form"
           onSubmit={(e) => {
             e.preventDefault();
             submit.mutate(null);
@@ -323,12 +324,12 @@ export default function PlanningStudio({ member }: { member: Membership }) {
               />
             </label>
             <label>
-              Lanes bloqueadas (opcional, separadas por vírgula)
+              Rotas bloqueadas (separe por vírgula)
               <input
                 type="text"
                 value={blockedLanes}
                 onChange={(e) => setBlockedLanes(e.target.value)}
-                placeholder="ex.: FAB-01-PORT-01-ROAD"
+                placeholder="Ex. FAB-01-PORT-01-ROAD"
               />
             </label>
             <label>
@@ -342,7 +343,7 @@ export default function PlanningStudio({ member }: { member: Membership }) {
               />
             </label>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <button
               className="primary"
               type="submit"
@@ -384,17 +385,26 @@ export default function PlanningStudio({ member }: { member: Membership }) {
             </thead>
             <tbody>
               {runs.data.map((r) => (
-                <tr key={r.id}>
+                <tr
+                  key={r.id}
+                  className={r.id === activeId ? "selected" : undefined}
+                >
                   <td>{r.id.slice(0, 8)}</td>
                   <td>
-                    <span className="badge">{r.state}</span>
+                    <OperationalState code={r.state} />
                   </td>
                   <td>{r.horizonDays}d</td>
                   <td>{r.freezeDays}d</td>
                   <td>{r.seed}</td>
                   <td>{r.reason}</td>
                   <td>
-                    <button onClick={() => setSelectedId(r.id)}>
+                    <button
+                      aria-pressed={activeId === r.id}
+                      onClick={() => {
+                        setSelectedId(r.id);
+                        document.getElementById("plan-result")?.focus();
+                      }}
+                    >
                       Detalhar
                     </button>
                   </td>
@@ -406,11 +416,11 @@ export default function PlanningStudio({ member }: { member: Membership }) {
       </div>
 
       {d && (
-        <div className="card">
+        <div className="card" tabIndex={-1} id="plan-result">
           <header>
             <h2>
               Rodada {d.run.id.slice(0, 8)} —{" "}
-              <span className="badge">{d.run.state}</span>
+              <OperationalState code={d.run.state} />
             </h2>
             {d.stateStale && (
               <p role="alert">
