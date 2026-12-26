@@ -1,0 +1,97 @@
+{
+  "gate": "G3D-17",
+  "timestamp": "2026-12-26T13:41:42.283Z",
+  "environment": {
+    "os": "Linux 7.3.9-300.fc45.x86_64 (x64)",
+    "cpus": 12,
+    "totalRamGiB": 15.3,
+    "viewport": "1440x900",
+    "dpr": 1,
+    "gpu": {
+      "webgl2": true,
+      "renderer": "ANGLE (Intel, Mesa Intel(R) Graphics (RPL-P), OpenGL ES 3.2)",
+      "vendor": "Google Inc. (Intel)"
+    }
+  },
+  "metrics": {
+    "PERF3D_01_moderateScene": {
+      "scene": "PortTerminal3D (2,040 instanced containers + STS/RTG/vessel)",
+      "samples": 361,
+      "fpsMedian": 59.9,
+      "frameTimeP95Ms": 16.7,
+      "targetFps": 60,
+      "status": "MEASURED_PASS"
+    },
+    "PERF3D_02_stress10k": {
+      "instances": 10000,
+      "drawCallsPerFrame": 1,
+      "samples": 241,
+      "fpsMedian": 59.9,
+      "frameTimeP95Ms": 16.8,
+      "targetFps": 30,
+      "status": "PASS"
+    },
+    "PERF3D_04_initialLoad": {
+      "initialLoadMs": 353.1,
+      "targetColdMs": 10000,
+      "status": "PASS"
+    },
+    "PERF3D_05_selectionLatency": {
+      "samples": 10,
+      "p95Ms": 35.2,
+      "targetP95Ms": 100,
+      "status": "PASS"
+    },
+    "PERF3D_08_assetCatalog": {
+      "families": 40,
+      "totalCatalogMiB": 2.1,
+      "targetMiB": 250,
+      "status": "PASS"
+    },
+    "PERF3D_09_sceneSwitches20": {
+      "switches": 20,
+      "heapStartMiB": 28.52,
+      "heapEndMiB": 28.16,
+      "heapGrowthPct": -1.3,
+      "note": "Includes deliberate GLB cache & lazy React module imports across 10 unique lazy tabs."
+    },
+    "PERF3D_11_stackRam": {
+      "containerStackMiB": 1205.2,
+      "containerStackGiB": 1.18,
+      "targetMaxGiB": 12,
+      "status": "PASS",
+      "breakdown": [
+        {
+          "name": "atlas_lite_db_1",
+          "memUsage": "86.26MB / 16.44GB",
+          "mib": 86.3
+        },
+        {
+          "name": "atlas_lite_broker_1",
+          "memUsage": "94.56MB / 16.44GB",
+          "mib": 94.6
+        },
+        {
+          "name": "atlas_lite_core_1",
+          "memUsage": "324.4MB / 16.44GB",
+          "mib": 324.4
+        },
+        {
+          "name": "atlas_lite_auth_1",
+          "memUsage": "576.5MB / 16.44GB",
+          "mib": 576.5
+        },
+        {
+          "name": "atlas_lite_engine_1",
+          "memUsage": "120.2MB / 2.147GB",
+          "mib": 120.2
+        },
+        {
+          "name": "atlas_lite_web_1",
+          "memUsage": "3.248MB / 16.44GB",
+          "mib": 3.2
+        }
+      ]
+    }
+  }
+}
