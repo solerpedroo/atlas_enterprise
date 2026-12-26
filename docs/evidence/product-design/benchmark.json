@@ -1,0 +1,23 @@
+{
+  "browser": "156.0.8078.79",
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "width": 1440,
+  "height": 900,
+  "fixed": 2000,
+  "moving": 100,
+  "frames": 60,
+  "medianMs": 391.65,
+  "medianFps": 2.6,
+  "p95Ms": 616.7,
+  "calls": 2,
+  "triangles": 25200,
+  "resources": {
+    "geometries": 1,
+    "textures": 1
+  },
+  "jsHeapBytes": 6758027,
+  "afterDispose": {
+    "geometries": 0,
+    "textures": 1
+  }
+}
