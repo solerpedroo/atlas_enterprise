@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := doctor
 .NOTPARALLEL:
-.PHONY: doctor bootstrap build up migrate seed smoke lint format test-unit test-integration test-contract test-security test-load test-solvers test-e2e test-resilience backup restore-test sbom verify down contracts assets-build assets-validate test-3d-unit test-3d-contract test-3d-integration test-3d-e2e test-3d-physics test-3d-navigation test-3d-replay test-3d-security bench-3d demo-3d verify-3d
+.PHONY: doctor bootstrap build up migrate seed smoke lint format test-unit test-integration test-contract test-security test-load test-solvers test-e2e test-resilience backup restore-test sbom verify down contracts assets-build assets-validate test-3d-unit test-3d-contract test-3d-integration test-3d-e2e test-3d-physics test-3d-navigation test-3d-replay test-3d-security test-3d-traceability bench-3d demo-3d verify-3d
 assets-build:
 	node scripts/3d/build_assets.mjs
 	node scripts/3d/render_registry_doc.mjs
@@ -86,6 +86,10 @@ reset-demo:
 demo:
 	scripts/demo
 
+test-3d-traceability:
+	python3 -B scripts/3d/test_traceability.py
+	python3 -B scripts/3d/check_traceability.py
+
 test-3d-unit:
 	scripts/maven test -Dtest=TwinLayoutValidatorTest,RailDispatchValidatorTest,DcRackValidationTest,ArchitectureTest
 	npm --prefix apps/web test -- src/features/twin
@@ -122,4 +126,5 @@ demo-3d:
 	@echo "Atlas Digital Twin Engine 3D Demo — consulte docs/3d/DEMO_SCRIPT.md e acesse http://localhost:8180 -> aba 'Gêmeo 3D'"
 	scripts/wait
 
-verify-3d: assets-validate lint test-3d-unit test-3d-contract test-3d-physics test-3d-navigation test-3d-replay test-3d-e2e test-3d-security bench-3d
+verify-3d: test-3d-traceability assets-validate lint test-3d-unit test-3d-contract test-3d-physics test-3d-navigation test-3d-replay test-3d-e2e test-3d-security bench-3d
+	python3 -B scripts/3d/check_traceability.py --release
