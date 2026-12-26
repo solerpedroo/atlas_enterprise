@@ -1,3 +1,4 @@
+import { warehouseMap } from "./warehouseMap";
 import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
@@ -148,18 +149,20 @@ export default function NetworkCenter({ member, sites, base }: Props) {
       ).then((raw) => warehouseScene(raw, modelSite)),
     refetchInterval: showModel ? 15000 : false,
     select: useCallback(
-      (layout: WarehouseScene) =>
-        showModel && selected
-          ? warehouseShape(selected, {
-              siteId: layout.siteId,
-              floor: layout.floor ?? undefined,
-            })
-          : null,
+      (layout: WarehouseScene) => {
+        if (!showModel || !selected) return null;
+        const shape = warehouseShape(selected, {
+          siteId: layout.siteId,
+          floor: layout.floor,
+        });
+        return shape ? { shape, interior: warehouseMap(shape, layout) } : null;
+      },
       [selected, showModel],
     ),
   });
   const building =
-    showModel && !structure.error ? (structure.data ?? undefined) : undefined;
+    showModel && !structure.error ? structure.data?.shape : undefined;
+  const interior = building ? structure.data?.interior : undefined;
   const journey = track.error ? undefined : track.data;
   const order = journey?.orders.find((o) => o.visitId === visitId);
   const layer = useMemo(
@@ -292,6 +295,7 @@ export default function NetworkCenter({ member, sites, base }: Props) {
                 layer?.paths.some((p) => p.length > 1) ? (
                   <NetworkMap
                     building={building}
+                    interior={interior}
                     scene={scene}
                     selected={selected}
                     select={choose}
@@ -486,6 +490,19 @@ export default function NetworkCenter({ member, sites, base }: Props) {
                                   Símbolo orientado ao norte e centrado na
                                   unidade. Posição esquemática.
                                 </small>
+                                {interior && (
+                                  <div className="network-storage">
+                                    <p>
+                                      {interior.occupied} de {interior.bins}{" "}
+                                      posições com lotes
+                                    </p>
+                                    <small>
+                                      Verde indica ocupação. As colunas nos
+                                      cantos marcam o pé-direito. Selecione uma
+                                      posição no mapa para consultar o código.
+                                    </small>
+                                  </div>
+                                )}
                               </div>
                             ) : (
                               <p role="status">
