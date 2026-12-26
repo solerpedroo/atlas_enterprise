@@ -1,4 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Box,
@@ -19,11 +27,7 @@ import {
   detectRendererCapabilities,
   type GraphicsProfile,
 } from "../engine/renderer/adapter";
-import {
-  twinSnapshotV2Schema,
-  type SceneEntityV2,
-  type TwinSnapshotV2,
-} from "../engine/scene/contract";
+import type { SceneEntityV2 } from "../engine/scene/contract";
 import { useTwinStore } from "../engine/scene/store";
 import { connectTwinStream } from "../engine/stream/sseClient";
 import { AssetLibrary } from "../assets/AssetLibrary";
@@ -130,10 +134,9 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
 
   // Reset normalized store cleanly whenever organization changes (INT-06, SEC3D-01)
   useEffect(() => {
-    resetScope();
     setSelectedSiteId("");
-    return () => resetScope();
-  }, [member.tenantId, resetScope]);
+    setSceneTypeOverride("");
+  }, [member.tenantId]);
 
   const sitesQuery = useQuery({
     queryKey: ["twin", member.tenantId, "sites"],
@@ -154,51 +157,34 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
     );
   }, [sitesQuery.data, selectedSiteId]);
 
-  const snapshotQuery = useQuery({
-    queryKey: [
-      "twin",
-      member.tenantId,
-      "snapshot",
-      activeSite?.id ?? "",
-      sceneTypeOverride,
-    ],
-    enabled: !!activeSite,
-    queryFn: async () => {
-      const q = sceneTypeOverride ? `?sceneType=${sceneTypeOverride}` : "";
-      const raw = await api<TwinSnapshotV2>(
-        `twin/scenes/${activeSite!.id}/snapshot${q}`,
-        member.tenantId,
-      );
-      return twinSnapshotV2Schema.parse(raw);
-    },
-  });
+  const [reload, refresh] = useState(0);
+  const siteId = activeSite?.id;
+  useLayoutEffect(() => {
+    resetScope();
+    return resetScope;
+  }, [member.tenantId, siteId, sceneTypeOverride, resetScope]);
 
   useEffect(() => {
-    if (snapshotQuery.data) {
-      applySnapshot(snapshotQuery.data);
-    }
-  }, [snapshotQuery.data, applySnapshot]);
-
-  // Authenticated SSE stream with cursor deduplication & gap resync (INT-02, REL3D-01)
-  useEffect(() => {
-    if (!activeSite) return;
-    const stop = connectTwinStream({
-      path: `twin/scenes/${activeSite.id}/stream`,
+    if (!siteId) return;
+    return connectTwinStream({
+      siteId,
       tenantId: member.tenantId,
-      initialCursor:
-        store.cursor !== undefined ? String(store.cursor) : undefined,
-      onEvent(kind, id, ev) {
-        const decision = applyEvent(kind, id, ev);
-        if (decision === "refresh" || decision === "advance") {
-          void snapshotQuery.refetch();
-        }
-      },
-      onStatus(st) {
-        setFreshness(st);
-      },
+      sceneType: sceneTypeOverride,
+      onEvent: applyEvent,
+      onSnapshot: applySnapshot,
+      onStatus: setFreshness,
+      onRevoked: resetScope,
     });
-    return stop;
-  }, [activeSite?.id, member.tenantId]);
+  }, [
+    siteId,
+    member.tenantId,
+    sceneTypeOverride,
+    applyEvent,
+    applySnapshot,
+    setFreshness,
+    resetScope,
+    reload,
+  ]);
 
   // Keyboard shortcuts (UX3D-02, UX3D-04)
   useEffect(() => {
@@ -556,8 +542,8 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
             <div className="flex flex-wrap gap-2 items-center">
               <button
                 type="button"
-                onClick={() => void snapshotQuery.refetch()}
-                disabled={snapshotQuery.isFetching}
+                onClick={() => refresh((n) => n + 1)}
+                disabled={!siteId || store.freshness === "RECONNECTING"}
               >
                 <RefreshCw size={15} />
                 Sincronizar
@@ -576,10 +562,14 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
             </div>
           </div>
 
-          {(sitesQuery.isError || snapshotQuery.isError) && (
+          {(sitesQuery.isError ||
+            store.freshness === "OFFLINE" ||
+            store.freshness === "STALE") && (
             <p role="alert">
-              {(sitesQuery.error ?? snapshotQuery.error)?.message ??
-                "Não foi possível carregar o snapshot da cena."}
+              {sitesQuery.error?.message ??
+                (store.freshness === "OFFLINE"
+                  ? "Acesso à unidade interrompido."
+                  : "Dados desatualizados. Tentando sincronizar…")}
             </p>
           )}
 
