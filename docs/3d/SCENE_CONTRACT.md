@@ -40,10 +40,10 @@ export interface TwinSnapshotV2 {
 
 - Streaming autenticado via SSE (`/api/v1/twin/.../stream`, token no cabeçalho `Authorization`, **nunca em URL**).
 - Cada evento carrega `eventId`, `tenantId`, `siteId`, `aggregateId`, `sequence`, `cursor`, `schemaVersion`, `context`, `logicalTimeMs`, `layoutVersion`, `assetManifestVersion`, `correlationId` e `cause`.
-- Reconciliação determinística (`reconciliation()`):
-  - `sequence <= cursor` → `ignore` (deduplicação idempotente).
-  - `sequence === cursor + 1` → `advance` (aplicação incremental).
-  - `sequence > cursor + 1` ou `type === "snapshot"` → `refresh` (resync completo via snapshot).
+- O contador da V70 pertence à organização e à unidade. A revisão específica de um domínio pode permanecer igual mesmo quando o cursor muda.
+- O primeiro snapshot define a posição de partida do SSE. Cada reconexão usa `Last-Event-ID` com o último cursor aplicado, inclusive zero.
+- Eventos já aplicados são ignorados. Tanto o avanço contíguo quanto uma lacuna invalidam a leitura. A implementação atual obtém o snapshot completo, sem deltas incrementais.
+- Enquanto houver invalidação pendente a cena fica `STALE`. Só após validar escopo, versão do contrato, sequência mínima e entidades é que a projeção substitui o estado anterior. Seleção é mantida para IDs presentes na mesma cena. Revogação limpa a cena. Ver [ADR 091](../adr/091-twin-projection-clock.md).
 - Estados locais de ação (`preview`, `pending`, `confirmed`, `rejected`) nunca são promovidos a estado operacional sem confirmação do Core.
 
 ## 4. Compatibilidade v1
