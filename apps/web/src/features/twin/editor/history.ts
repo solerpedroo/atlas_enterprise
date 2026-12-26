@@ -57,7 +57,12 @@ export class CommandHistory<T> {
       }
     }
     const cur = this.entries[this.cursor]!;
-    if (coalesceKey && cur.coalesceKey === coalesceKey && this.cursor > 0) {
+    if (
+      coalesceKey &&
+      cur.coalesceKey === coalesceKey &&
+      this.cursor > 0 &&
+      this.cursor !== this.savedCursor
+    ) {
       this.entries[this.cursor] = { label, state: cloned, coalesceKey };
       return cloned;
     }
