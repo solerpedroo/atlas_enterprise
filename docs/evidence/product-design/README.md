@@ -10,7 +10,7 @@ Comparação com 96b36dc em Chromium. Dados de demonstração persistidos pelo C
 
 ## Operação e análise
 
-[Entrada](entrada1440.webp) · [Celular](entrada390.webp) · [Histórico do motor](jobs.webp) · [Torre](Torre1440.webp) · [Custos por categoria](financeiro.webp) · [Planejamento](planejamento.webp) · [Simulação](simulacao.webp) · [Checkpoints](historico.webp) · [Checkpoints no celular](historico-mobile.webp)
+[Entrada](entrada1440.webp) · [Celular](entrada390.webp) · [Histórico do motor](jobs.webp) · [Torre](Torre1440.webp) · [Custos por categoria](financeiro.webp) · [Compras](compras.webp) · [Planejamento](planejamento.webp) · [Simulação](simulacao.webp) · [Checkpoints](historico.webp) · [Checkpoints no celular](historico-mobile.webp)
 
 ## Perfis
 
@@ -24,6 +24,6 @@ Comparação com 96b36dc em Chromium. Dados de demonstração persistidos pelo C
 |Fábrica|[Piso](factory-canvas.webp) · [Incidente](fabrica-incidente.webp) · [Fallback](fabrica-2d.webp)|
 |Armazém|[Planta](warehouse-canvas.webp) · [Inspeção de saldo](armazem.webp)|
 |Carga|[Estúdio](carga.webp) · [Visão móvel](carga-mobile.webp)|
-|Rede|[Mapa](network-map.webp) · [Terminais marítimos](rede-maritima.webp)|
+|Rede|[Mapa](network-map.webp) · [Terminais marítimos](rede-maritima.webp) · [Planta em corte](rede-armazem.webp)|
 
 As capturas mostram revisões e dados diferentes. A imagem do embarque documenta a rodada de integração anterior ao refinamento do inspetor. [Ensaio de instâncias](benchmark.json) com SwiftShader e [limitações](../../../QUALITY_REPORT.md).
