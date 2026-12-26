@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./validation";
 const code = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   n = z.int().nonnegative(),
   pos = z.int().positive();
