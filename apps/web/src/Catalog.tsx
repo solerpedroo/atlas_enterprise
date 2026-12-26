@@ -11,7 +11,7 @@ import { useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { z } from "./validation";
 import { Plus, Download, Upload } from "lucide-react";
 import { api, download } from "./session";
 import type { components } from "./schema";
