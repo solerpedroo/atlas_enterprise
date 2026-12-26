@@ -1,3 +1,4 @@
+import { warehouseMap } from "./warehouseMap";
 import { describe, expect, it } from "vitest";
 import { warehouseScene, expiry, occupancyBand } from "./warehouseScene";
 const site = "311a0a64-5537-4a8a-83be-6f63837b706f";
@@ -73,4 +74,47 @@ it("usa as mesmas faixas de ocupação na planta e no 3D", () => {
     "full",
     "full",
   ]);
+});
+
+it("projeta os endereços apenas na unidade e na revisão de origem", () => {
+  const scene = warehouseScene(frame, site);
+  const shape = {
+    type: "Feature" as const,
+    properties: {
+      siteId: site,
+      revision: 2,
+      width: 2.8,
+      depth: 4.2,
+      height: 2,
+    },
+    geometry: {
+      type: "Polygon" as const,
+      coordinates: [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+          [0, 0],
+        ] as [number, number][],
+      ],
+    },
+  };
+  const result = warehouseMap(shape, scene);
+  expect(result.occupied).toBe(1);
+  expect(result.bins).toBe(1);
+  const parts = result.data.features.filter((f) => f.properties.code === "A");
+  expect(parts.length).toBe(6);
+  for (const f of parts) {
+    expect(f.properties.base).toBeGreaterThanOrEqual(1.5);
+    expect(f.properties.top).toBeLessThanOrEqual(2);
+    for (const [x, z] of f.geometry.coordinates[0]!) {
+      expect(x).toBeGreaterThanOrEqual(0.71);
+      expect(x).toBeLessThanOrEqual(1.000001);
+      expect(z).toBeLessThanOrEqual(0.29);
+      expect(z).toBeGreaterThanOrEqual(-0.000001);
+    }
+  }
+  expect(() => warehouseMap(shape, { ...scene, revision: 3 })).toThrow();
+  expect(() => warehouseMap(shape, { ...scene, siteId: "other" })).toThrow();
 });
