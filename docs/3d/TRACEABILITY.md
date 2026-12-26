@@ -10,8 +10,8 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 |---|---|---|---|---|---|
 | G3D-00 | 3D-00 | Auditoria inicial, baseline, smoke, hardware/GPU e backlog | `a11db33` | `docs/3d/EXECUTION_STATE.md`, `docs/3d/VISUAL_AUDIT.md`, `docs/evidence/3d-00/` | PASS |
 | G3D-01 | 3D-01 | Arquitetura do motor, API cenas/drafts, TwinSnapshotV2, fallback 2D | `22cc023` | `docs/evidence/3d-01/g3d-01-summary.json`, `workbench-3d.png`, `workbench-2d-fallback.png` | PASS |
-| G3D-02 | 3D-02 | Pipeline de modelagem GLB e ≥38 famílias + Asset Library | — | — | IN_PROGRESS |
-| G3D-03 | 3D-03 | Motor físico Rapier 3D WASM, colisões, joints e Physics Lab | — | — | NOT_STARTED |
+| G3D-02 | 3D-02 | Pipeline de modelagem GLB e ≥38 famílias + Asset Library | `build_assets.mjs` | `docs/evidence/3d-02/g3d-02-summary.json`, `asset-*.png`, `factory-glb-scene.png` | PASS |
+| G3D-03 | 3D-03 | Motor físico Rapier 3D WASM, colisões, joints e Physics Lab | — | — | IN_PROGRESS |
 | G3D-04 | 3D-04 | Rigging, animações paramétricas, IK 6-DOF e Mechanism Viewer | — | — | NOT_STARTED |
 | G3D-05 | 3D-05 | Scene Studio: editor, gizmos, undo/redo ≥50, validação server, aprovação | — | — | NOT_STARTED |
 | G3D-06 | 3D-06 | Network World: chunks/LOD, origin rebasing, drill-in macro/micro | — | — | NOT_STARTED |
@@ -46,14 +46,14 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | INT-06 | 3D-01 | Protocolo browser ↔ worker tipado, cancelamento, descarte e dispose | `workers/protocol.ts`, `twinWorker.ts`, `client.ts` | `client.test.ts` | Vitest PASS | PASS |
 | INT-07 | 3D-01/05 | Persistência de drafts/versões/manifest/bindings/checkpoints com checksum | `V67__twin_engine_scenes.sql`, `TwinSceneController.java` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | PASS |
 | INT-08 | 3D-01/17 | Snapshot mínimo/streaming por área e validação/quota de import/export | `TwinLayoutValidator.java`, `TwinSceneController.java` | `TwinLayoutValidatorTest.java`, `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | IN_PROGRESS |
-| ASSET-01 | 3D-02 | ≥38 famílias industriais reconhecíveis e reutilizáveis | — | — | — | NOT_STARTED |
-| ASSET-02 | 3D-02 | `AssetManifest` completo com versão, licença, checksum, dims, LODs, sockets | — | — | — | NOT_STARTED |
-| ASSET-03 | 3D-02 | LOD0/LOD1/LOD2 + preservação de hierarquia e sockets em articulados | — | — | — | NOT_STARTED |
-| ASSET-04 | 3D-02/04 | Subpartes nomeadas, pivôs, limites cinemáticos e pontos de contato | — | — | — | NOT_STARTED |
-| ASSET-05 | 3D-02 | Validador automático de GLB/manifest/licença/bounds/triângulos/sockets | — | — | — | NOT_STARTED |
-| ASSET-06 | 3D-02 | Pipeline headless reproduzível sem exigência de Blender no usuário final | — | — | — | NOT_STARTED |
-| ASSET-07 | 3D-02/17 | Instancing, materiais compartilhados, cache com refcount/TTL e dispose | — | — | — | NOT_STARTED |
-| ASSET-08 | 3D-02 | Asset Library com busca, filtros, preview 3D orbitável, clips e inserir | — | — | — | NOT_STARTED |
+| ASSET-01 | 3D-02 | ≥38 famílias industriais reconhecíveis e reutilizáveis | `scripts/3d/build_assets.mjs`, `catalog.json` (40 famílias) | `make assets-validate`, `registry.test.ts`, `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/g3d-02-summary.json` | PASS |
+| ASSET-02 | 3D-02 | `AssetManifest` completo com versão, licença, checksum, dims, LODs, sockets | `assets/3d/manifest/catalog.json`, `docs/3d/ASSET_REGISTRY.md` | `make assets-validate`, `registry.test.ts` | `docs/evidence/3d-02/g3d-02-summary.json` | PASS |
+| ASSET-03 | 3D-02 | LOD0/LOD1/LOD2 + preservação de hierarquia e sockets em articulados | `scripts/3d/build_assets.mjs`, `registry.ts` | `make assets-validate`, `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/asset-robot-6axis.png` | PASS |
+| ASSET-04 | 3D-02/04 | Subpartes nomeadas, pivôs, limites cinemáticos e pontos de contato | `scripts/3d/build_assets.mjs`, `GlbEntityMesh.tsx` | `make assets-validate` | `docs/evidence/3d-02/asset-forklift-counterbalance.png` | IN_PROGRESS |
+| ASSET-05 | 3D-02 | Validador automático de GLB/manifest/licença/bounds/triângulos/sockets | `scripts/3d/validate_assets.mjs`, `GlbEntityMesh.tsx` | `make assets-validate` (0 errors, 120 GLBs) | `docs/3d/ASSET_REGISTRY.md` | PASS |
+| ASSET-06 | 3D-02 | Pipeline headless reproduzível sem exigência de Blender no usuário final | `scripts/3d/build_assets.mjs`, `Makefile`, `ADR 084` | `make assets-build` (SHA-256 idêntico) | `docs/adr/084-procedural-glb-asset-pipeline.md` | PASS |
+| ASSET-07 | 3D-02/17 | Instancing, materiais compartilhados, cache com refcount/TTL e dispose | `cache.ts`, `TwinViewport.tsx`, `build_assets.mjs` | `registry.test.ts` | `docs/evidence/3d-02/factory-glb-scene.png` | PASS |
+| ASSET-08 | 3D-02 | Asset Library com busca, filtros, preview 3D orbitável, clips e inserir | `AssetLibrary.tsx` | `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/asset-sts-quay-crane.png` | PASS |
 | PHY-01 | 3D-03 | SI, fixed timestep 1/60s, acumulador limitado, interpolação L3, L0/L1 em lote | — | — | — | NOT_STARTED |
 | PHY-02 | 3D-03 | Bodies STATIC/KINEMATIC/DYNAMIC, colisores simples, layers, sensores, CCD | — | — | — | NOT_STARTED |
 | PHY-03 | 3D-03/04 | Joints prismatic/revolute com limites e attach/detach de ownership único | — | — | — | NOT_STARTED |
@@ -73,7 +73,7 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | UX3D-02 | 3D-01 | Câmera completa, clipping, layers, picking, outline, multi-select, busca, Esc | `controller.ts`, `TwinViewport.tsx`, `TwinWorkbench.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-3d.png` | PASS |
 | UX3D-03 | 3D-01 | Inspector rico com provenance, N/A vs zero, ações autorizadas sem controles inertes | `TwinWorkbench.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-3d.png` | PASS |
 | UX3D-04 | 3D-01/16 | Transições suaves, reduced motion, atalhos, teclado/lista/2D, mobile/desktop | `controller.ts`, `TwinFallback2D.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-2d-fallback.png` | PASS |
-| UX3D-05 | 3D-02/16 | Cards/thumbnails reais de assets e padrão visual consistente com o Atlas | — | — | — | IN_PROGRESS |
+| UX3D-05 | 3D-02/16 | Cards/thumbnails reais de assets e padrão visual consistente com o Atlas | `AssetLibrary.tsx`, `GlbEntityMesh.tsx` | `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/asset-dc-rack-42u.png` | PASS |
 | UX3D-06 | 3D-01 | Fallback/recuperação para perda WebGL, GPU ausente, asset falho e stream | `adapter.ts`, `TwinViewport.tsx`, `TwinFallback2D.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-2d-fallback.png` | PASS |
 | EDT-01 | 3D-05 | Editor com biblioteca, árvore hierárquica, grid, multi-select, duplicação, grupos | — | — | — | NOT_STARTED |
 | EDT-02 | 3D-05 | Gizmos translate/rotate/scale, local/global, snap, align, distribute, reparent sem ciclo | — | — | — | NOT_STARTED |
@@ -171,7 +171,7 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | ID | Fluxo | Onda | Teste | Evidência | Status |
 |---|---|---|---|---|---|
 | E3D-01 | Mundo → selecionar site → zoom → voltar preservando contexto | 3D-06 | — | — | NOT_STARTED |
-| E3D-02 | Asset Library: preview orbitável, variante, licença, bounds e rig | 3D-02 | — | — | NOT_STARTED |
+| E3D-02 | Asset Library: preview orbitável, variante, licença, bounds e rig | 3D-02 | `twin-assets-3d02.spec.ts` | `docs/evidence/3d-02/g3d-02-summary.json` | PASS |
 | E3D-03 | Scene Studio: criar layout, transformar, undo/redo, salvar/reabrir | 3D-05 | — | — | NOT_STARTED |
 | E3D-04 | Scene Studio: conflito de versão, colisão, vínculo inválido e publicar | 3D-05 | — | — | NOT_STARTED |
 | E3D-05 | Fábrica KIT-A: braço IK, esteira, inspeção e conservação | 3D-07 | — | — | NOT_STARTED |
