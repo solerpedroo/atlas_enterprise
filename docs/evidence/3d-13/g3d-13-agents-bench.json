@@ -5,10 +5,10 @@
     "PERF3D-03",
     "PERF3D-12"
   ],
-  "timestamp": "2026-12-26T13:38:43.455Z",
+  "timestamp": "2026-12-26T15:34:10.976Z",
   "deterministic": true,
-  "rssMiB": 59.02,
-  "heapUsedMiB": 4.61,
+  "rssMiB": 59.93,
+  "heapUsedMiB": 4.83,
   "runs": [
     {
       "agentCount": 1000,
@@ -19,7 +19,7 @@
       "deadlocksResolved": 1,
       "starvationDetected": 0,
       "eventsGenerated": 93532,
-      "durationMs": 16.07,
+      "durationMs": 7.98,
       "eventHash": "a74f3287"
     },
     {
@@ -31,7 +31,7 @@
       "deadlocksResolved": 1,
       "starvationDetected": 0,
       "eventsGenerated": 93532,
-      "durationMs": 8.79,
+      "durationMs": 7.81,
       "eventHash": "a74f3287"
     },
     {
@@ -43,7 +43,7 @@
       "deadlocksResolved": 1,
       "starvationDetected": 0,
       "eventsGenerated": 93532,
-      "durationMs": 6.41,
+      "durationMs": 3.32,
       "eventHash": "a74f3287"
     }
   ],
