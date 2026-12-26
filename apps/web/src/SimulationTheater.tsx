@@ -1,3 +1,4 @@
+import { QueryState } from "./QueryState";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./session";
@@ -305,38 +306,24 @@ export default function SimulationTheater({ member }: { member: Membership }) {
   const st = seek.data?.reconstructedState;
 
   return (
-    <section>
+    <section className="report">
       <header>
+        <p className="eyebrow">Simulação</p>
         <div
           role="banner"
           aria-label="Modo Simulação"
-          style={{
-            background: "#7c2d12",
-            color: "#ffedd5",
-            padding: "0.6rem 1rem",
-            borderRadius: "8px",
-            marginBottom: "1rem",
-            display: "flex",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "0.75rem",
-            fontWeight: 700,
-          }}
+          className="simulation-mode"
         >
-          <span>
-            MODO SIMULAÇÃO · AMBIENTE ISOLADO (ZERO ESCRITA OPERACIONAL)
-          </span>
+          <span>Modo simulação · Ambiente isolado</span>
           <span>
             Relógio lógico: {formatSimClock(simHour)} · Seed:{" "}
             {d?.snapshot.seed ?? seed} · Cenário:{" "}
             {d?.run.scenarioCode ?? scenarioCode}
           </span>
         </div>
-        <h1>
-          Laboratório de Simulação &amp; Gêmeo Digital Integrado (TWIN-06 /
-          ALG-08)
-        </h1>
+        <h1>Laboratório de Simulação</h1>
       </header>
+      <QueryState queries={[runs, detail, seek, comparison]} />
 
       {notice && (
         <p role="status" className="badge">
