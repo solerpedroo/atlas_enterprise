@@ -249,6 +249,34 @@ test("FIN-01 a FIN-03 REP-01 a REP-03 UX-01 UX-02 E2E-11 E2E-A/B/C | custeio KIT
     ).toBeVisible();
     await expect(page.getByText(scopeRef).first()).toBeVisible();
 
+    const costs = page.getByRole("region", { name: "Custos por categoria" });
+    await costs.getByRole("combobox").selectOption("category");
+    const categories = await costs.locator("li strong").allTextContents();
+    expect(categories.length).toBeGreaterThan(1);
+    expect(categories).toEqual(
+      [...categories].sort((a, b) => a.localeCompare(b, "pt-BR")),
+    );
+    if (vp.width === 390) {
+      const cents = page.getByRole("spinbutton", {
+        name: "Valor unitário (centavos)",
+      });
+      await expect(cents).toHaveValue("");
+      await cents.fill("1980");
+      await page
+        .getByRole("spinbutton", { name: "Quantidade", exact: true })
+        .fill("3");
+      await expect(page.locator(".entry-submit output")).toContainText(
+        "R$ 59,40",
+      );
+      await page
+        .getByRole("combobox", { name: "Categoria", exact: true })
+        .selectOption("ADJUSTMENT");
+      await cents.fill("-1980");
+      await expect(page.locator(".entry-submit output")).toContainText(
+        "R$ -59,40",
+      );
+    }
+
     await page.getByRole("button", { name: "Torre" }).click();
     await expect(
       page.getByRole("heading", { name: /Torre de Controle Operacional/i }),
