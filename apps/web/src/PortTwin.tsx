@@ -1,3 +1,7 @@
+import { useGraphics, resolution, type Profile } from "./useGraphics";
+import { SceneLabel } from "./SceneLabel";
+import "./viewport.css";
+import { StudioLight } from "./StudioLight";
 import {
   Component,
   useEffect,
@@ -10,7 +14,7 @@ import {
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { Color, InstancedMesh, Object3D } from "three";
 import { Focus, Minus, Plus, RefreshCw, Scan } from "lucide-react";
 import { api } from "./session";
@@ -22,9 +26,17 @@ import {
   type Vec3,
 } from "./portScene";
 
-type Profile = "low" | "medium" | "high";
-type View = { mode: "iso" | "top" | "focus" | "in" | "out"; target?: Vec3 };
-type BoxPart = { at: Vec3; size: Vec3; color: string; entity?: PortEntity };
+type View = {
+  mode: "orbit" | "iso" | "top" | "focus" | "in" | "out";
+  target?: Vec3;
+};
+type BoxPart = {
+  angle?: number;
+  at: Vec3;
+  size: Vec3;
+  color: string;
+  entity?: PortEntity;
+};
 
 const stageColor: Record<string, string> = {
   IN_YARD: "#42c19e",
@@ -38,6 +50,10 @@ function drawPort(
   model: PortSceneModel,
   selected: string,
   query: string,
+  snapshot: PortTwinSnapshot,
+  profile: Profile,
+  layer: string,
+  stage: string,
 ): BoxPart[] {
   const parts: BoxPart[] = [];
   const w = model.width;
@@ -52,64 +68,272 @@ function drawPort(
   // Quay wall edge stripe
   add([w / 2, 0.04, 0.4], [w + 10, 0.08, 0.8], "#d9b44a");
 
+  const detail =
+    profile !== "low" &&
+    model.entities.length < (profile === "high" ? 700 : 300);
+  for (let i = 1; i < w; i += 4) {
+    add([i, 0.025, 11.3], [2, 0.05, 0.16], "#e9ddae");
+    if (detail)
+      for (let k = 0; k < 4; k++)
+        add(
+          [i + Math.sin(i * k) * 1.7, -0.091, -3 - k * 6 + Math.sin(i) * 1.4],
+          [1.8, 0.022, 0.09],
+          "#37859c",
+        );
+  }
+  for (const lane of [8.7, 13.8])
+    add([w / 2, 0.025, lane], [w, 0.05, 0.1], "#efbd55");
+  // Mark the apron between the last occupied block footprint and gate lanes.
+  const apron =
+    model.entities
+      .filter((e) => e.domainType === "BLOCK")
+      .reduce(
+        (edge, e) => Math.max(edge, e.pose[2] + e.dimensions[2] / 2),
+        16,
+      ) + 4;
+  add([w / 2, 0.009, apron], [w + 3, 0.018, 6], "#283d52");
+  for (const dir of [-1, 1]) {
+    const x = dir === 1 ? w + 1.5 : -1.5;
+    add([x, 0.01, (apron + 11) / 2], [4, 0.02, apron - 11], "#283d52");
+    add([w / 2, 0.026, apron + dir * 2.9], [w, 0.032, 0.1], "#ffcf73");
+    if (detail)
+      for (let i = 11; i < apron; i += 3)
+        add([x, 0.025, i], [0.1, 0.02, 1.5], "#bed0da");
+  }
+  if (detail) {
+    for (let x = 1; x < w; x += 3)
+      add([x, 0.026, apron], [1.5, 0.03, 0.12], "#bed0da");
+    for (let x = 1; x < w; x += 15) {
+      add([x, 0.32, 1], [0.5, 0.62, 0.56], "#122433");
+      add([x, 0.68, 1], [0.67, 0.17, 0.64], "#ffb347");
+    }
+    for (let z = 2; z < d; z += 5)
+      add([w / 2, 0.002, z], [w + 9, 0.004, 0.035], "#273f52");
+    for (let x = 0; x < w; x += 5)
+      add([x, 0.002, d / 2], [0.035, 0.004, d], "#273f52");
+  }
   const q = query.trim().toLowerCase();
   for (const e of model.entities) {
+    if (layer && layer !== e.domainType) continue;
+    if (stage && stage !== e.state) continue;
     const isSelected = e.entityId === selected;
     const isMatch = q.length > 0 && e.code.toLowerCase().includes(q);
     const fade =
       q.length > 0 && !isMatch && !isSelected && e.domainType === "CONTAINER";
 
-    if (e.domainType === "BERTH") {
-      add(e.pose, e.dimensions, isSelected ? "#4bf1ce" : "#51697f", e);
-    } else if (e.domainType === "BLOCK") {
-      add(e.pose, e.dimensions, isSelected ? "#3a7d7b" : "#4b6478", e);
+    const [x, y, z] = e.pose;
+    const [w, h, d] = e.dimensions;
+    const steel = "#263d50",
+      paint = "#e1edf3",
+      orange = isSelected ? "#4bf1ce" : "#ff8339",
+      glass = "#154560";
+    const part = (
+      dx: number,
+      dy: number,
+      dz: number,
+      a: number,
+      b: number,
+      c: number,
+      color: string,
+      angle = 0,
+    ) =>
+      parts.push({
+        at: [x + dx, dy, z + dz],
+        size: [a, b, c],
+        color,
+        entity: e,
+        angle,
+      });
+    if (e.domainType === "BERTH" || e.domainType === "BLOCK") {
+      add(
+        e.pose,
+        e.dimensions,
+        isSelected
+          ? "#297d79"
+          : e.domainType === "BERTH"
+            ? "#657988"
+            : "#526776",
+        e,
+      );
+      for (const side of [-1, 1]) {
+        part(
+          0,
+          h + 0.012,
+          side * (d / 2 - 0.14),
+          w - 0.2,
+          0.024,
+          0.095,
+          "#ffcf73",
+        );
+        part(
+          side * (w / 2 - 0.14),
+          h + 0.012,
+          0,
+          0.095,
+          0.024,
+          d - 0.2,
+          "#ffcf73",
+        );
+      }
+      if (e.domainType === "BERTH") {
+        for (let i = 1; i < w; i += 3)
+          part(i - w / 2, 0.25, -3.85, 0.65, 0.54, 0.6, steel);
+      } else if (detail) {
+        const block = snapshot.blocks.find((b) => b.id === e.entityId);
+        if (block) {
+          for (let i = 1; i < block.rows; i++)
+            part(
+              0,
+              0.112,
+              -d / 2 + 0.6 + i * 2.938,
+              w - 1,
+              0.022,
+              0.055,
+              "#92acbb",
+            );
+          for (let i = 1; i < block.bays; i++)
+            part(
+              -w / 2 + 0.6 + (i * (w - 1.2)) / block.bays,
+              0.112,
+              0,
+              0.055,
+              0.022,
+              d - 1,
+              "#92acbb",
+            );
+        }
+      }
     } else if (e.domainType === "GATE") {
-      const [x, y, z] = e.pose;
-      const [gw, gh, gd] = e.dimensions;
-      add([x - gw * 0.45, y, z], [0.5, gh, gd], "#6f889e", e);
-      add([x + gw * 0.45, y, z], [0.5, gh, gd], "#6f889e", e);
-      add([x, gh, z], [gw, 0.6, gd], isSelected ? "#4bf1ce" : "#d99b38", e);
+      const run = model.depth - apron - 3;
+      const lanes =
+        snapshot.assets.find((a) => a.id === e.entityId)?.lanes ?? 1;
+      part(0, 0.012, model.depth - z - run / 2, w, 0.024, run, "#283d52");
+      for (let lane = 0; lane <= lanes; lane++) {
+        part(
+          w * (lane / lanes - 0.5),
+          0.027,
+          model.depth - z - run / 2,
+          0.11,
+          0.03,
+          run,
+          "#ffcd6d",
+        );
+      }
+      if (detail)
+        for (let i = 0; i < 7; i++)
+          part(0, 0.03, 3 + i * 0.45, w, 0.034, 0.2, "#c4d3da");
+
+      for (const side of [-1, 1]) {
+        part(w * 0.45 * side, y, 0, 0.5, h, d, steel);
+        part(w * 0.45 * side, 0.55, 0, 0.75, 1.1, d + 0.25, orange);
+        part(w * 0.45 * side, h + 0.35, 0, 0.34, 0.25, 0.34, paint);
+      }
+      part(0, h, 0, w, 0.55, d, orange);
+      part(0, h - 0.45, 0, w - 0.5, 0.32, d - 0.35, steel);
+      part(0, h - 0.45, d * 0.49, w * 0.45, 0.18, 0.08, "#5afad7");
     } else if (e.domainType === "CRANE") {
-      const [x, , z] = e.pose;
-      // Legs
-      add([x - 2, 6, z - 2], [0.7, 12, 0.7], "#e06d3b", e);
-      add([x + 2, 6, z - 2], [0.7, 12, 0.7], "#e06d3b", e);
-      add([x - 2, 6, z + 2], [0.7, 12, 0.7], "#e06d3b", e);
-      add([x + 2, 6, z + 2], [0.7, 12, 0.7], "#e06d3b", e);
-      // Boom spanning over berth/vessel
-      add(
-        [x, 12.2, z - 6],
-        [2.4, 1.2, 22],
-        isSelected ? "#4bf1ce" : "#f28c4b",
-        e,
-      );
+      for (const side of [-1, 1]) {
+        for (const rail of [-2, 2]) {
+          part(side * 2, 6.4, rail, 0.56, 11.6, 0.62, orange);
+          part(side * 2, 0.9, rail, 1.4, 0.73, 0.96, steel);
+          part(side * 2, 1.47, rail, 1.27, 0.4, 0.91, orange);
+          part(0, 7, rail, 4.4, 0.54, 0.48, orange);
+        }
+        part(side * 2, 7, 0, 0.48, 0.54, 4.2, orange);
+        part(side * 1.2, 12.25, -6, 0.5, 0.83, 22, orange);
+        part(side * 1.2, 13, -6, 0.09, 0.1, 22, paint);
+        part(side * 1.2, 15, -2, 0.34, 6, 0.4, orange);
+        for (const end of [-16, -9, 4.5]) {
+          const run = end + 2;
+          part(
+            side * 1.2,
+            15.4,
+            -2 + run / 2,
+            0.093,
+            0.093,
+            Math.hypot(run, 5.1),
+            paint,
+            Math.atan2(5.1, run),
+          );
+        }
+        part(side * 0.85, 10.8, -10, 0.075, 2.1, 0.075, steel);
+      }
+      part(0, 18, -2, 3, 0.47, 0.48, paint);
+      part(0, 12, 0, 4.65, 0.76, 5, orange);
+      part(0, 13, 2.8, 3, 0.7, 3.6, steel);
+      part(0, 14, 2.8, 2.85, 1.4, 3.4, paint);
+      part(0, 11.6, -10, 3, 0.75, 2, glass);
+      part(0, 9.7, -10, 3.3, 0.35, 1.2, "#ffc143");
+      if (detail)
+        for (let i = 0; i < 22; i++)
+          part(0, 12.17, i - 16.5, 2.5, 0.17, 0.19, orange);
     } else if (e.domainType === "VESSEL") {
-      const [x, y, z] = e.pose;
-      const [vl, vh, vd] = e.dimensions;
-      add([x, y, z], [vl, vh, vd], isSelected ? "#4bf1ce" : "#2d4c6b", e);
-      add([x, y + vh * 0.55, z], [vl * 0.94, 0.4, vd * 0.92], "#637e99", e);
-      add(
-        [x - vl * 0.36, y + vh * 1.1, z],
-        [vl * 0.16, vh * 1.1, vd * 0.75],
-        "#dce6f0",
-        e,
-      );
+      const hull = isSelected ? "#4bf1ce" : "#163449";
+      part(-w * 0.066, 1.6, 0, w * 0.86, h, d, hull);
+      part(-w * 0.066, 0.44, 0, w * 0.865, 0.55, d + 0.05, "#bc4425");
+      for (let i = 0; i < 10; i++)
+        part(
+          w * (0.37 + i * 0.014),
+          1.6,
+          0,
+          w * 0.0142,
+          h,
+          d * (1 - (i / 10) ** 2),
+          hull,
+        );
+      part(-w * 0.066, 3.11, 0, w * 0.86, 0.18, d + 0.1, paint);
+      part(-w * 0.403, 4.75, 0, w * 0.155, 3.1, d * 0.73, paint);
+      part(-w * 0.403, 6.74, 0, w * 0.17, 0.91, d * 0.87, glass);
+      part(-w * 0.403, 7.3, 0, w * 0.18, 0.22, d * 0.9, paint);
+      part(-w * 0.403, 8.55, 0, 0.17, 2.4, 0.17, paint);
+      part(-w * 0.403, 9.2, 0, 2, 0.16, 0.16, paint);
+      if (detail)
+        for (let i = 0; i < 10; i++)
+          part(-w * 0.37 + i * w * 0.075, 2.5, 0, 0.4, 0.22, d + 0.08, paint);
     } else if (e.domainType === "TRUCK") {
-      const color = isSelected
-        ? "#4bf1ce"
-        : e.state === "CHECKED_IN"
-          ? "#4bf1ce"
-          : "#f58465";
-      add(e.pose, e.dimensions, color, e);
-    } else if (e.domainType === "CONTAINER") {
+      part(0, 0.73, 0, w * 0.92, 0.48, d, steel);
+      part(0, 1.88, 2.37, w, 2, 2.16, orange);
+      part(0, 2.23, 2.6, w + 0.035, 0.78, 1.78, glass);
+      part(0, 1.94, -1.12, w, 1.94, 4.68, isSelected ? orange : paint);
+      part(0, 1.18, 3.48, 1.45, 0.51, 0.09, steel);
+      for (const side of [-1, 1]) {
+        part(side * 0.97, 1.05, 3.5, 0.33, 0.25, 0.1, "#fff4cf");
+        for (const axle of [-2.71, -1.58, 2.25]) {
+          for (const a of [0, Math.PI / 4])
+            part(side * 1.1, 0.47, axle, 0.45, 0.8, 0.8, "#102031", a);
+          part(side * 1.33, 0.47, axle, 0.07, 0.38, 0.38, "#94a6b3");
+        }
+      }
+    } else {
       const color = isSelected
         ? "#4bf1ce"
         : isMatch
           ? "#fce05d"
           : fade
             ? "#445769"
-            : (stageColor[e.state] ?? "#42c19e");
-      add(e.pose, e.dimensions, color, e);
+            : e.container?.blocked
+              ? "#ff7566"
+              : (stageColor[e.state] ?? "#42c19e");
+      add(e.pose, [w - 0.1, h - 0.08, d - 0.12], color, e);
+      if (detail || isSelected) {
+        for (const side of [-1, 1]) {
+          part(0, y + side * (h / 2 - 0.07), 0, w, 0.14, d, color);
+          part(side * (w / 2 - 0.08), y, 0, 0.16, h, d, color);
+          for (const door of [-1, 1])
+            part(
+              side * (w / 2 - 0.014),
+              y,
+              door * 0.55,
+              0.03,
+              h - 0.24,
+              0.07,
+              steel,
+            );
+        }
+        for (let i = 0.36; i < w - 0.25; i += 0.44)
+          part(i - w / 2, y, 0, 0.09, h - 0.17, d - 0.025, color);
+        part(-w * 0.34, y + h * 0.24, 0, 0.67, 0.37, d, paint);
+      }
     }
   }
   return parts;
@@ -132,8 +356,9 @@ function InstancedPort({
     if (!mesh) return;
     const obj = new Object3D();
     const c = new Color();
-    parts.forEach(({ at, size, color }, i) => {
+    parts.forEach(({ at, size, color, angle = 0 }, i) => {
       obj.position.set(...at);
+      obj.rotation.x = angle;
       obj.scale.set(...size);
       obj.updateMatrix();
       mesh.setMatrixAt(i, obj.matrix);
@@ -167,7 +392,7 @@ function InstancedPort({
       onPointerOut={() => hover("")}
     >
       <boxGeometry />
-      <meshStandardMaterial roughness={0.78} />
+      <meshStandardMaterial roughness={0.59} metalness={0.2} />
     </instancedMesh>
   );
 }
@@ -202,12 +427,23 @@ function PortCamera({
       const top = view.mode === "top";
       const [x, y, z] = view.target ?? [model.width / 2, 2, model.depth / 3];
       orbit.target.set(x, y, z);
-      camera.position.set(x + (top ? 0 : 90), y + 180, z + (top ? 0.01 : 140));
+      camera.position.set(
+        x + (top ? 0 : 90),
+        y + (view.mode === "orbit" ? 95 : 180),
+        z + (top ? 0.01 : 140),
+      );
       camera.zoom =
-        0.85 *
+        0.9 *
         Math.min(
-          size.width / (view.target ? 28 : model.width + 20),
-          size.height / (view.target ? 22 : model.depth + 20),
+          size.width /
+            (view.target ? 28 : model.width + (top ? 10 : model.depth * 0.52)),
+          size.height /
+            (view.target
+              ? 22
+              : top
+                ? model.depth + 30
+                : (model.width * 0.5 + model.depth + 20) *
+                  (view.mode === "orbit" ? 0.55 : 0.73)),
         );
     }
     camera.updateProjectionMatrix();
@@ -258,22 +494,14 @@ export default function PortTwin({
   tenant: string;
   site: string;
 }) {
-  const [profile, setProfile] = useState<Profile>("medium");
+  const { profile, setProfile, unavailable, fail } = useGraphics();
   const [view, setView] = useState<View>({ mode: "iso" });
   const [selected, setSelected] = useState("");
   const [query, setQuery] = useState("");
+  const [labels, setLabels] = useState(true);
+  const [layer, setLayer] = useState(""),
+    [stage, setStage] = useState("");
   const [tip, setTip] = useState("");
-  const [unavailable, fail] = useState(() => {
-    try {
-      const gl = document.createElement("canvas").getContext("webgl2");
-      if (!gl) return true;
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      return false;
-    } catch {
-      return true;
-    }
-  });
-
   const snap = useQuery({
     queryKey: ["port", tenant, site, "twin"],
     queryFn: () => api<PortTwinSnapshot>("port/twin?siteId=" + site, tenant),
@@ -285,11 +513,19 @@ export default function PortTwin({
     [snap.data],
   );
   const parts = useMemo(
-    () => (model ? drawPort(model, selected, query) : []),
-    [model, selected, query],
+    () =>
+      model && snap.data
+        ? drawPort(model, selected, query, snap.data, profile, layer, stage)
+        : [],
+    [model, selected, query, snap.data, profile, layer, stage],
   );
 
-  const chosen = model?.entities.find((e) => e.entityId === selected);
+  const visible =
+    model?.entities.filter(
+      (e) =>
+        (!layer || e.domainType === layer) && (!stage || stage === e.state),
+    ) ?? [];
+  const chosen = visible.find((e) => e.entityId === selected);
 
   return (
     <section aria-label="Gêmeo digital portuário 3D (TWIN-05)">
@@ -317,7 +553,13 @@ export default function PortTwin({
               <Scan />
               Aérea
             </button>
+            <button onClick={() => setView({ mode: "orbit" })}>
+              Isométrica
+            </button>
             <button onClick={() => setView({ mode: "top" })}>Topo</button>
+            <button aria-pressed={labels} onClick={() => setLabels(!labels)}>
+              Rótulos
+            </button>
             <button
               title="Focar seleção"
               disabled={!chosen}
@@ -353,6 +595,70 @@ export default function PortTwin({
               </select>
             </label>
             <label>
+              Camada
+              <select
+                value={layer}
+                onChange={(e) => {
+                  setLayer(e.target.value);
+                  setStage("");
+                }}
+              >
+                <option value="">Todas</option>
+                {Object.entries({
+                  BERTH: "Berços",
+                  CRANE: "Guindastes",
+                  GATE: "Portões",
+                  BLOCK: "Blocos",
+                  TRUCK: "Caminhões",
+                  VESSEL: "Navios",
+                  CONTAINER: "Contêineres",
+                })
+                  .filter(([kind]) =>
+                    model.entities.some((e) => e.domainType === kind),
+                  )
+                  .map(([kind, label]) => (
+                    <option key={kind} value={kind}>
+                      {label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              Estado na cena
+              <select value={stage} onChange={(e) => setStage(e.target.value)}>
+                <option value="">Todos</option>
+                {[
+                  ...new Set(
+                    model.entities
+                      .filter((e) => !layer || layer === e.domainType)
+                      .map((e) => e.state),
+                  ),
+                ].map((state) => (
+                  <option key={state}>{state}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Inspecionar entidade
+              <select
+                value={chosen?.entityId ?? ""}
+                onChange={(event) => {
+                  setSelected(event.target.value);
+                  const found = visible.find(
+                    (e) => e.entityId === event.target.value,
+                  );
+                  if (found) setView({ mode: "focus", target: found.pose });
+                }}
+              >
+                <option value="">Selecionar…</option>
+                {visible.map((e) => (
+                  <option key={e.entityId} value={e.entityId}>
+                    {e.code}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
               Buscar contêiner
               <input
                 type="search"
@@ -382,7 +688,7 @@ export default function PortTwin({
               data-testid="port-canvas"
               data-revision={model.revision}
               data-entities={model.entities.length}
-              style={{ height: 360 }}
+              style={{ height: "clamp(380px,56vh,650px)" }}
             >
               <Boundary>
                 <Canvas
@@ -391,7 +697,7 @@ export default function PortTwin({
                   camera={{ position: [90, 180, 140], near: 0.1, far: 900 }}
                   fallback={fallbackMsg}
                   frameloop="demand"
-                  dpr={{ low: 1, medium: 1.3, high: 1.7 }[profile]}
+                  dpr={resolution[profile]}
                   shadows={profile === "high"}
                   gl={{ antialias: profile !== "low", alpha: true }}
                 >
@@ -400,29 +706,49 @@ export default function PortTwin({
                     model={model}
                     lost={() => fail(true)}
                   />
-                  <hemisphereLight
-                    intensity={1.85}
-                    color="#edf6ff"
-                    groundColor="#546c80"
+                  <StudioLight
+                    x={model.width / 2}
+                    z={model.depth / 3}
+                    radius={
+                      Math.hypot(model.width + 24, model.depth + 36) * 0.6
+                    }
+                    high={profile === "high"}
                   />
-                  <directionalLight position={[40, 80, 50]} intensity={2.0} />
                   <InstancedPort
                     parts={parts}
                     choose={(e) => setSelected(e.entityId)}
                     hover={setTip}
                   />
+                  {labels &&
+                    !chosen &&
+                    visible
+                      .filter(
+                        (e) =>
+                          e.domainType === "BLOCK" || e.domainType === "GATE",
+                      )
+                      .slice(0, 10)
+                      .map((e) => (
+                        <SceneLabel
+                          key={e.entityId}
+                          className="wh-marker"
+                          position={[
+                            e.pose[0],
+                            e.dimensions[1] + 0.75,
+                            e.pose[2],
+                          ]}
+                          text={e.code}
+                        />
+                      ))}
                   {chosen && (
-                    <Html
+                    <SceneLabel
+                      className="wh-marker"
                       position={[
                         chosen.pose[0],
                         chosen.pose[1] + chosen.dimensions[1] / 2 + 1,
                         chosen.pose[2],
                       ]}
-                      center
-                      style={{ pointerEvents: "none" }}
-                    >
-                      <span className="wh-marker">{chosen.code}</span>
-                    </Html>
+                      text={chosen.code}
+                    />
                   )}
                 </Canvas>
               </Boundary>
@@ -430,6 +756,15 @@ export default function PortTwin({
             </div>
           )}
 
+          <div className="scene-key">
+            <span>
+              {visible.length} entidades visíveis · Escala esquemática
+            </span>
+            <span>Pátio</span>
+            <span>Berço</span>
+            <span>Embarcado</span>
+            <span>Bloqueado</span>
+          </div>
           {chosen && (
             <div
               className="port-form"
@@ -480,6 +815,8 @@ export default function PortTwin({
                       <td>
                         <button
                           onClick={() => {
+                            setLayer("");
+                            setStage("");
                             setSelected(c.containerId);
                             const found = model.entities.find(
                               (e) => e.entityId === c.containerId,
