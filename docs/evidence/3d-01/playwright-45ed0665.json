@@ -1,0 +1,109 @@
+{
+  "code": "45ed0665",
+  "command": "timeout 380 make test-3d-e2e",
+  "environment": "laboratório isolado 38179",
+  "exit": 0,
+  "result": "20 passed (2.1m)",
+  "passed": [
+    {
+      "spec": "e2e/twin-assets-3d02.spec.ts",
+      "line": 7,
+      "duration": "12.8s"
+    },
+    {
+      "spec": "e2e/twin-editor-3d05.spec.ts",
+      "line": 7,
+      "duration": "9.3s"
+    },
+    {
+      "spec": "e2e/twin-engine-3d01.spec.ts",
+      "line": 8,
+      "duration": "5.0s"
+    },
+    {
+      "spec": "e2e/twin-environments-3d06-12.spec.ts",
+      "line": 9,
+      "duration": "7.8s"
+    },
+    {
+      "spec": "e2e/twin-environments-3d06-12.spec.ts",
+      "line": 53,
+      "duration": "5.3s"
+    },
+    {
+      "spec": "e2e/twin-environments-3d06-12.spec.ts",
+      "line": 92,
+      "duration": "7.4s"
+    },
+    {
+      "spec": "e2e/twin-environments-3d06-12.spec.ts",
+      "line": 138,
+      "duration": "7.8s"
+    },
+    {
+      "spec": "e2e/twin-environments-3d06-12.spec.ts",
+      "line": 193,
+      "duration": "8.6s"
+    },
+    {
+      "spec": "e2e/twin-environments-3d06-12.spec.ts",
+      "line": 233,
+      "duration": "6.1s"
+    },
+    {
+      "spec": "e2e/twin-environments-3d06-12.spec.ts",
+      "line": 357,
+      "duration": "6.5s"
+    },
+    {
+      "spec": "e2e/twin-grant.spec.ts",
+      "line": 8,
+      "duration": "6.2s"
+    },
+    {
+      "spec": "e2e/twin-kinematics-3d04.spec.ts",
+      "line": 7,
+      "duration": "7.3s"
+    },
+    {
+      "spec": "e2e/twin-physics-3d03.spec.ts",
+      "line": 7,
+      "duration": "5.1s"
+    },
+    {
+      "spec": "e2e/twin-retry.spec.ts",
+      "line": 4,
+      "duration": "743ms"
+    },
+    {
+      "spec": "e2e/twin-retry.spec.ts",
+      "line": 54,
+      "duration": "4.7s"
+    },
+    {
+      "spec": "e2e/twin-scope.spec.ts",
+      "line": 7,
+      "duration": "1.5s"
+    },
+    {
+      "spec": "e2e/twin-scope.spec.ts",
+      "line": 79,
+      "duration": "4.3s"
+    },
+    {
+      "spec": "e2e/twin-theater-audit-3d13-16.spec.ts",
+      "line": 6,
+      "duration": "2.0s"
+    },
+    {
+      "spec": "e2e/twin-theater-audit-3d13-16.spec.ts",
+      "line": 39,
+      "duration": "7.2s"
+    },
+    {
+      "spec": "e2e/twin-theater-audit-3d13-16.spec.ts",
+      "line": 150,
+      "duration": "11.0s"
+    }
+  ]
+}
