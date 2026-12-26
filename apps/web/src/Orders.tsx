@@ -259,36 +259,64 @@ function Inspector({
         </p>
         <p className="break-words">{o.terms}</p>
       </div>
-      <div className="overflow-x-auto">
-        <table>
-          <thead>
-            <tr>
-              <th>SKU</th>
-              <th>Pedido</th>
-              <th>Reservado</th>
-              <th>Entregue</th>
-              <th>Pendente de reserva</th>
-              {!portal && <th>Saldo livre até a promessa</th>}
-              {!portal && <th>Compras previstas até a promessa</th>}
+      <div
+        className="overflow-x-auto"
+        role="region"
+        aria-label="Itens do pedido"
+        tabIndex={0}
+      >
+        <table className="order-items" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">
+                SKU
+              </th>
+              <th role="columnheader" scope="col">
+                Pedido
+              </th>
+              <th role="columnheader" scope="col">
+                Reservado
+              </th>
+              <th role="columnheader" scope="col">
+                Entregue
+              </th>
+              <th role="columnheader" scope="col">
+                Pendente de reserva
+              </th>
+              {!portal && (
+                <th role="columnheader" scope="col">
+                  Saldo livre até a promessa
+                </th>
+              )}
+              {!portal && (
+                <th role="columnheader" scope="col">
+                  Compras previstas até a promessa
+                </th>
+              )}
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {data.lines.map((l) => (
-              <tr key={l.id}>
-                <td>{l.sku}</td>
-                <td>
+              <tr role="row" key={l.id}>
+                <td role="cell">
+                  <strong>{l.sku}</strong>
+                </td>
+                <td role="cell">
                   {l.quantity} {l.uom}
                 </td>
-                <td>{l.allocated}</td>
-                <td>
+                <td role="cell">{l.allocated}</td>
+                <td role="cell">
                   {l.delivered} de {l.quantity}
                 </td>
-                <td className={l.backorder ? "text-[var(--bad)]" : ""}>
+                <td
+                  role="cell"
+                  className={l.backorder ? "text-[var(--bad)]" : ""}
+                >
                   {l.backorder}
                 </td>
-                {!portal && <td>{l.available}</td>}
+                {!portal && <td role="cell">{l.available}</td>}
                 {!portal && (
-                  <td>
+                  <td role="cell">
                     {l.planned}
                     {l.supplyRisk && (
                       <small className="block text-[var(--bad)]">
@@ -524,10 +552,15 @@ export default function Orders({ member }: { member: Membership }) {
                 {!list.data?.length ? (
                   <p>Nenhum pedido nesta página.</p>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table>
-                      <thead>
-                        <tr>
+                  <div
+                    className="overflow-x-auto"
+                    role="region"
+                    aria-label="Lista de pedidos"
+                    tabIndex={0}
+                  >
+                    <table className="order-list" role="table">
+                      <thead role="rowgroup">
+                        <tr role="row">
                           {[
                             "Pedido",
                             "Cliente",
@@ -536,20 +569,24 @@ export default function Orders({ member }: { member: Membership }) {
                             "Promessa",
                             "Situação",
                           ].map((t) => (
-                            <th key={t}>{t}</th>
+                            <th key={t} role="columnheader" scope="col">
+                              {t}
+                            </th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody role="rowgroup">
                         {list.data.map((o) => (
                           <tr
+                            role="row"
                             className={o.id === current?.id ? "selected" : ""}
                             key={o.id}
                           >
-                            <td>
+                            <td role="cell">
                               <button
                                 disabled={save.isPending}
                                 className="link"
+                                aria-pressed={o.id === current?.id}
                                 onClick={() => {
                                   select(o.id);
                                   save.reset();
@@ -558,11 +595,15 @@ export default function Orders({ member }: { member: Membership }) {
                                 {o.id.slice(0, 8)}
                               </button>
                             </td>
-                            <td>{o.customer}</td>
-                            <td>{o.origin}</td>
-                            <td>{o.destination}</td>
-                            <td>{shortDate(o.promisedOn)}</td>
-                            <td>{states[o.status]}</td>
+                            <td role="cell">{o.customer}</td>
+                            <td role="cell">{o.origin}</td>
+                            <td role="cell">{o.destination}</td>
+                            <td role="cell">{shortDate(o.promisedOn)}</td>
+                            <td role="cell">
+                              <span className={"order-status " + o.status}>
+                                {states[o.status]}
+                              </span>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
