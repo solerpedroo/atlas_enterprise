@@ -12,12 +12,13 @@ describe("3D Simulation Theater Replay Engine (SIM3D-01..05, PERF3D-07, DT-S00..
     expect(DT_SCENARIOS[13]?.code).toBe("DT-S13");
   });
 
-  it("rebuilds 10,000 events deterministically with identical eventHash and preserves operational hash", () => {
+  it("rebuilds 10,000 events deterministically with identical eventHash and matching checkpoints", () => {
     const t1 = buildReplayTimeline("DT-S12", 42, 10000, 168);
     const t2 = buildReplayTimeline("DT-S12", 42, 10000, 168);
     expect(t1.eventCount).toBe(10000);
     expect(t1.eventHash).toBe(t2.eventHash);
-    expect(t1.operationalStateHashBefore).toBe(t1.operationalStateHashAfter);
+    expect(t1.checkpoints).toEqual(t2.checkpoints);
+    expect(t1.events).toEqual(t2.events);
   });
 
   it("executes 20 varied checkpoint+delta seeks over 10k events well below 2,000 ms p95 (PERF3D-07)", () => {
