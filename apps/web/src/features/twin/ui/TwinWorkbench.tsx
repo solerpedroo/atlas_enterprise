@@ -372,24 +372,38 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
             Scene Studio
           </button>
         </div>
-        <div className="twin-wb-badges">
-          <span
-            className="twin-pill"
-            data-tone={FRESHNESS_TONE[store.freshness] ?? "accent"}
-            data-testid="twin-freshness"
-          >
-            {store.freshness}
+        {activeTab === "scene" ? (
+          <div className="twin-wb-badges">
+            <span
+              className="twin-pill"
+              data-tone={FRESHNESS_TONE[store.freshness] ?? "accent"}
+              data-testid="twin-freshness"
+            >
+              {store.freshness}
+            </span>
+            <span className="twin-pill" data-tone="accent">
+              {store.context}
+            </span>
+            <span className="twin-pill" data-testid="twin-revision">
+              Rev. {store.sceneRevision} · {store.layoutVersion || "—"}
+            </span>
+            <span className="twin-pill" title={caps.rendererLabel}>
+              {use3D ? `WebGL2 (${profile.toUpperCase()})` : "Fallback 2D"}
+            </span>
+          </div>
+        ) : (
+          <span data-testid="twin-mode" className="twin-pill" data-tone="warn">
+            {activeTab === "editor"
+              ? "Editor · Rascunhos e versões"
+              : activeTab === "assets"
+                ? "Catálogo local"
+                : activeTab === "datacenter"
+                  ? "Laboratório · Métricas observadas e sintéticas"
+                  : activeTab === "rail"
+                    ? "Laboratório · Operação ferroviária"
+                    : "Simulação de laboratório"}
           </span>
-          <span className="twin-pill" data-tone="accent">
-            {store.context}
-          </span>
-          <span className="twin-pill" data-testid="twin-revision">
-            Rev. {store.sceneRevision} · {store.layoutVersion || "—"}
-          </span>
-          <span className="twin-pill" title={caps.rendererLabel}>
-            {use3D ? `WebGL2 (${profile.toUpperCase()})` : "Fallback 2D"}
-          </span>
-        </div>
+        )}
       </header>
 
       {activeTab === "world" ? (
@@ -466,7 +480,7 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
         <Suspense
           fallback={<p role="status">Carregando Simulation Theater 3D…</p>}
         >
-          <SimulationTheater3D member={member} />
+          <SimulationTheater3D key={member.tenantId} member={member} />
         </Suspense>
       ) : activeTab === "assets" ? (
         <AssetLibrary />
