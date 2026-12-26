@@ -33,6 +33,7 @@ import "./twinWorkbench.css";
 
 const PhysicsLab = lazy(() => import("./PhysicsLab"));
 const MechanismViewer = lazy(() => import("./MechanismViewer"));
+const SceneStudio = lazy(() => import("../editor/SceneStudio"));
 
 interface TwinSiteView {
   id: string;
@@ -74,7 +75,7 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
   const [selectedSiteId, setSelectedSiteId] = useState("");
   const [sceneTypeOverride, setSceneTypeOverride] = useState("");
   const [activeTab, setActiveTab] = useState<
-    "scene" | "assets" | "physics" | "mechanisms"
+    "scene" | "assets" | "physics" | "mechanisms" | "editor"
   >("scene");
 
   const store = useTwinStore();
@@ -270,6 +271,14 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
           >
             Mecanismos & IK
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "editor"}
+            onClick={() => setActiveTab("editor")}
+          >
+            Scene Studio
+          </button>
         </div>
         <div className="twin-wb-badges">
           <span
@@ -302,6 +311,10 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
           fallback={<p role="status">Carregando Viewer de Mecanismos…</p>}
         >
           <MechanismViewer />
+        </Suspense>
+      ) : activeTab === "editor" ? (
+        <Suspense fallback={<p role="status">Carregando Scene Studio…</p>}>
+          <SceneStudio member={member} siteId={activeSite?.id ?? null} />
         </Suspense>
       ) : (
         <>
