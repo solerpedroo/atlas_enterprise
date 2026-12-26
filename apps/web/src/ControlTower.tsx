@@ -1,3 +1,4 @@
+import { OperationalState, statusLabel } from "./OperationalState";
 import {
   Clock3,
   PackageCheck,
@@ -83,6 +84,7 @@ const brl = (cents: number) =>
 export default function ControlTower({ member }: { member: Membership }) {
   const qc = useQueryClient();
   const canWrite = member.role !== "AUDITOR" && member.role !== "CUSTOMER";
+  const [alertFilter, setAlertFilter] = useState("");
   const [days, setDays] = useState(30);
   const [exportKind, setExportKind] = useState("CONTROL_TOWER");
   const [exportFormat, setExportFormat] = useState("CSV");
@@ -137,7 +139,9 @@ export default function ControlTower({ member }: { member: Membership }) {
         crypto.randomUUID(),
       ),
     onSuccess: (a) => {
-      setNotice(`Alerta ${a.ruleCode} atualizado para ${a.state}.`);
+      setNotice(
+        `Alerta ${a.ruleCode} atualizado para ${statusLabel(a.state)}.`,
+      );
       void qc.invalidateQueries({
         queryKey: ["control-tower", member.tenantId],
       });
@@ -170,6 +174,9 @@ export default function ControlTower({ member }: { member: Membership }) {
   });
 
   const ct = tower.data;
+  const alerts =
+    ct?.recentAlerts.filter((a) => !alertFilter || a.state === alertFilter) ??
+    [];
 
   return (
     <section className="report">
@@ -248,8 +255,8 @@ export default function ControlTower({ member }: { member: Membership }) {
                 <p>Sem pedidos no período</p>
               )}
               <small>
-                {ct.deliveredOrders} entregues / {ct.totalOrders} total ·{" "}
-                {ct.openOrders} abertos
+                Entregues {ct.deliveredOrders} de {ct.totalOrders} · Em aberto{" "}
+                {ct.openOrders}
               </small>
             </div>
             <div className="card">
@@ -263,19 +270,21 @@ export default function ControlTower({ member }: { member: Membership }) {
                       .join(" / ")
                   : "Sem entregas no período"}
               </p>
-              <small>Censurados (em aberto): {ct.censoredOpenCount}</small>
+              <small>Pedidos em aberto · {ct.censoredOpenCount}</small>
             </div>
             <div className="card">
               <strong>
                 <TriangleAlert /> Riscos operacionais
               </strong>
               <p>
-                {ct.ordersAtRiskCount} pedidos · {ct.stockoutRiskCount} riscos
-                de ruptura
+                {ct.ordersAtRiskCount}{" "}
+                {ct.ordersAtRiskCount === 1 ? "pedido" : "pedidos"} ·{" "}
+                {ct.stockoutRiskCount}{" "}
+                {ct.stockoutRiskCount === 1 ? "risco" : "riscos"} de ruptura
               </p>
               <small>
-                Paradas máquina: {ct.activeMachineStops} · Contêineres no pátio:{" "}
-                {ct.portContainersInYard}
+                Máquinas paradas · {ct.activeMachineStops} · Contêineres no
+                pátio: {ct.portContainersInYard}
               </small>
             </div>
             <div className="card">
@@ -291,12 +300,30 @@ export default function ControlTower({ member }: { member: Membership }) {
           </div>
 
           <div className="card">
-            <h2>Alertas operacionais ({ct.openAlertsCount} em aberto)</h2>
+            <div className="report-tools">
+              <h2>Alertas operacionais ({ct.openAlertsCount} em aberto)</h2>
+              {ct.recentAlerts.length > 0 && (
+                <label>
+                  Estado
+                  <select
+                    value={alertFilter}
+                    onChange={(e) => setAlertFilter(e.target.value)}
+                  >
+                    <option value="">Todos os recentes</option>
+                    <option value="OPEN">Abertos</option>
+                    <option value="ACKNOWLEDGED">Reconhecidos</option>
+                    <option value="RESOLVED">Resolvidos</option>
+                  </select>
+                </label>
+              )}
+            </div>
             {!ct.recentAlerts.length ? (
               <p>
                 Nenhum alerta registrado. Use &ldquo;Avaliar regras de
                 alerta&rdquo; para varrer condições.
               </p>
+            ) : !alerts.length ? (
+              <p role="status">Nenhum alerta recente neste estado.</p>
             ) : (
               <table>
                 <thead>
@@ -311,37 +338,49 @@ export default function ControlTower({ member }: { member: Membership }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {ct.recentAlerts.map((a) => (
+                  {alerts.map((a) => (
                     <tr key={a.id}>
-                      <td>{a.ruleCode}</td>
                       <td>
-                        <span className={"badge " + a.severity}>
-                          {a.severity}
-                        </span>
+                        <code>{a.ruleCode}</code>
+                      </td>
+                      <td>
+                        <OperationalState code={a.severity} />
                       </td>
                       <td>{a.entityRef}</td>
                       <td>{a.message}</td>
                       <td>{a.hitCount}x</td>
-                      <td>{a.state}</td>
-                      <td className="flex gap-2">
-                        {canWrite && a.state === "OPEN" && (
-                          <button
-                            onClick={() =>
-                              alertAction.mutate({ id: a.id, verb: "ack" })
-                            }
-                          >
-                            Reconhecer
-                          </button>
-                        )}
-                        {canWrite && a.state !== "RESOLVED" && (
-                          <button
-                            onClick={() =>
-                              alertAction.mutate({ id: a.id, verb: "resolve" })
-                            }
-                          >
-                            Resolver
-                          </button>
-                        )}
+                      <td>
+                        <OperationalState code={a.state} />
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          {(!canWrite || a.state === "RESOLVED") && (
+                            <span aria-label="Sem ações disponíveis">—</span>
+                          )}
+                          {canWrite && a.state === "OPEN" && (
+                            <button
+                              disabled={alertAction.isPending}
+                              onClick={() =>
+                                alertAction.mutate({ id: a.id, verb: "ack" })
+                              }
+                            >
+                              Reconhecer
+                            </button>
+                          )}
+                          {canWrite && a.state !== "RESOLVED" && (
+                            <button
+                              disabled={alertAction.isPending}
+                              onClick={() =>
+                                alertAction.mutate({
+                                  id: a.id,
+                                  verb: "resolve",
+                                })
+                              }
+                            >
+                              Resolver
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
