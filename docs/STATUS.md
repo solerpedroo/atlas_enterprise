@@ -1,10 +1,8 @@
-# Atlas Enterprise · Release 1.0 Lab (G0–G10) + Atlas Digital Twin Engine 3D (19/19 Gates PASS)
+# Atlas Enterprise · Aceite parcial
 
-Em 26/12/2026, a expansão **Atlas Digital Twin Engine Advanced 3D (`Ondas 3D-00` a `3D-18`)** alcançou **19/19 gates PASS (`G3D-00`–`G3D-18`)**, preservando integralmente o produto base Atlas Enterprise (`G0`–`G10`):
-- **Migrações progressivas aplicadas:** `V67__twin_engine_scenes.sql` (Workbench/Scene Studio), `V68__rail_yard.sql` (Pátio Ferroviário) e `V69__datacenter_twin.sql` (Data Center 42U read-only).
-- **Entregas 3D verificadas:** 40 famílias GLB procedurais (120 binários LOD0–2, 2,1 MiB, SHA-256 determinístico), Rapier 3D WASM, IK 6-DOF, Scene Studio (120 undo/redo, 409 conflict, SoD), 7 ambientes industriais integrados (Network World, Smart Factory, Robotized Warehouse 1.080 bins, Cargo Engineering 200 caixas, Port Terminal 2.040 contêineres, Rail Yard, Data Center 42U), Multi-Agent 1k batch (5–17 ms) e Simulation Theater 3D (10k eventos, `DT-S00..S13`).
-- **Validação integral executada:** `make test-unit` (86 Java + 128 Python + 70 Vitest), `make test-contract`, `make test-solvers`, `make test-integration`, `make test-3d-e2e` (15/15 PASS), `accessibility.spec.ts` (WCAG 2.0/2.1 A+AA em 14 módulos), `make bench-3d` (59,9 FPS mediana em Intel Mesa EGL, heap -1,3% após 20 trocas + GC, stack 1,18 GiB), `scripts/security-scan` (0 vulns), `make sbom` (443 componentes) e `make backup && make restore-test` (`RTO = 8 s`).
-- Consulte [docs/3d/TRACEABILITY.md](3d/TRACEABILITY.md), [docs/3d/BENCHMARKS.md](3d/BENCHMARKS.md), [docs/3d/DEMO_SCRIPT.md](3d/DEMO_SCRIPT.md), [docs/3d/GUIDES.md](3d/GUIDES.md) e [docs/3d/RELEASE_REPORT.md](3d/RELEASE_REPORT.md).
+Em 26/12/2026 foi reaberta a **Onda 3D-01**. A matriz conserva a auditoria G3D-00 e exige nova verificação das ondas 01 a 18. O parecer de aprovação integral de 86c7cf2d foi retirado. O histórico da base registra G10 parcial.
+
+A V70, o Core e o Web foram atualizados em laboratório separado para corrigir acesso por unidade, perda de atualizações na reconexão e a origem dos indicadores do teatro. Não assumir que a instalação padrão contém as correções. Consultar o [checkpoint](3d/EXECUTION_STATE.md), [matriz por requisito](3d/TRACEABILITY.md), [revalidação](evidence/3d-01/revalidation.md) e [parecer parcial](3d/RELEASE_REPORT.md).
 
 ---
 
