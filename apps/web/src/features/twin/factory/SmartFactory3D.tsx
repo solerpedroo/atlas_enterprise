@@ -249,8 +249,8 @@ export default function SmartFactory3D({
       <div className="twin-wb-bar">
         <div>
           <p className="eyebrow">
-            Onda 3D-07 · Smart Factory · Ordem {orderRef} · Core Rev.{" "}
-            {snapshotQuery.data?.sceneRevision ?? 0}
+            Onda 3D-07 · Smart Factory · Ordem {orderRef} · Referência do Core ·
+            revisão {snapshotQuery.data?.sceneRevision ?? "indisponível"}
           </p>
           <h2>Fábrica Inteligente 3D (IK 6-DOF, Buffers & OEE)</h2>
         </div>
@@ -278,7 +278,7 @@ export default function SmartFactory3D({
             data-tone={cncFaulted ? "bad" : "live"}
             data-testid="factory-oee"
           >
-            OEE: {oeePct.toFixed(1)}% ·{" "}
+            OEE simulado · {oeePct.toFixed(1)}% ·{" "}
             {cncFaulted ? "FALHA CNC-01 (DT-S01)" : "LINHA ATIVA"}
           </span>
         </div>
@@ -580,7 +580,7 @@ export default function SmartFactory3D({
             {selectedStation.utilizationPct}%
           </span>
           <dl className="twin-kv">
-            <dt>Ordem ativa</dt>
+            <dt>Ordem simulada</dt>
             <dd>{orderRef} (20 un.)</dd>
             <dt>IK Braço</dt>
             <dd>
@@ -599,7 +599,7 @@ export default function SmartFactory3D({
               {completedGood}/{totalKitA} inspecionados
             </dd>
             <dt>Core Site</dt>
-            <dd>{snapshotQuery.data?.siteId ?? siteId ?? "FAB-01"}</dd>
+            <dd>{snapshotQuery.data?.siteId ?? siteId ?? "Indisponível"}</dd>
           </dl>
         </aside>
       </div>
