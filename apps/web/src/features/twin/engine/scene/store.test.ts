@@ -112,11 +112,18 @@ describe("useTwinStore normalized scene state & event reconciliation (INT-02/06)
     expect(
       useTwinStore.getState().applyEvent("change", "5", makeEvent(5)),
     ).toBe("ignore");
-    // Contiguous next sequence advances cursor
+    // Only an applied snapshot can acknowledge an invalidation.
     expect(
       useTwinStore.getState().applyEvent("change", "6", makeEvent(6)),
     ).toBe("advance");
+    expect(useTwinStore.getState().cursor).toBe(5);
+    expect(useTwinStore.getState().sceneRevision).toBe(5);
+    expect(
+      useTwinStore.getState().applyEvent("change", "6", makeEvent(6)),
+    ).toBe("advance");
+    useTwinStore.getState().applySnapshot({ ...baseSnapshot, cursor: "6" });
     expect(useTwinStore.getState().cursor).toBe(6);
+    expect(useTwinStore.getState().sceneRevision).toBe(5);
     // Duplicate delivery of 6 is ignored
     expect(
       useTwinStore.getState().applyEvent("change", "6", makeEvent(6)),
@@ -125,6 +132,52 @@ describe("useTwinStore normalized scene state & event reconciliation (INT-02/06)
     expect(
       useTwinStore.getState().applyEvent("change", "9", makeEvent(9)),
     ).toBe("refresh");
+  });
+
+  it("ignora eventos de outro contexto, unidade e agregado sem mover o cursor", () => {
+    const { applySnapshot, applyEvent } = useTwinStore.getState();
+    applySnapshot(baseSnapshot);
+    for (const patch of [
+      { siteId: tenantB },
+      { aggregateId: "layout/1" },
+      { context: "SIMULATION" as const },
+      { cursor: "7" },
+      { eventId: "other" },
+    ]) {
+      expect(applyEvent("change", "6", { ...makeEvent(6), ...patch })).toBe(
+        "ignore",
+      );
+    }
+    expect(applyEvent("snapshot", "5", makeEvent(5))).toBe("ignore");
+    expect(() => applyEvent("change", "7", makeEvent(6))).toThrow();
+    expect(useTwinStore.getState().cursor).toBe(5);
+  });
+  it("mantém o último snapshot consistente, rejeita IDs duplicados e isola filtros", () => {
+    const { applySnapshot, select, setSearchQuery, toggleLayer } =
+      useTwinStore.getState();
+    applySnapshot(baseSnapshot);
+    select("e-2");
+    setSearchQuery("PRO");
+    toggleLayer("robot");
+    applySnapshot({ ...baseSnapshot, cursor: "4", entities: [] });
+    expect(useTwinStore.getState().entityOrder).toEqual(["e-1", "e-2"]);
+    expect(() =>
+      applySnapshot({ ...baseSnapshot, cursor: "9007199254740992" }),
+    ).toThrow();
+    expect(() =>
+      applySnapshot({
+        ...baseSnapshot,
+        entities: [...baseSnapshot.entities, ...baseSnapshot.entities],
+      }),
+    ).toThrow();
+    expect(useTwinStore.getState().selectedIds).toEqual(["e-2"]);
+    applySnapshot({ ...baseSnapshot, tenantId: tenantB, cursor: "0" });
+    expect(useTwinStore.getState()).toMatchObject({
+      cursor: 0,
+      searchQuery: "",
+      hiddenLayers: {},
+      selectedIds: ["e-1"],
+    });
   });
 
   it("converts v1 FactoryScene snapshots into v2 contracts without data loss", () => {
