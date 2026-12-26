@@ -1515,7 +1515,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["snapshot_1"];
+        get: operations["snapshot_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2820,6 +2820,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/twin/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAssets"];
+        put?: never;
+        post: operations["registerAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/assets/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["validateAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/twin/factory/snapshot": {
         parameters: {
             query?: never;
@@ -2827,7 +2859,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["snapshot"];
+        get: operations["snapshot_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2844,6 +2876,198 @@ export interface paths {
             cookie?: never;
         };
         get: operations["stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLayouts"];
+        put?: never;
+        post: operations["createLayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts/{layoutId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getLayout"];
+        put: operations["updateLayout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts/{layoutId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveLayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts/{layoutId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["archiveLayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts/{layoutId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportLayout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts/{layoutId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["publishLayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts/{layoutId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitLayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts/{layoutId}/to-scenario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createScenarioFromLayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/layouts/{layoutId}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["validateLayoutEndpoint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/scenes/{siteId}/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["snapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/scenes/{siteId}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["streamScene"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSites"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8250,6 +8474,116 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        TwinAssetEntry: {
+            assetRef?: string;
+            bboxM?: number[];
+            checksum?: string;
+            colliderProxy?: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            createdAt?: string;
+            displayName?: string;
+            familyGroup?: string;
+            format?: string;
+            /** Format: uuid */
+            id?: string;
+            license?: string;
+            metadata?: {
+                [key: string]: unknown;
+            };
+            /** Format: int32 */
+            sizeBytes?: number;
+            sockets?: {
+                [key: string]: unknown;
+            }[];
+            /** Format: int32 */
+            triangleCount?: number;
+            version?: string;
+        };
+        TwinAssetRegisterCommand: {
+            assetRef: string;
+            base64Payload: string;
+            bboxM: number[];
+            colliderProxy?: {
+                [key: string]: unknown;
+            };
+            displayName: string;
+            familyGroup: string;
+            filename: string;
+            format: string;
+            license: string;
+            metadata?: {
+                [key: string]: unknown;
+            };
+            reason: string;
+            sockets?: {
+                [key: string]: unknown;
+            }[];
+            /** Format: int32 */
+            triangleCount?: number;
+            version: string;
+        };
+        TwinAssetValidateCommand: {
+            base64Payload: string;
+            filename: string;
+            format: string;
+            /** Format: int32 */
+            triangleCount?: number;
+        };
+        TwinAssetValidationResult: {
+            detectedFormat?: string;
+            errors?: string[];
+            sha256?: string;
+            valid?: boolean;
+        };
+        TwinBoundsDef: {
+            /** Format: double */
+            depthM?: number;
+            /** Format: double */
+            heightM?: number;
+            /** Format: double */
+            widthM?: number;
+        };
+        TwinDomainRef: {
+            /** Format: uuid */
+            id?: string;
+            type?: string;
+        };
+        TwinEntityDef: {
+            assetRef?: string;
+            assetVersion?: string;
+            bboxM?: number[];
+            classification?: string;
+            domainRef?: components["schemas"]["TwinDomainRef"];
+            id?: string;
+            parentId?: string;
+            pose?: components["schemas"]["TwinPoseV2"];
+            properties?: {
+                [key: string]: unknown;
+            };
+            provenance?: string;
+            solid?: boolean;
+            state?: string;
+        };
+        TwinEntityV2: {
+            assetRef?: string;
+            assetVersion?: string;
+            bboxM?: number[];
+            classification?: string;
+            domainRef?: components["schemas"]["TwinDomainRef"];
+            /** Format: int64 */
+            entityRevision?: number;
+            id?: string;
+            metadata?: {
+                [key: string]: unknown;
+            };
+            motion?: components["schemas"]["TwinMotionSpan"];
+            parentId?: string;
+            pose?: components["schemas"]["TwinPoseV2"];
+            provenance?: string;
+            state?: string;
+        };
         TwinFactorySnapshot: {
             assetManifestVersion?: string;
             cause?: string;
@@ -8271,9 +8605,232 @@ export interface components {
             tenantId?: string;
             totals?: components["schemas"]["Totals"];
         };
+        TwinLayoutActionCommand: {
+            reason: string;
+        };
+        TwinLayoutCreateCommand: {
+            boundsM: components["schemas"]["TwinBoundsDef"];
+            entities?: components["schemas"]["TwinEntityDef"][];
+            layoutVersion: string;
+            name: string;
+            navGraph?: components["schemas"]["TwinNavGraph"];
+            /** Format: uuid */
+            parentLayoutId?: string;
+            reason: string;
+            sceneType: string;
+            /** Format: uuid */
+            siteId?: string;
+            zones?: components["schemas"]["TwinZoneDef"][];
+        };
+        TwinLayoutDetail: {
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: uuid */
+            approvedBy?: string;
+            assetManifestVersion?: string;
+            boundsM?: components["schemas"]["TwinBoundsDef"];
+            checksum?: string;
+            coordinateFrameId?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            createdBy?: string;
+            entities?: components["schemas"]["TwinEntityDef"][];
+            /** Format: uuid */
+            id?: string;
+            layoutVersion?: string;
+            name?: string;
+            navGraph?: components["schemas"]["TwinNavGraph"];
+            /** Format: uuid */
+            parentLayoutId?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: uuid */
+            publishedBy?: string;
+            reason?: string;
+            /** Format: int64 */
+            revision?: number;
+            sceneType?: string;
+            /** Format: uuid */
+            siteId?: string;
+            state?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: uuid */
+            updatedBy?: string;
+            validationReport?: components["schemas"]["TwinValidationReport"];
+            zones?: components["schemas"]["TwinZoneDef"][];
+        };
+        TwinLayoutExport: {
+            assetDependencies?: string[];
+            assetManifestVersion?: string;
+            boundsM?: components["schemas"]["TwinBoundsDef"];
+            checksum?: string;
+            coordinateFrameId?: string;
+            entities?: components["schemas"]["TwinEntityDef"][];
+            exportedAt?: string;
+            layoutVersion?: string;
+            navGraph?: components["schemas"]["TwinNavGraph"];
+            /** Format: int64 */
+            revision?: number;
+            sceneType?: string;
+            /** Format: int32 */
+            schemaVersion?: number;
+            zones?: components["schemas"]["TwinZoneDef"][];
+        };
+        TwinLayoutSummary: {
+            /** Format: uuid */
+            approvedBy?: string;
+            assetManifestVersion?: string;
+            checksum?: string;
+            coordinateFrameId?: string;
+            /** Format: uuid */
+            createdBy?: string;
+            /** Format: int32 */
+            entityCount?: number;
+            /** Format: uuid */
+            id?: string;
+            layoutVersion?: string;
+            name?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: int64 */
+            revision?: number;
+            sceneType?: string;
+            /** Format: uuid */
+            siteId?: string;
+            state?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            valid?: boolean;
+        };
+        TwinLayoutUpdateCommand: {
+            boundsM: components["schemas"]["TwinBoundsDef"];
+            entities?: components["schemas"]["TwinEntityDef"][];
+            /** Format: int64 */
+            expectedRevision?: number;
+            name: string;
+            navGraph?: components["schemas"]["TwinNavGraph"];
+            reason: string;
+            zones?: components["schemas"]["TwinZoneDef"][];
+        };
+        TwinMotionSpan: {
+            action?: string;
+            /** Format: int64 */
+            endMs?: number;
+            interpolation?: string;
+            pathRef?: string;
+            resourceIds?: string[];
+            /** Format: int64 */
+            startMs?: number;
+        };
+        TwinNavEdge: {
+            bidirectional?: boolean;
+            /** Format: int32 */
+            capacity?: number;
+            fromNodeId?: string;
+            id?: string;
+            /** Format: double */
+            maxSpeedMs?: number;
+            toNodeId?: string;
+            /** Format: double */
+            widthM?: number;
+        };
+        TwinNavGraph: {
+            edges?: components["schemas"]["TwinNavEdge"][];
+            nodes?: components["schemas"]["TwinNavNode"][];
+        };
+        TwinNavNode: {
+            allowedAgents?: string[];
+            id?: string;
+            /** Format: double */
+            x?: number;
+            /** Format: double */
+            y?: number;
+            /** Format: double */
+            z?: number;
+        };
         TwinPose: {
             positionM?: number[];
             rotationQuat?: number[];
+        };
+        TwinPoseV2: {
+            positionM?: number[];
+            rotationQuat?: number[];
+        };
+        TwinScenarioFromLayoutResponse: {
+            layoutChecksum?: string;
+            /** Format: uuid */
+            layoutId?: string;
+            /** Format: uuid */
+            scenarioId?: string;
+        };
+        TwinSiteView: {
+            active?: boolean;
+            code?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            name?: string;
+            publishedLayoutVersion?: string;
+            /** Format: int64 */
+            publishedRevision?: number;
+            zone?: string;
+        };
+        TwinSnapshotV2: {
+            assetManifestVersion?: string;
+            boundsM?: components["schemas"]["TwinBoundsDef"];
+            context?: string;
+            coordinateFrameId?: string;
+            cursor?: string;
+            entities?: components["schemas"]["TwinEntityV2"][];
+            freshness?: string;
+            layoutVersion?: string;
+            /** Format: int64 */
+            logicalTimeMs?: number;
+            /** Format: uuid */
+            runId?: string;
+            sceneId?: string;
+            /** Format: int64 */
+            sceneRevision?: number;
+            sceneType?: string;
+            /** Format: int32 */
+            schemaVersion?: number;
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: uuid */
+            tenantId?: string;
+        };
+        TwinValidationIssue: {
+            code?: string;
+            entityId?: string;
+            locationM?: number[];
+            message?: string;
+            severity?: string;
+        };
+        TwinValidationReport: {
+            hardViolations?: components["schemas"]["TwinValidationIssue"][];
+            valid?: boolean;
+            warnings?: components["schemas"]["TwinValidationIssue"][];
+        };
+        TwinZoneDef: {
+            /** Format: double */
+            heightM?: number;
+            id?: string;
+            kind?: string;
+            /** Format: double */
+            maxX?: number;
+            /** Format: double */
+            maxZ?: number;
+            /** Format: double */
+            minX?: number;
+            /** Format: double */
+            minZ?: number;
+            name?: string;
         };
         Unassigned: {
             reason?: string;
@@ -11610,7 +12167,7 @@ export interface operations {
             };
         };
     };
-    snapshot_1: {
+    snapshot_2: {
         parameters: {
             query: {
                 siteId: string;
@@ -14341,7 +14898,81 @@ export interface operations {
             };
         };
     };
-    snapshot: {
+    listAssets: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinAssetEntry"][];
+                };
+            };
+        };
+    };
+    registerAsset: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinAssetRegisterCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinAssetEntry"];
+                };
+            };
+        };
+    };
+    validateAsset: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinAssetValidateCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinAssetValidationResult"];
+                };
+            };
+        };
+    };
+    snapshot_1: {
         parameters: {
             query: {
                 siteId: string;
@@ -14387,6 +15018,372 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    listLayouts: {
+        parameters: {
+            query?: {
+                siteId?: string;
+                sceneType?: string;
+                state?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutSummary"][];
+                };
+            };
+        };
+    };
+    createLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinLayoutCreateCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutDetail"];
+                };
+            };
+        };
+    };
+    getLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutDetail"];
+                };
+            };
+        };
+    };
+    updateLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinLayoutUpdateCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutDetail"];
+                };
+            };
+        };
+    };
+    approveLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinLayoutActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutDetail"];
+                };
+            };
+        };
+    };
+    archiveLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinLayoutActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutDetail"];
+                };
+            };
+        };
+    };
+    exportLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutExport"];
+                };
+            };
+        };
+    };
+    publishLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinLayoutActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutDetail"];
+                };
+            };
+        };
+    };
+    submitLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinLayoutActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutDetail"];
+                };
+            };
+        };
+    };
+    createScenarioFromLayout: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinLayoutActionCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinScenarioFromLayoutResponse"];
+                };
+            };
+        };
+    };
+    validateLayoutEndpoint: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                layoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinLayoutDetail"];
+                };
+            };
+        };
+    };
+    snapshot: {
+        parameters: {
+            query?: {
+                sceneType?: string;
+            };
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path: {
+                siteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinSnapshotV2"];
+                };
+            };
+        };
+    };
+    streamScene: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+                "Last-Event-ID"?: number;
+            };
+            path: {
+                siteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    listSites: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Tenant-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TwinSiteView"][];
                 };
             };
         };
