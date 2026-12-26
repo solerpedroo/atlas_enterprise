@@ -9,8 +9,8 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | Gate | Onda | Escopo | Commit | Evidência | Status |
 |---|---|---|---|---|---|
 | G3D-00 | 3D-00 | Auditoria inicial, baseline, smoke, hardware/GPU e backlog | `a11db33` | `docs/3d/EXECUTION_STATE.md`, `docs/3d/VISUAL_AUDIT.md`, `docs/evidence/3d-00/` | PASS |
-| G3D-01 | 3D-01 | Arquitetura do motor, API cenas/drafts, TwinSnapshotV2, fallback 2D | — | — | IN_PROGRESS |
-| G3D-02 | 3D-02 | Pipeline de modelagem GLB e ≥38 famílias + Asset Library | — | — | NOT_STARTED |
+| G3D-01 | 3D-01 | Arquitetura do motor, API cenas/drafts, TwinSnapshotV2, fallback 2D | `22cc023` | `docs/evidence/3d-01/g3d-01-summary.json`, `workbench-3d.png`, `workbench-2d-fallback.png` | PASS |
+| G3D-02 | 3D-02 | Pipeline de modelagem GLB e ≥38 famílias + Asset Library | — | — | IN_PROGRESS |
 | G3D-03 | 3D-03 | Motor físico Rapier 3D WASM, colisões, joints e Physics Lab | — | — | NOT_STARTED |
 | G3D-04 | 3D-04 | Rigging, animações paramétricas, IK 6-DOF e Mechanism Viewer | — | — | NOT_STARTED |
 | G3D-05 | 3D-05 | Scene Studio: editor, gizmos, undo/redo ≥50, validação server, aprovação | — | — | NOT_STARTED |
@@ -34,18 +34,18 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 |---|---|---|---|---|---|---|
 | PROD-01 | 3D-01/06 | Navegação macro/micro contínua preservando seleção, filtros e tempo | — | — | — | NOT_STARTED |
 | PROD-02 | 3D-06..15 | Sete ambientes 3D + Scene Studio + Simulation Theater | — | — | — | NOT_STARTED |
-| PROD-03 | 3D-01 | Vínculo operacional autorizado e fonte de estado vs decorativo explícito | — | — | — | IN_PROGRESS |
+| PROD-03 | 3D-01 | Vínculo operacional autorizado e fonte de estado vs decorativo explícito | `TwinSceneController.java`, `TwinWorkbench.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | PASS |
 | PROD-04 | 3D-05 | Editor salva, valida, versiona, publica com aprovação e gera cenário | — | — | — | NOT_STARTED |
 | PROD-05 | 3D-15 | Replay, incidentes, comparação e exportações sem mutação operacional | — | — | — | NOT_STARTED |
-| PROD-06 | 3D-01/14 | Módulos originais preservados + fallback 2D igual a tabela/API | — | — | — | IN_PROGRESS |
-| INT-01 | 3D-01 | API `/api/v1/twin/...` com OpenAPI validado e tipagem estrita | — | — | — | IN_PROGRESS |
-| INT-02 | 3D-01 | Eventos versionados imutáveis com cursor, dedupe, gap e resync | — | — | — | IN_PROGRESS |
-| INT-03 | 3D-01/05 | Scene revision otimista, idempotência, isolamento tenant, proteção de vínculos | — | — | — | NOT_STARTED |
-| INT-04 | 3D-01 | Preview/pending/confirmed/rejected; unidade, freshness e provenance | — | — | — | NOT_STARTED |
-| INT-05 | 3D-01 | WGS84 ↔ local métrico ENU, X/Z plano, Y vertical, quaternions, origin rebasing | — | — | — | NOT_STARTED |
-| INT-06 | 3D-01 | Protocolo browser ↔ worker tipado, cancelamento, descarte e dispose | — | — | — | NOT_STARTED |
-| INT-07 | 3D-01/05 | Persistência de drafts/versões/manifest/bindings/checkpoints com checksum | — | — | — | NOT_STARTED |
-| INT-08 | 3D-01/17 | Snapshot mínimo/streaming por área e validação/quota de import/export | — | — | — | NOT_STARTED |
+| PROD-06 | 3D-01/14 | Módulos originais preservados + fallback 2D igual a tabela/API | `TwinFallback2D.tsx`, `TwinWorkbench.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-2d-fallback.png` | PASS |
+| INT-01 | 3D-01 | API `/api/v1/twin/...` com OpenAPI validado e tipagem estrita | `TwinSceneController.java`, `core.json` | `make test-contract`, `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | PASS |
+| INT-02 | 3D-01 | Eventos versionados imutáveis com cursor, dedupe, gap e resync | `V67`, `store.ts`, `sseClient.ts` | `store.test.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | PASS |
+| INT-03 | 3D-01/05 | Scene revision otimista, idempotência, isolamento tenant, proteção de vínculos | `TwinSceneController.java`, `TwinLayoutValidator.java` | `TwinLayoutValidatorTest.java`, `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | PASS |
+| INT-04 | 3D-01 | Preview/pending/confirmed/rejected; unidade, freshness e provenance | `contract.ts`, `store.ts`, `TwinWorkbench.tsx` | `store.test.ts`, `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-3d.png` | PASS |
+| INT-05 | 3D-01 | WGS84 ↔ local métrico ENU, X/Z plano, Y vertical, quaternions, origin rebasing | `coordinates.ts` | `coordinates.test.ts` | Vitest 5/5 PASS | PASS |
+| INT-06 | 3D-01 | Protocolo browser ↔ worker tipado, cancelamento, descarte e dispose | `workers/protocol.ts`, `twinWorker.ts`, `client.ts` | `client.test.ts` | Vitest PASS | PASS |
+| INT-07 | 3D-01/05 | Persistência de drafts/versões/manifest/bindings/checkpoints com checksum | `V67__twin_engine_scenes.sql`, `TwinSceneController.java` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | PASS |
+| INT-08 | 3D-01/17 | Snapshot mínimo/streaming por área e validação/quota de import/export | `TwinLayoutValidator.java`, `TwinSceneController.java` | `TwinLayoutValidatorTest.java`, `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/g3d-01-summary.json` | IN_PROGRESS |
 | ASSET-01 | 3D-02 | ≥38 famílias industriais reconhecíveis e reutilizáveis | — | — | — | NOT_STARTED |
 | ASSET-02 | 3D-02 | `AssetManifest` completo com versão, licença, checksum, dims, LODs, sockets | — | — | — | NOT_STARTED |
 | ASSET-03 | 3D-02 | LOD0/LOD1/LOD2 + preservação de hierarquia e sockets em articulados | — | — | — | NOT_STARTED |
@@ -69,12 +69,12 @@ Regra: nenhum `PASS` sem execução real, exit code `0`, commit SHA e evidência
 | NAV-06 | 3D-13 | Tráfego rodoviário sintético: faixas, car-following, semáforo, filas, ETA | — | — | — | NOT_STARTED |
 | NAV-07 | 3D-13 | Prioridade por tarefa, recarga AMR, cancelamento e detector de starvation | — | — | — | NOT_STARTED |
 | NAV-08 | 3D-13 | Separação entre 1.000+ agentes lógicos e 100–200 objetos dinâmicos próximos | — | — | — | NOT_STARTED |
-| UX3D-01 | 3D-01/16 | Twin Workbench industrial integrado ao design system Atlas, temas claro/escuro | — | — | — | IN_PROGRESS |
-| UX3D-02 | 3D-01 | Câmera completa, clipping, layers, picking, outline, multi-select, busca, Esc | — | — | — | IN_PROGRESS |
-| UX3D-03 | 3D-01 | Inspector rico com provenance, N/A vs zero, ações autorizadas sem controles inertes | — | — | — | IN_PROGRESS |
-| UX3D-04 | 3D-01/16 | Transições suaves, reduced motion, atalhos, teclado/lista/2D, mobile/desktop | — | — | — | NOT_STARTED |
-| UX3D-05 | 3D-02/16 | Cards/thumbnails reais de assets e padrão visual consistente com o Atlas | — | — | — | NOT_STARTED |
-| UX3D-06 | 3D-01 | Fallback/recuperação para perda WebGL, GPU ausente, asset falho e stream | — | — | — | IN_PROGRESS |
+| UX3D-01 | 3D-01/16 | Twin Workbench industrial integrado ao design system Atlas, temas claro/escuro | `TwinWorkbench.tsx`, `twinWorkbench.css` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-3d.png` | PASS |
+| UX3D-02 | 3D-01 | Câmera completa, clipping, layers, picking, outline, multi-select, busca, Esc | `controller.ts`, `TwinViewport.tsx`, `TwinWorkbench.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-3d.png` | PASS |
+| UX3D-03 | 3D-01 | Inspector rico com provenance, N/A vs zero, ações autorizadas sem controles inertes | `TwinWorkbench.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-3d.png` | PASS |
+| UX3D-04 | 3D-01/16 | Transições suaves, reduced motion, atalhos, teclado/lista/2D, mobile/desktop | `controller.ts`, `TwinFallback2D.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-2d-fallback.png` | PASS |
+| UX3D-05 | 3D-02/16 | Cards/thumbnails reais de assets e padrão visual consistente com o Atlas | — | — | — | IN_PROGRESS |
+| UX3D-06 | 3D-01 | Fallback/recuperação para perda WebGL, GPU ausente, asset falho e stream | `adapter.ts`, `TwinViewport.tsx`, `TwinFallback2D.tsx` | `twin-engine-3d01.spec.ts` | `docs/evidence/3d-01/workbench-2d-fallback.png` | PASS |
 | EDT-01 | 3D-05 | Editor com biblioteca, árvore hierárquica, grid, multi-select, duplicação, grupos | — | — | — | NOT_STARTED |
 | EDT-02 | 3D-05 | Gizmos translate/rotate/scale, local/global, snap, align, distribute, reparent sem ciclo | — | — | — | NOT_STARTED |
 | EDT-03 | 3D-05 | Edição de zonas, colliders, nav graph, sockets, bindings + import/export JSON/GLB | — | — | — | NOT_STARTED |
