@@ -226,6 +226,30 @@ test("SIM-01 a SIM-06 ALG-08 TWIN-06 E2E-09 S00-S09 | simulação isolada, deter
   await page.getByRole("button", { name: "Step +4h" }).click();
   await expect(page.getByText(/Relógio lógico: Dia 1 · 04:00/)).toBeVisible();
 
+  // Open the completed run explicitly. The last run can be infeasible.
+  const outage = page.getByRole("row").filter({ hasText: r2.id.slice(0, 8) });
+  await outage.getByRole("button", { name: "Abrir teatro" }).click();
+  await expect(
+    outage.getByRole("button", { name: "Abrir teatro" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const plot = page.locator(".history-plot");
+  await plot.getByRole("combobox").selectOption("cumulativeCostCents");
+  const history = plot.getByRole("slider", {
+    name: "Navegar no histórico da simulação",
+  });
+  await history.press("Home");
+  const sought = page.waitForResponse(
+    (r) => r.url().endsWith("/" + r2.id + "/seek?atHour=4") && r.ok(),
+  );
+  for (let hour = 0; hour < 4; hour++) await history.press("ArrowRight");
+  expect((await (await sought).json()).requestedHour).toBe(4);
+  await expect(history).toHaveValue("4");
+  await expect(page.getByText(/Relógio lógico: Dia 1 · 04:00/)).toBeVisible();
+  await plot.locator("summary").click();
+  await plot.getByRole("button", { name: "Ir para 24 h", exact: true }).click();
+  await expect(history).toHaveValue("24");
+  await expect(page.getByText(/Relógio lógico: Dia 2 · 00:00/)).toBeVisible();
+
   await labPage.close();
 });
 
