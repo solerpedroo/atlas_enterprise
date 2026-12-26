@@ -1,0 +1,40 @@
+.wh-canvas {
+  height: clamp(340px, 45vw, 545px);
+  background: radial-gradient(ellipse at center, #213345, #091421);
+  position: relative;
+}
+.wh-canvas [role="tooltip"] {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  pointer-events: none;
+  background: var(--surface);
+  padding: 0.45rem 0.8rem;
+  border-radius: 7px;
+}
+.wh-marker {
+  display: block;
+  white-space: nowrap;
+  transform: translateY(-110%);
+  background: #062637;
+  color: #8dfbe5;
+  border: 1px solid #54e5ca;
+  border-radius: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  font:
+    bold 0.78rem ui-monospace,
+    monospace;
+  box-shadow: 0 2px 9px #05131c88;
+}
+.wh-marker::after {
+  content: "";
+  position: absolute;
+  border: 5px solid transparent;
+  border-top-color: #54e5ca;
+  top: 100%;
+  left: calc(50% - 5px);
+}
+.wh-canvas {
+  overflow: hidden;
+  isolation: isolate;
+}
