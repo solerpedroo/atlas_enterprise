@@ -20,6 +20,8 @@ import org.slf4j.MDC;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -265,21 +267,17 @@ class TwinSceneController {
     return member;
   }
 
-  private void requireSiteGrant(UUID tenant, UUID siteId, UUID actor, String role) {
+  private void requireSiteGrant(UUID tenant, UUID siteId, UUID actor) {
     boolean exists =
         db.sql(
                 """
                 select exists(
                   select 1 from site s
-                  left join site_grant g on g.tenant_id=s.tenant_id and g.site_id=s.id and g.subject=?
-                  where s.tenant_id=? and s.id=? and (? or g.subject is not null)
+                  join site_grant g on g.tenant_id=s.tenant_id and g.site_id=s.id and g.subject=?
+                  where s.tenant_id=? and s.id=?
                 )
                 """)
-            .params(
-                actor,
-                tenant,
-                siteId,
-                Set.of("ADMIN", "AUDITOR", "PLANNER", "PORT_OPERATOR").contains(role))
+            .params(actor, tenant, siteId)
             .query(Boolean.class)
             .single();
     if (!exists) throw new ResponseStatusException(NOT_FOUND);
@@ -288,10 +286,8 @@ class TwinSceneController {
   @GetMapping("/sites")
   List<TwinSiteView> listSites(
       @AuthenticationPrincipal Jwt jwt, @RequestHeader("X-Tenant-ID") UUID tenant) {
-    Access.Membership member = authorizeRead(jwt, tenant);
+    authorizeRead(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
-    boolean allSites =
-        Set.of("ADMIN", "AUDITOR", "PLANNER", "PORT_OPERATOR").contains(member.role());
     return db.sql(
             """
             select s.id, s.code, s.name, s.kind,
@@ -301,17 +297,17 @@ class TwinSceneController {
                    l.layout_version as published_layout_version,
                    coalesce(l.revision, 0) as published_revision
             from site s
-            left join site_grant g on g.tenant_id=s.tenant_id and g.site_id=s.id and g.subject=?
+            join site_grant g on g.tenant_id=s.tenant_id and g.site_id=s.id and g.subject=?
             left join lateral (
               select layout_version, revision
               from twin_scene_layout
               where tenant_id=s.tenant_id and site_id=s.id and state='PUBLISHED'
               order by published_at desc limit 1
             ) l on true
-            where s.tenant_id=? and (? or g.subject is not null)
+            where s.tenant_id=?
             order by s.code
             """)
-        .params(actor, tenant, allSites)
+        .params(actor, tenant)
         .query(TwinSiteView.class)
         .list();
   }
@@ -327,15 +323,27 @@ class TwinSceneController {
 
   private record FactoryFrameRow(long revision, Instant occurredAt, String machines) {}
 
+  private record ProjectionClock(long sequence, Instant changed) {}
+
+  private ProjectionClock clock(UUID tenant, UUID siteId) {
+    return db.sql(
+            "select cursor_value,changed_at from twin_site_clock where tenant_id=? and site_id=?")
+        .params(tenant, siteId)
+        .query((rs, n) -> new ProjectionClock(rs.getLong(1), rs.getTimestamp(2).toInstant()))
+        .optional()
+        .orElse(new ProjectionClock(0, Instant.EPOCH));
+  }
+
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   @GetMapping("/scenes/{siteId}/snapshot")
   TwinSnapshotV2 snapshot(
       @AuthenticationPrincipal Jwt jwt,
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @PathVariable UUID siteId,
       @RequestParam(required = false) String sceneType) {
-    Access.Membership member = authorizeRead(jwt, tenant);
+    authorizeRead(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
-    requireSiteGrant(tenant, siteId, actor, member.role());
+    requireSiteGrant(tenant, siteId, actor);
 
     var siteRow =
         db.sql("select code, name, kind from site where tenant_id=? and id=?")
@@ -357,6 +365,10 @@ class TwinSceneController {
               case "TERMINAL" -> "PORT";
               default -> "CUSTOM";
             };
+
+    if (!Set.of("FACTORY", "WAREHOUSE", "PORT", "WORLD", "CARGO", "RAIL", "DATACENTER", "CUSTOM")
+        .contains(resolvedType)) throw new ResponseStatusException(BAD_REQUEST);
+    String cursor = Long.toString(clock(tenant, siteId).sequence());
 
     // Check if there is an explicitly published Scene Studio layout for this site & sceneType
     var publishedLayout =
@@ -382,13 +394,13 @@ class TwinSceneController {
             .optional();
 
     if ("FACTORY".equals(resolvedType)) {
-      return projectFactorySnapshot(tenant, siteId, publishedLayout.orElse(null));
+      return projectFactorySnapshot(tenant, siteId, publishedLayout.orElse(null), cursor);
     }
     if ("WAREHOUSE".equals(resolvedType)) {
-      return projectWarehouseSnapshot(tenant, siteId, publishedLayout.orElse(null));
+      return projectWarehouseSnapshot(tenant, siteId, publishedLayout.orElse(null), cursor);
     }
     if ("PORT".equals(resolvedType)) {
-      return projectPortSnapshot(tenant, siteId, publishedLayout.orElse(null));
+      return projectPortSnapshot(tenant, siteId, publishedLayout.orElse(null), cursor);
     }
 
     if (publishedLayout.isPresent()) {
@@ -426,7 +438,7 @@ class TwinSceneController {
           "OPERATIONAL",
           rev,
           row.layoutVersion(),
-          Long.toString(rev),
+          cursor,
           ts.toEpochMilli(),
           null,
           row.frameId(),
@@ -445,7 +457,7 @@ class TwinSceneController {
         "OPERATIONAL",
         1L,
         resolvedType.toLowerCase(Locale.ROOT) + "-default-v1",
-        "1",
+        cursor,
         Instant.now().toEpochMilli(),
         null,
         "site/" + siteId,
@@ -456,7 +468,7 @@ class TwinSceneController {
   }
 
   private TwinSnapshotV2 projectFactorySnapshot(
-      UUID tenant, UUID siteId, PublishedLayoutRow publishedLayout) {
+      UUID tenant, UUID siteId, PublishedLayoutRow publishedLayout, String cursor) {
     var frameOpt =
         db.sql(
                 "select revision, occurred_at, machines::text from factory_frame where tenant_id=? and site_id=? order by revision desc limit 1")
@@ -517,7 +529,7 @@ class TwinSceneController {
         "OPERATIONAL",
         rev,
         layoutVer,
-        Long.toString(rev),
+        cursor,
         ts.toEpochMilli(),
         null,
         "site/" + siteId,
@@ -528,7 +540,7 @@ class TwinSceneController {
   }
 
   private TwinSnapshotV2 projectWarehouseSnapshot(
-      UUID tenant, UUID siteId, PublishedLayoutRow publishedLayout) {
+      UUID tenant, UUID siteId, PublishedLayoutRow publishedLayout, String cursor) {
     var floor =
         db.sql(
                 "select width_mm, depth_mm, height_mm from warehouse_floor where tenant_id=? and site_id=?")
@@ -553,14 +565,14 @@ class TwinSceneController {
         db.sql(
                 """
                 select p.id, p.code, p.kind, p.x_mm, p.y_mm, p.z_mm,
-                       p.width_mm, p.height_mm, p.depth_mm, p.capacity_g,
+                       p.width_mm, p.height_mm, p.depth_mm, p.max_mass_g,
                        coalesce(sum(s.physical), 0) as qty
                 from warehouse_place p
-                left join location l on l.tenant_id=p.tenant_id and l.site_id=p.site_id and l.code=p.code
+                left join location l on l.tenant_id=p.tenant_id and l.site_id=p.site_id and l.id=p.location_id
                 left join stock s on s.tenant_id=l.tenant_id and s.location_id=l.id
                 where p.tenant_id=? and p.site_id=?
                 group by p.id, p.code, p.kind, p.x_mm, p.y_mm, p.z_mm,
-                         p.width_mm, p.height_mm, p.depth_mm, p.capacity_g
+                         p.width_mm, p.height_mm, p.depth_mm, p.max_mass_g
                 order by p.code
                 limit 2000
                 """)
@@ -603,7 +615,7 @@ class TwinSceneController {
                           "physicalUnits",
                           qty,
                           "capacityG",
-                          rs.getLong("capacity_g")));
+                          Optional.ofNullable(rs.getObject("max_mass_g")).orElse("N/A")));
                 })
             .list();
 
@@ -618,7 +630,7 @@ class TwinSceneController {
         "OPERATIONAL",
         rev,
         layoutVer,
-        Long.toString(rev),
+        cursor,
         Instant.now().toEpochMilli(),
         null,
         "site/" + siteId,
@@ -629,7 +641,7 @@ class TwinSceneController {
   }
 
   private TwinSnapshotV2 projectPortSnapshot(
-      UUID tenant, UUID siteId, PublishedLayoutRow publishedLayout) {
+      UUID tenant, UUID siteId, PublishedLayoutRow publishedLayout, String cursor) {
     List<TwinEntityV2> entities = new ArrayList<>();
     long rev =
         db.sql("select coalesce(count(*), 0) from port_container where tenant_id=? and site_id=?")
@@ -638,7 +650,7 @@ class TwinSceneController {
             .single();
 
     db.sql(
-            "select id, code, kind, status from port_asset where tenant_id=? and site_id=? order by code")
+            "select id, code, kind from port_asset where tenant_id=? and site_id=? order by code,kind,id")
         .params(tenant, siteId)
         .query(
             (rs, idx) -> {
@@ -647,7 +659,7 @@ class TwinSceneController {
               String assetRef =
                   switch (kind) {
                     case "CRANE" -> "sts-quay-crane";
-                    case "BERTH" -> "container-vessel";
+                    case "VESSEL" -> "container-vessel";
                     default -> "loading-dock";
                   };
               entities.add(
@@ -660,7 +672,7 @@ class TwinSceneController {
                       "OPERATIONAL",
                       new TwinPoseV2(List.of((idx - 2) * 14.0, 0.0, 2.0), List.of(0d, 0d, 0d, 1d)),
                       List.of(12.0, 14.0, 8.0),
-                      rs.getString("status"),
+                      "REGISTERED",
                       "OBSERVED",
                       Math.max(1L, rev),
                       null,
@@ -671,10 +683,15 @@ class TwinSceneController {
 
     db.sql(
             """
-            select id, code, stage, bay, row_no, tier, gross_g, blocked
-            from port_container
-            where tenant_id=? and site_id=?
-            order by code limit 2000
+            select c.id,c.code,cc.stage,cc.bay,cc.row_no,cc.tier,c.gross_g,
+              c.length_mm,c.height_mm,c.width_mm,
+              exists(select from yard_slot u where u.tenant_id=c.tenant_id and u.site_id=c.site_id
+                and u.block_id=cc.block_id and u.bay=cc.bay and u.row_no=cc.row_no
+                and u.tier=cc.tier+1) blocked
+            from port_container c join container_custody cc
+              on cc.tenant_id=c.tenant_id and cc.container_id=c.id
+            where c.tenant_id=? and c.site_id=?
+            order by c.code limit 2000
             """)
         .params(tenant, siteId)
         .query(
@@ -694,7 +711,10 @@ class TwinSceneController {
                       new TwinPoseV2(
                           List.of(bay * 6.5, (tier - 1) * 2.6, 16.0 + rowNo * 2.9),
                           List.of(0d, 0d, 0d, 1d)),
-                      List.of(6.058, 2.591, 2.438),
+                      List.of(
+                          rs.getInt("length_mm") / 1000d,
+                          rs.getInt("height_mm") / 1000d,
+                          rs.getInt("width_mm") / 1000d),
                       rs.getString("stage"),
                       "OBSERVED",
                       Math.max(1L, rev),
@@ -726,7 +746,7 @@ class TwinSceneController {
         "OPERATIONAL",
         Math.max(1L, rev),
         layoutVer,
-        Long.toString(Math.max(1L, rev)),
+        cursor,
         Instant.now().toEpochMilli(),
         null,
         "site/" + siteId,
@@ -744,7 +764,7 @@ class TwinSceneController {
       @RequestHeader(value = "Last-Event-ID", required = false) Long cursor) {
     Access.Membership member = authorizeRead(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
-    requireSiteGrant(tenant, siteId, actor, member.role());
+    requireSiteGrant(tenant, siteId, actor);
     if (cursor != null && cursor < 0) throw new ResponseStatusException(BAD_REQUEST);
     if (!streamSlots.tryAcquire()) throw new ResponseStatusException(TOO_MANY_REQUESTS);
 
@@ -761,19 +781,11 @@ class TwinSceneController {
                 while (System.nanoTime() < deadline
                     && jwt.getExpiresAt() != null
                     && jwt.getExpiresAt().isAfter(Instant.now())) {
-                  requireSiteGrant(tenant, siteId, actor, member.role());
-                  long head =
-                      db.sql(
-                              """
-                              select greatest(
-                                coalesce((select max(sequence) from twin_scene_event where tenant_id=? and site_id=?), 0),
-                                coalesce((select max(revision) from factory_frame where tenant_id=? and site_id=?), 0),
-                                coalesce((select max(revision) from inventory_cursor where tenant_id=? and site_id=?), 0)
-                              )
-                              """)
-                          .params(tenant, siteId, tenant, siteId, tenant, siteId)
-                          .query(Long.class)
-                          .single();
+                  if (!member.equals(authorizeRead(jwt, tenant)))
+                    throw new ResponseStatusException(FORBIDDEN);
+                  requireSiteGrant(tenant, siteId, actor);
+                  ProjectionClock projection = clock(tenant, siteId);
+                  long head = projection.sequence();
                   if (last != head) {
                     String eventName = (last >= 0 && last + 1 == head) ? "change" : "snapshot";
                     TwinEventV2 ev =
@@ -787,7 +799,7 @@ class TwinSceneController {
                             "OPERATIONAL",
                             head,
                             Long.toString(head),
-                            Instant.now().toEpochMilli(),
+                            projection.changed().toEpochMilli(),
                             "active",
                             DEFAULT_MANIFEST,
                             correlation,
@@ -837,13 +849,25 @@ class TwinSceneController {
                    created_by, approved_by, updated_at, published_at
             from twin_scene_layout
             where tenant_id=?
+              and ((site_id is null and created_by=?) or exists(
+              select from site_grant g where g.tenant_id=twin_scene_layout.tenant_id
+              and g.site_id=twin_scene_layout.site_id and g.subject=?))
               and (?::uuid is null or site_id=?)
               and (?::text is null or scene_type=?)
               and (?::text is null or state=?)
             order by updated_at desc, id
             limit 200
             """)
-        .params(tenant, siteId, siteId, sceneType, sceneType, state, state)
+        .params(
+            tenant,
+            UUID.fromString(jwt.getSubject()),
+            UUID.fromString(jwt.getSubject()),
+            siteId,
+            siteId,
+            sceneType,
+            sceneType,
+            state,
+            state)
         .query(TwinLayoutSummary.class)
         .list();
   }
@@ -855,11 +879,14 @@ class TwinSceneController {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @RequestHeader(value = "Idempotency-Key", required = false) UUID idempotencyKey,
       @Valid @RequestBody TwinLayoutCreateCommand cmd) {
-    Access.Membership member = authorizeEdit(jwt, tenant);
+    authorizeEdit(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
     if (cmd.siteId() != null) {
-      requireSiteGrant(tenant, cmd.siteId(), actor, member.role());
+      requireSiteGrant(tenant, cmd.siteId(), actor);
     }
+    if (cmd.parentLayoutId() != null
+        && !Objects.equals(loadLayout(jwt, tenant, cmd.parentLayoutId()).siteId(), cmd.siteId()))
+      throw new ResponseStatusException(CONFLICT);
     List<TwinEntityDef> entities = cmd.entities() == null ? List.of() : cmd.entities();
     List<TwinZoneDef> zones = cmd.zones() == null ? List.of() : cmd.zones();
     TwinNavGraph nav =
@@ -929,7 +956,7 @@ class TwinSceneController {
               return new Journal.Change(
                   id, Map.of(), Map.of("layoutId", id, "revision", 1, "valid", report.valid()));
             });
-    return loadLayout(tenant, receipt.id());
+    return loadLayout(jwt, tenant, receipt.id());
   }
 
   @GetMapping("/layouts/{layoutId}")
@@ -938,9 +965,10 @@ class TwinSceneController {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @PathVariable UUID layoutId) {
     authorizeRead(jwt, tenant);
-    return loadLayout(tenant, layoutId);
+    return loadLayout(jwt, tenant, layoutId);
   }
 
+  @Transactional
   @PutMapping("/layouts/{layoutId}")
   TwinLayoutDetail updateLayout(
       @AuthenticationPrincipal Jwt jwt,
@@ -949,7 +977,7 @@ class TwinSceneController {
       @Valid @RequestBody TwinLayoutUpdateCommand cmd) {
     authorizeEdit(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
-    TwinLayoutDetail current = loadLayout(tenant, layoutId);
+    TwinLayoutDetail current = lockLayout(jwt, tenant, layoutId);
     if (!Set.of("DRAFT", "VALIDATED").contains(current.state())) {
       throw new ResponseStatusException(
           CONFLICT, "Somente layouts DRAFT ou VALIDATED podem ser editados.");
@@ -1000,7 +1028,7 @@ class TwinSceneController {
                 update twin_scene_layout
                 set name=?, revision=?, state='DRAFT', bounds_m=?::jsonb, entities=?::jsonb,
                     zones=?::jsonb, nav_graph=?::jsonb, validation_report=?::jsonb,
-                    checksum=?, updated_by=?, reason=?, updated_at=clock_timestamp()
+                    checksum=?, updated_by=?, approved_by=null, approved_at=null, reason=?, updated_at=clock_timestamp()
                 where tenant_id=? and id=? and revision=?
                 """)
             .params(
@@ -1030,16 +1058,17 @@ class TwinSceneController {
         "EDITOR_DRAFT",
         current.layoutVersion(),
         Map.of("layoutId", layoutId, "revision", nextRev, "checksum", checksum));
-    return loadLayout(tenant, layoutId);
+    return loadLayout(jwt, tenant, layoutId);
   }
 
+  @Transactional
   @PostMapping("/layouts/{layoutId}/validate")
   TwinLayoutDetail validateLayoutEndpoint(
       @AuthenticationPrincipal Jwt jwt,
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @PathVariable UUID layoutId) {
     authorizeEdit(jwt, tenant);
-    TwinLayoutDetail current = loadLayout(tenant, layoutId);
+    TwinLayoutDetail current = lockLayout(jwt, tenant, layoutId);
     TwinValidationReport report =
         TwinLayoutValidator.validateLayout(
             current.boundsM(), current.entities(), current.zones(), current.navGraph());
@@ -1068,9 +1097,10 @@ class TwinSceneController {
           UNPROCESSABLE_ENTITY,
           "Layout rejeitado com " + report.hardViolations().size() + " violações duras.");
     }
-    return loadLayout(tenant, layoutId);
+    return loadLayout(jwt, tenant, layoutId);
   }
 
+  @Transactional
   @PostMapping("/layouts/{layoutId}/submit")
   TwinLayoutDetail submitLayout(
       @AuthenticationPrincipal Jwt jwt,
@@ -1078,7 +1108,7 @@ class TwinSceneController {
       @PathVariable UUID layoutId,
       @Valid @RequestBody TwinLayoutActionCommand cmd) {
     authorizeEdit(jwt, tenant);
-    TwinLayoutDetail current = loadLayout(tenant, layoutId);
+    TwinLayoutDetail current = lockLayout(jwt, tenant, layoutId);
     if (!"VALIDATED".equals(current.state())) {
       throw new ResponseStatusException(
           CONFLICT, "Valide o layout antes de submeter para aprovação.");
@@ -1101,9 +1131,10 @@ class TwinSceneController {
         "EDITOR_DRAFT",
         current.layoutVersion(),
         Map.of("layoutId", layoutId, "reason", cmd.reason().trim()));
-    return loadLayout(tenant, layoutId);
+    return loadLayout(jwt, tenant, layoutId);
   }
 
+  @Transactional
   @PostMapping("/layouts/{layoutId}/approve")
   TwinLayoutDetail approveLayout(
       @AuthenticationPrincipal Jwt jwt,
@@ -1112,11 +1143,11 @@ class TwinSceneController {
       @Valid @RequestBody TwinLayoutActionCommand cmd) {
     authorizeApprove(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
-    TwinLayoutDetail current = loadLayout(tenant, layoutId);
+    TwinLayoutDetail current = lockLayout(jwt, tenant, layoutId);
     if (!"PENDING_APPROVAL".equals(current.state())) {
       throw new ResponseStatusException(CONFLICT, "Layout não está aguardando aprovação.");
     }
-    if (actor.equals(current.createdBy())) {
+    if (actor.equals(current.createdBy()) || actor.equals(current.updatedBy())) {
       throw new ResponseStatusException(
           FORBIDDEN, "Separação de funções: o autor não pode aprovar o próprio layout.");
     }
@@ -1132,9 +1163,10 @@ class TwinSceneController {
         "EDITOR_DRAFT",
         current.layoutVersion(),
         Map.of("layoutId", layoutId, "approvedBy", actor));
-    return loadLayout(tenant, layoutId);
+    return loadLayout(jwt, tenant, layoutId);
   }
 
+  @Transactional
   @PostMapping("/layouts/{layoutId}/publish")
   TwinLayoutDetail publishLayout(
       @AuthenticationPrincipal Jwt jwt,
@@ -1143,7 +1175,7 @@ class TwinSceneController {
       @Valid @RequestBody TwinLayoutActionCommand cmd) {
     authorizeApprove(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
-    TwinLayoutDetail current = loadLayout(tenant, layoutId);
+    TwinLayoutDetail current = lockLayout(jwt, tenant, layoutId);
     if (!"PENDING_APPROVAL".equals(current.state()) || current.approvedBy() == null) {
       throw new ResponseStatusException(
           CONFLICT, "Layout precisa estar aprovado antes da publicação.");
@@ -1175,9 +1207,10 @@ class TwinSceneController {
         "OPERATIONAL",
         current.layoutVersion(),
         Map.of("layoutId", layoutId, "checksum", current.checksum()));
-    return loadLayout(tenant, layoutId);
+    return loadLayout(jwt, tenant, layoutId);
   }
 
+  @Transactional
   @PostMapping("/layouts/{layoutId}/archive")
   TwinLayoutDetail archiveLayout(
       @AuthenticationPrincipal Jwt jwt,
@@ -1185,7 +1218,7 @@ class TwinSceneController {
       @PathVariable UUID layoutId,
       @Valid @RequestBody TwinLayoutActionCommand cmd) {
     authorizeApprove(jwt, tenant);
-    TwinLayoutDetail current = loadLayout(tenant, layoutId);
+    TwinLayoutDetail current = lockLayout(jwt, tenant, layoutId);
     db.sql(
             "update twin_scene_layout set state='ARCHIVED', reason=?, updated_at=clock_timestamp() where tenant_id=? and id=?")
         .params(cmd.reason().trim(), tenant, layoutId)
@@ -1198,7 +1231,7 @@ class TwinSceneController {
         "EDITOR_DRAFT",
         current.layoutVersion(),
         Map.of("layoutId", layoutId, "reason", cmd.reason().trim()));
-    return loadLayout(tenant, layoutId);
+    return loadLayout(jwt, tenant, layoutId);
   }
 
   @GetMapping("/layouts/{layoutId}/export")
@@ -1207,7 +1240,7 @@ class TwinSceneController {
       @RequestHeader("X-Tenant-ID") UUID tenant,
       @PathVariable UUID layoutId) {
     authorizeRead(jwt, tenant);
-    TwinLayoutDetail d = loadLayout(tenant, layoutId);
+    TwinLayoutDetail d = loadLayout(jwt, tenant, layoutId);
     List<String> deps =
         d.entities().stream()
             .map(TwinEntityDef::assetRef)
@@ -1231,6 +1264,7 @@ class TwinSceneController {
         deps);
   }
 
+  @Transactional
   @PostMapping("/layouts/{layoutId}/to-scenario")
   @ResponseStatus(CREATED)
   TwinScenarioFromLayoutResponse createScenarioFromLayout(
@@ -1240,7 +1274,7 @@ class TwinSceneController {
       @Valid @RequestBody TwinLayoutActionCommand cmd) {
     authorizeApprove(jwt, tenant);
     UUID actor = UUID.fromString(jwt.getSubject());
-    TwinLayoutDetail layout = loadLayout(tenant, layoutId);
+    TwinLayoutDetail layout = loadLayout(jwt, tenant, layoutId);
     if (!layout.validationReport().valid()) {
       throw new ResponseStatusException(
           UNPROCESSABLE_ENTITY, "Layout inválido não pode gerar cenário de simulação.");
@@ -1406,7 +1440,16 @@ class TwinSceneController {
         .single();
   }
 
-  private TwinLayoutDetail loadLayout(UUID tenant, UUID layoutId) {
+  private TwinLayoutDetail lockLayout(Jwt jwt, UUID tenant, UUID layoutId) {
+    return loadLayout(jwt, tenant, layoutId, true);
+  }
+
+  private TwinLayoutDetail loadLayout(Jwt jwt, UUID tenant, UUID layoutId) {
+    return loadLayout(jwt, tenant, layoutId, false);
+  }
+
+  private TwinLayoutDetail loadLayout(Jwt jwt, UUID tenant, UUID layoutId, boolean lock) {
+    UUID actor = UUID.fromString(jwt.getSubject());
     return db.sql(
             """
             select id, site_id, scene_type, name, layout_version, revision, state,
@@ -1416,8 +1459,12 @@ class TwinSceneController {
                    reason, created_at, updated_at, approved_at, published_at
             from twin_scene_layout
             where tenant_id=? and id=?
-            """)
-        .params(tenant, layoutId)
+            and ((site_id is null and created_by=?) or exists(
+              select from site_grant g where g.tenant_id=twin_scene_layout.tenant_id
+              and g.site_id=twin_scene_layout.site_id and g.subject=?))
+            """
+                + (lock ? " for update" : ""))
+        .params(tenant, layoutId, actor, actor)
         .query(
             (rs, n) ->
                 new TwinLayoutDetail(
