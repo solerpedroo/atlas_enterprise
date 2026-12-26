@@ -167,3 +167,17 @@
   margin: 0.3rem 0;
   font-variant-numeric: tabular-nums;
 }
+.network-storage {
+  padding-top: 0.5rem;
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--edge);
+}
+.network-stage .location-popup .maplibregl-popup-content {
+  background: #fff;
+  color: #112334;
+  font:
+    600 0.82rem "Inter Variable",
+    sans-serif;
+  padding: 0.6rem 0.85rem;
+  overflow-wrap: anywhere;
+}
