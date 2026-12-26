@@ -43,6 +43,12 @@ const CargoEngineering3D = lazy(() => import("../cargo/CargoEngineering3D"));
 const PortTerminal3D = lazy(() => import("../port/PortTerminal3D"));
 const RailYard3D = lazy(() => import("../rail/RailYard3D"));
 const DataCenter3D = lazy(() => import("../datacenter/DataCenter3D"));
+const MultiAgentTrafficLab = lazy(
+  () => import("../navigation/MultiAgentTrafficLab"),
+);
+const SimulationTheater3D = lazy(
+  () => import("../theater/SimulationTheater3D"),
+);
 
 type WorkbenchTab =
   | "scene"
@@ -53,6 +59,8 @@ type WorkbenchTab =
   | "port"
   | "rail"
   | "datacenter"
+  | "nav"
+  | "theater"
   | "assets"
   | "physics"
   | "mechanisms"
@@ -332,6 +340,22 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === "nav"}
+            onClick={() => setActiveTab("nav")}
+          >
+            Navegação & 1k Agentes
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "theater"}
+            onClick={() => setActiveTab("theater")}
+          >
+            Simulation Theater 3D
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === "assets"}
             onClick={() => setActiveTab("assets")}
           >
@@ -445,6 +469,18 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
       ) : activeTab === "datacenter" ? (
         <Suspense fallback={<p role="status">Carregando Data Center 3D…</p>}>
           <DataCenter3D member={member} />
+        </Suspense>
+      ) : activeTab === "nav" ? (
+        <Suspense
+          fallback={<p role="status">Carregando Navegação Multiagente…</p>}
+        >
+          <MultiAgentTrafficLab />
+        </Suspense>
+      ) : activeTab === "theater" ? (
+        <Suspense
+          fallback={<p role="status">Carregando Simulation Theater 3D…</p>}
+        >
+          <SimulationTheater3D member={member} />
         </Suspense>
       ) : activeTab === "assets" ? (
         <AssetLibrary />
