@@ -1,6 +1,12 @@
 {
   "gate": "G3D-15",
+  "scope": "simulation-inputs-v1",
   "events": 10000,
-  "opInvariance": "PROVADO",
-  "scenarios": 14
+  "unchanged": true,
+  "externalChangeDetected": true,
+  "scenariosOpened": [
+    "DT-S12",
+    "DT-S13",
+    "DT-S00"
+  ]
 }
