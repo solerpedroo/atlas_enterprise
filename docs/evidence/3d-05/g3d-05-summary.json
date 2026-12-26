@@ -1,0 +1,9 @@
+{
+  "gate": "G3D-05",
+  "layoutId": "d31dec7e-c4b5-4eae-b4b7-53cd44ba2a02",
+  "entitiesCount": 10,
+  "collisionDetectedLive": true,
+  "optimisticLockConflictHandled409": true,
+  "separationOfDutiesApprovedAndPublished": true,
+  "fallback2dVerified": true
+}
