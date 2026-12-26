@@ -126,5 +126,5 @@ demo-3d:
 	@echo "Atlas Digital Twin Engine 3D Demo — consulte docs/3d/DEMO_SCRIPT.md e acesse http://localhost:8180 -> aba 'Gêmeo 3D'"
 	scripts/wait
 
-verify-3d: test-3d-traceability assets-validate lint test-3d-unit test-3d-contract test-3d-physics test-3d-navigation test-3d-replay test-3d-e2e test-3d-security bench-3d
+verify-3d: test-3d-traceability assets-validate lint test-3d-unit test-3d-contract test-integration test-3d-physics test-3d-navigation test-3d-replay test-3d-e2e test-3d-security bench-3d
 	python3 -B scripts/3d/check_traceability.py --release
