@@ -6,6 +6,10 @@ import { Eye, Flame, Plus, Server, ShieldCheck } from "lucide-react";
 import { api, apiRequest } from "../../../session";
 import type { Membership } from "../../../Jobs";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
+import {
+  StudioEnvironment,
+  useIndustrialFloorTexture,
+} from "../engine/renderer/StudioEnvironment";
 
 interface DcRackView {
   id: string;
@@ -72,6 +76,7 @@ export default function DataCenter3D({ member }: { member: Membership }) {
   const [installCode, setInstallCode] = useState("SRV-TEST-01");
   const [installUStart, setInstallUStart] = useState(12); // defaults to occupied U12 to easily test 409 collision
   const [installUHeight, setInstallUHeight] = useState(2);
+  const floorTex = useIndustrialFloorTexture("datacenter", 8);
   const [feedback, setFeedback] = useState<{
     tone: "live" | "bad";
     text: string;
@@ -334,12 +339,12 @@ export default function DataCenter3D({ member }: { member: Membership }) {
                 dpr={[1, 1.5]}
                 camera={{ position: [2.6, 1.55, 2.8], fov: 40 }}
               >
-                <color attach="background" args={["#0b1623"]} />
-                <ambientLight intensity={0.72} />
-                <directionalLight
-                  position={[4, 7, 5]}
-                  intensity={1.2}
-                  castShadow
+                <color attach="background" args={["#09131f"]} />
+                <StudioEnvironment
+                  center={[0, 1.05, 0]}
+                  radius={5}
+                  envIntensity={1.0}
+                  keyIntensity={1.8}
                 />
                 <mesh
                   rotation={[-Math.PI / 2, 0, 0]}
@@ -347,7 +352,12 @@ export default function DataCenter3D({ member }: { member: Membership }) {
                   receiveShadow
                 >
                   <planeGeometry args={[10, 10]} />
-                  <meshStandardMaterial color="#182735" roughness={0.85} />
+                  <meshStandardMaterial
+                    map={floorTex ?? undefined}
+                    color="#213548"
+                    roughness={0.55}
+                    metalness={0.28}
+                  />
                 </mesh>
 
                 {/* 42U Rack enclosure frame */}
