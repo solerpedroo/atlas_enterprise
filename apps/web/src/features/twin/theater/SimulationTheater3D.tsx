@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { Line, OrbitControls } from "@react-three/drei";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Eye, Pause, Play, SkipForward, Square } from "lucide-react";
+import { useOperationalComparison } from "./useOperationalComparison";
 import { api } from "../../../session";
 import type { Membership } from "../../../Jobs";
 import { GlbEntityMesh } from "../assets/GlbEntityMesh";
@@ -45,12 +46,11 @@ export default function SimulationTheater3D({
   const floorTex = useIndustrialFloorTexture("concrete", 12);
 
   // Live read-only link to persisted Core SimPy runs
+  const check = useOperationalComparison(member);
   const coreRunsQuery = useQuery({
+    enabled: check.allowed,
     queryKey: ["sim3d", member.tenantId, "core-runs"],
-    queryFn: () =>
-      api<CoreSimRunSummary[]>("simulation/runs", member.tenantId).catch(
-        () => [],
-      ),
+    queryFn: () => api<CoreSimRunSummary[]>("simulation/runs", member.tenantId),
   });
 
   const baseline = DT_SCENARIOS[0]!;
@@ -129,15 +129,16 @@ export default function SimulationTheater3D({
               horizonHours,
               eventCount: timeline.eventCount,
               eventHash: timeline.eventHash,
-              operationalStateHashBefore: timeline.operationalStateHashBefore,
-              operationalStateHashAfter: timeline.operationalStateHashAfter,
+              context: "SIMULATION",
+              provenance: "SIMULATED",
+              operationalComparison: check.report,
               currentSeek: seekState,
             },
             null,
             2,
           )
         : [
-            "metric,baseline_DT_S00,scenario,delta",
+            "simulated_metric,baseline_DT_S00,scenario,delta",
             `service_level_pct,${baseline.serviceLevelPct},${activePreset.serviceLevelPct},${(activePreset.serviceLevelPct - baseline.serviceLevelPct).toFixed(2)}`,
             `cost_brl,${baseline.costBrl},${activePreset.costBrl},${activePreset.costBrl - baseline.costBrl}`,
             `factory_queue_peak,${baseline.factoryQueuePeak},${activePreset.factoryQueuePeak},${activePreset.factoryQueuePeak - baseline.factoryQueuePeak}`,
@@ -189,16 +190,26 @@ export default function SimulationTheater3D({
             {seekState.checkpointUsedSeq})
           </span>
           <span
+            role="status"
             className="twin-pill"
-            data-tone="live"
+            data-tone={
+              check.report.equal === null
+                ? "accent"
+                : check.report.equal
+                  ? "live"
+                  : "warn"
+            }
             data-testid="theater-op-invariance"
           >
-            Core Hash Invariante:{" "}
-            {timeline.operationalStateHashBefore ===
-            timeline.operationalStateHashAfter
-              ? "PROVADO"
-              : "ERRO"}
+            Core · {check.status}
           </span>
+          {check.allowed && (
+            <button disabled={check.busy} onClick={check.compare}>
+              {check.report.before
+                ? "Comparar com o Core"
+                : "Coletar referência"}
+            </button>
+          )}
         </div>
       </div>
 
@@ -375,8 +386,33 @@ export default function SimulationTheater3D({
             <dt>Rail Conflitos</dt>
             <dd>{activePreset.railConflictsPrevented} evitados</dd>
             <dt>Runs Core</dt>
-            <dd>{coreRunsQuery.data?.length ?? 0} persistidos</dd>
+            <dd>
+              {coreRunsQuery.data
+                ? coreRunsQuery.data.length + " persistidos"
+                : "Indisponível"}
+            </dd>
+            <dt>Referência</dt>
+            <dd>
+              {check.report.before
+                ? new Date(check.report.before.observedAt).toLocaleString(
+                    "pt-BR",
+                  )
+                : "—"}
+            </dd>
+            <dt>Comparação</dt>
+            <dd>
+              {check.report.after
+                ? new Date(check.report.after.observedAt).toLocaleString(
+                    "pt-BR",
+                  )
+                : "—"}
+            </dd>
           </dl>
+          <p>
+            O Core compara estoque, pedidos abertos, rotas, capacidade das
+            máquinas e ofertas em dois instantes. Outras operações podem alterar
+            esses dados.
+          </p>
         </aside>
 
         <section
