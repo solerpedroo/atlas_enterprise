@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./validation";
 const mm = z.int().nonnegative().max(200000);
 const node = z.int().nonnegative();
 const point = z.object({ x: mm, z: mm });
