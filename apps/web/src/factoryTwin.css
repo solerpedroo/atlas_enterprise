@@ -132,3 +132,10 @@
   margin: 0;
   align-self: center;
 }
+.factory-plan {background:#0c1c2b; overflow:auto; max-height:65vh;}
+.factory-plan svg {display:block; width:100%;font:0.37px "Inter Variable",sans-serif;fill:#ebf5ff;}
+.factory-plan g[role="button"] {cursor:pointer;}
+.factory-plan g:is(:hover,:focus-visible) rect{stroke:white;stroke-width:.11;}
+.twin-binding{margin:1rem 0;font-size:.84rem;}
+.twin-binding summary{cursor:pointer;font-weight:600;}
+.twin-binding code{user-select:all;font-size:.78rem;}
