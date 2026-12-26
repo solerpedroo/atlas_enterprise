@@ -2,44 +2,40 @@
 
 - **Branch:** `main`
 - **Baseline SHA:** `a11db33`
-- **Onda atual:** `3D-06`–`3D-12` (7 Ambientes Industriais 3D: Network World, Factory, Warehouse, Cargo, Port, Rail Yard e Data Center)
-- **Último gate aprovado:** `G3D-05` (`PASS`)
-- **Status global da expansão:** `IN_PROGRESS` (6/19 gates aprovados)
+- **Onda atual:** `3D-18` (Concluída — Auditoria Global, Regressão Integral, Backup/Restore e Relatório Final)
+- **Último gate aprovado:** `G3D-18` (`PASS`)
+- **Status global da expansão:** `COMPLETE` (`19/19` gates aprovados; avaliação preliminar sujeita a revisão humana independente)
 
-## Ambiente e hardware medidos (`3D-00`)
+## Ambiente e hardware medidos
 
 - **SO:** Linux Fedora (`7.3.9-300.fc45.x86_64`), 12 vCPUs, 15,3 GiB RAM
 - **Runtime:** Java `21.0.12.1`, Maven `3.9.16`, Node `24.21.0`, npm `11.19.0`, Python `3.12` (`uv 0.13.14`), Podman `6.2.1` rootless (`podman-compose 1.5.0`)
-- **GPUs detectadas:**
-  - `00:02.0` Intel Raptor Lake-P UHD Graphics (`Mesa Intel(R) Graphics (RPL-P)`, OpenGL 4.6 / GLES 3.2, `/dev/dri/card0`, acessível em Playwright headless com `--use-gl=angle --use-angle=gl-egl --enable-webgl --ignore-gpu-blocklist`)
-  - `01:00.0` NVIDIA GeForce RTX 3050 6 GB Laptop GPU (`/dev/dri/card1`)
-- **Blender:** ausente no host (`NO_BLENDER`); pipeline GLB procedural adotado conforme [ADR 083](../adr/083-3d-engine-architecture.md) e `ASSET-06`.
+- **GPU medida no benchmark WebGL2:** `ANGLE (Intel, Mesa Intel(R) Graphics (RPL-P), OpenGL ES 3.2)` (`1440×900`, `DPR=1`, hardware EGL)
+- **Blender:** ausente no host (`NO_BLENDER`); pipeline GLB procedural adotado conforme [ADR 084](../adr/084-procedural-glb-asset-pipeline.md) e `ASSET-06`.
 
-## Comandos baseline executados (`3D-00`)
+## Registro Consolidado de Execuções Reais (`3D-00`–`3D-18`)
 
-| Comando | Exit | Resultado |
+| Comando | Exit | Resultado Verificado |
 |---|---:|---|
-| `make doctor` | `0` | Ferramentas OK, CPU 12, RAM 15.3 GiB, porta `8180` ocupada pela pilha ativa |
-| `make smoke` | `0` | `G0 \| autenticação, cálculo persistido, atualização e saída` PASS (4,5 s) |
-| `scripts/maven test` | `0` | 79/79 testes Core + `ArchitectureTest` PASS (5,1 s) |
-| `npm --prefix apps/web test` | `0` | 38/38 testes Vitest (11 arquivos) PASS (1,3 s) |
-| `cd services/engine && uv run --frozen python -m pytest -q` | `0` | 128/128 testes Engine PASS (8,7 s) |
-| Playwright GPU probe (`egl-hw`) | `0` | `ANGLE (Intel, Mesa Intel(R) Graphics (RPL-P), OpenGL ES 3.2)` WebGL2=true |
-| `scripts/maven test` (3D-01) | `0` | 83/83 testes Core + `ArchitectureTest` + `TwinLayoutValidatorTest` PASS |
-| `npm --prefix apps/web test` (3D-01) | `0` | 47/47 testes Vitest (14 arquivos) PASS |
-| `make contracts && make test-contract` | `0` | OpenAPI `core.json` + `schema.d.ts` sincronizados e validados |
-| `scripts/browser -g 'G3D-01'` | `0` | Twin Workbench v2, fallback 2D, CRUD layouts, 422/409/403/404 A/B PASS (6,2 s) |
-| `make assets-build && make assets-validate` | `0` | 40 famílias (120 GLBs, 2.152,3 KiB, 0 erros), rebuild SHA-256 determinístico |
-| `npm --prefix apps/web test` (3D-02) | `0` | 49/49 testes Vitest (15 arquivos) PASS |
-| `scripts/browser -g 'G3D-02'` | `0` | `E3D-02` Biblioteca 3D, LOD0-2, rigs articulados e cena GLB FAB-01 PASS (6,4 s) |
-| `scripts/security-scan` | `0` | CSP `wasm-unsafe-eval`, containers não-root, DB least-privilege, 0 vulnerabilidades |
-| `npm --prefix apps/web test` (3D-03/04) | `0` | 57/57 testes Vitest (17 arquivos: 5 Rapier analíticos + 3 IK/MotionSpan) PASS |
-| `scripts/browser -g 'G3D-03\|G3D-04'` | `0` | Physics Lab Rapier 3D + Mechanism Viewer IK 6-DOF / STS Crane PASS |
-| `npm --prefix apps/web test` (3D-05) | `0` | 60/60 testes Vitest (18 arquivos: 60 undo/redo, ciclo, alinhamento, JSON seguro) PASS |
-| `scripts/browser -g 'G3D-05'` | `0` | `E3D-03`/`E3D-04`/`DT-S10` Scene Studio, colisão, conflito 409, aprovação SoD e 2D PASS (6,2 s) |
+| `make assets-build && make assets-validate` | `0` | 40 famílias (120 GLBs LOD0–2, 2.152,3 KiB, 0 erros), rebuild SHA-256 determinístico |
+| `make lint` | `0` | Spotless 169 arquivos Java, Ruff/Mypy 43 arquivos Python, ESLint + Prettier + `tsc --noEmit` |
+| `make test-unit` | `0` | Core Java 86/86 (incl. `ArchitectureTest`, `TwinLayoutValidatorTest`, `RailDispatchValidatorTest`, `DcRackValidationTest`), Engine Python 128/128, Web Vitest 70/70 |
+| `make test-contract` | `0` | OpenAPI `core.json` + `schema.d.ts` sincronizados (`V67`–`V69`) |
+| `make test-solvers` | `0` | Todos os solvers OR-Tools/SimPy + benchmark de simulação |
+| `make test-integration` | `0` | `scripts/test-ledger` + `scripts/integration` ponta a ponta |
+| `make test-3d-e2e` | `0` | **15/15** testes Playwright 3D (`G3D-01`–`G3D-16`) em 56,3 s |
+| `scripts/browser e2e/accessibility.spec.ts` | `0` | **4/4** auditorias `axe-core` WCAG 2.0/2.1 A+AA em todos os 14 módulos (incl. Gêmeo 3D) e 3 papéis em 1440×900 e 390×844 |
+| `scripts/browser` regressão base (`G0`, `G1`, `finance`, `planning`, `simulation`) | `0` | E2E-A/B/C, cancelamentos, SoD e isolamento multi-tenant preservados |
+| `make bench-3d` | `0` | 59,9 FPS moderada/stress 10k, 35,2 ms seleção p95, 353 ms carga, -1,3% heap após 20 trocas + GC, 1,18 GiB stack RAM, 1k agentes em 5,3–17,5 ms |
+| `scripts/security-scan && make sbom` | `0` | 0 vulnerabilidades npm, non-root UID 10001/101, least-privilege DB, CSP válido, SBOM CycloneDX 1.5 (443 componentes) |
+| `make backup && make restore-test` | `0` | `RTO = 8 s` (`<= 900 s`), contagens restauradas idênticas `1602\|233\|5630\|8\|11\|16148` |
 
-## Próximo passo exato
+## Reprodução Rápida
 
-Executar **Ondas 3D-06 a 3D-12** (7 Ambientes 3D):
-1. Implementar módulos Core Java `com.atlas.rail` (`V68__rail_yard.sql`) e `com.atlas.datacenter` (`V69__datacenter_twin.sql`), rodar testes JUnit + `ArchitectureTest` e atualizar Core + OpenAPI.
-2. Implementar os 7 ambientes integrados (`NetworkWorld3D`, `SmartFactory3D`, `RobotizedWarehouse3D`, `CargoEngineering3D`, `PortTerminal3D`, `RailYard3D`, `DataCenter3D`) com testes unitários + Playwright E2E (`G3D-06`–`G3D-12`) e auditoria visual.
+```bash
+make doctor && make up && make seed
+make verify-3d
+make demo-3d
+```
+
+Consulte [RELEASE_REPORT.md](RELEASE_REPORT.md), [BENCHMARKS.md](BENCHMARKS.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md) e [GUIDES.md](GUIDES.md).
