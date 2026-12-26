@@ -26,6 +26,7 @@ import {
 } from "../engine/scene/contract";
 import { useTwinStore } from "../engine/scene/store";
 import { connectTwinStream } from "../engine/stream/sseClient";
+import { AssetLibrary } from "../assets/AssetLibrary";
 import { entityColor, TwinFallback2D } from "./TwinFallback2D";
 import { TwinViewport } from "./TwinViewport";
 import "./twinWorkbench.css";
@@ -69,6 +70,7 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
   const [treeCollapsed, setTreeCollapsed] = useState(false);
   const [selectedSiteId, setSelectedSiteId] = useState("");
   const [sceneTypeOverride, setSceneTypeOverride] = useState("");
+  const [activeTab, setActiveTab] = useState<"scene" | "assets">("scene");
 
   const store = useTwinStore();
   const {
@@ -103,6 +105,9 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
     if (list.length === 0) return null;
     return (
       list.find((s) => s.id === selectedSiteId) ??
+      list.find((s) => s.code === "FAB-01") ??
+      list.find((s) => s.code === "CD-01") ??
+      list.find((s) => s.code === "PORT-01") ??
       list.find((s) => s.kind === "FACTORY") ??
       list[0] ??
       null
@@ -223,6 +228,28 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
           <p className="eyebrow">Atlas Digital Twin Engine · TwinSnapshotV2</p>
           <h1>Workbench 3D Unificado</h1>
         </div>
+        <div
+          className="twin-tabs"
+          role="tablist"
+          aria-label="Módulos do Workbench 3D"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "scene"}
+            onClick={() => setActiveTab("scene")}
+          >
+            Cena Operacional
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "assets"}
+            onClick={() => setActiveTab("assets")}
+          >
+            Biblioteca 3D (40 Famílias)
+          </button>
+        </div>
         <div className="twin-wb-badges">
           <span
             className="twin-pill"
@@ -243,411 +270,431 @@ export default function TwinWorkbench({ member }: { member: Membership }) {
         </div>
       </header>
 
-      <div className="twin-wb-bar">
-        <div className="flex flex-wrap gap-3 items-center">
-          <label>
-            Unidade / Site
-            <select
-              aria-label="Unidade do gêmeo 3D"
-              value={activeSite?.id ?? ""}
-              onChange={(e) => {
-                setSelectedSiteId(e.target.value);
-                setSceneTypeOverride("");
-              }}
-            >
-              {(sitesQuery.data ?? []).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.code} · {s.name} ({s.kind})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Visão da cena
-            <select
-              aria-label="Tipo de cena"
-              value={sceneTypeOverride}
-              onChange={(e) => setSceneTypeOverride(e.target.value)}
-            >
-              <option value="">Padrão do site ({store.sceneType})</option>
-              <option value="FACTORY">Fábrica (FACTORY)</option>
-              <option value="WAREHOUSE">Armazém (WAREHOUSE)</option>
-              <option value="PORT">Porto (PORT)</option>
-              <option value="RAIL">Ferrovia (RAIL)</option>
-              <option value="DATACENTER">Data Center (DATACENTER)</option>
-            </select>
-          </label>
-          <label>
-            Perfil gráfico
-            <select
-              aria-label="Perfil gráfico do motor 3D"
-              value={profile}
-              onChange={(e) => {
-                const next = e.target.value as GraphicsProfile;
-                setProfile(next);
-                setForce2D(next === "fallback");
-                if (next !== "fallback") setContextLost(false);
-              }}
-            >
-              <option value="low">Baixo (LOW)</option>
-              <option value="medium">Médio (MEDIUM)</option>
-              <option value="high">Alto (HIGH)</option>
-              <option value="fallback">Fallback 2D</option>
-            </select>
-          </label>
-        </div>
-        <div className="flex flex-wrap gap-2 items-center">
-          <button
-            type="button"
-            onClick={() => void snapshotQuery.refetch()}
-            disabled={snapshotQuery.isFetching}
-          >
-            <RefreshCw size={15} />
-            Sincronizar
-          </button>
-          <button
-            type="button"
-            aria-pressed={force2D}
-            onClick={() => {
-              setForce2D((v) => !v);
-              setContextLost(false);
-            }}
-          >
-            <Eye size={15} />
-            {force2D ? "Voltar ao 3D" : "Planta 2D"}
-          </button>
-        </div>
-      </div>
-
-      {(sitesQuery.isError || snapshotQuery.isError) && (
-        <p role="alert">
-          {(sitesQuery.error ?? snapshotQuery.error)?.message ??
-            "Não foi possível carregar o snapshot da cena."}
-        </p>
-      )}
-
-      <div
-        className="twin-wb-grid"
-        data-tree-collapsed={treeCollapsed ? "true" : "false"}
-      >
-        {!treeCollapsed && (
-          <aside className="twin-panel" aria-label="Árvore de entidades">
-            <div className="flex items-center justify-between gap-2">
-              <strong>Entidades ({visibleEntities.length})</strong>
+      {activeTab === "assets" ? (
+        <AssetLibrary />
+      ) : (
+        <>
+          <div className="twin-wb-bar">
+            <div className="flex flex-wrap gap-3 items-center">
+              <label>
+                Unidade / Site
+                <select
+                  aria-label="Unidade do gêmeo 3D"
+                  value={activeSite?.id ?? ""}
+                  onChange={(e) => {
+                    setSelectedSiteId(e.target.value);
+                    setSceneTypeOverride("");
+                  }}
+                >
+                  {(sitesQuery.data ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.code} · {s.name} ({s.kind})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Visão da cena
+                <select
+                  aria-label="Tipo de cena"
+                  value={sceneTypeOverride}
+                  onChange={(e) => setSceneTypeOverride(e.target.value)}
+                >
+                  <option value="">Padrão do site ({store.sceneType})</option>
+                  <option value="FACTORY">Fábrica (FACTORY)</option>
+                  <option value="WAREHOUSE">Armazém (WAREHOUSE)</option>
+                  <option value="PORT">Porto (PORT)</option>
+                  <option value="RAIL">Ferrovia (RAIL)</option>
+                  <option value="DATACENTER">Data Center (DATACENTER)</option>
+                </select>
+              </label>
+              <label>
+                Perfil gráfico
+                <select
+                  aria-label="Perfil gráfico do motor 3D"
+                  value={profile}
+                  onChange={(e) => {
+                    const next = e.target.value as GraphicsProfile;
+                    setProfile(next);
+                    setForce2D(next === "fallback");
+                    if (next !== "fallback") setContextLost(false);
+                  }}
+                >
+                  <option value="low">Baixo (LOW)</option>
+                  <option value="medium">Médio (MEDIUM)</option>
+                  <option value="high">Alto (HIGH)</option>
+                  <option value="fallback">Fallback 2D</option>
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-wrap gap-2 items-center">
               <button
                 type="button"
-                aria-label="Recolher árvore"
-                onClick={() => setTreeCollapsed(true)}
+                onClick={() => void snapshotQuery.refetch()}
+                disabled={snapshotQuery.isFetching}
               >
-                <PanelLeftClose size={15} />
+                <RefreshCw size={15} />
+                Sincronizar
+              </button>
+              <button
+                type="button"
+                aria-pressed={force2D}
+                onClick={() => {
+                  setForce2D((v) => !v);
+                  setContextLost(false);
+                }}
+              >
+                <Eye size={15} />
+                {force2D ? "Voltar ao 3D" : "Planta 2D"}
               </button>
             </div>
-            <input
-              type="search"
-              aria-label="Buscar entidade por ID, código ou estado"
-              placeholder="Buscar ID, código ou estado…"
-              value={store.searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            {assetLayers.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {assetLayers.map((layer) => {
-                  const hidden = !!store.hiddenLayers[layer];
-                  return (
-                    <button
-                      key={layer}
-                      type="button"
-                      className="twin-pill"
-                      aria-pressed={!hidden}
-                      onClick={() => toggleLayer(layer)}
-                    >
-                      <Layers size={12} />
-                      {layer}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <ul className="twin-tree-list">
-              {visibleEntities.map((ent) => {
-                const isSel = store.selectedIds.includes(ent.id);
-                const code = String(ent.metadata?.code ?? ent.id.slice(0, 8));
-                return (
-                  <li key={ent.id}>
-                    <button
-                      type="button"
-                      className="twin-tree-item"
-                      aria-pressed={isSel}
-                      onClick={(ev) =>
-                        ev.shiftKey ? toggleSelect(ent.id) : select(ent.id)
-                      }
-                    >
-                      <span className="flex items-center gap-2">
-                        <span
-                          className="twin-dot"
-                          style={{ background: entityColor(ent.state) }}
-                        />
-                        <span>{code}</span>
-                      </span>
-                      <small>{ent.state}</small>
-                    </button>
-                  </li>
-                );
-              })}
-              {visibleEntities.length === 0 && (
-                <li>
-                  <small>Nenhuma entidade nesta cena ou filtro.</small>
-                </li>
-              )}
-            </ul>
-          </aside>
-        )}
-
-        <section className="twin-viewport-shell" aria-label="Viewport 3D">
-          <div className="twin-toolbar">
-            {treeCollapsed && (
-              <button
-                type="button"
-                aria-label="Expandir árvore"
-                onClick={() => setTreeCollapsed(false)}
-              >
-                <PanelLeftOpen size={15} />
-              </button>
-            )}
-            <button
-              type="button"
-              title="Isométrica (1 / H)"
-              onClick={() => requestCamera("iso")}
-            >
-              <Box size={15} /> Iso
-            </button>
-            <button
-              type="button"
-              title="Superior (2)"
-              onClick={() => requestCamera("top")}
-            >
-              <Scan size={15} /> Topo
-            </button>
-            <button
-              type="button"
-              title="Frontal (3)"
-              onClick={() => requestCamera("front")}
-            >
-              Frente
-            </button>
-            <button
-              type="button"
-              title="Lateral (4)"
-              onClick={() => requestCamera("side")}
-            >
-              Lateral
-            </button>
-            <button
-              type="button"
-              title="Focar seleção (F)"
-              disabled={!primaryEntity}
-              onClick={() =>
-                primaryEntity &&
-                requestCamera("focus", primaryEntity.pose.positionM)
-              }
-            >
-              <Focus size={15} /> Focar
-            </button>
-            <button
-              type="button"
-              title="Aproximar (+)"
-              onClick={() => requestCamera("in")}
-            >
-              <Plus size={15} />
-            </button>
-            <button
-              type="button"
-              title="Afastar (-)"
-              onClick={() => requestCamera("out")}
-            >
-              <Minus size={15} />
-            </button>
-            <label className="flex items-center gap-2 ml-auto text-xs">
-              Corte Y (m)
-              <input
-                type="range"
-                min={1}
-                max={Math.max(12, Math.ceil(store.boundsM.heightM))}
-                step={0.5}
-                value={store.clipY ?? Math.ceil(store.boundsM.heightM)}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setClipY(v >= store.boundsM.heightM ? null : v);
-                }}
-              />
-            </label>
-            {contextLost && caps.webgl2 && (
-              <button
-                type="button"
-                className="primary"
-                onClick={() => {
-                  setContextLost(false);
-                  setForce2D(false);
-                }}
-              >
-                Tentar 3D
-              </button>
-            )}
           </div>
 
-          {use3D ? (
-            <TwinViewport
-              bounds={store.boundsM}
-              entities={visibleEntities}
-              selectedIds={store.selectedIds}
-              hoveredId={store.hoveredId}
-              clipY={store.clipY}
-              profile={profile}
-              cameraPreset={store.cameraPreset}
-              cameraTarget={store.cameraTarget}
-              cameraRequestSeq={store.cameraRequestSeq}
-              onSelect={(id, additive) =>
-                additive ? toggleSelect(id) : select(id)
-              }
-              onHover={setHovered}
-              onContextLost={() => setContextLost(true)}
-            />
-          ) : (
-            <TwinFallback2D
-              bounds={store.boundsM}
-              entities={visibleEntities}
-              selectedIds={store.selectedIds}
-              onSelect={(id) => select(id)}
-              reason={fallbackReason}
-            />
-          )}
-
-          <div className="twin-shortcuts">
-            <span>
-              Atalhos: 1/H Iso · 2 Topo · 3 Frente · 4 Lateral · F Focar · P
-              Planta 2D · Esc Limpar
-            </span>
-            <span>
-              Frame: {store.sceneId ?? "—"} · Manifest:{" "}
-              {store.assetManifestVersion}
-            </span>
-          </div>
-        </section>
-
-        <aside className="twin-panel" aria-label="Inspetor de entidade">
-          <strong>Inspetor</strong>
-          {!primaryEntity ? (
-            <p className="text-sm">
-              Selecione uma entidade na cena, árvore ou tabela para inspecionar
-              seu vínculo operacional e estado.
+          {(sitesQuery.isError || snapshotQuery.isError) && (
+            <p role="alert">
+              {(sitesQuery.error ?? snapshotQuery.error)?.message ??
+                "Não foi possível carregar o snapshot da cena."}
             </p>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h3>
-                  {String(
-                    primaryEntity.metadata?.code ??
-                      primaryEntity.id.slice(0, 12),
-                  )}
-                </h3>
-                <span className="twin-pill" data-tone="accent">
-                  {primaryEntity.state}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                <span className="twin-pill" data-tone="live">
-                  {PROVENANCE_LABEL[primaryEntity.provenance] ??
-                    primaryEntity.provenance}
-                </span>
-                <span className="twin-pill">
-                  {primaryEntity.classification}
-                </span>
-              </div>
-              <dl className="twin-kv">
-                <dt>ID</dt>
-                <dd data-testid="inspector-entity-id">{primaryEntity.id}</dd>
-                <dt>Asset</dt>
-                <dd>
-                  {primaryEntity.assetRef}@{primaryEntity.assetVersion}
-                </dd>
-                <dt>Vínculo</dt>
-                <dd>
-                  {primaryEntity.domainRef
-                    ? `${primaryEntity.domainRef.type} · ${primaryEntity.domainRef.id}`
-                    : "Sem vínculo operacional (decorativo/rascunho)"}
-                </dd>
-                <dt>Posição (m)</dt>
-                <dd>
-                  {primaryEntity.pose.positionM
-                    .map((n) => n.toFixed(2))
-                    .join(" / ")}
-                </dd>
-                <dt>Dimensões (m)</dt>
-                <dd>
-                  {primaryEntity.bboxM.map((n) => n.toFixed(2)).join(" × ")}
-                </dd>
-                <dt>Revisão</dt>
-                <dd>{primaryEntity.entityRevision}</dd>
-                {Object.entries(primaryEntity.metadata ?? {}).map(([k, v]) => (
-                  <div key={k} style={{ display: "contents" }}>
-                    <dt>{k}</dt>
-                    <dd>{v === null || v === undefined ? "N/A" : String(v)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </>
           )}
-        </aside>
-      </div>
 
-      <section className="twin-panel" aria-label="Tabela sincronizada da cena">
-        <div className="flex items-center justify-between gap-2">
-          <strong>Tabela sincronizada (igualdade cena ↔ Core)</strong>
-          <small>
-            {visibleEntities.length} registros · Revisão {store.sceneRevision}
-          </small>
-        </div>
-        <div className="overflow-x-auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Código / ID</th>
-                <th>Asset</th>
-                <th>Estado</th>
-                <th>Classificação</th>
-                <th>Origem</th>
-                <th>Posição (X, Y, Z m)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleEntities.map((ent) => {
-                const isSel = store.selectedIds.includes(ent.id);
-                return (
-                  <tr key={ent.id} className={isSel ? "selected" : ""}>
-                    <td>
-                      <button
-                        type="button"
-                        className="link"
-                        aria-pressed={isSel}
-                        onClick={() => select(ent.id)}
-                      >
-                        {String(ent.metadata?.code ?? ent.id.slice(0, 12))}
-                      </button>
-                    </td>
-                    <td>{ent.assetRef}</td>
-                    <td>{ent.state}</td>
-                    <td>{ent.classification}</td>
-                    <td>{ent.provenance}</td>
-                    <td>
-                      {ent.pose.positionM.map((n) => n.toFixed(2)).join(", ")}
-                    </td>
+          <div
+            className="twin-wb-grid"
+            data-tree-collapsed={treeCollapsed ? "true" : "false"}
+          >
+            {!treeCollapsed && (
+              <aside className="twin-panel" aria-label="Árvore de entidades">
+                <div className="flex items-center justify-between gap-2">
+                  <strong>Entidades ({visibleEntities.length})</strong>
+                  <button
+                    type="button"
+                    aria-label="Recolher árvore"
+                    onClick={() => setTreeCollapsed(true)}
+                  >
+                    <PanelLeftClose size={15} />
+                  </button>
+                </div>
+                <input
+                  type="search"
+                  aria-label="Buscar entidade por ID, código ou estado"
+                  placeholder="Buscar ID, código ou estado…"
+                  value={store.searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {assetLayers.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {assetLayers.map((layer) => {
+                      const hidden = !!store.hiddenLayers[layer];
+                      return (
+                        <button
+                          key={layer}
+                          type="button"
+                          className="twin-pill"
+                          aria-pressed={!hidden}
+                          onClick={() => toggleLayer(layer)}
+                        >
+                          <Layers size={12} />
+                          {layer}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <ul className="twin-tree-list">
+                  {visibleEntities.map((ent) => {
+                    const isSel = store.selectedIds.includes(ent.id);
+                    const code = String(
+                      ent.metadata?.code ?? ent.id.slice(0, 8),
+                    );
+                    return (
+                      <li key={ent.id}>
+                        <button
+                          type="button"
+                          className="twin-tree-item"
+                          aria-pressed={isSel}
+                          onClick={(ev) =>
+                            ev.shiftKey ? toggleSelect(ent.id) : select(ent.id)
+                          }
+                        >
+                          <span className="flex items-center gap-2">
+                            <span
+                              className="twin-dot"
+                              style={{ background: entityColor(ent.state) }}
+                            />
+                            <span>{code}</span>
+                          </span>
+                          <small>{ent.state}</small>
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {visibleEntities.length === 0 && (
+                    <li>
+                      <small>Nenhuma entidade nesta cena ou filtro.</small>
+                    </li>
+                  )}
+                </ul>
+              </aside>
+            )}
+
+            <section className="twin-viewport-shell" aria-label="Viewport 3D">
+              <div className="twin-toolbar">
+                {treeCollapsed && (
+                  <button
+                    type="button"
+                    aria-label="Expandir árvore"
+                    onClick={() => setTreeCollapsed(false)}
+                  >
+                    <PanelLeftOpen size={15} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  title="Isométrica (1 / H)"
+                  onClick={() => requestCamera("iso")}
+                >
+                  <Box size={15} /> Iso
+                </button>
+                <button
+                  type="button"
+                  title="Superior (2)"
+                  onClick={() => requestCamera("top")}
+                >
+                  <Scan size={15} /> Topo
+                </button>
+                <button
+                  type="button"
+                  title="Frontal (3)"
+                  onClick={() => requestCamera("front")}
+                >
+                  Frente
+                </button>
+                <button
+                  type="button"
+                  title="Lateral (4)"
+                  onClick={() => requestCamera("side")}
+                >
+                  Lateral
+                </button>
+                <button
+                  type="button"
+                  title="Focar seleção (F)"
+                  disabled={!primaryEntity}
+                  onClick={() =>
+                    primaryEntity &&
+                    requestCamera("focus", primaryEntity.pose.positionM)
+                  }
+                >
+                  <Focus size={15} /> Focar
+                </button>
+                <button
+                  type="button"
+                  title="Aproximar (+)"
+                  onClick={() => requestCamera("in")}
+                >
+                  <Plus size={15} />
+                </button>
+                <button
+                  type="button"
+                  title="Afastar (-)"
+                  onClick={() => requestCamera("out")}
+                >
+                  <Minus size={15} />
+                </button>
+                <label className="flex items-center gap-2 ml-auto text-xs">
+                  Corte Y (m)
+                  <input
+                    type="range"
+                    min={1}
+                    max={Math.max(12, Math.ceil(store.boundsM.heightM))}
+                    step={0.5}
+                    value={store.clipY ?? Math.ceil(store.boundsM.heightM)}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setClipY(v >= store.boundsM.heightM ? null : v);
+                    }}
+                  />
+                </label>
+                {contextLost && caps.webgl2 && (
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={() => {
+                      setContextLost(false);
+                      setForce2D(false);
+                    }}
+                  >
+                    Tentar 3D
+                  </button>
+                )}
+              </div>
+
+              {use3D ? (
+                <TwinViewport
+                  bounds={store.boundsM}
+                  entities={visibleEntities}
+                  selectedIds={store.selectedIds}
+                  hoveredId={store.hoveredId}
+                  clipY={store.clipY}
+                  profile={profile}
+                  cameraPreset={store.cameraPreset}
+                  cameraTarget={store.cameraTarget}
+                  cameraRequestSeq={store.cameraRequestSeq}
+                  onSelect={(id, additive) =>
+                    additive ? toggleSelect(id) : select(id)
+                  }
+                  onHover={setHovered}
+                  onContextLost={() => setContextLost(true)}
+                />
+              ) : (
+                <TwinFallback2D
+                  bounds={store.boundsM}
+                  entities={visibleEntities}
+                  selectedIds={store.selectedIds}
+                  onSelect={(id) => select(id)}
+                  reason={fallbackReason}
+                />
+              )}
+
+              <div className="twin-shortcuts">
+                <span>
+                  Atalhos: 1/H Iso · 2 Topo · 3 Frente · 4 Lateral · F Focar · P
+                  Planta 2D · Esc Limpar
+                </span>
+                <span>
+                  Frame: {store.sceneId ?? "—"} · Manifest:{" "}
+                  {store.assetManifestVersion}
+                </span>
+              </div>
+            </section>
+
+            <aside className="twin-panel" aria-label="Inspetor de entidade">
+              <strong>Inspetor</strong>
+              {!primaryEntity ? (
+                <p className="text-sm">
+                  Selecione uma entidade na cena, árvore ou tabela para
+                  inspecionar seu vínculo operacional e estado.
+                </p>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h3>
+                      {String(
+                        primaryEntity.metadata?.code ??
+                          primaryEntity.id.slice(0, 12),
+                      )}
+                    </h3>
+                    <span className="twin-pill" data-tone="accent">
+                      {primaryEntity.state}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <span className="twin-pill" data-tone="live">
+                      {PROVENANCE_LABEL[primaryEntity.provenance] ??
+                        primaryEntity.provenance}
+                    </span>
+                    <span className="twin-pill">
+                      {primaryEntity.classification}
+                    </span>
+                  </div>
+                  <dl className="twin-kv">
+                    <dt>ID</dt>
+                    <dd data-testid="inspector-entity-id">
+                      {primaryEntity.id}
+                    </dd>
+                    <dt>Asset</dt>
+                    <dd>
+                      {primaryEntity.assetRef}@{primaryEntity.assetVersion}
+                    </dd>
+                    <dt>Vínculo</dt>
+                    <dd>
+                      {primaryEntity.domainRef
+                        ? `${primaryEntity.domainRef.type} · ${primaryEntity.domainRef.id}`
+                        : "Sem vínculo operacional (decorativo/rascunho)"}
+                    </dd>
+                    <dt>Posição (m)</dt>
+                    <dd>
+                      {primaryEntity.pose.positionM
+                        .map((n) => n.toFixed(2))
+                        .join(" / ")}
+                    </dd>
+                    <dt>Dimensões (m)</dt>
+                    <dd>
+                      {primaryEntity.bboxM.map((n) => n.toFixed(2)).join(" × ")}
+                    </dd>
+                    <dt>Revisão</dt>
+                    <dd>{primaryEntity.entityRevision}</dd>
+                    {Object.entries(primaryEntity.metadata ?? {}).map(
+                      ([k, v]) => (
+                        <div key={k} style={{ display: "contents" }}>
+                          <dt>{k}</dt>
+                          <dd>
+                            {v === null || v === undefined ? "N/A" : String(v)}
+                          </dd>
+                        </div>
+                      ),
+                    )}
+                  </dl>
+                </>
+              )}
+            </aside>
+          </div>
+
+          <section
+            className="twin-panel"
+            aria-label="Tabela sincronizada da cena"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <strong>Tabela sincronizada (igualdade cena ↔ Core)</strong>
+              <small>
+                {visibleEntities.length} registros · Revisão{" "}
+                {store.sceneRevision}
+              </small>
+            </div>
+            <div className="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código / ID</th>
+                    <th>Asset</th>
+                    <th>Estado</th>
+                    <th>Classificação</th>
+                    <th>Origem</th>
+                    <th>Posição (X, Y, Z m)</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                </thead>
+                <tbody>
+                  {visibleEntities.map((ent) => {
+                    const isSel = store.selectedIds.includes(ent.id);
+                    return (
+                      <tr key={ent.id} className={isSel ? "selected" : ""}>
+                        <td>
+                          <button
+                            type="button"
+                            className="link"
+                            aria-pressed={isSel}
+                            onClick={() => select(ent.id)}
+                          >
+                            {String(ent.metadata?.code ?? ent.id.slice(0, 12))}
+                          </button>
+                        </td>
+                        <td>{ent.assetRef}</td>
+                        <td>{ent.state}</td>
+                        <td>{ent.classification}</td>
+                        <td>{ent.provenance}</td>
+                        <td>
+                          {ent.pose.positionM
+                            .map((n) => n.toFixed(2))
+                            .join(", ")}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }
