@@ -50,3 +50,7 @@ export interface TwinSnapshotV2 {
 
 - Endpoints v1 (`/api/v1/manufacturing/scene`, `/api/v1/port/twin`, etc.) permanecem intactos para regressão zero.
 - O adaptador `fromV1FactorySnapshot` / `TwinSceneController` converte e projeta o mesmo estado do Core para `TwinSnapshotV2`, garantindo igualdade verificável por ID entre tabela, API e cena 3D.
+
+## 5. Repetição de comandos de rascunho
+
+As rotas POST de criação e PUT de edição aceitam Idempotency-Key em formato UUID. O cliente envia uma chave por comando e reutiliza a mesma na tentativa seguinte sem alteração do corpo, da rota ou da organização. A revisão esperada é obrigatória na edição. Uma chave de edição já usada com outro corpo ou layout retorna 409. Se o estado tiver avançado após o primeiro salvamento, é necessário recarregar o layout. Ver [ADR 093](../adr/093-twin-draft-retry.md). Esta regra ainda exige extensão às ações de ciclo de vida.
