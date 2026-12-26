@@ -372,7 +372,7 @@ export default function RobotizedWarehouse3D({
       );
     } else {
       setScanFeedback(
-        `CONFIRMADO (idempotente): Picking de ${expected} validado no bin ${selectedBin.code} com posse única transferida ao AMR-01.`,
+        `Simulação de picking de ${expected} validado no bin ${selectedBin.code} com posse única transferida ao AMR-01.`,
       );
     }
   };
@@ -382,8 +382,8 @@ export default function RobotizedWarehouse3D({
       <div className="twin-wb-bar">
         <div>
           <p className="eyebrow">
-            Onda 3D-08 · Armazém Robotizado · Core Rev.{" "}
-            {snapshotQuery.data?.sceneRevision ?? 0}
+            Onda 3D-08 · Armazém Robotizado · Referência do Core · revisão{" "}
+            {snapshotQuery.data?.sceneRevision ?? "indisponível"}
           </p>
           <h2>
             Robotized Warehouse 3D (Instanced Bins, AMR, Empilhadeira & AS/RS)
